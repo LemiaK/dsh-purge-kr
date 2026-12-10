@@ -1,27 +1,26 @@
 ---
 name: dir-bruteforce
-description: 디렉터리와 파일 브루트포스: 관리 화면 진입점, 백업 파일, 설정 노출, 소스와 버전 관리 저장소 노출(ffuf/feroxbuster/dirsearch/gobuster)
-whenToUse: Web 이 살아 있는 것은 확인했지만 지문에 직접적인 Nday 단서가 없을 때; 관리 화면 진입점, 백업, 설정, 소스, 업로드 지점 같은 숨은 경로를 찾아야 할 때
+description: Directory and file brute-forcing: admin panels, backup archives, exposed configs, source code, and VCS repositories (ffuf/feroxbuster/dirsearch/gobuster)
+whenToUse: When a web target is confirmed live but fingerprints reveal no direct N-day leads; when uncovering hidden paths such as admin panels, backups, configs, source code, or upload endpoints
 role: vuln-scan
 enabled: true
 ---
 
-# 디렉터리와 파일 브루트포스(진입점을 찾는 주력)
+# Directory and File Brute-Forcing (Primary Foothold Discovery)
 
-**실전에서 대부분의 진입점은 CVE 로 뚫은 것이 아니라 디렉터리 브루트포스로 찾아낸다**: 관리 화면 `/admin`, 백업 `www.zip`, 설정 `.env`,
-소스 `.git/`, 인터페이스 문서 `swagger-ui.html`, 업로드 지점, 디버그 페이지, actuator/druid 모니터링 콘솔.
-이 스킬은 로컬에 준비된 네 가지 도구를 다룬다. **하나만 쓰지 않는다** —— 사전과 판정 로직이 달라 서로 보완한다.
+**In practice, most initial footholds come from directory brute-forcing rather than CVEs**: admin panels (`/admin`), backups (`www.zip`), configs (`.env`), source repositories (`.git/`), API docs (`swagger-ui.html`), upload endpoints, debug pages, and actuator/druid monitoring consoles.
+This skill covers four locally installed tools. **Do not rely on just one** — their wordlists and filtering logic differ and complement each other.
 
-## 로컬 도구
+## Local Tools
 
-| 도구 | 경로 | 버전 | 특징 |
+| Tool | Path | Version | Characteristics |
 | --- | --- | --- | --- |
-| **feroxbuster** | `/usr/bin/feroxbuster` | 2.13.1 | Rust, 재귀 브루트포스가 가장 강력하고 디렉터리 계층을 자동으로 따라간다. **우선 선택** |
-| **ffuf** | `/usr/bin/ffuf` | 2.1.0-dev | 가장 빠르고 유연하다. 다중 사전/vhost/파라미터 fuzz 지원 |
-| **dirsearch** | `$DSH_HOME/redteam/toolkit/dirsearch/dirsearch` | v0.5.0 | Python. `setup.sh` 가 내려받지 않으므로 그 경로에 직접 넣어야 한다 |
-| **gobuster** | `/usr/bin/gobuster` | — | 가볍고 안정적, dir/dns/vhost 세 모드 |
+| **feroxbuster** | `/usr/bin/feroxbuster` | 2.13.1 | Rust; strongest recursive brute-forcing, automatically follows directory trees. **First choice** |
+| **ffuf** | `/usr/bin/ffuf` | 2.1.0-dev | Fastest and most flexible; supports multi-wordlist, vhost, and parameter fuzzing |
+| **dirsearch** | `$DSH_HOME/redteam/toolkit/dirsearch/dirsearch` | v0.5.0 | Python; not downloaded by `setup.sh`, must be placed at this path manually |
+| **gobuster** | `/usr/bin/gobuster` | — | Lightweight and reliable; supports `dir`, `dns`, and `vhost` modes |
 
-## 1. feroxbuster(우선 선택: 재귀 + 자동 필터)
+## 1. feroxbuster (First Choice: Recursive + Auto-Filtering)
 
 ```bash
 feroxbuster -u https://target.example.com \
@@ -32,27 +31,27 @@ feroxbuster -u https://target.example.com \
   -o runs/ferox-target.txt --json -o runs/ferox-target.json
 ```
 
-요점: `-d 3`(재귀 깊이)을 너무 크게 열지 않는다; `--rate-limit` 으로 서버가 숨 쉴 틈을 준다; `-x` 확장자 목록에는 반드시 **백업과 설정 계열**을 넣는다.
+Key points: keep `-d 3` (recursion depth) modest; use `--rate-limit` to avoid overwhelming the server; always include **backup and config extensions** in `-x`.
 
-## 2. ffuf(가장 빠름, 다중 사전 / vhost / 파라미터)
+## 2. ffuf (Fastest; Multi-Wordlist / Vhost / Parameter)
 
 ```bash
-# 디렉터리와 파일(두 라운드: 먼저 디렉터리, 다음 적중한 디렉터리에 확장자를 붙인다)
+# Directories and files (two passes: directories first, then extensions on discovered directories)
 ffuf -u https://target/FUZZ -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
   -mc 200,204,301,302,307,401,403,500 -fc 404 -t 40 -rate 80 -timeout 10 \
   -o runs/ffuf-dir.json -of json
 
-# 민감 파일(백업/설정/소스/키)
+# Sensitive files (backups/configs/source/keys)
 ffuf -u https://target/FUZZ -w /usr/share/seclists/Discovery/Web-Content/quickhits.txt \
   -mc all -fc 404 -t 40 -o runs/ffuf-quick.json -of json
 
-# vhost 가상 호스트 발견(같은 IP 의 여러 사이트, 주변 자산이 여기서 자주 나온다)
+# Virtual host discovery (co-hosted sites on the same IP; frequently yields peripheral assets)
 ffuf -u https://target/ -H "Host: FUZZ.example.com" \
   -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt \
   -fs 0 -mc all -t 50 -o runs/ffuf-vhost.json -of json
 ```
 
-## 3. dirsearch(사전이 풍부해 누락 보완에 적합)
+## 3. dirsearch (Rich Wordlist, Ideal for Gap-Filling)
 
 ```bash
 $DSH_HOME/redteam/toolkit/dirsearch/dirsearch \
@@ -61,55 +60,50 @@ $DSH_HOME/redteam/toolkit/dirsearch/dirsearch \
   -r -R 3 --format json -o runs/dirsearch-target.json
 ```
 
-## 4. gobuster(가벼운 최후 수단)
+## 4. gobuster (Lightweight Fallback)
 
 ```bash
 gobuster dir -u https://target -w /usr/share/seclists/Discovery/Web-Content/common.txt \
   -x php,asp,aspx,jsp,zip,bak -t 30 -k -o runs/gobuster-target.txt
 ```
 
-## 사전(로컬에 이미 있으므로 이것을 우선 쓴다)
+## Wordlists (Already Local — Prefer These)
 
-| 용도 | 경로 |
+| Purpose | Path |
 | --- | --- |
-| 대형 디렉터리 사전 | `/usr/share/seclists/Discovery/Web-Content/raft-large-directories.txt` |
-| 중형 디렉터리 사전 | `/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt` |
-| 흔한 파일 | `/usr/share/seclists/Discovery/Web-Content/common.txt` |
-| 민감 파일(quickhits) | `/usr/share/seclists/Discovery/Web-Content/quickhits.txt` |
-| 서브도메인(vhost 용) | `/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt` |
+| Large directory wordlist | `/usr/share/seclists/Discovery/Web-Content/raft-large-directories.txt` |
+| Medium directory wordlist | `/usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt` |
+| Common files | `/usr/share/seclists/Discovery/Web-Content/common.txt` |
+| Sensitive files (quickhits) | `/usr/share/seclists/Discovery/Web-Content/quickhits.txt` |
+| Subdomains (for vhost) | `/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt` |
 
-사전 디렉터리: `/usr/share/seclists`, `/usr/share/wordlists`. **사전이 없을 때**는 `redteam_credential_list` 에 이미 수집된
-기관 단어(브랜드명, 병음 약어)로 작은 사전을 직접 만든다 —— 표적 맞춤 사전의 적중률이 범용 대형 사전보다 높은 경우가 많다.
+Wordlist directories: `/usr/share/seclists`, `/usr/share/wordlists`. **When wordlists are absent**, build a small custom wordlist from organization terms already collected in `redteam_credential_list` (brand names, abbreviations/initials) — targeted small wordlists often outperform generic large ones.
 
-## 중점 목표(스캔에서 나오면 끝까지 따라간다)
+## High-Value Findings (Follow Through Immediately on Hits)
 
-| 적중 | 다음 단계 |
+| Hit | Next Step |
 | --- | --- |
-| `/admin`, `/manage`, `/login`, 관리 화면 경로 | 계정 권한 경로로 넘긴다: 기본 비밀번호/약한 비밀번호(스킬 `credential-attack`) |
-| `.git/`, `.svn/`, `.env`, `config.php.bak`, `www.zip`, `web.rar` | **소스와 설정 노출**: 내려받아 데이터베이스 연결 문자열, 키, 하드코딩된 계정을 찾는다 → `redteam_credential_add` |
-| `swagger-ui.html`, `/v2/api-docs`, `/openapi.json` | 전체 인터페이스 목록 추출 → 무단 접근과 권한 우회 탐지(스킬 `unauth-exploit`) |
-| `actuator`, `druid`, `/console`, `/jmx` | 무단 접근 모니터링 콘솔, 흔히 RCE 나 데이터베이스로 직결된다 |
-| 업로드 지점, 가져오기, 백업 복원, 템플릿/리포트 디자인 | 취약점 익스플로잇 역할에 넘겨 getshell 체인을 잇는다 |
-| `.ssh/`, `id_rsa`, `*.pem`, `*.jks` | 개인 키 노출 → 바로 로그인 시도(`ssh -i`) |
+| `/admin`, `/manage`, `/login`, admin portal paths | Pivot to account access: default/weak passwords (skill `credential-attack`) |
+| `.git/`, `.svn/`, `.env`, `config.php.bak`, `www.zip`, `web.rar` | **Source/config exposure**: download and search for DB connection strings, keys, and hardcoded accounts → `redteam_credential_add` |
+| `swagger-ui.html`, `/v2/api-docs`, `/openapi.json` | Extract full endpoint inventory → test for unauthenticated access and authorization bypass (skill `unauth-exploit`) |
+| `actuator`, `druid`, `/console`, `/jmx` | Unauthenticated monitoring consoles; frequently lead directly to RCE or DB access |
+| Upload endpoints, import, backup restore, template/report designers | Hand off to exploitation to build a getshell chain |
+| `.ssh/`, `id_rsa`, `*.pem`, `*.jks` | Exposed private keys → attempt immediate login (`ssh -i`) |
 
-## 노이즈 감소와 자체 보호
+## Noise Reduction and Self-Protection
 
-1. **소프트 404 를 반드시 먼저 걸러낸다**: 존재하지 않는 무작위 경로를 먼저 요청해 상태 코드와 응답 길이를 보고, 그것으로 `--filter-size` / `-fs` 를 정한다.
-2. **속도 제한**: `-rate 80` / `--delay 0.1` / `-t 30` 으로 시작한다; WAF 에 막히면(403/429 대량) 먼저 5–10 req/s 로 낮춘다.
-3. **위험 경로는 건드리지 않는다**: `/logout`, `/reboot`, `/shutdown`, `/delete*`, `/reset*` 처럼 상태를 바꾸는 경로는 브루트포스하지 않고,
-   사전에 있더라도 제외한다(업무 중단을 유발하고, 드릴 득점으로도 인정되지 않는다).
-4. **차단이 3회를 넘으면** 그 자산을 포기하고(`redteam_asset_test` status=abandoned + blocked=true) 다음으로 넘어간다.
-5. **내부망 대상은 터널을 쓴다**: feroxbuster `--proxy socks5://127.0.0.1:1080`, ffuf `-x socks5://127.0.0.1:1080`
-   (스킬 `suo5-tunnel`).
+1. **Filter soft-404s first**: request a random nonexistent path to check its status code and response length, then set `--filter-size` / `-fs` accordingly.
+2. **Rate limiting**: start at `-rate 80` / `--delay 0.1` / `-t 30`; if blocked by a WAF (high volume of 403/429), throttle down to 5–10 req/s first.
+3. **Avoid destructive paths**: never brute-force state-changing paths such as `/logout`, `/reboot`, `/shutdown`, `/delete*`, or `/reset*`, and exclude them even if present in wordlists (they cause service disruption and do not count toward exercise scoring).
+4. **Abandon after >3 blocks**: mark the asset abandoned (`redteam_asset_test` `status=abandoned` + `blocked=true`) and move on.
+5. **Use a tunnel for intranet targets**: feroxbuster `--proxy socks5://127.0.0.1:1080`, ffuf `-x socks5://127.0.0.1:1080` (skill `suo5-tunnel`).
 
-## 출력과 적재(강제)
+## Output and Ingestion (Mandatory)
 
-1. **숨은 경로 자체는 득점 항목이 아니지만, 무언가를 얻은 경로는 모두 적재한다**:
-   - 관리 화면/업로드 지점/인터페이스 문서를 찾으면 → 그 자산의 `redteam_asset_test` `surface` 에 기록하고(추가식), 취약점 발견/익스플로잇의 다음 동작으로 넘긴다;
-   - 소스/설정/키/자격 증명이 노출되면 → `redteam_credential_add`(`source=설정 노출`, `tool` 에 경로와 명령, 평문은 `secret_value`);
-   - 무단 접근 가능한 인터페이스/모니터링 콘솔 → 바로 `redteam_vuln_add`(`evidence` 회신 포함) + `redteam_http_evidence_add`.
-2. 핵심 동작마다 `redteam_chain_add`: `stage_code=internet`(또는 `internal`),
-   `tool` 에 실제 명령 원문(예: `feroxbuster -u https://target -w raft-large-directories.txt -x php,zip,bak -d 3 --rate-limit 80`),
-   `result` 에 적중 요약(예: `/admin/, /backup/www.zip, /.env 적중`).
-3. 실행이 끝나면 즉시 `redteam_asset_test` 로 `status`/`test`/`surface` 를 환류한다 —— 상태를 쓰지 않으면 다음 사람이 반드시 다시 스캔한다.
-4. 사전과 결과 파일은 모두 `runs/` 에 둔다(보고서가 재현 가능해야 한다).
+1. **Hidden paths themselves are not scoring items, but every productive finding must be logged**:
+   - Admin panels / upload points / API docs → append to the asset's `redteam_asset_test` `surface` field and hand off to vuln-scan/exploit;
+   - Exposed source / configs / keys / credentials → `redteam_credential_add` (`source=config-exposure`, path and command in `tool`, plaintext in `secret_value`);
+   - Unauthenticated endpoints / monitoring consoles → log immediately via `redteam_vuln_add` (including `evidence` response) + `redteam_http_evidence_add`.
+2. Log every key action with `redteam_chain_add`: `stage_code=internet` (or `internal`), exact command in `tool` (e.g., `feroxbuster -u https://target -w raft-large-directories.txt -x php,zip,bak -d 3 --rate-limit 80`), and hit summary in `result` (e.g., `hit /admin/, /backup/www.zip, /.env`).
+3. Immediately report back `status`/`test`/`surface` via `redteam_asset_test` upon completion — without recorded status, the next operator will duplicate the scan.
+4. Store all wordlists and result files under `runs/` (reports must remain reproducible).

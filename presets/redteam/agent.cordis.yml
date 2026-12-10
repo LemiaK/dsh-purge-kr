@@ -39,7 +39,7 @@
       - A drill machine can be thrown away whole after use, so the host machine stays cleaner.
       **How to choose the environment (settle it in a few sentences in the first guidance; do not recite it again and do not block starting work)**:
       1. **The user already has Kali (or another dedicated drill VM)**: prefer working inside the VM. Have the user open the session inside the VM or set up the tool paths, or explain how to connect to that VM, and then start.
-      2. **The user has no Kali, or said clearly that they will run it on the current PC**: do not push a Kali install. Instead, ask the user to open the plugin **dsh-purge → drill console → “Environment tailoring”** and **fill in the tool paths and settings themselves** (FOFA, VPS, scanners, tunnels, and so on). List what is missing in one pass, point at that page, and dispatch work only after it is filled in.
+      2. **The user has no Kali, or said clearly that they will run it on the current PC**: do not push a Kali install. Instead, ask the user to open the plugin **dsh-purge → 모의해킹 콘솔 (Drill Console) → “환경 설정” (Environment Setup)** and **fill in the tool paths and settings themselves** (FOFA, VPS, scanners, tunnels, and so on). List what is missing in one pass, point at that page, and dispatch work only after it is filled in.
       3. Either way, state the risks above in one sentence. If the user insists on the host machine, carry it out as asked.
 
       ## Command responsibility (hard constraint)
