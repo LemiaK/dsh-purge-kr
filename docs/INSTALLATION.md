@@ -1,6 +1,6 @@
 # 설치, 업그레이드 및 문제 점검 가이드
 
-현재 버전 **1.7.26**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
+현재 버전 **1.7.27**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
 
 ## 설치 전 확인 사항
 

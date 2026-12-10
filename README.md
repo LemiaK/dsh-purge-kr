@@ -12,9 +12,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.7.26** · **DSH Desktop 0.2.2-rc.3** 대응 (0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.7.27** · **DSH Desktop 0.2.2-rc.3** 대응 (0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.7.26에서는 추론만 출력하고 본문 없이 종료되던 응답이 정상 완료로 처리되던 문제를 수정하고, NEXT 데스크톱 제외 범위·모바일 안내·이전 권한 마이그레이션 경계를 정리했습니다. [릴리스 노트](docs/releases/1.7.26.md)
+1.7.27에서는 한국어 UI·문서 어조를 자연스러운 존댓말로 통일하고, 레드팀 스킬·프롬프트 정비 및 한국어 거부 감지·재시도 패턴을 보강했습니다. [릴리스 노트](docs/releases/1.7.27.md)
 
 **원본 프로젝트**: [샤오양(xiaoyang) / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지합니다.
 
@@ -95,10 +95,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: DSH 공식 CLI (최초 설치)
 
-`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.7.26) TGZ를 직접 설치할 수 있습니다.
+`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.7.27) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.26/dsh-purge-community-1.7.26.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.27/dsh-purge-community-1.7.27.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -200,7 +200,7 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.7.26 |
+| 플러그인 | `dsh-purge-community` 1.7.27 |
 | 검증된 호스트 | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
 | Node.js | 18 이상 (데스크톱 앱 내장 런타임 사용 가능). 모의해킹 도구는 `node:sqlite` 지원을 위해 22.5 이상 필요 |

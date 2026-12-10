@@ -1,6 +1,6 @@
 # 유지보수, 마이그레이션 및 복구 가이드
 
-현재 버전 **1.7.26**. 패키지 이름은 `dsh-purge-community`이며 GitHub Releases를 통해 배포됩니다. 내부 Cordis ID(`dsh-purge`), HTTP 라우트(`/dsh-purge/*`), 사용자 데이터 디렉터리는 기존과 동일하게 유지됩니다. 설치 절차는 [설치 안내](INSTALLATION.md)를 참고하세요.
+현재 버전 **1.7.27**. 패키지 이름은 `dsh-purge-community`이며 GitHub Releases를 통해 배포됩니다. 내부 Cordis ID(`dsh-purge`), HTTP 라우트(`/dsh-purge/*`), 사용자 데이터 디렉터리는 기존과 동일하게 유지됩니다. 설치 절차는 [설치 안내](INSTALLATION.md)를 참고하세요.
 
 ## 운영 원칙
 

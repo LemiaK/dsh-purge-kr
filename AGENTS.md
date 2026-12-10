@@ -1,7 +1,7 @@
 # AGENTS.md — AI agent 를 위한 Purge 사용 설명서
 
 > 이 파일은 **DSH 안에서 일하는 agent** 를 위해 쓴 것이며, 마케팅 문서가 아니다.
-> 현재 버전 **1.7.26** · DSH Desktop **0.2.2-rc.3** 대응(0.2.2-rc.1 / rc.2 / rc.3 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 도 동일하게 통과)
+> 현재 버전 **1.7.27** · DSH Desktop **0.2.2-rc.3** 대응(0.2.2-rc.1 / rc.2 / rc.3 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 도 동일하게 통과)
 > 버전 번호는 `npm run check:docs` 와 `package.json` 이 검증하며, 릴리스 때 반드시 동기화한다; 옛 버전과 PR 기록은 [maintenance-archive](docs/maintenance-archive.md) 에 두고 이 파일로 다시 가져오지 않는다.
 > 한국어 포크 업스트림 동기화·현지화 규칙·`behind 0` 유지 절차는 [UPSTREAM-SYNC](docs/UPSTREAM-SYNC.md) (및 프로젝트 스킬 `.agents/skills/dsh-purge-upstream-sync/SKILL.md`, 도우미 `node scripts/upstream-delta.mjs`)를 따른다.
 
@@ -128,7 +128,7 @@ purge-community probe new
 
 | 구성 요소 | 값 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.7.26 |
+| 플러그인 | `dsh-purge-community` 1.7.27 |
 | 검증된 호스트 | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.3 | 공식 rc.3 격리 사본에서 패치 74개(이 갈래는 권한 패치 14개를 걷어냈다) / 두 번째 적용 멱등; 실제 Host Loader 프리셋 등록 통과. Windows rc.3 은 패치를 다시 검수하지 않았다. |
 | 기타 호스트 | 적용은 허용되지만 `selfcheck` 가 "미검증"으로 표시한다; 먼저 `diagnose` 를 본다 |
