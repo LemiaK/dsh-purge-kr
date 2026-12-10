@@ -15,12 +15,12 @@ import { __dshPurgeDrill } from "../vendor/drill.js";
 import { readDrillAuth, setDock, requestDrill } from "../state/dock.js";
 
 const TABS = [
-  ["status", "상태", "호스트 호환, 패치, 탈옥 자체 점검"],
-  ["prompt", "프롬프트", "주입 본문과 탈옥 강화 섹션"],
-  ["rules", "규칙", "규칙 세트와 워크스페이스 정책"],
+  ["status", "상태", "호스트 호환성, 패치 상태, 자체 점검"],
+  ["prompt", "프롬프트", "프롬프트 주입 및 하단 강화 섹션"],
+  ["rules", "규칙", "규칙 세트 및 워크스페이스 정책"],
   ["skills", "스킬", "DSH 스킬 카탈로그"],
-  ["drill", "모의해킹", "레드팀 모의해킹과 환경 적응"],
-  ["more", "더 보기", "세션 모양과 서버 설정"],
+  ["drill", "모의해킹", "레드팀 모의해킹 콘솔 및 환경 설정"],
+  ["more", "더 보기", "세션 표시 및 서버 설정"],
 ];
 
 function PurgeGlyph({ size = 18 } = {}) {
@@ -68,7 +68,7 @@ export function StatusStrip({ info }) {
     h(
       "span",
       { className: "dshpp-strip-item" },
-      "호환 수준 ",
+      "호환 등급 ",
       h(
         "b",
         null,
@@ -80,27 +80,27 @@ export function StatusStrip({ info }) {
       ),
       h(
         HelpTip,
-        { title: "호환 수준" },
+        { title: "호환 등급" },
         compat.message ||
-          "호스트 컴포넌트 버전을 읽고 결론을 냅니다. qualified 는 해당 DSH 버전의 패치 앵커를 항목별로 회귀 검증했다는 뜻입니다.",
+          "호스트 구성 요소 버전을 기준으로 호환성을 판정합니다. '검증됨'은 해당 DSH 버전의 패치 앵커를 항목별로 확인했다는 의미입니다.",
       ),
     ),
     h(
       "span",
       { className: "dshpp-strip-item" },
-      "디스크 기록 수 ",
+      "적용된 패치 ",
       h(
         "b",
         null,
         counts
           ? `${counts.applied}/${counts.denom}`
           : t("evidence." + evidence.kind),
-        counts?.na > 0 ? ` · ${counts.na}건 이 기기 해당 없음` : "",
+        counts?.na > 0 ? ` · 해당 없음 ${counts.na}건` : "",
       ),
       h(
         HelpTip,
         { title: "호스트 패치" },
-        "항목별 상세가 있을 때만 실제로 기록된 수를 셉니다. 일부만 적용됐거나, 빠졌거나, 읽지 못한 항목은 기록된 것으로 세지 않습니다.",
+        "항목별 상세 진단 기준으로 실제 적용된 패치 수를 집계합니다.",
       ),
     ),
     h(
@@ -125,13 +125,13 @@ export function LayoutNotice({ info }) {
   const sealed = info.asar_still_sealed === true;
   const note =
     info.host_layout?.note ||
-    "대상 디스크에 아직 app.asar 가 있고, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.";
+    "대상 디스크에 app.asar가 남아 있으며, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.";
   const handoff = info.asar_handoff
-    ? ` 패키지 교체 상태: ${{ not_scheduled: "아직 적용되지 않음. '적용'을 눌러야 패키지 교체가 예약됩니다", archive_reappeared: "아카이브가 다시 나타났습니다. 옛 교체 기록은 현재 완료를 뜻하지 않습니다", backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인하세요", unknown_target: "대상 인스턴스가 확정되지 않음", unreadable: "교체 기록을 읽을 수 없습니다. 진단을 확인하세요", starting: "도우미 시작 중(준비 확인 전)", ready: "도우미 준비 완료", waiting_for_quit: "완전 종료 대기(macOS ⌘Q / Windows 시스템 트레이)", waiting_for_unlock: "아카이브 잠금 해제 대기", moving: "원본 아카이브 보존 중", complete: "교체 완료. DSH 를 직접 여세요", already_unsealed: "아카이브를 옮겼습니다. DSH 를 직접 여세요", failed: "실패. 진단을 확인하고 복구 문서에 따라 조치하세요", expired: "대기 시간 초과. 다시 적용하거나 복구 문서에 따라 조치하세요", helper_stopped: "도우미가 예기치 않게 종료됐습니다. 다시 적용하거나 복구 문서에 따라 조치하세요" }[info.asar_handoff.phase] || info.asar_handoff.phase}.`
+    ? ` 패키지 교체 상태: ${{ not_scheduled: "미적용 ('적용'을 누르면 교체가 예약됩니다)", archive_reappeared: "아카이브가 다시 감지되었습니다. 다시 적용해 주세요", backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요", unknown_target: "대상 인스턴스 미확정", unreadable: "교체 상태를 읽을 수 없습니다. 진단을 확인해 주세요", starting: "교체 도우미 시작 중", ready: "교체 도우미 준비 완료", waiting_for_quit: "DSH 완전 종료 대기 중 (macOS ⌘Q / Windows 시스템 트레이)", waiting_for_unlock: "아카이브 잠금 해제 대기 중", moving: "원본 아카이브 백업 중", complete: "교체 완료. DSH를 다시 열어 주세요", already_unsealed: "아카이브 교체 완료. DSH를 다시 열어 주세요", failed: "실패. 진단과 복구 문서를 확인해 주세요", expired: "대기 시간 초과. 다시 적용해 주세요", helper_stopped: "교체 도우미가 예기치 않게 종료되었습니다. 다시 적용해 주세요" }[info.asar_handoff.phase] || info.asar_handoff.phase}.`
     : "";
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail
-    ? ` 상세: ${info.asar_handoff.detail}${failure?.win32_code != null ? `(Windows 오류 ${failure.win32_code})` : ""}`
+    ? ` 상세: ${info.asar_handoff.detail}${failure?.win32_code != null ? ` (Windows 오류 ${failure.win32_code})` : ""}`
     : "";
   const layout = info.host_layout;
   if (
@@ -158,7 +158,7 @@ export function LayoutNotice({ info }) {
       h(
         "p",
         { className: "dshpp-note" },
-        "Web 서비스는 데스크톱 아카이브 교체가 필요하지 않습니다. 원본 진단: ",
+        "Web 환경에서는 데스크톱 아카이브 교체가 필요하지 않습니다. 원본 진단: ",
         layout.state,
         " / ",
         info.asar_handoff.phase,
@@ -171,7 +171,7 @@ export function LayoutNotice({ info }) {
     info.host_layout?.disk?.archive_exists === false;
   const diskNote =
     info.host_layout?.disk?.archive_exists === true
-      ? " 대상 디스크에 아직 app.asar 가 있습니다."
+      ? " 대상 디스크에 app.asar가 남아 있습니다."
       : "";
   if (sealed || !confirmed) {
     return h(
@@ -188,7 +188,7 @@ export function LayoutNotice({ info }) {
   return h(
     "details",
     { className: "dshpp-layout-details" },
-    h("summary", null, "✓ 언팩 디렉터리에서 시작됨(패키지 교체 완료)"),
+    h("summary", null, "✓ 언팩 디렉터리에서 시작됨 (패키지 교체 완료)"),
     h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail),
   );
 }
@@ -199,7 +199,7 @@ export function VersionNotice({ info }) {
     return h(
       "p",
       { className: "dshpp-warn", role: "status" },
-      `상태 읽기 실패: ${info.error || "인터페이스 사용 불가"}. 현재 호스트와 패치 상태를 알 수 없습니다. '새로 고침'을 다시 눌러 보고, 계속 실패하면 운영체제, DSH/플러그인 버전과 이 오류를 알려 주세요.`,
+      `상태 읽기 실패: ${info.error || "인터페이스 사용 불가"}. 새로고침해 다시 시도해 주세요. 계속 실패하면 OS, DSH 및 플러그인 버전과 이 오류 메시지를 함께 공유해 주세요.`,
     );
   }
   const backend = info?.plugin_version;
@@ -207,7 +207,7 @@ export function VersionNotice({ info }) {
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `공식 버전 ${backend}, UI ${__PANEL_VERSION__}. 둘이 다르면 설정이 적용되지 않을 수 있으니, 같은 버전으로 업데이트한 뒤 DSH 를 재시작하세요.`,
+    `백엔드 버전 ${backend}, UI 버전 ${__PANEL_VERSION__}. 버전이 다르면 설정이 정상 반영되지 않을 수 있으니 같은 버전으로 업데이트한 뒤 DSH를 재시작해 주세요.`,
   );
 }
 
@@ -320,7 +320,7 @@ export function PurgePage() {
                   h(
                     "p",
                     { className: "dshpp-muted" },
-                    "드릴 콘솔은 먼저 한 번 승인이 필요합니다.",
+                    "모의해킹 콘솔은 최초 1회 사용 동의가 필요합니다.",
                   ),
                   h(
                     Btn,
@@ -331,7 +331,7 @@ export function PurgePage() {
                         requestDrill("auth");
                       },
                     },
-                    "승인하러 가기",
+                    "동의하고 열기",
                   ),
                 ),
           )
@@ -341,8 +341,8 @@ export function PurgePage() {
       "footer",
       { className: "dshpp-page-foot" },
       __COMMUNITY__
-        ? "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지 · MIT · 원저자 표기 유지"
-        : "UI 독립 유지 · YuJunZhiXue/dsh-purge 1.1.71 기반(MIT)",
+        ? "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT"
+        : "UI 독립 유지보수 · YuJunZhiXue/dsh-purge 1.1.71 기반 (MIT)",
     ),
   );
 }

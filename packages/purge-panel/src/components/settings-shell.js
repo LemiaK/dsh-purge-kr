@@ -77,8 +77,8 @@ export function CompatibilityNote({ status }) {
     valid
       ? "공식 버전 " +
           v +
-          ". 이 UI 는 1.1.71 에서 검증했습니다. 설정이 이상하면 UI 플러그인을 업데이트하세요."
-      : "공식 Purge 인터페이스를 확인할 수 없습니다. 공식 플러그인이 활성화되어 있는지 확인하거나 UI 플러그인을 업데이트하세요.",
+          "입니다. 이 UI는 1.1.71 기준으로 검증되었으며, 설정이 정상 동작하지 않으면 UI 플러그인을 업데이트해 주세요."
+      : "공식 Purge 인터페이스를 확인할 수 없습니다. 공식 플러그인이 활성화되어 있는지 확인하거나 UI 플러그인을 업데이트해 주세요.",
   );
 }
 
@@ -152,8 +152,8 @@ export function SettingsRoot(props = {}) {
       h(
         "div",
         { hidden: page !== "more", className: "dshpp-more" },
-        h("h3", null, "드릴 콘솔"),
-        h("p", null, "플러그인에 원래 있던 드릴 도구와 환경 설정을 엽니다."),
+        h("h3", null, "모의해킹 콘솔"),
+        h("p", null, "모의해킹 도구 및 환경 설정 패널을 엽니다."),
         h(
           Btn,
           {
@@ -162,21 +162,21 @@ export function SettingsRoot(props = {}) {
               requestDrill("tab");
             },
           },
-          "드릴 콘솔 열기",
+          "모의해킹 콘솔 열기",
         ),
         h(
           "p",
           { className: "dshpp-attribution" },
           __COMMUNITY__
-            ? "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지, 원저자 표기 보존. 업데이트는 이 fork 에서만 옵니다."
-            : "UI 독립 유지. 공식 Purge 는 따로 업데이트할 수 있습니다. YuJunZhiXue/dsh-purge 1.1.71 기반(MIT).",
+            ? "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT"
+            : "UI 독립 유지보수 · YuJunZhiXue/dsh-purge 1.1.71 기반 (MIT)",
         ),
       ),
       page === "drill"
         ? h(
             "div",
             { className: "dshpp-native-drill" },
-            // 드릴 콘솔은 자체 CSS(.rt-*)를 쓴다. 옛 버전은 dock 이 <head> 에 주입했지만 재구성 때 빠져서,
+            // 모의해킹 콘솔은 자체 CSS(.rt-*)를 쓴다. 옛 버전은 dock 이 <head> 에 주입했지만 재구성 때 빠져서,
             // 결과 패널이 오른쪽 사이드바에서 스타일 없이 글자가 한 열로 눌렸다. 여기서 컴포넌트와 함께 붙인다.
             __dshPurgeDrill && __dshPurgeDrill.CSS
               ? h("style", { "data-dsh-purge-drill": "1" }, __dshPurgeDrill.CSS)
@@ -193,7 +193,7 @@ export function SettingsRoot(props = {}) {
             ),
             readDrillAuth()
               ? h(__dshPurgeDrill.Panel, { embedded: true })
-              : h("p", null, "먼저 드릴 콘솔 승인을 마쳐야 합니다."),
+              : h("p", null, "먼저 모의해킹 콘솔 사용 동의를 완료해 주세요."),
           )
         : null,
     ),

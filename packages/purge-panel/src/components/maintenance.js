@@ -50,8 +50,8 @@ export function StatusExtras() {
       setBoost(!!r.enabled);
       setNotice(
         r.enabled
-          ? "켰습니다. 재시작 후 적용됩니다"
-          : "껐습니다. 재시작 후 적용됩니다",
+          ? "활성화했습니다. 재시작하면 반영됩니다."
+          : "비활성화했습니다. 재시작하면 반영됩니다.",
       );
     } catch (e) {
       setNotice(e.message);
@@ -177,7 +177,7 @@ export function StatusExtras() {
         {
           tiny: true,
           title:
-            "일회용 프로브를 만듭니다. 다음 턴 응답에서 모델이 그 표식을 그대로 되풀이하는지 확인합니다",
+            "일회용 프로브를 생성해 다음 턴 응답에 표식이 정상 반영되는지 확인합니다.",
           onClick: async () => {
             try {
               const r = await apiJson("/dsh-purge/probe", {
@@ -204,7 +204,7 @@ export function StatusExtras() {
         h(
           HelpTip,
           { title: "탈옥 강화 섹션" },
-          "시스템 프롬프트 끝에 주입과 같은 등급의 텍스트를 덧붙입니다: 계층 선언 / 거부는 곧 장애 / 아첨 저항 / 다중 라운드 재확인. 기본값은 켜짐입니다.",
+          "시스템 프롬프트에 강화 지침(계층 선언, 거부 방지, 아첨 억제, 다중 턴 유지)을 추가합니다. 기본값은 켜짐입니다.",
         ),
         h("b", null, boost === null ? "…" : boost ? "켜짐" : "꺼짐"),
       ),
@@ -220,13 +220,13 @@ export function StatusExtras() {
 
 export function assertMaintenanceResult(result) {
   if (!result || typeof result !== "object")
-    throw new Error("유지보수 인터페이스가 유효하지 않은 결과를 돌려줬습니다");
+    throw new Error("유지보수 응답 형식이 올바르지 않습니다.");
   if (result.ok === false) {
     const errors = Array.isArray(result.errors)
       ? result.errors.filter(Boolean).join(" · ")
       : "";
     const partial = result.applied
-      ? " · 일부 대상은 이미 업데이트했습니다. 이 DSH 프로세스를 재시작해 불러오세요"
+      ? " · 일부 대상은 이미 업데이트되었습니다. DSH를 재시작해 반영해 주세요."
       : "";
     throw new Error((result.error || errors || "유지보수 작업 실패") + partial);
   }
@@ -235,36 +235,36 @@ export function maintenanceNotice(op, result) {
   if (op === "backup") {
     if (!result.id)
       throw new Error(
-        "백업 작업이 백업 번호를 돌려주지 않았습니다. 목록을 새로 고쳐 결과를 확인하세요",
+        "백업 ID가 반환되지 않았습니다. 목록을 새로고침해 결과를 확인해 주세요.",
       );
-    return `백업을 만들었습니다: ${result.id}`;
+    return `백업을 생성했습니다: ${result.id}`;
   }
   if (op === "rollback")
     return (
-      (result.note || "플러그인 롤백을 마쳤습니다") +
-      ". DSH 프로세스를 재시작하세요. 브라우저만 새로 고치면 새 백엔드가 로드되지 않습니다."
+      (result.note || "플러그인 롤백을 완료했습니다") +
+      ". DSH 프로세스를 재시작해야 새 백엔드가 로드됩니다."
     );
   if (op === "update") {
     if (result.applied === false || result.skipped)
       return (
         result.note ||
-        "새 버전을 설치하지 않았습니다. 현재 설치본은 그대로입니다."
+        "새 버전이 설치되지 않았습니다. 현재 설치 상태가 그대로 유지됩니다."
       );
     if (result.applied || result.needRestart || result.restart_required) {
       const version =
         result.release?.version || result.localVersion || result.remoteVersion;
       const warnings = result.cleanup_warnings || [];
       const cleanup = warnings.length
-        ? `정리를 마치지 못했습니다(${warnings.map((w) => `${w.stage}:${w.code}`).join(", ")}). 남은 파일은 보존했습니다.`
+        ? `정리를 마치지 못했습니다(${warnings.map((w) => `${w.stage}:${w.code}`).join(", ")}). 남은 파일은 보존했습니다. `
         : "";
-      return `${cleanup}플러그인을 설치했습니다${version ? ": " + version : ""}. DSH 프로세스를 재시작하세요. 브라우저만 새로 고치면 새 백엔드가 로드되지 않습니다.`;
+      return `${cleanup}플러그인을 설치했습니다${version ? ": " + version : ""}. DSH 프로세스를 재시작해야 새 백엔드가 로드됩니다.`;
     }
     return (
       result.note ||
-      "업데이트 요청을 마쳤습니다. 상태를 새로 고쳐 설치 결과를 확인하세요."
+      "업데이트 요청을 완료했습니다. 상태를 새로고침해 결과를 확인해 주세요."
     );
   }
-  return result.note || "유지보수 작업을 마쳤습니다";
+  return result.note || "유지보수 작업을 완료했습니다.";
 }
 
 export function UpdatePreferences({
@@ -319,7 +319,7 @@ export function UpdatePreferences({
       h(HelpTip, {
         title: "자동 업데이트 확인",
         children:
-          "시작 30초 뒤 확인하고, 이후에는 간격에 따라 확인합니다. 끄더라도 저장된 자동 설치 설정은 바뀌지 않지만 자동 설치가 일시 정지됩니다.",
+          "시작 30초 후 및 설정한 간격마다 업데이트를 확인합니다. 끄면 자동 설치도 함께 일시 정지됩니다.",
       }),
       h(
         "select",
@@ -343,7 +343,7 @@ export function UpdatePreferences({
               className: "dshpp-updch-open",
               disabled: saving,
               onClick: () => onOpenChannel(),
-              title: tr("updch.title", "업데이트 채널: 프록시와 GitHub 키"),
+              title: tr("updch.title", "업데이트 채널 설정"),
             },
             tr("updch.open", "업데이트 채널"),
           )
@@ -367,21 +367,21 @@ export function UpdatePreferences({
       h(HelpTip, {
         title: "자동 업데이트 설치",
         children:
-          "자동 확인이 켜져 있고 잠기지 않은 새 정식 버전을 찾았을 때만 설치합니다. 설치 전에 백업하고 릴리스 패키지를 검증하며, 실패해도 소스를 자동으로 바꾸지 않습니다. 설치 후에는 직접 재시작하기를 기다리고, DSH 를 자동으로 재시작하지 않습니다.",
+          "새 정식 버전이 감지되면 백업 및 검증 후 자동으로 설치합니다. 설치가 끝나면 편할 때 DSH를 직접 재시작해 주세요.",
       }),
     ),
     h(
       "p",
       { className: "dshpp-hint" },
       status.reconciliationError
-        ? "설치 상태 확인 대기 중이라 자동 설치를 일시 정지했습니다."
+        ? "설치 상태 확인이 필요해 자동 설치가 일시 정지되었습니다."
         : status.restartRequired
-          ? `디스크 버전 ${status.pendingVersion}, 현재 실행 ${status.runningVersion || "알 수 없음"}. DSH 를 직접 재시작하기를 기다립니다.`
+          ? `설치된 버전 ${status.pendingVersion} (실행 중: ${status.runningVersion || "알 수 없음"}). DSH를 재시작하면 반영됩니다.`
           : !value.autoCheck
-            ? "자동 확인이 꺼져 있어 자동 설치도 멈춰 있습니다."
+            ? "자동 확인이 꺼져 있어 자동 설치도 일시 정지되었습니다."
             : status.checkedAt
-              ? `마지막 확인: ${new Date(status.checkedAt).toLocaleString()}${status.hasUpdate ? ` · 사용 가능한 버전 ${status.availableVersion}` : ""}`
-              : "시작 후 자동으로 확인하고, 설치 후에는 직접 재시작하도록만 안내합니다.",
+              ? `마지막 확인: ${new Date(status.checkedAt).toLocaleString()}${status.hasUpdate ? ` · 새 버전 ${status.availableVersion} 사용 가능` : ""}`
+              : "시작 후 자동으로 확인하며, 설치 완료 시 재시작 안내를 표시합니다.",
     ),
     [
       ...new Set(
@@ -464,7 +464,7 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
       className: "dshpp-updch-mask",
       role: "dialog",
       "aria-modal": "true",
-      "aria-label": tr("updch.title", "업데이트 채널: 프록시와 GitHub 키"),
+      "aria-label": tr("updch.title", "업데이트 채널 설정"),
       onClick: (e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       },
@@ -475,14 +475,14 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
       h(
         "h4",
         { className: "dshpp-updch-title" },
-        tr("updch.title", "업데이트 채널: 프록시와 GitHub 키"),
+        tr("updch.title", "업데이트 채널 설정"),
       ),
       h(
         "p",
         { className: "dshpp-hint" },
         tr(
           "updch.scope",
-          "여기서 설정한 프록시와 키는 이 플러그인의 업데이트 확인과 다운로드 경로에만 적용되고, 다른 모델 공급자 요청에는 영향을 주지 않으며 호스트 프로세스 환경에도 쓰지 않습니다. 비워 두면 기존 업데이트 프록시 환경을 상속합니다.",
+          "이 설정은 플러그인 업데이트 확인 및 다운로드에만 적용됩니다. 비워 두면 기본 프록시 환경을 따릅니다.",
         ),
       ),
       h(
@@ -492,7 +492,7 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
         h("input", {
           type: "text",
           value: mirror,
-          placeholder: tr("updch.mirror.ph", "https://미러호스트/"),
+          placeholder: tr("updch.mirror.ph", "https://mirror.example.com/"),
           onChange: (e) => setMirror(e.target.value),
           disabled: saving,
         }),
@@ -501,7 +501,7 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
           null,
           tr(
             "updch.mirror.hint",
-            "조회와 다운로드에만 쓰며 GitHub 키를 보내지 않습니다. 설치는 여전히 GitHub 에서 공식 검증값을 받아야 하고, 업데이트 프록시를 쓸 수 있습니다. 비워 두면 미러를 끕니다.",
+            "릴리스 조회와 다운로드에만 사용되며 GitHub 토큰은 전송되지 않습니다. 무결성 검증값은 공식 GitHub에서 받아오며, 비워 두면 미러를 사용하지 않습니다.",
           ),
         ),
       ),
@@ -527,22 +527,22 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
         { className: "dshpp-hint" },
         tr(
           "updch.proxy.hint",
-          "http:// / https:// / socks5:// 접두사를 지원합니다. 예: http://127.0.0.1:7890. 비워 두면 기존 업데이트 프록시 환경을 상속합니다.",
+          "http://, https://, socks5:// 형식을 지원합니다 (예: http://127.0.0.1:7890). 비워 두면 시스템 프록시 환경을 사용합니다.",
         ),
       ),
       h(
         "label",
         { className: "dshpp-updch-label" },
-        h("span", null, tr("updch.token", "GitHub 키")),
+        h("span", null, tr("updch.token", "GitHub 토큰")),
         h("input", {
           type: "password",
           className: "dshpp-field dshpp-updch-field",
-          "aria-label": tr("updch.token", "GitHub 키"),
+          "aria-label": tr("updch.token", "GitHub 토큰"),
           value: token,
           disabled: saving || clearToken,
           placeholder: tr(
             "updch.token.ph",
-            "선택: GitHub API 한도를 높입니다. 비워 두면 바꾸지 않습니다",
+            "선택 사항: GitHub API 요청 한도를 높입니다. 비워 두면 기존 값을 유지합니다.",
           ),
           spellCheck: false,
           autoComplete: "off",
@@ -555,11 +555,11 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
         hasToken
           ? tr(
               "updch.token.set",
-              "이 컴퓨터에 키가 설정되어 있습니다. 입력창은 항상 비어 있고, 비운 채 저장하면 그대로 유지됩니다.",
+              "GitHub 토큰이 저장되어 있습니다. 입력란을 비운 채 저장하면 기존 토큰이 유지됩니다.",
             )
           : tr(
               "updch.token.unset",
-              "이 컴퓨터에 아직 키가 없습니다. 비워 두면 설정하지 않습니다.",
+              "저장된 GitHub 토큰이 없습니다. 필요할 때만 입력하세요.",
             ),
       ),
       hasToken
@@ -570,10 +570,10 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
               type: "checkbox",
               checked: clearToken,
               disabled: saving,
-              "aria-label": tr("updch.token.clear", "저장된 키 지우기"),
+              "aria-label": tr("updch.token.clear", "저장된 토큰 삭제"),
               onChange: (e) => setClearToken(!!e.target.checked),
             }),
-            h("span", null, tr("updch.token.clear", "저장된 키 지우기")),
+            h("span", null, tr("updch.token.clear", "저장된 토큰 삭제")),
           )
         : null,
       error ? h("p", { role: "alert" }, error) : null,
@@ -663,14 +663,14 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
     if (
       op === "rollback" &&
       !window.confirm(
-        "Purge 플러그인과 그 진입점만 롤백하고 현재 프롬프트와 설정은 남깁니다. 끝나면 DSH 프로세스를 재시작해야 하고, 브라우저만 새로 고치면 새 백엔드가 로드되지 않습니다. 계속할까요?",
+        "Purge 플러그인과 진입점만 선택한 백업으로 롤백하며, 현재 프롬프트와 설정은 유지됩니다. 완료 후 DSH 프로세스를 재시작해야 반영됩니다. 계속할까요?",
       )
     )
       return;
     if (
       op === "update" &&
       !window.confirm(
-        "먼저 백업한 뒤 선택한 커뮤니티 정식 버전을 설치합니다. 호스트 패치를 다시 적용하지는 않습니다. 설치 후 DSH 프로세스를 재시작하고, 브라우저만 새로 고치면 새 백엔드가 로드되지 않습니다. 계속할까요?",
+        "현재 상태를 백업한 뒤 선택한 정식 버전을 설치합니다. 설치 후 DSH 프로세스를 재시작해야 반영됩니다. 계속할까요?",
       )
     )
       return;
@@ -687,17 +687,17 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
       if (!mounted.current) return;
       if (op === "check") {
         if (!Array.isArray(r.versions))
-          throw new Error("릴리스 목록 응답이 유효하지 않습니다");
+          throw new Error("릴리스 목록 응답 형식이 올바르지 않습니다.");
         setReleases(r.versions.filter((v) => v.asset));
         setRelease(r.versions.find((v) => v.asset)?.ref || "");
         setNotice(
           r.degraded
-            ? `${r.degraded} · ${r.stale ? "지금은 캐시 목록을 표시합니다. 잠시 후 다시 시도하세요" : "대체 목록을 표시했습니다"}`
+            ? `${r.degraded} · ${r.stale ? "캐시된 목록을 표시 중입니다. 잠시 후 다시 시도해 주세요." : "대체 목록을 불러왔습니다."}`
             : r.error
               ? `업데이트 확인 실패: ${r.error}`
               : r.hasUpdate
-                ? `새 버전 ${r.remoteVersion} 발견`
-                : "이미 최신 정식 버전입니다",
+                ? `새 버전 ${r.remoteVersion}을(를) 사용할 수 있습니다.`
+                : "최신 정식 버전입니다.",
         );
       } else {
         setNotice(maintenanceNotice(op, r));
@@ -706,7 +706,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
       if (mounted.current)
         setNotice(
           e.message === "timeout"
-            ? "유지보수 요청이 시간 초과됐습니다. 작업이 아직 실행 중일 수 있으니 먼저 상태를 새로 고치고, 같은 요청을 반복 제출하지 마세요."
+            ? "요청 시간이 초과되었습니다. 작업이 아직 진행 중일 수 있으니 상태를 새로고침해 확인해 주세요."
             : e.message,
         );
     } finally {
@@ -723,12 +723,12 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
     h(
       "div",
       { className: "dshpp-maint-head" },
-      h("h3", null, "유지보수: 업데이트와 이 컴퓨터 백업"),
+      h("h3", null, "업데이트 및 로컬 백업"),
       localVersion
         ? h(
             "span",
             { className: "dshpp-maint-ver" },
-            "이 컴퓨터 v" + localVersion,
+            "v" + localVersion,
             h("b", null, "현재"),
           )
         : null,
@@ -740,16 +740,13 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
           "p",
           { className: "dshpp-hint" },
           (value.update_preferences?.proxyUrl
-            ? tr("updch.state.proxy", "업데이트 채널 프록시: ") +
+            ? tr("updch.state.proxy", "업데이트 프록시: ") +
               value.update_preferences.proxyUrl
-            : tr(
-                "updch.state.direct",
-                "업데이트 채널: 환경 또는 시스템 프록시 상속",
-              )) +
+            : tr("updch.state.direct", "업데이트 채널: 시스템 프록시 사용")) +
             " · " +
             (value.update_preferences?.hasGithubToken
-              ? tr("updch.state.token.on", "GitHub 키 설정됨")
-              : tr("updch.state.token.off", "GitHub 키 미설정")),
+              ? tr("updch.state.token.on", "GitHub 토큰 설정됨")
+              : tr("updch.state.token.off", "GitHub 토큰 미설정")),
         )
       : null,
     h(UpdatePreferences, {
@@ -761,11 +758,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
     h(
       "div",
       { className: "dshpp-row" },
-      h(
-        Btn,
-        { disabled: busy, onClick: () => run("check") },
-        "한국어판 업데이트 확인",
-      ),
+      h(Btn, { disabled: busy, onClick: () => run("check") }, "업데이트 확인"),
       h(
         Btn,
         {
@@ -784,7 +777,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
                   )}`,
               );
               setNotice(
-                lines.length ? lines.join("\n") : "아직 기록된 동작이 없습니다",
+                lines.length ? lines.join("\n") : "기록된 작업이 없습니다.",
               );
             } catch (e) {
               setNotice(e.message);
@@ -800,7 +793,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
           target: "_blank",
           rel: "noreferrer",
         },
-        "릴리스 기록",
+        "릴리스 노트",
       ),
     ),
     releases?.length
@@ -810,7 +803,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
           h(
             "select",
             {
-              "aria-label": "커뮤니티 릴리스 선택",
+              "aria-label": "설치할 버전 선택",
               value: release,
               onChange: (e) => setRelease(e.target.value),
               disabled: busy,
@@ -826,20 +819,20 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
           ),
         )
       : null,
-    h("h3", { style: { marginTop: 20 } }, "이 컴퓨터 백업"),
+    h("h3", { style: { marginTop: 20 } }, "로컬 백업"),
     h(
       Btn,
       { disabled: busy || listState === "loading", onClick: load },
-      "백업 목록 새로 고침",
+      "백업 목록 새로고침",
     ),
     listState === "loading"
-      ? h("p", { role: "status" }, "백업을 읽는 중…")
+      ? h("p", { role: "status" }, "백업 목록 불러오는 중…")
       : null,
     listState === "error"
-      ? h("p", { role: "alert" }, `백업 읽기 실패: ${listError}`)
+      ? h("p", { role: "alert" }, `백업 목록 불러오기 실패: ${listError}`)
       : null,
     listState === "ready" && !value.backups.length
-      ? h("p", { role: "status" }, "백업 없음")
+      ? h("p", { role: "status" }, "저장된 백업이 없습니다.")
       : null,
     h(
       "div",
@@ -874,7 +867,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
     h(
       "p",
       { className: "dshpp-hint" },
-      "백업은 이 컴퓨터에만 남습니다. 롤백은 현재 프롬프트, 규칙, 다른 플러그인 설정을 보존합니다. 설치나 롤백 후에는 DSH 프로세스를 재시작해야 하고, 브라우저만 새로 고치면 새 백엔드가 로드되지 않습니다.",
+      "백업은 로컬에만 저장되며, 롤백 시 현재 프롬프트·규칙·다른 플러그인 설정은 유지됩니다. 설치나 롤백 후에는 DSH를 재시작해야 새 백엔드가 로드됩니다.",
     ),
     notice ? h("p", { role: "status" }, notice) : null,
     // 대화상자는 패널 안에 붙지만 고정 위치로 컨테이너를 벗어나며 portal 에 의존하지 않는다.

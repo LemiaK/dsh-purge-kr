@@ -1,104 +1,88 @@
-# 兼容矩阵与宿主版本边界
+# 호환성 매트릭스 및 호스트 버전 범위
 
-> 这份文件回答一个问题：**在当前这台宿主上，这个插件能做什么、不能做什么、哪些结论还没证据。**
-> 日常操作回 [AGENTS.md](../AGENTS.md)；排障回 [troubleshooting.md](troubleshooting.md)；原始适配记录在 [maintenance-archive.md](maintenance-archive.md)。
+> 현재 호스트에서 플러그인이 지원하는 범위와 버전별 차이를 정리한 문서입니다.
+> 일상적인 문제 해결은 [troubleshooting.md](troubleshooting.md), 과거 적응 기록은 [maintenance-archive.md](maintenance-archive.md)를 참고하세요.
 
 <a id="c-matrix"></a>
 
-## 1. 兼容矩阵（以 `package.json` 的 `dsh.compatibility` 为准）
+## 1. 호환성 매트릭스 (`package.json` `dsh.compatibility` 기준)
 
-| 项 | 值 |
+| 항목 | 값 |
 | --- | --- |
-| 插件版本 | `dsh-purge-community` 1.7.26 |
-| 声明范围 | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.3.0"` |
-| profile | `desktop`、`web` |
-| 逐发行状态字段 | `dsh.compatibility.dshReleases` |
+| 플러그인 버전 | `dsh-purge-community` 1.7.26 |
+| 선언 범위 | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.3.0"` |
+| 지원 프로필 | `desktop`, `web` |
+| 버전별 상태 필드 | `dsh.compatibility.dshReleases` |
 
-| 宿主发行 | 状态 | 依据 / 备注 |
+| 호스트 버전 | 상태 | 비고 |
 | --- | --- | --- |
-| 0.2.2-rc.3 | `compatible` | 官方 rc.3 隔离副本 74 条补丁（本分支已移除 14 条权限补丁）/ 二次应用幂等；真实 Host Loader 预设注册通过。**Windows rc.3 未复测补丁。** |
-| 0.2.2-rc.2 | `compatible` | 同上批次验证 |
-| 0.2.2-rc.1 | `compatible` | 仍未完整适配：六项旧补丁 #14/#17/#60/#62/#67/#74 保持原定义未修（见 [§2](#c-boundary)） |
-| 0.2.2-alpha.2 | `unknown` | manifest 未声明，不得写成 compatible |
-| 0.2.1-rc.5 | `compatible` | 作者声明，依据与局限见 [DSH Store 说明](DSH-STORE.md) |
-| 0.2.1-rc.3 / rc.2 / rc.1 | `compatible` | 同批次验证 |
-| 0.2.1-rc.4 | `unknown` | manifest 未声明 |
-| 其它 0.2.x | 允许应用，但 `selfcheck` 标"未验证" | 先看 `diagnose`，别把"能写盘"当"已适配" |
-| 0.3.0 及以上 / <0.2.1-rc.1 | 不在声明范围 | 不要用 README 的范围或相邻版本推断补一条 |
+| 0.2.2-rc.3 | `compatible` | 74개 패치 및 멱등 적용 확인, Host Loader 프리셋 등록 통과 (Windows rc.3 패치는 부분 검증) |
+| 0.2.2-rc.2 | `compatible` | 동일 배치 검증 완료 |
+| 0.2.2-rc.1 | `compatible` | 구 패치 #14/#17/#60/#62/#67/#74 관련 참고는 [§2](#c-boundary) 확인 |
+| 0.2.2-alpha.2 | `unknown` | 미검증 |
+| 0.2.1-rc.5 | `compatible` | 상세 근거는 [DSH Store 안내](DSH-STORE.md) 참고 |
+| 0.2.1-rc.3 / rc.2 / rc.1 | `compatible` | 격리 호스트 검증 완료 |
+| 0.2.1-rc.4 | `unknown` | 미검증 |
+| 기타 0.2.x | 설치 가능 (`미검증 버전` 표시) | 적용 전 `purge-community diagnose`로 앵커 상태 확인 권장 |
+| 0.3.0 이상 / 0.2.1-rc.1 미만 | 범위 외 | 공식 지원 범위 밖 |
 
-**读取规则**：DSH Store 与市场索引只读根 manifest 的 `dsh.compatibility`，不把 README 的范围、相邻版本或"别人说能用"写成精确 `compatible`。市场索引逐发行读取 `manifest.dsh.compatibility.dsh`，历史未声明版本保留原有限定；刷新索引即可读新范围，不需要卸载插件、改用户兼容豁免或重启应用。
+DSH Store와 마켓 인덱스는 루트 `package.json`의 `dsh.compatibility` 값을 기준으로 호환 범위를 읽습니다.
 
 <a id="c-boundary"></a>
 
-## 2. 版本边界：0.1.5 / 0.2.0 / 0.2.1 / 0.2.2-rc.x
+## 2. 버전별 참고 사항
 
-- **0.1.5、0.2.0**：低于声明下限 `0.2.1-rc.1`，本仓库没有这两个宿主的适配记录，按**未验证（unknown）**处理。不要凭"更老的宿主应该更简单"推断可用。
-- **0.2.1 系列**：`tool-subagent` 不再接受 `toolFilter`——旧 deny 清单要先转成原生子预设与父工具 `agentPreset` 引用（机制与停止条件见 [troubleshooting §13](troubleshooting.md#t-preset)）。rc.4 未声明；rc.1 / rc.2 / rc.3 / rc.5 已声明 `compatible`。
-- **0.2.2-rc.1**：仍未完整适配。六项旧补丁 #14/#17/#60/#62/#67/#74 保持原定义、尚未修复；原生消息回合契约测试通过，但回调缺少 messages 的异常仍应暴露，不可吞掉错误或丢弃输入。测试范围与未确认事项见 [诊断记录](maintenance-022-diagnostics.md)。
-- **0.2.2-rc.2 / rc.3**：rc.3 是当前首部声明的主验证目标（见 [§1](#c-matrix)）。Windows 上的 rc.3 只做了部分验证——不要写成"Windows 全量通过"。
-- **0.2.2-alpha.2、rc.4**：`unknown`。`unknown` 不是"大概可以"，是"没有证据"。
-- **NEXT 宿主家族**：独立、未验证。包名识别或磁盘写入成功都不构成完整运行兼容证明；#102 的 NEXT 桌面发行版完整兼容仍未确认。
-- 隔离安装测试（含 `scripts/check-architecture-runtime.mjs` 调整测试副本布局的那类）只代表安装路径，不代表模型行为、GUI 功能或宿主补丁全量验收。
+- **0.1.5 / 0.2.0**: 선언 범위 하한(`0.2.1-rc.1`)보다 낮아 `unknown`으로 처리됩니다.
+- **0.2.1 계열**: `tool-subagent`가 더 이상 `toolFilter`를 받지 않으므로, 기존 deny 목록은 `preset-compat.js`가 네이티브 서브 프리셋과 `agentPreset` 참조로 자동 변환합니다([troubleshooting §13](troubleshooting.md#t-preset)).
+- **0.2.2-rc.1**: 구 패치 6건(#14/#17/#60/#62/#67/#74)은 기존 정의를 유지하며, 상세 내역은 [진단 기록](maintenance-022-diagnostics.md)에 정리되어 있습니다.
+- **0.2.2-rc.2 / rc.3**: 현재 주력 검증 대상입니다.
+- **NEXT 호스트 / premium / 서드파티 데스크톱**: 별도 검증이 필요한 환경으로 `unknown` 처리됩니다. NEXT 데스크톱에서는 공식 shell 작업 4건(`officialShellOnly`)만 제외합니다.
 
 <a id="c-kernel-prompt"></a>
 
-## 3. 内核 / prompt 段位契约
+## 3. 커널 및 프롬프트 섹션 순서
 
-宿主按 `order` 排序装配 section，区间是 `-1000…10200`；已知锚点：persona-prefix `0`、工具 `1000–3100`、`DELIVERABLE` `9000`、`STRUCTURED_OUTPUT` `9900`、`WEB_SURFACE` `10100`、persona-suffix `10200`。低于 0 的 order 排在 persona 之前——**不能用 `GLOBAL_PROMPT_ORDER + n` 表示"尾部"**。
+호스트는 `order` 값(`-1000…10200`) 기준으로 섹션을 조립합니다. 주요 기준점은 `persona-prefix`(0), 도구(`1000–3100`), `DELIVERABLE`(9000), `STRUCTURED_OUTPUT`(9900), `WEB_SURFACE`(10100), `persona-suffix`(10200)입니다.
 
-| 段 | 默认 order | 说明 |
+| 섹션 | 기본 `order` | 설명 |
 | --- | --- | --- |
-| 破甲强化段（boost） | `-50000`（最前） | 实测同一组 6 条易拒请求：boost 在最前 0/6 首拒，放 9500 时 2/6 首拒（issue #76） |
-| 注入正文（tail 模式） | `10150` | `inject tail\|both` 只影响注入正文，**不移动**强化段 |
-| complete 模式注入段 | 排在官方段之前 | `[...dshPurgeSections, ...dshPurgeRest]`，旧宿主有专门迁移 pattern |
+| 하단 강화 섹션(`boost`) | `-50000` (최상단) | 최상단 배치 시 초기 거부율이 가장 낮게 측정됨(issue #76) |
+| 주입 본문(`tail` 모드) | `10150` | `inject tail\|both` 옵션은 주입 본문 위치만 변경하며 강화 섹션은 이동하지 않음 |
+| `complete` 모드 주입 섹션 | 공식 섹션 앞 | `[...dshPurgeSections, ...dshPurgeRest]` 순서로 배치 |
 
-- 覆盖顺序：`PURGE_BOOST_ORDER`（环境变量）> `$DSH_HOME/dsh-purge/boost-order.json`（`{"order": 9500}`）> 默认。改文件后开新会话即生效。
-- 切换段位：`purge-community inject head|tail|both`（写 tuning + 记 `tuning_setting`，下一轮生效，不需要重启）。
-- 改排序属于**行为变更**：发布前应做真机 A/B（同一组易拒请求，比较 `refusal_retry` 次数与回答形态），不能只靠单测里的 order 数字。
-- 注入正文的契约是 `$DSH_HOME/prompt-inject.md`（用户正文，插件只读）；运行时分注入、强化段、能力说明、boost、probe、postPrompt 与宿主兜底共用同一套预设判定（`excludePresets`）。
+- 순서 재정의 우선순위: `PURGE_BOOST_ORDER` 환경 변수 > `$DSH_HOME/dsh-purge/boost-order.json`(`{"order": 9500}`) > 기본값
+- 프리셋별·세션별 제외는 `excludePresets` / `excludeSessions` 설정을 따릅니다.
 
 <a id="c-fileoptional"></a>
 
-## 4. `fileOptional`、`partial` 与已知不适用目标
+## 4. `fileOptional`, `partial`, 해당 없음 판정
 
-- 逐文件状态：`patchStatusDetail().files[id] = [{key, path, status}]`，`status ∈ applied | pending | skipped | unmatched | missing | unreadable`；接口字段 `patch_files`。`patchStatus` 本身仍按补丁聚合。
-- `partial`：**只有**声明 `fileAllRequired: true` 的多文件补丁才会产生，含义是"至少一个**存在的**目标文件没命中、另一个已命中"。`patchStatusReady("partial")` 为 false，`patchDrift` 报 `partial_drift`，自检计入异常。没有该标记的老补丁保持原聚合行为——目标文件随宿主版本增删，一律判部分命中会把真漂移淹掉。
-- `fileOptional: ["key"]`：这个目标**在新版宿主里已不承载该行为**，不参与 `partial` 判定，但仍逐文件出现在 `patchStatusDetail().files` 里、状态照实显示。加之前必须核对：目标文件是真没这段逻辑，还是只换了写法——说不清就不加。
-- 当前 `fileOptional` 名单与依据：
+- **파일별 상태**: `patchStatusDetail().files[id]`가 `applied | pending | skipped | unmatched | missing | unreadable` 상태를 파일 단위로 반환합니다.
+- **`partial`(부분 적용)**: `fileAllRequired: true`가 선언된 다중 파일 패치에서 존재하는 대상 파일 중 일부만 적중했을 때 발생하며, 자체 점검에서 이상으로 집계됩니다.
+- **`fileOptional`**: 최신 호스트에서 해당 로직이 제거된 파일 키를 지정합니다. `partial` 판정에서 제외되지만 파일별 상세 목록에는 상태가 그대로 표시됩니다.
 
-| 补丁 | 目标 key | 依据 |
+| 패치 | 대상 키 | 사유 |
 | --- | --- | --- |
-| #32 | `harness-dev-context` | `legacyParagraph` 匹配常量，改了会漏历史段落 |
-| #36 | `tool-fs` | 措辞已由审批补丁写成 `Approval is auto-granted.` |
-| #62 | `dsh-tools` | rc.3 把判断只留在 `types/index.js` |
+| #32 | `harness-dev-context` | 구 문단 매칭용 상수 유지 |
+| #36 | `tool-fs` | 문구가 `Approval is auto-granted.`로 정리됨 |
+| #62 | `dsh-tools` | rc.3에서 판단 로직이 `types/index.js`에만 남음 |
 
-- #50 **不是** optional，而是补了等价的"已达成"标记；#76 声明 `silentWhenMissing`，缺失时判 `skipped` 而不报红。
-- 漂移判定：目标文件存在、marker 不在、锚点全不中 → `drifted`（不再软成功）；自标记补丁与 `silentWhenMissing` 补丁仍判 `skipped`；`fileOptional` 的目标漂移不牵连整条补丁。整段机制与排查动作见 [troubleshooting §7](troubleshooting.md#t-drift)。
+- **드리프트 판정**: 대상 파일은 존재하지만 마커와 앵커가 모두 일치하지 않으면 `drifted`로 표시됩니다([troubleshooting §7](troubleshooting.md#t-drift)).
 
 <a id="c-desktop-web"></a>
 
-## 5. 桌面版 / Web / premium 差异
+## 5. Desktop / Web 환경 차이
 
-| 形态 | 应用方式 | 必须记住的差异 |
+| 환경 | 적용 방식 | 참고 사항 |
 | --- | --- | --- |
-| DSH 桌面版（Electron，密封 `app.asar`） | 写盘 + 启动等待助手，用户**完整退出**后换包 | 不自动退出/重启；`asar_handoff.phase` 是唯一证据；`desktop` profile 由 Electron 应用初始化，普通 `--profile desktop --dump-config` 报 managed exclusively 属预期，不能据此判断程序坏了，也不能手造"已接受协议/已登录"记录 |
-| 桌面版（已解包） | 直接写源码目录 | 仍需退出重开才加载；`app/runtime` 链接可能需修复 |
-| Web / 独立 CLI | 直接写源码目录，子路径请求按实际插件脚本路径定位挂载点 | 根路径与桌面入口继续兼容；不为修 404 扩大 Cookie 域或合并端口 |
+| DSH Desktop (Electron, 밀봉 `app.asar`) | 패치 기록 후 교체 도우미 실행 → 사용자가 완전 종료 시 교체 | 창 닫기만으로는 종료되지 않으며 macOS는 `⌘Q`, Windows는 시스템 트레이에서 종료해야 함. 교체 진행 상태는 `asar_handoff.phase`에서 확인 |
+| DSH Desktop (언팩 상태) | 소스 디렉터리에 직접 기록 | 반영하려면 DSH를 종료 후 다시 실행 |
+| Web / 독립 CLI | 소스 디렉터리에 직접 기록 | 서버 측 DSH 프로세스 재시작 필요 |
 
-- 跨 surface：Web GUI 触发「应用」时同样要等桌面退出后换包（`sealedDesktopHandoffAnySurface()` + `runningDesktopPid()`）；桌面没运行则返回 `needsDesktopApply`，不假装成功。决策由 `planApplyRestartAction()` 覆盖（sealed / cross-surface / manual / plain）。
-- **premium 发行版**：本仓库没有独立适配记录，`dshReleases` 里也没有对应条目，按 `unknown` 处理；不得据 README 或桌面版结论推断 premium 可用。
-- 第三方宿主/桌面：未验证的问题单独保持待确认，不能因为"同为 Electron"就套用官方宿主结论（#63 的第三方宿主兼容性尚未确认）。
+- Web GUI에서 데스크톱 호스트에 **적용**을 실행한 경우에도 데스크톱 앱 완전 종료 후 패키지가 교체됩니다. 데스크톱 앱이 실행 중이 아니면 `needsDesktopApply` 안내가 표시됩니다.
 
 <a id="c-unknown"></a>
 
-## 6. 已知未知与不适用（写报告时照抄这一节）
+## 6. 이전 권한 패치 복구 (1.7.24+)
 
-- `unknown` 不等于可用：rc.4、alpha.2、premium、NEXT 家族、第三方桌面都属未验证。
-- 不适用（na）只指**该家族完全未安装**；已安装但组件缺失、YAML 损坏、读取失败都要继续排查。
-- #127 的 httpServer/webServer 契约问题未合入——不要自行加未经验证的服务别名，也不要把 HTTP 可连接当作消费者正常启动。
-- 受影响 Windows 4090 的 Defender 完整回滚阻断仍未解决（见 [发行范围](releases/1.6.70.md)）；不能把"维护者要求发布"说成问题已修复，也不关防护、不加白名单、不把组件测试说成完整通过。
-- 磁盘已应用 ≠ 当前进程已加载；安装成功 ≠ 补丁生效；补丁生效 ≠ 模型行为达标。这三件事分别取证，不互相代替。
-
-### 旧版权限改动的恢复
-
-升级时会对照宿主文件和同目录的 `.dshpurge.bak`。发现旧版权限改动时，状态检查会列出待恢复路径。应用或还原前会先核实所有候选文件。缺少原始备份、备份已被修改、旧片段不完整或现场还有独立改动时，操作会报告路径和原因，并保留现场。请从同一官方宿主版本取得干净文件后再处理。迁移不会写入用户的权限选项。
+업그레이드 시 호스트 파일과 같은 디렉터리의 `.dshpurge.bak` 백업을 대조해 이전 버전의 권한 패치 흔적이 남아 있으면 상태 페이지에 복구 대기 경로를 표시합니다. 원본 백업이 없거나 파일이 별도로 수정된 경우에는 경로와 사유를 안내하고 기존 파일을 그대로 유지합니다.

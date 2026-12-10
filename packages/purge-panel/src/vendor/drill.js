@@ -1065,12 +1065,12 @@ export const __dshPurgeDrill = (() => {
               setCidr(null);
             },
             {
-              label: "전체 C 블록",
+              label: "전체 /24 대역",
               expanded: cidr === null && view !== "testing",
             },
           ),
         ),
-        h("div", { className: "rt-seg-cidr" }, "전체 C 블록"),
+        h("div", { className: "rt-seg-cidr" }, "전체 /24 대역"),
         h("div", { className: "rt-seg-meta" }, segs.length + "개 대역"),
       ),
     );
@@ -1145,7 +1145,7 @@ export const __dshPurgeDrill = (() => {
             { className: "rt-scope rt-scope-" + kind },
             kind === "internal" ? "내부망" : "외부망",
           ),
-          h("span", null, title + " · " + list.length + "개 C 블록"),
+          h("span", null, title + " · " + list.length + "개 /24 대역"),
           h("span", { className: "rt-spacer" }),
           h(
             "span",
@@ -1166,7 +1166,7 @@ export const __dshPurgeDrill = (() => {
                 className: "rt-seg" + (cidr === s.cidr ? " on" : ""),
                 title:
                   (s.org || "소유 불명") +
-                  " · 생존 " +
+                  " · 활성 " +
                   (s.live || 0) +
                   "/" +
                   (s.assets || 0) +
@@ -1178,7 +1178,7 @@ export const __dshPurgeDrill = (() => {
                   setCidr(s.cidr);
                 },
                 {
-                  label: "C 블록 필터 " + s.cidr,
+                  label: "/24 대역 필터 " + s.cidr,
                   expanded: cidr === s.cidr && view !== "testing",
                 },
               ),
@@ -1223,7 +1223,7 @@ export const __dshPurgeDrill = (() => {
       h("input", {
         className: "rt-input",
         style: { flex: "1 1 150px" },
-        placeholder: "IP / 도메인 / 지문 검색(Enter)",
+        placeholder: "IP / 도메인 / 핑거프린트 검색 (Enter)",
         value: q,
         onChange: (e) => setQ(e.target.value),
         onKeyDown: (e) => {
@@ -1280,7 +1280,7 @@ export const __dshPurgeDrill = (() => {
           value: priority,
           onChange: (e) => setPriority(e.target.value),
         },
-        h("option", { value: "" }, "공략 용이성 무관"),
+        h("option", { value: "" }, "공략 난이도 전체"),
         h("option", { value: "high" }, "쉬움(높음)"),
         h("option", { value: "medium" }, "보통(중간)"),
         h("option", { value: "low" }, "어려움(낮음)"),
@@ -1387,7 +1387,7 @@ export const __dshPurgeDrill = (() => {
       }),
       conclItem(
         "live",
-        "생존",
+        "활성",
         snapStats.liveAssets,
         assetState === "live",
         () => {
@@ -1428,7 +1428,7 @@ export const __dshPurgeDrill = (() => {
           onChange: (e) => setSort(e.target.value),
           title: "목록 정렬 방식",
         },
-        h("option", { value: "priority" }, "정렬: 공략 용이성 우선"),
+        h("option", { value: "priority" }, "정렬: 공략 난이도 순"),
         h("option", { value: "todo" }, "정렬: 대기 우선"),
         h("option", { value: "discovered" }, "정렬: 최근 발견 우선"),
         h("option", { value: "ports" }, "정렬: 포트 많은 순"),
@@ -1443,7 +1443,7 @@ export const __dshPurgeDrill = (() => {
       h("span", null, "공략"),
       h("span", null, "테스트 상태"),
       h("span", null, "열린 포트 / 서비스"),
-      h("span", null, "지문"),
+      h("span", null, "핑거프린트"),
     );
 
     const rowNodes = [];
@@ -1500,7 +1500,7 @@ export const __dshPurgeDrill = (() => {
               it.scope === "internal" ? "내" : "외",
             ),
             h("span", {
-              title: it.state === "live" ? "생존" : String(it.state),
+              title: it.state === "live" ? "활성" : String(it.state),
               style: {
                 width: 7,
                 height: 7,
@@ -1698,7 +1698,7 @@ export const __dshPurgeDrill = (() => {
             h(
               "div",
               { className: "rt-kv" },
-              h("b", null, "공략 용이성"),
+              h("b", null, "공략 난이도"),
               h(
                 "span",
                 null,
@@ -1758,7 +1758,7 @@ export const __dshPurgeDrill = (() => {
               ),
               all
                 ? "전체 접기 ▲"
-                : "전체 펼치기(포트 · 지문 · 수집 출처 · 테스트 기록) ▼",
+                : "전체 펼치기(포트 · 핑거프린트 · 수집 출처 · 테스트 기록) ▼",
             ),
             all
               ? h(
@@ -1802,13 +1802,13 @@ export const __dshPurgeDrill = (() => {
                   h(
                     "div",
                     { className: "rt-kv" },
-                    h("b", null, "C 블록"),
+                    h("b", null, "/24 대역"),
                     h("span", null, d.segment_cidr),
                   ),
                   h(
                     "div",
                     { className: "rt-kv" },
-                    h("b", null, "공략 용이성"),
+                    h("b", null, "공략 난이도"),
                     h(
                       "span",
                       null,
@@ -1840,7 +1840,7 @@ export const __dshPurgeDrill = (() => {
                   h(
                     "div",
                     { style: { margin: "6px 0 3px", fontWeight: 600 } },
-                    "지문",
+                    "핑거프린트",
                   ),
                   h("div", null, fpRows.length ? fpRows : "—"),
                   noteLines.length
@@ -1944,7 +1944,7 @@ export const __dshPurgeDrill = (() => {
                             "rt-tag rt-tag-" +
                             (a.state === "live" ? "live" : "dead"),
                         },
-                        a.state === "live" ? "생존" : a.state,
+                        a.state === "live" ? "활성" : a.state,
                       ),
                     ),
                     h(
@@ -1965,7 +1965,7 @@ export const __dshPurgeDrill = (() => {
               "div",
               { className: "rt-empty" },
               cidr
-                ? "이 C 블록에는 아직 도메인이 없습니다(“전체 C 블록”으로 전환하면 전체를 볼 수 있습니다)"
+                ? "이 /24 대역에는 아직 도메인이 없습니다 ('전체 /24 대역'으로 전환하면 전체 목록을 볼 수 있습니다)"
                 : "도메인 데이터가 없습니다(정보 수집 단계에서 도메인이 기록됩니다)",
             ),
     );
@@ -2030,8 +2030,8 @@ export const __dshPurgeDrill = (() => {
               "div",
               { className: "rt-empty" },
               cidr
-                ? "이 C 블록에는 아직 Web 자산이 없습니다"
-                : "Web 자산이 없습니다(HTTP 탐지 후 URL 과 제목이 기록됩니다)",
+                ? "이 /24 대역에는 아직 Web 자산이 없습니다"
+                : "Web 자산이 없습니다(HTTP 탐지 후 URL과 제목이 기록됩니다)",
             )
           : null,
     );
@@ -2457,7 +2457,7 @@ export const __dshPurgeDrill = (() => {
             },
             "저장하면 agents/" +
               (active || "role") +
-              ".md 에 기록됩니다. 서브 세션 작업 첫 줄에 redteamRole: recon, assess, vuln-scan, exploit 또는 internal 을 쓰면 해당 파일이 시스템 프롬프트로 들어갑니다.",
+              ".md에 기록됩니다. 서브 세션 작업 첫 줄에 redteamRole: recon, assess, vuln-scan, exploit 또는 internal을 쓰면 해당 파일이 시스템 프롬프트로 들어갑니다.",
           ),
         ),
       ),
@@ -3214,7 +3214,7 @@ export const __dshPurgeDrill = (() => {
                 h(
                   "div",
                   { className: "rt-evi-head", style: { borderTop: "none" } },
-                  "▸ 요청(Burp Repeater 에 그대로 붙여넣을 수 있습니다)",
+                  "▸ 요청(Burp Repeater에 그대로 붙여넣을 수 있습니다)",
                 ),
                 h(HttpBlock, { text: e.request, compact: true }),
               )
@@ -3246,7 +3246,7 @@ export const __dshPurgeDrill = (() => {
           h(
             "span",
             { style: { color: "var(--dsw-alias-state-error-primary)" } },
-            "누락 — 검증되지 않았거나 증거가 없는 취약점은 보고서에 반영되지 않습니다. redteam_http_evidence_add 로 보강하세요",
+            "누락 — 검증되지 않았거나 증거가 없는 취약점은 보고서에 반영되지 않습니다. redteam_http_evidence_add로 보강하세요",
           ),
         ),
       );
@@ -3581,7 +3581,7 @@ export const __dshPurgeDrill = (() => {
                 : h(
                     "span",
                     { style: { color: "var(--dsw-alias-label-secondary)" } },
-                    "미기록 — 권한/성과를 얻으면 redteam_vuln_update 로 gained 를 보강하세요(예: 서버 권한, 내부망 터널, 백엔드 관리자 계정)",
+                    "미기록 — 권한/성과를 얻으면 redteam_vuln_update로 gained를 보강하세요(예: 서버 권한, 내부망 터널, 백엔드 관리자 계정)",
                   ),
             ),
             h(
@@ -3656,7 +3656,7 @@ export const __dshPurgeDrill = (() => {
                   : h(
                       "span",
                       { style: { color: "var(--dsw-alias-label-secondary)" } },
-                      "(없음) redteam_attack_file_add 로 이 취약점을 뚫은 스크립트/웹셸/EXP 를 vuln_id 와 함께 아카이브하세요",
+                      "(없음) redteam_attack_file_add로 이 취약점을 뚫은 스크립트/웹셸/EXP를 vuln_id와 함께 아카이브하세요",
                     ),
               );
             })(),
@@ -3899,7 +3899,7 @@ export const __dshPurgeDrill = (() => {
                   : h(
                       "div",
                       { className: "rt-secret-none" },
-                      "평문 미기록 — redteam_credential_add 의 secret_value 로 보강해야 패널에 바로 표시됩니다",
+                      "평문 미기록 — redteam_credential_add의 secret_value로 보강해야 패널에 바로 표시됩니다",
                     ),
                 h(
                   "div",
@@ -3923,7 +3923,7 @@ export const __dshPurgeDrill = (() => {
         : h(
             "div",
             { className: "rt-empty" },
-            "자격 증명 없음(패스워드/키/Hash 를 얻은 뒤 redteam_credential_add 로 저장하면 즉시 재사용할 수 있습니다)",
+            "자격 증명 없음(패스워드/키/Hash를 얻은 뒤 redteam_credential_add로 저장하면 즉시 재사용할 수 있습니다)",
           ),
     );
 
@@ -4065,7 +4065,7 @@ export const __dshPurgeDrill = (() => {
               { className: "rt-hint", style: { marginBottom: 8 } },
               "공격 파일은 타깃 디렉터리 단위로 정리됩니다(옛 “공격 파일” 탭). 각 취약점에 연결된 파일도 해당 취약점 상세에서 바로 볼 수 있습니다." +
                 (orphanFiles.length
-                  ? " 현재 vuln_id 가 연결되지 않은 파일이 " +
+                  ? " 현재 vuln_id가 연결되지 않은 파일이 " +
                     orphanFiles.length +
                     "개 있으니 취약점과 대응되도록 보강을 권합니다."
                   : ""),
@@ -4377,7 +4377,7 @@ export const __dshPurgeDrill = (() => {
               h(
                 "div",
                 { key: "tw", className: "rt-ap-none" },
-                "⚠️ 현재 통로가 모두 내 서버에만 있어 대상에 닿지 않았습니다 — 경계 돌파로 집계하지 않습니다. 대상 측에서 시작되는 통로가 필요합니다(내 쪽으로 리버스 셸 / 대상에서 frp 클라이언트 실행 / 대상 WebShell 을 경유한 suo5).",
+                "⚠️ 현재 통로가 모두 내 서버에만 있어 대상에 닿지 않았습니다 — 경계 돌파로 집계하지 않습니다. 대상 측에서 시작되는 통로가 필요합니다(내 쪽으로 리버스 셸 / 대상에서 frp 클라이언트 실행 / 대상 WebShell을 경유한 suo5).",
               ),
             );
           }
@@ -4429,7 +4429,7 @@ export const __dshPurgeDrill = (() => {
                 : h(
                     "div",
                     { className: "rt-ap-none" },
-                    "아직 터널이 없습니다(구축한 뒤 redteam_tunnel_add 로 등록하세요)",
+                    "아직 터널이 없습니다(구축한 뒤 redteam_tunnel_add로 등록하세요)",
                   ),
             ),
           );
@@ -4719,7 +4719,7 @@ export const __dshPurgeDrill = (() => {
         ? h(
             "div",
             { className: "rt-empty" },
-            "아직 득점 기록이 없습니다. 성과를 얻은 뒤 redteam_score_hit 로 점수를 기록하면 이 사슬이 자라납니다.",
+            "아직 득점 기록이 없습니다. 성과를 얻은 뒤 redteam_score_hit로 점수를 기록하면 이 사슬이 자라납니다.",
           )
         : view === "A"
           ? h("div", { className: "rt-ap" }, stages.map(stageA))
@@ -4792,7 +4792,7 @@ export const __dshPurgeDrill = (() => {
             return;
           }
           /* 옛 host 는 개별 항목만 주고 단계 그룹을 주지 않는다(또는 단계 행이 빠졌다): 직접 공격 체인 순서로 묶는다,
-              그렇지 않으면 보고서 페이지가 "아직 납품할 성과가 없다"는 오탐을 낸다. 그룹 데이터는 scoreChain 에서 가져온다. */
+              그렇지 않으면 보고서 페이지가 "아직 납품할 성과가 없다"는 오탐을 낸다. 그룹 데이터는 scoreChain에서 가져온다. */
           if (
             (!r.stages || r.stages.length === 0) &&
             (r.items || []).length > 0
@@ -4826,7 +4826,7 @@ export const __dshPurgeDrill = (() => {
     React.useEffect(load, [eng, refreshKey]);
 
     /* 복사 결과는 반드시 사실이어야 한다: clipboard API 가 실패하면(비보안 컨텍스트/포커스 상실/거부) 그대로 알린다,
-         그렇지 않으면 사용자는 복사에 성공했다고 믿고 Yakit 에 빈 내용을 붙여넣게 된다. */
+         그렇지 않으면 사용자는 복사에 성공했다고 믿고 Yakit에 빈 내용을 붙여넣게 된다. */
     const copy = (text, label) =>
       copyWithFeedback(text, label, (okFlag, message) => {
         setMsg(okFlag ? { ok: message } : { err: message });
@@ -5027,7 +5027,7 @@ export const __dshPurgeDrill = (() => {
               ? h(
                   "div",
                   { className: "rt-rep-missing" },
-                  "⚠️ 연결된 공격 단계가 없습니다: 이 단계를 어떻게 했는지 설명할 수 없습니다. redteam_chain_add 로 동작(title / detail / tool / result)을 보강하고, 득점 시에도 point_code + evidence 로 한 번에 끝낼 수 있습니다.",
+                  "⚠️ 연결된 공격 단계가 없습니다: 이 단계를 어떻게 했는지 설명할 수 없습니다. redteam_chain_add로 동작(title / detail / tool / result)을 보강하고, 득점 시에도 point_code + evidence로 한 번에 끝낼 수 있습니다.",
                 )
               : (x.steps || []).map((s, si) =>
                   h(
@@ -5094,7 +5094,7 @@ export const __dshPurgeDrill = (() => {
                                   "var(--dsw-alias-state-warn-primary, #f59e0b)",
                               },
                             },
-                            "실제 명령 미기록(redteam_chain_add 의 tool)",
+                            "실제 명령 미기록(redteam_chain_add의 tool)",
                           ),
                     ),
                     s.tool
@@ -5255,7 +5255,7 @@ export const __dshPurgeDrill = (() => {
             ? h(
                 "div",
                 { className: "rt-rep-missing" },
-                "⚠️ 이 항목에는 원본 요청 기록이 없어 바로 재현할 수 없습니다 — redteam_http_evidence_add 로 보강하세요",
+                "⚠️ 이 항목에는 원본 요청 기록이 없어 바로 재현할 수 없습니다 — redteam_http_evidence_add로 보강하세요",
               )
             : (x.requests || []).map((r, ri) =>
                 h(
@@ -5291,7 +5291,7 @@ export const __dshPurgeDrill = (() => {
                         onClick: () =>
                           copy(String(r.request || ""), "요청 " + (ri + 1)),
                       },
-                      "Yakit 로 복사",
+                      "Yakit로 복사",
                     ),
                   ),
                   h(
@@ -5528,7 +5528,7 @@ export const __dshPurgeDrill = (() => {
                 h(
                   "div",
                   { style: { marginTop: 6, fontSize: 12 } },
-                  '이 보고서는 "점수를 낸" 성과만 싣습니다. 득점하지 않은 취약점은 보고서에 들어가지 않습니다. 성과를 얻은 뒤 redteam_score_hit 로 점수를 기록하고(대상 자산 + 얻은 것), 재현할 수 있도록 redteam_http_evidence_add 로 보강하세요.',
+                  '이 보고서는 "점수를 낸" 성과만 싣습니다. 득점하지 않은 취약점은 보고서에 들어가지 않습니다. 성과를 얻은 뒤 redteam_score_hit로 점수를 기록하고(대상 자산 + 얻은 것), 재현할 수 있도록 redteam_http_evidence_add로 보강하세요.',
                 ),
               ),
       ),
@@ -5538,7 +5538,7 @@ export const __dshPurgeDrill = (() => {
         h(
           "span",
           null,
-          "기준: 득점 성과만 수록하며, 항목마다 Yakit Repeater 에 붙여넣을 수 있는 원본 요청을 붙입니다",
+          "기준: 득점 성과만 수록하며, 항목마다 Yakit Repeater에 붙여넣을 수 있는 원본 요청을 붙입니다",
         ),
       ),
     );
@@ -5754,7 +5754,7 @@ export const __dshPurgeDrill = (() => {
           ? h(
               "div",
               { className: "rt-empty" },
-              "공격 파일 없음(뚫은 스크립트/POC/EXP 가 대상 폴더별로 여기에 나타납니다)",
+              "공격 파일 없음(뚫은 스크립트/POC/EXP가 대상 폴더별로 여기에 나타납니다)",
             )
           : null,
       ),
@@ -5764,7 +5764,7 @@ export const __dshPurgeDrill = (() => {
         h(
           "span",
           null,
-          "디렉터리: attack-files/<IP|URL 호스트|C 블록>/ | 실제로 효과가 있었던 파일만 수록",
+          "디렉터리: attack-files/<IP|URL 호스트|/24 대역>/ | 실제로 효과가 있었던 파일만 수록",
         ),
       ),
     );
@@ -6093,7 +6093,7 @@ export const __dshPurgeDrill = (() => {
                       : h(
                           "div",
                           { className: "rt-empty" },
-                          "이 항목은 메타데이터만 있고 본문이 없습니다 — 본문을 얻은 뒤 redteam_poc_update 로 보강하세요",
+                          "이 항목은 메타데이터만 있고 본문이 없습니다 — 본문을 얻은 뒤 redteam_poc_update로 보강하세요",
                         ),
                   )
                 : null,
@@ -6127,7 +6127,7 @@ export const __dshPurgeDrill = (() => {
               {
                 className: "rt-tag rt-tag-warn",
                 title:
-                  "아직 분류되지 않은 항목입니다: 에이전트가 되채울 때 redteam_poc_add 의 category 인자로 표시합니다",
+                  "아직 분류되지 않은 항목입니다: 에이전트가 되채울 때 redteam_poc_add의 category 인자로 표시합니다",
               },
               "미분류 " + stats.uncategorized,
             )
@@ -6463,17 +6463,17 @@ export const __dshPurgeDrill = (() => {
                 q || kind || verifiedOnly
                   ? "적중 없음: 키워드를 바꿔 다시 시도하거나, 인터넷에서 찾거나 직접 만들어 되채우세요."
                   : tpl.total
-                    ? "POC/EXP 라이브러리가 아직 비어 있습니다; 이 PC 에 nuclei 템플릿이 " +
+                    ? "POC/EXP 라이브러리가 아직 비어 있습니다; 이 PC에 nuclei 템플릿이 " +
                       tpl.total +
                       "개 있지만 이 페이지에는 나오지 않았습니다. 클라이언트를 완전히 종료한 뒤 다시 실행하세요."
                     : tpl.dir
-                      ? "지식 베이스가 아직 비어 있습니다(이 PC 템플릿 디렉터리는 있지만 yaml 이 없습니다. nuclei -update-templates 를 실행하세요)."
-                      : "지식 베이스가 아직 비어 있습니다. 이 PC 에도 nuclei 템플릿 라이브러리가 아직 없습니다 — 실습 머신에서 setup.sh 또는 `nuclei -update-templates` 를 실행하면 여기에 “이 PC 템플릿 N”이 나타납니다.",
+                      ? "지식 베이스가 아직 비어 있습니다(이 PC 템플릿 디렉터리는 있지만 yaml이 없습니다. nuclei -update-templates를 실행하세요)."
+                      : "지식 베이스가 아직 비어 있습니다. 이 PC 에도 nuclei 템플릿 라이브러리가 아직 없습니다 — 실습 머신에서 setup.sh 또는 `nuclei -update-templates`를 실행하면 여기에 “이 PC 템플릿 N”이 나타납니다.",
               ),
               h(
                 "div",
                 { style: { marginTop: 6, fontSize: 12 } },
-                "Nday/1day 를 공략하는 표준 순서: ① redteam_poc_search 로 여기를 먼저 조회합니다(이 PC nuclei 템플릿 라이브러리도 함께 검색합니다) → ② 없으면 인터넷 검색(web_search / GitHub / ExploitDB / 벤더 공지) 또는 직접 제작 → ③ 실제 대상에서 유효함을 확인한 뒤 redteam_poc_add 로 되채우면, 이후 타깃에서 바로 쓸 수 있습니다.",
+                "Nday/1day를 공략하는 표준 순서: ① redteam_poc_search로 여기를 먼저 조회합니다(이 PC nuclei 템플릿 라이브러리도 함께 검색합니다) → ② 없으면 인터넷 검색(web_search / GitHub / ExploitDB / 벤더 공지) 또는 직접 제작 → ③ 실제 대상에서 유효함을 확인한 뒤 redteam_poc_add로 되채우면, 이후 타깃에서 바로 쓸 수 있습니다.",
               ),
               data.dbPath
                 ? h(
@@ -6671,7 +6671,7 @@ export const __dshPurgeDrill = (() => {
       h(
         "div",
         { className: "rt-toolbar" },
-        h("span", { style: { fontWeight: 600 } }, "환경 적응"),
+        h("span", { style: { fontWeight: 600 } }, "환경 설정"),
         h(
           "span",
           { className: "rt-tag" },
@@ -6731,7 +6731,7 @@ export const __dshPurgeDrill = (() => {
             style: { margin: "0 0 8px", fontSize: 12, lineHeight: 1.6 },
           },
           adapt.message ||
-            "모두 선택 사항입니다: 비워 두면 기본 경로/자동 탐색을 씁니다. 채우면 기본값을 덮어씁니다. 키는 자산 매핑/리버스 셸이 필요할 때만 채웁니다.",
+            "모든 항목은 선택 사항입니다. 비워 두면 기본 경로 및 자동 탐색을 사용하며, 키는 자산 매핑이나 리버스 셸이 필요할 때만 입력하면 됩니다.",
         ),
         h(
           "div",
@@ -6742,12 +6742,12 @@ export const __dshPurgeDrill = (() => {
           h(
             "div",
             { style: { fontWeight: 600, marginBottom: 6 } },
-            "전체 폴더 → 도구 자동 할당",
+            "통합 폴더에서 도구 자동 연결",
           ),
           h(
             "div",
             { style: { marginBottom: 8, opacity: 0.9 } },
-            "도구가 모두 같은 폴더(하위 디렉터리 포함)에 있다면 경로를 채우고 “자동 할당”을 누르세요: toolkitDir 에 기록되고, 파일 이름으로 nmap / nuclei / fscan 등을 매칭해 아래에 채웁니다.",
+            "도구들이 하나의 폴더(하위 디렉터리 포함)에 모여 있다면 경로를 입력하고 '자동 연결'을 누르세요. toolkitDir에 저장되며 파일 이름으로 nmap, nuclei, fscan 등을 자동 매칭합니다.",
           ),
           h(
             "div",
@@ -6769,7 +6769,7 @@ export const __dshPurgeDrill = (() => {
                 disabled: busy,
                 onClick: assignFolder,
               },
-              busy ? "스캔 중…" : "자동 할당",
+              busy ? "스캔 중…" : "자동 연결",
             ),
           ),
         ),
@@ -6858,7 +6858,7 @@ export const __dshPurgeDrill = (() => {
                       h(
                         "option",
                         { value: "auto" },
-                        "auto(이 PC 를 따름, 기본)",
+                        "auto(이 PC를 따름, 기본)",
                       ),
                       h("option", { value: "windows" }, "windows"),
                       h("option", { value: "linux" }, "linux"),
@@ -6956,7 +6956,7 @@ export const __dshPurgeDrill = (() => {
                           k === "REDTEAM_VPS_KEY"
                             ? "비워 두세요; 필요할 때 개인 키 절대 경로를 채우세요"
                             : k === "REDTEAM_VPS_HOST"
-                              ? "비워 두세요; 필요할 때 user@host 를 채우세요"
+                              ? "비워 두세요; 필요할 때 user@host를 채우세요"
                               : "비워 두세요; 자산 매핑 때 채우세요",
                         value: (draft.env && draft.env[k]) || "",
                         onChange: (e) => setEnv(k, e.target.value),
@@ -7204,7 +7204,7 @@ export const __dshPurgeDrill = (() => {
     const items = (data && data.items) || [];
 
     /* 병합판의 8개 분류로 묶어 렌더링한다(백엔드 ruleGroups 는 이미 정렬되어 있고, 그룹 안은 점수 오름차순).
-         호환: 백엔드가 ruleGroups 를 주지 않으면(옛 host) 개별 나열로 되돌린다. */
+         호환: 백엔드가 ruleGroups를 주지 않으면(옛 host) 개별 나열로 되돌린다. */
     const groups =
       data && data.ruleGroups && data.ruleGroups.length
         ? data.ruleGroups
@@ -7519,7 +7519,7 @@ export const __dshPurgeDrill = (() => {
                     h(
                       "span",
                       { style: { color: "var(--dsw-alias-label-secondary)" } },
-                      "아직 없습니다 — 성과를 얻은 뒤 redteam_score_hit 로 득점을 기록하세요: 대상 자산 + 얻은 계정/비밀번호 또는 권한을 적으세요",
+                      "아직 없습니다 — 성과를 얻은 뒤 redteam_score_hit로 득점을 기록하세요: 대상 자산 + 얻은 계정/비밀번호 또는 권한을 적으세요",
                     ),
                   ),
               h(
@@ -8251,7 +8251,7 @@ export const __dshPurgeDrill = (() => {
           tone: "queue",
           title: "대기 대열",
           count: (data ? data.untested || 0 : 0) + "대",
-          sub: "공략 용이성과 포트 수로 어느 자산부터 칠지 정렬합니다",
+          sub: "공략 난이도와 열린 포트 수 기준으로 우선 점검 대상을 정렬합니다",
           open: collapse.isOpen("queue:" + eng, false),
           onToggle: collapse.toggle("queue:" + eng, false),
         },
@@ -8447,7 +8447,7 @@ export const __dshPurgeDrill = (() => {
             badShells.length +
             "개가 Behinder/Godzilla 셸이 아닙니다(사용자가 접속할 수 없어 납품 가능한 진입점으로 치지 않습니다)",
           "webshell-toolkit 스킬로 Behinder(behinder) 또는 Godzilla(godzilla) 셸을 다시 업로드하고, " +
-            "shell_type + pass_key 를 redteam_webshell_add 에 적습니다. 임시 중계로만 쓰는 것이라면 비고에 밝힙니다.",
+            "shell_type + pass_key를 redteam_webshell_add에 적습니다. 임시 중계로만 쓰는 것이라면 비고에 밝힙니다.",
         ),
       );
     }
@@ -8459,7 +8459,7 @@ export const __dshPurgeDrill = (() => {
             tunnels.length +
             '개가 모두 "타깃 경계를 넘은 것"으로 치지 않습니다(경계/내부망 돌파 미인정)',
           "내 VPS / 자체 서버에서 연 socks5, frp, 프록시는 터널로 치지 않습니다. 대상 측에서 시작되는 통로여야 합니다: " +
-            "대상이 내 쪽으로 리버스 셸, 대상에서 frp/Stowaway 클라이언트 실행, 또는 대상 WebShell 을 경유한 suo5/HTTP 터널; 등록할 때 entry_kind 로 밝힙니다.",
+            "대상이 내 쪽으로 리버스 셸, 대상에서 frp/Stowaway 클라이언트 실행, 또는 대상 WebShell을 경유한 suo5/HTTP 터널; 등록할 때 entry_kind로 밝힙니다.",
         ),
       );
     }
@@ -8471,9 +8471,9 @@ export const __dshPurgeDrill = (() => {
         hint(
           "h2",
           "사용 가능한 suo5 터널이 아직 없습니다(내부망 진입의 표준 통로)",
-          "suo5-tunnel 스킬로 위 WebShell 을 경유해 socks5 터널을 만들고, redteam_tunnel_add" +
+          "suo5-tunnel 스킬로 위 WebShell을 경유해 socks5 터널을 만들고, redteam_tunnel_add" +
             "(kind=suo5, listen=127.0.0.1:1080, entry=WebShell URL, reach=도달 대역)로 등록한 뒤, " +
-            "마지막에 “연결 확인”을 눌러 status=active 를 확인하세요.",
+            "마지막에 “연결 확인”을 눌러 status=active를 확인하세요.",
         ),
       );
     }
@@ -8805,7 +8805,7 @@ export const __dshPurgeDrill = (() => {
               h(
                 "div",
                 { style: { marginTop: 6, fontSize: 12 } },
-                "WebShell 을 얻으면 redteam_webshell_add; 터널을 만들면 redteam_tunnel_add(suo5 / socks5 / ssh -R); 이후 에이전트는 redteam_sessions 로 볼 수 있습니다.",
+                "WebShell을 얻으면 redteam_webshell_add; 터널을 만들면 redteam_tunnel_add(suo5 / socks5 / ssh -R); 이후 에이전트는 redteam_sessions로 볼 수 있습니다.",
               ),
             )
           : null,
@@ -8836,7 +8836,7 @@ export const __dshPurgeDrill = (() => {
             : h(
                 "div",
                 { className: "rt-atest-meta" },
-                "없음(WebShell 을 얻은 뒤 redteam_webshell_add 로 등록하세요)",
+                "없음(WebShell을 얻은 뒤 redteam_webshell_add로 등록하세요)",
               ),
         ),
         h(
@@ -8863,7 +8863,7 @@ export const __dshPurgeDrill = (() => {
             : h(
                 "div",
                 { className: "rt-atest-meta" },
-                "없음(터널을 만든 뒤 redteam_tunnel_add 로 등록하세요)",
+                "없음(터널을 만든 뒤 redteam_tunnel_add로 등록하세요)",
               ),
         ),
       ),
@@ -9003,7 +9003,7 @@ export const __dshPurgeDrill = (() => {
             { style: { fontSize: 12, lineHeight: 1.7 } },
             "· 같은 타깃에서 **동시에 최대 " +
               max +
-              "개 실행 에이전트**; 주 세션은 작업을 배정하기 전에 `redteam_agent_slot` 로 자리를 잡고, 정원이 차면 바로 거부합니다.",
+              "개 실행 에이전트**; 주 세션은 작업을 배정하기 전에 `redteam_agent_slot`로 자리를 잡고, 정원이 차면 바로 거부합니다.",
             h("br"),
             "· **기본은 하나씩 배정하며 순서대로 진행**; 서로 의존하지 않는 작업만 병렬로 돌립니다.",
             h("br"),
@@ -9019,7 +9019,7 @@ export const __dshPurgeDrill = (() => {
             { style: { fontSize: 12, lineHeight: 1.8 } },
             "① 정보 수집 `recon` —— 자산만 수집하며, 단위 자산을 빠짐없이 모읍니다(경계 및 미신고 자산 포함)",
             h("br"),
-            "② 자산 정리 `assess` —— 하나씩 넘기며 공략 용이성을 평가해 전부 기록합니다",
+            "② 자산 정리 `assess` —— 하나씩 넘기며 공략 난이도를 평가해 기록합니다",
             h("br"),
             "③ 취약점 발견 `vuln-scan` —— 먼저 지식 베이스로 중복 제거 → Nday/1day 우선 → 엔드포인트 비인가 접근 탐지",
             h("br"),
@@ -9179,7 +9179,7 @@ export const __dshPurgeDrill = (() => {
         { className: "rt-note", style: { marginTop: 8 } },
         "⚠️ 늘린다고 빨라지지 않습니다: **같은 모델 API 키의 동시 실행/속도 상한은 공유됩니다**. 한꺼번에 너무 많이 배정하면 서로 자리를 뺏어" +
           "대기, 타임아웃, 잘린 응답, 심하면 속도 제한 오류까지 나며 —— 오히려 테스트 결과가 불안정해집니다(누락, 중도 포기)." +
-          " 2–3 에서 시작하고, 키의 할당량이 충분하고 작업끼리 정말 의존하지 않을 때만 늘리세요.",
+          " 2–3에서 시작하고, 키의 할당량이 충분하고 작업끼리 정말 의존하지 않을 때만 늘리세요.",
       ),
     );
   }
@@ -9345,7 +9345,7 @@ export const __dshPurgeDrill = (() => {
               className: "rt-btn",
               disabled: busy,
               onClick: () => check(false),
-              title: "npm 의 최신 버전을 다시 확인합니다",
+              title: "npm의 최신 버전을 다시 확인합니다",
             },
             busy ? "확인 중…" : "업데이트 확인",
           ),
@@ -9830,15 +9830,15 @@ export const __dshPurgeDrill = (() => {
     const stats = (snapshot && snapshot.stats) || {};
     const tabs = [
       ["assets", "자산 매핑"],
-      ["env", "환경 적응"],
+      ["env", "환경 설정"],
       ["agents", "에이전트"],
       ["sessions", "세션 터널"],
-      ["findings", "취약점 성과"],
+      ["findings", "취약점"],
       ["chain", "공격 체인"],
-      ["scores", "득점 목표"],
+      ["scores", "점수·목표"],
       ["report", "보고서"],
       ["knowledge", "지식 베이스"],
-      ["skills", "스킬 라이브러리"],
+      ["skills", "스킬"],
     ];
     const full = isFullWindow();
     const openFull = () => {
@@ -9894,7 +9894,7 @@ export const __dshPurgeDrill = (() => {
         h(
           "div",
           { className: "rt-card" },
-          h("h4", null, "아직 타깃이 없습니다"),
+          h("h4", null, "모의해킹 대상이 아직 없습니다"),
           h(
             "div",
             {
@@ -9904,7 +9904,7 @@ export const __dshPurgeDrill = (() => {
                 marginBottom: 8,
               },
             },
-            "공방 드릴 대상 기관 이름을 입력하고 드릴을 만들어 자산 매핑을 시작하세요.",
+            "모의해킹 대상 이름을 입력해 프로젝트를 만들고 자산 매핑을 시작하세요.",
           ),
           h(
             "div",
@@ -9912,7 +9912,7 @@ export const __dshPurgeDrill = (() => {
             h("input", {
               className: "rt-input",
               style: { flex: 1 },
-              placeholder: "예: ○○테크 주식회사",
+              placeholder: "예: 로컬 실습 환경 / 테스트 프로젝트",
               value: newName,
               onChange: (e) => setNewName(e.target.value),
               onKeyDown: (e) => {
@@ -9926,7 +9926,7 @@ export const __dshPurgeDrill = (() => {
                 disabled: creating,
                 onClick: () => openEngagement(),
               },
-              creating ? "생성 중…" : "타깃 만들기",
+              creating ? "생성 중…" : "대상 만들기",
             ),
           ),
         ),
@@ -10030,7 +10030,7 @@ export const __dshPurgeDrill = (() => {
               "div",
               { className: "rt-title" },
               h("span", { className: "rt-dot" }),
-              full ? "드릴 콘솔 · 전체 보기" : "드릴 콘솔",
+              full ? "모의해킹 콘솔 · 전체 화면" : "모의해킹 콘솔",
               full
                 ? h(
                     "span",
@@ -10062,7 +10062,7 @@ export const __dshPurgeDrill = (() => {
           h(
             "option",
             { value: "", disabled: true },
-            engagements.length ? "타깃 선택" : "타깃 없음",
+            engagements.length ? "대상 선택" : "대상 없음",
           ),
           engagements.map((x) =>
             h(
@@ -10079,10 +10079,10 @@ export const __dshPurgeDrill = (() => {
               "button",
               {
                 className: "rt-btn",
-                title: "사이드바가 있는 일반 화면으로 돌아갑니다(또는 Esc)",
+                title: "일반 화면으로 돌아갑니다 (Esc)",
                 onClick: exitFull,
               },
-              "전체 보기 종료",
+              "전체 화면 닫기",
             )
           : null,
         embedded
@@ -10091,7 +10091,7 @@ export const __dshPurgeDrill = (() => {
               "button",
               {
                 className: "rt-btn",
-                title: "명부·스냅샷과 현재 페이지 데이터를 새로 고칩니다",
+                title: "대상 목록·스냅샷과 현재 화면 데이터를 새로고침합니다",
                 onClick: refreshAll,
               },
               "새로고침",
@@ -10105,7 +10105,7 @@ export const __dshPurgeDrill = (() => {
                 title: "새 브라우저 창에서 전체 콘솔을 엽니다",
                 onClick: openFull,
               },
-              "전체 보기",
+              "전체 화면",
             ),
         full || embedded
           ? null
@@ -10120,7 +10120,7 @@ export const __dshPurgeDrill = (() => {
             ),
       ),
       /* 탭 바는 표준 tablist/tab 역할을 쓴다: 스크린 리더가 “몇 번째 탭인지, 선택되었는지”를 읽는다.
-            키보드 사용자는 Tab 으로 들어와 Enter/Space 로 전환한다(clickable 이 제공). */
+            키보드 사용자는 Tab으로 들어와 Enter/Space로 전환한다(clickable이 제공). */
       h(
         "div",
         { className: "rt-tabs", role: "tablist" },
@@ -10162,18 +10162,18 @@ export const __dshPurgeDrill = (() => {
       h(
         "div",
         { className: "rt-foot" },
-        h("span", null, "C 블록 " + (stats.segments || 0)),
+        h("span", null, "/24 대역 " + (stats.segments || 0)),
         h(
           "span",
           null,
           "자산 " +
             (stats.assets || 0) +
-            "(생존 " +
+            "(활성 " +
             (stats.liveAssets || 0) +
             ")",
         ),
         h("span", null, "포트 " + (stats.openPorts || 0)),
-        h("span", null, "지문 " + (stats.fingerprints || 0)),
+        h("span", null, "핑거프린트 " + (stats.fingerprints || 0)),
         h("span", null, "취약점 " + (stats.vulns || 0)),
         h(
           "span",
@@ -10188,7 +10188,7 @@ export const __dshPurgeDrill = (() => {
           ? h(
               "span",
               null,
-              "Esc 를 누르거나 오른쪽 위 “전체 보기 종료”를 누르면 사이드바가 있는 화면으로 돌아갑니다",
+              "Esc를 누르거나 오른쪽 위 “전체 보기 종료”를 누르면 사이드바가 있는 화면으로 돌아갑니다",
             )
           : null,
         h(
@@ -10247,11 +10247,11 @@ export const __dshPurgeDrill = (() => {
       {
         className: "rt-icon-btn",
         title:
-          "전체 보기: 새 창에서 전체 콘솔을 엽니다(현재 창은 영향 없음; 새 창에서 Esc 로 종료)",
+          "전체 보기: 새 창에서 전체 콘솔을 엽니다(현재 창은 영향 없음; 새 창에서 Esc로 종료)",
         onClick: open,
       },
       h("span", { style: { fontSize: 14 } }, "⛶"),
-      props.wide ? h("span", null, "전체 보기") : null,
+      props.wide ? h("span", null, "전체 화면") : null,
     );
   }
 
