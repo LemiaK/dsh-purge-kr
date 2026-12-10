@@ -559,7 +559,7 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
             )
           : tr(
               "updch.token.unset",
-              "저장된 GitHub 토큰이 없습니다. 필요할 때만 입력하세요.",
+              "저장된 GitHub 토큰이 없습니다. 필요할 때만 입력해 주세요.",
             ),
       ),
       hasToken
