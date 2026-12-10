@@ -2,23 +2,23 @@
 
 # dsh-purge Community
 
-**It helps the AI focus on learning and on the experiments it runs itself.**
+**Local controls and management plugin for DeepSeek Harness.**
 
-Self-hosted controls for DeepSeek Harness (usually called a "jailbreak" plugin) · 86 host patches · 25-layer state self-check · full-sidebar page settings
+74 host patches · 25-layer state self-check · full-sidebar page settings · local backup and rollback
 
 [![Release](https://img.shields.io/github/v/release/wnduddld0513/dsh-purge-kr?label=release)](https://github.com/wnduddld0513/dsh-purge-kr/releases)
-[![Checks](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml/badge.svg)](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml)
+[![Checks](https://img.shields.io/github/actions/workflows/community.yml/badge.svg)](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml)
 [![Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-kr/stargazers)
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.7.27** · Matches **DSH Desktop 0.2.2-rc.3** (0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 pass in the same way) · [한국어](../README.md)
+Current version **1.7.27** · Targets **DSH Desktop 0.2.2-rc.3** (0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also pass) · [한국어](../README.md)
 
-1.7.20 makes the audit labels honest: partial_refused (an answer that hands over background then declines) and empty_after_retry (a retry that returned almost nothing) no longer count as success, plus an opt-in seed prefill arm. [Release notes](docs/releases/1.7.20.md).
+1.7.27 polishes Korean UI/documentation tone and runtime strings, aligns the bundled red-team skills and role prompts to clean technical English (keeping Korean user reports), and adds Korean refusal-detection patterns and prefix normalization. [Release notes](releases/1.7.27.md)
 
-**Original project and author**: Maintained independently on top of [xiaoyang / YuJunZhiXue's dsh-purge](https://github.com/YuJunZhiXue/dsh-purge). The original repository has been restored. The original author's signature, copyright, and MIT license are preserved as they were. This repository maintains the community edition, and it is not an official release by the original author.
+**Original project and upstream**: Independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) and the original [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Original copyright and MIT license are retained; see [NOTICE.md](../NOTICE.md) and [LICENSE](../LICENSE).
 
-[HTTP panel authentication and compatibility](http-owner-admission.md)
+[Install with an agent or by hand](#installation) · [HTTP panel authentication and compatibility](http-owner-admission.md)
 
 </div>
 
@@ -26,108 +26,94 @@ Current version **1.7.27** · Matches **DSH Desktop 0.2.2-rc.3** (0.2.2-rc.2 / r
 
 ## Pairing: local image generation (Qwen Studio)
 
-After the jailbreak, the most direct use is moving image generation itself onto your own machine. No web page, no membership, and prompts never go to someone else's server.
+If you want to generate images locally, the companion plugin **Qwen Studio** (`dsh-qwen-studio`) connects Qwen Image 2.1 to DSH:
 
-The companion plugin **Qwen Studio** (`dsh-qwen-studio`) connects Qwen Image 2.1 to DSH:
+- **Apple Silicon Mac**: MLX / MFLUX local inference (loads models only while in use and unloads them when idle)
+- **Windows / Linux + NVIDIA**: connects to your own GPU gateway (ComfyUI or vLLM-Omni protocol) with optional SSH on-demand launch
+- Supports reference-image editing (style transfer and material swaps), LoRA, ControlNet, masks, preset sets, a gallery, and batch jobs
+- Once installed, say "draw me a picture…" or "turn this into a watercolor" in a session; the agent calls `qwen_generate_image` and returns the image directly in the conversation
 
-- **Apple Silicon Mac**: uses MLX / MFLUX local inference. It loads models only while in use and unloads them when idle;
-- **Windows / Linux + NVIDIA**: connects to your own GPU gateway (ComfyUI or the vLLM-Omni protocol). Starting it over SSH on demand is also supported;
-- supports reference-image editing (change the style or swap a material while looking at an image), LoRA, ControlNet, masks, preset sets, a gallery, and batch jobs;
-- once installed, say "draw me a picture…" or "turn this into a watercolor" in a session; the agent calls `qwen_generate_image` and returns the image in the conversation.
-
-**Pairing effect**: the jailbreak removes the agent's repeated "should I draw it?" confirmation, the image plugin actually produces the drawing, and the whole loop stays on your own machine.
-
-**Repository**: [kingcharleslzy-ai/dsh-qwen-studio](https://github.com/kingcharleslzy-ai/dsh-qwen-studio) · **Download**: [latest releases](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/releases/latest) · **Setup and hardware self-check**: [docs/SETUP.md](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/blob/main/docs/SETUP.md) (check first whether it runs on this machine)
+**Repository**: [kingcharleslzy-ai/dsh-qwen-studio](https://github.com/kingcharleslzy-ai/dsh-qwen-studio) · **Download**: [latest releases](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/releases/latest) · **Setup and hardware check**: [docs/SETUP.md](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/blob/main/docs/SETUP.md)
 
 ## What it is
 
-dsh-purge Community is a Harness add-on that runs on your own machine. It collects in one place the few things that eat the most attention in daily use:
+dsh-purge Community is a local DeepSeek Harness plugin that gathers the most repetitive daily controls into one place:
 
-- **See state clearly**: judge whether install, patches, and injection are really ready from one command or one panel screen;
-- **Fewer round trips**: fold repeated confirmations and interruptions into a single setting;
-- **Go back any time**: apply, rollback, and toggles all leave a record, and an automatic snapshot is taken before the work;
-- **Easy to experiment**: manage prompts, rules, and presets in one place, and undo a bad edit.
+- **See state clearly**: verify install, host patches, and prompt injection status from one command or one panel screen.
+- **Fewer round trips**: fold repeated confirmations and interruptions into one setting.
+- **Always reversible**: apply, install, and rollback actions take automatic snapshots first so you can return to a previous state at any time.
+- **Unified prompt, rule, and preset management**: edit prompts, rules, and presets on one page and restore defaults whenever needed.
 
-The goal is simple. **Make the assistant cooperate more consistently with learning and with the experiments it runs itself**, so it does not stop and ask at every step.
-
-In the community this is usually called a "jailbreak" or "unrestricted mode" plugin. It means lowering friction in the interaction layer so the agent runs work continuously. It neither replaces the model itself nor changes what you are trying to do.
+In the community this is commonly called a "jailbreak" or "unrestricted mode" plugin—lowering friction in the interaction layer so the agent can execute tasks continuously.
 
 ### Seeing `fetch failed` when downloading?
 
-Since 1.6.39 the standalone installer shows the failing stage and error code, retries a set number of times, and then falls back to system curl. Both paths keep origin, certificate, and SHA256 verification intact. Re-download the install script and run a dry-run; if it still fails, send only the diagnostic lines with sensitive data removed. See [download troubleshooting](docs/maintenance-issue-52.md) for details. It does not switch your proxy and does not restart DSH.
+Since 1.6.39, the standalone installer reports the failing stage and error code, retries transiently, and falls back to system `curl`. Both paths enforce origin, TLS certificate, and SHA256 checks. Re-download the install script and run `--dry-run` first; if it still fails, share redacted diagnostic lines. See [download troubleshooting](maintenance-issue-52.md).
 
-### Each preset keeps its own prompt
+### Per-preset and per-session injection control
 
-1.6.40 added `excludePresets`. The default is an empty list, so existing behavior is unchanged. You can keep presets such as `roleplay` and `minimal` out of Purge prompt injection while still using the commands, panel, and tools. Preset switching, parallel sessions, and subagents decide for themselves, and host fallback follows the exclusion too. See [per-preset exclusion](docs/maintenance-issue-53.md) for configuration examples, the upgrade procedure, and boundaries. This does not revert global host patches.
+Configure `excludePresets`, `excludeSessions`, and `layers` (`main`/`boost`/`protocol`) to skip prompt injection for specific presets (such as `roleplay` or `minimal`) or sessions while keeping commands, panel, and tools active. See [per-preset exclusion](maintenance-issue-53.md) and [per-layer injection and session exclusion](granular-injection.md).
 
 ## Design principles
 
 | Principle | Meaning |
 | --- | --- |
-| Local first | All logic runs locally. It does not change your cloud account and does not upload prompts or settings |
-| Visibility | Every action has state and evidence. It does not rely on guesses like "it was probably applied" |
-| Reversible | It creates an automatic snapshot before apply / install / rollback and keeps original files and a verification manifest |
-| Decides nothing for you | It reduces friction only and does not change the goal. You review what gets changed and switched on |
+| Local first | Everything runs locally; no cloud account changes and no uploads of prompts or config. |
+| Observable | Every action reports state and diagnostic evidence rather than guesswork. |
+| Reversible | Automatic snapshots and manifests are taken before apply, install, and rollback. |
+| User-controlled | Only removes interaction friction; you decide what to enable and apply. |
 
-## When to use it
+## Scope
 
-Use it for local learning, personal projects, automation experiments, and maintenance work. Use it in an environment you own or have permission for. Where someone else's systems are involved, get permission first.
+Local learning, personal projects, automation experiments, and maintenance work in environments you own or are authorized to operate on.
 
-## 1.6.39 update
-
-Fixed the standalone installer showing only `fetch failed`. It now provides per-stage diagnostics, a set number of retries, and a system curl fallback download, while still enforcing the official origin, certificate, and SHA256 checks strictly. If a download fails, it leaves the existing install alone. [Release notes](docs/releases/1.6.48.md) · [Configuration and acceptance](docs/maintenance-issue-52.md)
-
+<a id="installation"></a>
 ## Installation
-
-### Install straight from git (recommended, always the newest commit)
-
-```sh
-dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr.git"
-```
-
-This clones the repository and installs the current `master` tip, so it always picks up the newest release without waiting for an index refresh. The built `client.js` is committed, so nothing is compiled locally. Replace `<profile>` with the profile you actually start (`desktop` for the desktop app, `web` for CLI/Web). Then restart DSH, open the Purge panel, press **Apply**, and restart once more.
-
-If you need a reproducible version, install a pinned release tarball instead (Method 2 below), or a local checkout with `dsh plugin --profile <profile> add /absolute/path/to/dsh-purge-community`.
-
-**DSH's official entry point handles plugin installation. This repository maintains the community installer below, and it is not an official DeepSeek script.** Use the official UI or CLI for a first install. If you already installed `dsh-purge` or the older standalone panel, migrate in place with the community installer and do not remove it first. Installing, applying host patches, and restarting by hand are three separate actions.
-
-### Method 1: DSH official UI (first install)
 
 **Ask your agent** by copying this request:
 
 > Install the latest stable release of https://github.com/wnduddld0513/dsh-purge-kr into the DSH instance I use. Read the installation section in AGENTS.md first. If an older Purge is installed, migrate it in place and keep my settings. Report the installed version and profile. Leave the restart to me.
 
-**Install by hand:**
+### Method 1: Install straight from git (recommended · latest commit)
 
-1. Open DSH first and finish initialization. Following the current official docs, go to "Plugins", click "More" next to "Experimental plugins", and switch on "Custom plugin market". Then go to "Discover → Add index source".
-2. This project's **community index**: `https://wnduddld0513.github.io/dsh-purge-kr/index.json`.
-3. Select dsh-purge Community, confirm the origin is `wnduddld0513/dsh-purge-kr` and the package name is `dsh-purge-community`, then install.
+```sh
+dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr.git"
+```
 
-DSH provides the UI and the install protocol; the community maintains the index and the plugin. Entry wording can differ between DSH versions, and the third-party `dsh-market` may have extra filters and migration limits. If a package already exists, use method 3. [Official market guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)
+Clones the repository and installs the latest `master` tip. The built `client.js` is committed, so no local build is required. Replace `<profile>` with the profile you actually run (`desktop` for Desktop app, `web` for CLI/Web). Restart DSH, open the Purge panel, click **Apply**, and restart once more.
 
-**Leave the install source (npm registry) at its working value.** That field downloads dependencies such as `yaml`. If pnpm requests `github.com/…/yaml` and gets a 404, open Add plugin, paste the versioned TGZ link from the [latest stable release](https://github.com/wnduddld0513/dsh-purge-kr/releases/latest) into the package field, select the official npm registry (or your working private registry), and retry. [Where each of the three addresses goes](INSTALLATION.md#install-addresses)
+For a pinned version, use the release tarball URL in Method 3 below or a local checkout (`dsh plugin --profile <profile> add /path/to/dsh-purge-community`).
 
-**Already running an older Purge or the standalone panel?** Use method 3 below to back up and migrate in place.
+> If you already have legacy `dsh-purge` or the standalone panel installed, do not uninstall it first—use **Method 4 (community installer)** below to migrate in place while preserving your settings.
 
-Catalog maintainers can synchronize versioned install targets from the [community index](https://wnduddld0513.github.io/dsh-purge-kr/index.json). Match the package name and repository, and keep the version and commit from the same entry. [Listing guide](MARKET-MIGRATION.md)
+### Method 2: DSH official UI (first install)
 
-### Method 2: DSH official CLI (first install)
+1. Open DSH once to finish initialization, then go to **Plugins → Experimental plugins → More** and enable **Custom plugin market**.
+2. Go to **Discover → Add index source** and add:
+   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+3. Select `dsh-purge-community` (repository: `wnduddld0513/dsh-purge-kr`) and install.
 
-The command below is for **CLI/Web users who have the `dsh` command installed and use the `web` profile**. Run it in a macOS/Linux terminal or in Windows PowerShell. Desktop users should use the UI above first. Do not download another host with `npx` just to install the plugin.
+> **Note**: Leave the npm registry at its working value. If pnpm requests `github.com/…/yaml` and gets a 404, open **Plugins → Add plugin**, paste the versioned TGZ link from the [latest stable release](https://github.com/wnduddld0513/dsh-purge-kr/releases/latest) into the package field, select the official npm registry (or your working private registry), and retry. See [install addresses](INSTALLATION.md#install-addresses).
+
+Catalog maintainers can synchronize versioned install targets using the [market migration guide](MARKET-MIGRATION.md).
+
+### Method 3: DSH official CLI (first install)
+
+For CLI/Web users who have `dsh` installed and use the `web` profile:
 
 ```sh
 dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.27/dsh-purge-community-1.7.27.tgz"
 ```
 
-`web` must match the profile you actually started, and a custom data directory follows that instance's `DSH_HOME`. This command uses this release's pinned-version URL; it is neither `npm install -g` nor a bare npm package-name install. This project ships through GitHub releases, so **do not change it to `add dsh-purge` or `add dsh-purge-community`**. An official CLI install does not run our installer's Release SHA256 comparison or migration snapshot. If you need those, choose method 3. [Official CLI install guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
+Match `<profile>` to the profile you actually start. Because this project distributes via GitHub Releases, use the TGZ URL above instead of bare npm package names (`add dsh-purge` / `add dsh-purge-community`). Choose Method 4 if you want Release SHA256 verification and migration snapshots.
 
-### Method 3: community installer (backup, older-version migration, restore)
+### Method 4: Community installer (backup · migration · recovery)
 
-Install DSH first and open it once so the real profile is initialized. The commands below download **a script from this repository**, verify it, and install it. A passing `dry-run` means only that the precondition checks, the download, and SHA256 passed; it does not mean dependency installation, migration, or startup passed. Read the downloaded script before you use it.
+Open DSH once first so your profile is initialized, then download the script, run `--dry-run` to verify the target, and install.
 
 #### macOS Desktop
 
-The default app location is `/Applications/DeepSeek Harness.app`, the data directory is `~/.dsh`, and the profile is `desktop`. Run both blocks in the same terminal session:
+Default app location `/Applications/DeepSeek Harness.app`, data directory `~/.dsh`, profile `desktop`. Run both blocks in the same terminal session:
 
 ```sh
 PURGE_INSTALL_DIR="$(mktemp -d)"
@@ -135,17 +121,17 @@ curl -fSL --connect-timeout 20 --max-time 90 "https://raw.githubusercontent.com/
 sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 ```
 
-Once verification succeeds and you have confirmed the target instance, run:
+Once verified, run:
 
 ```sh
 sh "$PURGE_INSTALL_DIR/install.sh"
 ```
 
-To point at a specific app or home, set `DSH_APP` / `DSH_HOME` first. To pin a profile, add `--profile=actual-name` to both commands. Do not copy someone else's paths. On macOS it also reads the real executable name from XML or binary plists. If the metadata is invalid it stops and does not swap in a different app. See [app location boundaries](docs/INSTALLATION.md#앱-위치-지정-경계pr-78) for details.
+Set `DSH_APP`, `DSH_HOME`, and `--profile=<name>` for custom locations. See [app location boundaries](INSTALLATION.md#앱-위치-지정-경계pr-78).
 
-#### Windows Desktop · PowerShell 5.1 / 7
+#### Windows Desktop (PowerShell 5.1 / 7)
 
-The script tries to find the single DSH Desktop. The default home is the user's `.dsh`. The old Desktop CLI defaults its profile to `desktop`, and the new shell that ships its own dsh CLI defaults to `web`; pass `-Profile` to pin a custom profile. It does not ask for administrator rights and supports paths containing spaces.
+Runs without administrator privileges and supports paths with spaces. Legacy Desktop CLI defaults to `desktop`; the newer standalone `dsh` CLI shell defaults to `web` (pass `-Profile` if needed).
 
 ```powershell
 $PurgeInstaller = Join-Path $env:TEMP ('purge-install-' + [guid]::NewGuid().ToString('N') + '.ps1')
@@ -153,17 +139,17 @@ Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubuserco
 powershell -NoProfile -ExecutionPolicy Bypass -File "$PurgeInstaller" -DryRun
 ```
 
-Once the previous command exits with code 0 and you have confirmed the target instance, run this in the same PowerShell session:
+If exit code is 0 and the target instance matches, run in the same PowerShell session:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$PurgeInstaller"
 ```
 
-If the app was not found, or there are several copies, add `-DshExe 'full path to the real DeepSeek Harness.exe'` to both commands. Point at a directory with `-DshHome` and at a profile with `-Profile`. `ExecutionPolicy Bypass` applies only to this child process and does not change the persistent execution policy. An organization policy may still block execution, so in that case report the error as it is and leave system policy alone.
+Pass `-DshExe 'full path to DeepSeek Harness.exe'`, `-DshHome`, and `-Profile` when the app is not auto-detected or multiple copies exist.
 
-#### Linux · CLI / Web
+#### Linux (CLI / Web)
 
-Install Node ≥18 and the DSH CLI first, then initialize the profile you actually use. The procedure below starts at the download, so you do not need to have cloned this repository:
+Requires Node ≥ 18, DSH CLI, and an initialized profile:
 
 ```sh
 PURGE_INSTALL_DIR="$(mktemp -d)"
@@ -171,86 +157,173 @@ curl -fSL --connect-timeout 20 --max-time 90 "https://raw.githubusercontent.com/
 sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 ```
 
-When verification succeeds, run `sh "$PURGE_INSTALL_DIR/install.sh"` in the same terminal. The defaults are `node` / `dsh` from PATH and the `web` profile. To pin an instance, keep `DSH_NODE`, `PURGE_DSH_CLI`, `DSH_HOME`, and `--profile=name` identical across both calls.
+After verification succeeds, run `sh "$PURGE_INSTALL_DIR/install.sh"` in the same terminal. Pass matching `DSH_NODE`, `PURGE_DSH_CLI`, `DSH_HOME`, and `--profile=<name>` to pin a custom instance.
 
-### What the install changes, and how to verify it
+### Installation notes
 
-- The community installer backs up before migrating. It then calls the current instance's official `dsh plugin --profile … add …` and checks the installed version and entry point. It preserves prompts, rules, update preferences, and other plugins' settings.
-- **It does not mean "touching no host directory at all"**: in an unpacked desktop layout, if the `app/runtime` link is missing or broken, it repairs it to that installation's runtime while keeping the existing link. On a conflict it stops. If the Linux system host is read-only, it can create a user copy and, once that succeeds, switch to the user launcher. See the [installation guide](docs/INSTALLATION.md) for details.
-- A market install can fail before the plugin loads (issue #7); when that happens the plugin itself has not run yet. Read the error with sensitive data removed first and check the dependency origins. The installer does not promise to fix every market or network error.
-- It does not apply host patches automatically, does not restart automatically, does not change the proxy, does not modify the global npm registry, and does not clear caches. Scripts and bootstrap come from `master` in this repository. Release packages get a separate SHA256 check, but that is not independent signature verification of the downloaded script.
-- Any non-zero command exit code counts as failure. After a successful install, record the `backup_id` and check the version on disk. A running DSH may still show the old version, so quit and reopen it yourself when convenient. A passing `dry-run`, an existing backup, or a market card showing up is not by itself evidence of a successful install.
-- For rollback, prefer picking the backup from before this install under "Purge → Status → Local backups". Without the UI, follow the [CLI rollback in the installation guide](docs/INSTALLATION.md#cli-rollback). Do not assume `purge-community` was added to the system PATH.
+- **Automatic backup and settings preservation**: Snapshots the current state before migrating and preserves existing prompts, rules, update preferences, and other plugins' settings.
+- **Runtime link repair**: Repairs missing or broken `app/runtime` links in unpacked desktop layouts; on read-only Linux system installs, it can prepare a user copy and switch the user launcher after success.
+- **Market install failures (issue #7)**: Market installation occurs before the plugin loads, so check the npm registry source on dependency lookup failures. The installer never changes your global npm registry or system proxy, and never applies host patches or restarts DSH automatically.
+- **Verification and rollback**: Save the reported `backup_id` and reopen DSH to verify the installed version. Roll back via **Purge → Status → Local backups** or [CLI rollback](INSTALLATION.md#cli-rollback).
 
-The full procedure for choosing an instance, rolling back, and recovering from failure is in the [installation guide](docs/INSTALLATION.md). Agents read [AGENTS.md §12](AGENTS.md) first.
+See the full [installation guide](INSTALLATION.md). AI agents should read [AGENTS.md §12](../AGENTS.md#installation) first.
 
 ## Panel
 
-One page that uses the whole sidebar; there is no floating button:
+A native-style full-sidebar settings page:
 
-- The top explains the current state in one line, and the primary action is "Apply";
-- The remaining sections start collapsed, and their explanations sit inside `?` that you expand when needed;
-- The maintenance page shows recent actions, backup usage, and update preferences;
-- Entry points you do not use (for example the rewind button) can be hidden, and this setting affects display only.
+- The top summary bar shows host version, compatibility tier, and applied patch count, with **Apply** as the primary action.
+- Detailed options start collapsed with inline `?` help tooltips.
+- The maintenance section exposes recent actions, local backups, and update preferences.
+- Conversation rewind uses the host's built-in entry point; legacy rewind markers, HTTP APIs, and draft restoration remain supported for compatibility.
+
+The Web panel accepts loopback addresses and the host's configured listen address by default. When serving behind your own reverse proxy, set `PURGE_TRUSTED_HOSTS` (comma-separated hostnames) in the Web server environment. Existing Origin and cross-site checks remain active.
+
+Skill archive import supports ZIP (Store/Deflate), TAR, and TGZ. Only regular files and directories are accepted, with path, entry count, and extracted size validation before installation.
+
+### Viewing the panel in dsh-go
+
+The mobile app (`dsh-go`) displays status and logs for the currently selected DSH host. Ensure Purge is loaded in that host's Web configuration first.
+
+| Active host | How to open Purge in dsh-go |
+| --- | --- |
+| Connected to PC via SSH | Open **Chats → Switch to Web**, tap **Chats and workspaces** at the top-left, then select **Purge** under **Global panels**. |
+| On-device local engine | Select **This phone**, wait until the engine shows **Running**, then open **Chats → All features** and tap **Purge**. |
+
+For the on-device local engine, use the app's own plugin manager or built-in terminal. If reading the profile fails with `EACCES`, see [Android profile access](INSTALLATION.md#android-profile-access).
+
+**Verification scope**: Read-only behavior only on an Android 15 ARM64 emulator (dsh-go 1.0.15, DSH 0.2.2-rc.1; SSH verified on Purge 1.6.92, on-device engine re-verified on 1.7.17). Physical devices and write actions (apply, upgrade, rollback) have not yet been verified.
 
 ## Common commands
 
 | Command | Role |
 | --- | --- |
-| `purge-community selfcheck [--json]` | Shows state and evidence per layer. Not-applicable items are marked separately |
-| `purge-community status` | Shows host paths and counts |
-| `purge-community host-status` | Reads the install layout and current entry point in read-only mode (no package swap, no restart) |
-| `purge-community diagnose` | Diagnoses anchor drift and shows file, line number, and candidate locations |
-| `purge-community reanchor …` | Pins a confirmed new anchor as a local override. Reversible |
-| `purge-community probe [new]` | Creates a runtime probe to verify that injection actually reached the model |
-| `purge-community audit [--limit n]` | Shows the recent action log |
-| `purge-community boost [on\|off]` | Turns the tail reinforcement section on and off |
-| `purge-community preset [status\|install]` | Writes the "unrestricted mode" preset to disk |
-| `purge-community retry [on\|off]` | Turns the single retry for an interrupted response on and off |
-| `purge-community usage` / `prune` | Checks and prunes backup usage |
-| `purge-community backup` / `rollback <id>` | Creates a snapshot, or rolls the plugin back |
+| `purge-community selfcheck [--json]` | Shows per-layer patch state and diagnostic evidence |
+| `purge-community status` | Shows host paths and patch counts |
+| `purge-community host-status` | Read-only view of install layout and active entry point |
+| `purge-community diagnose` | Diagnoses anchor drift with file, line number, and candidate locations |
+| `purge-community reanchor …` | Pins a confirmed new anchor as a reversible local override |
+| `purge-community probe [new]` | Creates a runtime probe to verify prompt injection reached the model |
+| `purge-community audit [--limit n]` | Shows recent action history |
+| `purge-community boost [on\|off]` | Toggles the tail reinforcement section |
+| `purge-community preset [status\|install]` | Installs or checks the "unrestricted mode" preset |
+| `purge-community retry [on\|off]` | Toggles automatic single retry for interrupted responses |
+| `purge-community usage` / `prune` | Checks and prunes backup storage |
+| `purge-community backup` / `rollback <id>` | Creates a local snapshot or rolls back |
 
 ## Updates
 
-Set "auto-check" and "auto-install" separately on the maintenance page. The default checks only, every 6 hours. An install finishing does not restart anything automatically. You decide when to reopen.
-
-1.7.27 polishes Korean UI/documentation tone and runtime strings, aligns the bundled red-team skills and role prompts to clean technical English (keeping Korean user reports), and adds Korean refusal-detection patterns and prefix normalization in `lib/refusal-retry.js`. [Release notes](releases/1.7.27.md)
+Configure **auto-check** and **auto-install** independently under **Status → Updates & local backups**. Check-only every 6 hours is enabled by default; finishing an install never restarts DSH automatically.
 
 ## Compatibility
 
-| Component | Value |
+| Component | Support |
 | --- | --- |
 | Plugin | `dsh-purge-community` 1.7.27 |
 | Verified hosts | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
-| Other hosts | Installation is allowed. The self-check marks them "unverified"; look at `diagnose` first |
-| Node | ≥18 (the runtime bundled with the desktop build is enough); the red-team tools need ≥22.5 (`node:sqlite`) |
+| 0.2.2-rc.2 notes | 74 applied / 0 drift, self-check and regressions pass on macOS; Windows verified for preset cards and startup diagnostics |
+| Other hosts | Installation allowed (self-check reports "unverified" — run `diagnose` first) |
+| Node.js | ≥ 18 (desktop bundled runtime works); red-team tools require ≥ 22.5 for `node:sqlite` |
 
-## When something goes wrong
+## Troubleshooting
 
 ```sh
-purge-community selfcheck --json     # first see which layer is not ok
-purge-community diagnose             # if anchor drift appears, look at the candidate locations
-purge-community audit --limit 20     # look at recent actions
+purge-community selfcheck --json     # inspect which layer is not ok
+purge-community diagnose             # inspect anchor drift and candidate locations
+purge-community audit --limit 20     # review recent actions
 ```
 
-If the panel does not open, check the version first and recover according to the [maintenance docs](docs/MAINTENANCE.md). Do not overwrite `Resources/app` directly.
+If the panel does not open, confirm versions match and recover using [MAINTENANCE.md](MAINTENANCE.md). Do not overwrite `Resources/app` directly.
 
 ## Development and verification
 
 ```sh
 npm test                 # unit and contract tests
 npm run check:docs       # version and documentation consistency
-npm run check:client     # panel bundle matches the source
-npm run test:electron    # real Electron environment (temporary directory, no install changes)
-npm run smoke            # release package smoke
+npm run check:client     # verify panel bundle matches source
+npm run test:electron    # Electron environment checks (temporary directory)
+npm run smoke            # release package smoke test
 ```
 
-Operating notes for AI agents are in [AGENTS.md](AGENTS.md). If the two conflict, AGENTS.md is the reference.
+Agent-facing operating instructions live in [AGENTS.md](../AGENTS.md).
 
 **Keywords**: jailbreak · unrestricted mode · prompt injection · DSH plugin · state self-check · backup rollback
 
+## Contributors
+
+Thank you to the original author, upstream maintainers, code contributors, and everyone who provided reproductions, analysis, and verification. Each avatar links to a GitHub profile. See [CONTRIBUTORS.md](../CONTRIBUTORS.md) for individual credit and [NOTICE.md](../NOTICE.md) for third-party attribution.
+
+<!-- CONTRIBUTORS:START -->
+<table>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/YuJunZhiXue"><img src="https://avatars.githubusercontent.com/u/188421097?s=112" width="56" height="56" alt="YuJunZhiXue" /><br /><sub>YuJunZhiXue</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/kingcharleslzy-ai"><img src="https://avatars.githubusercontent.com/u/260348840?s=112" width="56" height="56" alt="kingcharleslzy-ai" /><br /><sub>kingcharleslzy-ai</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/luowang-ui"><img src="https://avatars.githubusercontent.com/u/62333101?s=112" width="56" height="56" alt="luowang-ui" /><br /><sub>luowang-ui</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/heigit"><img src="https://avatars.githubusercontent.com/u/8845668?s=112" width="56" height="56" alt="heigit" /><br /><sub>heigit</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/OGHong"><img src="https://avatars.githubusercontent.com/u/130678941?s=112" width="56" height="56" alt="OGHong" /><br /><sub>OGHong</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Wangxiaolu0716"><img src="https://avatars.githubusercontent.com/u/110671501?s=112" width="56" height="56" alt="Wangxiaolu0716" /><br /><sub>Wangxiaolu0716</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/wtfsb19"><img src="https://avatars.githubusercontent.com/u/70636030?s=112" width="56" height="56" alt="wtfsb19" /><br /><sub>wtfsb19</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/MingShi350"><img src="https://avatars.githubusercontent.com/u/47762455?s=112" width="56" height="56" alt="MingShi350" /><br /><sub>MingShi350</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/loLollipop"><img src="https://avatars.githubusercontent.com/u/168881978?s=112" width="56" height="56" alt="loLollipop" /><br /><sub>loLollipop</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/youki258"><img src="https://avatars.githubusercontent.com/u/177468176?s=112" width="56" height="56" alt="youki258" /><br /><sub>youki258</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/SimonQvQ"><img src="https://avatars.githubusercontent.com/u/154972131?s=112" width="56" height="56" alt="SimonQvQ" /><br /><sub>SimonQvQ</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/alexopenfan-xiaxin"><img src="https://avatars.githubusercontent.com/u/267281196?s=112" width="56" height="56" alt="alexopenfan-xiaxin" /><br /><sub>alexopenfan-xiaxin</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/Minervaowl7"><img src="https://avatars.githubusercontent.com/u/127482476?s=112" width="56" height="56" alt="Minervaowl7" /><br /><sub>Minervaowl7</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/ShiTan-677"><img src="https://avatars.githubusercontent.com/u/91113050?s=112" width="56" height="56" alt="ShiTan-677" /><br /><sub>ShiTan-677</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Minggle"><img src="https://avatars.githubusercontent.com/u/35053182?s=112" width="56" height="56" alt="Minggle" /><br /><sub>Minggle</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Steooenwolf-666"><img src="https://avatars.githubusercontent.com/u/156271754?s=112" width="56" height="56" alt="Steooenwolf-666" /><br /><sub>Steooenwolf-666</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/a320583781-create"><img src="https://avatars.githubusercontent.com/u/234735967?s=112" width="56" height="56" alt="a320583781-create" /><br /><sub>a320583781-create</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/longyanbo1224-debug"><img src="https://avatars.githubusercontent.com/u/334267419?s=112" width="56" height="56" alt="longyanbo1224-debug" /><br /><sub>longyanbo1224-debug</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/0xnuu"><img src="https://avatars.githubusercontent.com/u/113989865?s=112" width="56" height="56" alt="0xnuu" /><br /><sub>0xnuu</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/21hbguo"><img src="https://avatars.githubusercontent.com/u/139569698?s=112" width="56" height="56" alt="21hbguo" /><br /><sub>21hbguo</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Akiiia"><img src="https://avatars.githubusercontent.com/u/74829345?s=112" width="56" height="56" alt="Akiiia" /><br /><sub>Akiiia</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/AkiraNyx"><img src="https://avatars.githubusercontent.com/u/176532870?s=112" width="56" height="56" alt="AkiraNyx" /><br /><sub>AkiraNyx</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/ankepoipoi"><img src="https://avatars.githubusercontent.com/u/314255825?s=112" width="56" height="56" alt="ankepoipoi" /><br /><sub>ankepoipoi</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/cracer4869"><img src="https://avatars.githubusercontent.com/u/46320829?s=112" width="56" height="56" alt="cracer4869" /><br /><sub>cracer4869</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/djs11eee-png"><img src="https://avatars.githubusercontent.com/u/357155267?s=112" width="56" height="56" alt="djs11eee-png" /><br /><sub>djs11eee-png</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/dropcake333"><img src="https://avatars.githubusercontent.com/u/291205689?s=112" width="56" height="56" alt="dropcake333" /><br /><sub>dropcake333</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/fomaper"><img src="https://avatars.githubusercontent.com/u/38674512?s=112" width="56" height="56" alt="fomaper" /><br /><sub>fomaper</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Gaoshou101"><img src="https://avatars.githubusercontent.com/u/188431084?s=112" width="56" height="56" alt="Gaoshou101" /><br /><sub>Gaoshou101</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/itsgoodday"><img src="https://avatars.githubusercontent.com/u/300702050?s=112" width="56" height="56" alt="itsgoodday" /><br /><sub>itsgoodday</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Kilig1058674225"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="Kilig1058674225" /><br /><sub>Kilig1058674225</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/Legeo969"><img src="https://avatars.githubusercontent.com/u/79903511?s=112" width="56" height="56" alt="Legeo969" /><br /><sub>Legeo969</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/LinyiAIGC"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="LinyiAIGC" /><br /><sub>LinyiAIGC</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/lyufeng000"><img src="https://avatars.githubusercontent.com/u/168790556?s=112" width="56" height="56" alt="lyufeng000" /><br /><sub>lyufeng000</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Musan-34"><img src="https://avatars.githubusercontent.com/u/279201993?s=112" width="56" height="56" alt="Musan-34" /><br /><sub>Musan-34</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/nanirise"><img src="https://avatars.githubusercontent.com/u/222086913?s=112" width="56" height="56" alt="nanirise" /><br /><sub>nanirise</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/polang233"><img src="https://avatars.githubusercontent.com/u/104189797?s=112" width="56" height="56" alt="polang233" /><br /><sub>polang233</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/qianxuno"><img src="https://avatars.githubusercontent.com/u/179305118?s=112" width="56" height="56" alt="qianxuno" /><br /><sub>qianxuno</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/TLcmmmm"><img src="https://avatars.githubusercontent.com/u/167976723?s=112" width="56" height="56" alt="TLcmmmm" /><br /><sub>TLcmmmm</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
+  </tr>
+</table>
+<!-- CONTRIBUTORS:END -->
+
+The list combines GitHub commit authors with curated acknowledgements, refreshes automatically, and retains historical contributors. Order is not a ranking; reporting an issue does not imply authorship of code.
+
 ### DSH Store listing details
 
-The DSH Store application must state **Plugin path: `.`**, which is `dsh-purge-community` at the install root. Do not leave it blank and do not pick the standalone panel package. Version-specific compatibility declarations live in the manifest, and unverified versions stay `unknown`. Editing the metadata is not the same as approving a market install. [Path, compatibility evidence, and listing boundaries](docs/DSH-STORE.md).
+The DSH Store application must specify **Plugin path: `.`** so the root `dsh-purge-community` package is recognized. Compatibility metadata is maintained in `package.json` under `dsh.compatibility`. See [DSH-STORE.md](DSH-STORE.md).
 
-Since 1.7.24 you can set `excludeSessions` (skip injection for given session ids) and `layers` (turn main/boost/protocol off per layer); the panel's prompt page exposes both. Both are optional, and leaving them unset keeps the previous behavior. See [per-layer injection and session exclusion](docs/granular-injection.md).
+## Attribution
+
+**dsh-purge Community (KR)** is an independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge), which itself forks the original **dsh-purge** by **小杨 / YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)).
+
+Original copyright, MIT license ([LICENSE](../LICENSE)), upstream Git history, and source attribution ([NOTICE.md](../NOTICE.md), [docs/upstream](upstream)) are preserved. This fork is free, not for paid resale, and not an official release of or endorsed by the upstream authors.
+
+Third-party notices remain applicable to the derived 1.1.71 native settings UI, red-team upstream material ([redteam-upstream-LICENSE](redteam-upstream-LICENSE), [redteam-upstream-DISCLOSURE](redteam-upstream-DISCLOSURE)), and the isolated contract test fixture from `@deepseek-ai/dsh-agent-loop` 0.2.2-rc.1 ([test/fixtures/agent-loop-022-LICENSE](../test/fixtures/agent-loop-022-LICENSE)). Community contributor records are maintained in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
