@@ -3,7 +3,7 @@ import { h, react } from "./shared/react.js";
 import { PURGE_CSS } from "./styles/index.js";
 import { useDock, startGrantSync } from "./state/dock.js";
 import { AuthGate } from "./components/auth.js";
-import { NS, setTranslate, zh, en } from "./shared/locale.js";
+import { setTranslate, translate } from "./shared/locale.js";
 import { PurgePage } from "./components/page.js";
 // Sidebar rows are single-colour icons that follow the label colour, so the row
 // gets the package artwork's outline as a mask over currentColor: same shield and
@@ -19,7 +19,7 @@ import { EnvAdaptSendGate } from "./components/env-gate.js";
 
 export const name = __COMMUNITY__ ? "dsh-purge-community" : "dsh-purge-panel";
 
-export const inject = ["slots", "locale"];
+export const inject = ["slots"];
 
 export function PurgeIcon({ size = 20 } = {}) {
   return h(
@@ -129,9 +129,8 @@ export function apply(ctx) {
   ctx.inject(["sessions", "uiWorkspace", "conversation"], (host) =>
     installRewindDraftSync(host),
   );
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), "panel locale");
-  const t = ctx.locale.bind(NS);
-  setTranslate(t);
+  setTranslate(translate);
+  const t = translate;
   ctx.slots.inject("shell.overlay", () =>
     ctx.slots.register(
       {
@@ -142,7 +141,7 @@ export function apply(ctx) {
       PanelOverlays,
     ),
   );
-  // 左侧栏入口：图标 + 整页。右侧抽屉不再注册，避免两处重复。
+  // 왼쪽 사이드바 진입점: 아이콘 + 전체 페이지. 오른쪽 드로어는 중복을 피하려고 다시 등록하지 않는다.
   ctx.slots.inject("sidebar.panellist", () =>
     ctx.slots.register(
       {

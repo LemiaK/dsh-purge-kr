@@ -1,5 +1,5 @@
-// dsh-go 手机本机引擎（DSH App）的宿主锚点回归。
-// 只验证补丁文本匹配与产物可编译，不执行宿主、不读用户配置、不改权限。
+// dsh-go 모바일 로컬 엔진(DSH App)의 호스트 앵커 회귀.
+// 패치 텍스트 매칭과 산출물 컴파일만 검증하고, 호스트를 실행하지도 사용자 설정을 읽지도 권한을 바꾸지도 않는다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -26,7 +26,7 @@ const loopFixture = JSON.parse(
   ),
 );
 
-// DSH App 在 updateQueue 的 case "steer" 前插入的生命周期闸门。
+// DSH App 이 updateQueue 의 case "steer" 앞에 삽입하는 수명주기 게이트.
 const GATE =
   '\t\t\t\tthis.ctx.get("sessionPersistence")?.dshGoDeletion?.assertAdmit(agent.id);\n';
 
@@ -82,7 +82,7 @@ test("#74: dsh-go recall seam is claimed and yields compilable preStep", () => {
   assert.equal(result.changed, true);
   assert.ok(patchApplied(result.text, prestep));
   assert.doesNotThrow(() => new vm.Script(`({${result.text}})`));
-  // 钩子必须落在 recall 之后、model.current() 之前，且只出现一次。
+  // 훅은 반드시 recall 뒤, model.current() 앞에 들어가야 하고 한 번만 나타나야 한다.
   const hook = result.text.indexOf("__dshPurgePrepareAssemble");
   assert.ok(hook > result.text.indexOf("dshGoRecall.prepare"));
   assert.ok(hook < result.text.indexOf("const selection = this.model.current();"));

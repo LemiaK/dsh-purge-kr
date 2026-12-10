@@ -1,6 +1,7 @@
 import React from "react";
 import * as ReactDOM from "react-dom";
 import { createRoot } from "react-dom/client";
+import { ko } from "../src/shared/locale.js";
 
 const slots = new Map();
 window.__ModuleLoader__ = {
@@ -31,7 +32,9 @@ async function until(check, label) {
 window.testEntries = async () => {
   const root = createRoot(document.querySelector("main"));
   const select = (id) =>
-    document.querySelector("#" + id + ' select[aria-label="更新检查间隔"]');
+    document.querySelector(
+      "#" + id + ' select[aria-label="업데이트 확인 간격"]',
+    );
   const entry = (id, key) =>
     React.createElement(
       "div",
@@ -106,9 +109,9 @@ window.testEntries = async () => {
       () =>
         document
           .querySelector("#row .dshpp-strip")
-          ?.textContent.includes("evidence.unknown") &&
+          ?.textContent.includes(ko["evidence.unknown"]) &&
         document.querySelector("#row .dshpp-fold-n")?.textContent ===
-          "detail.unknown",
+          ko["detail.unknown"],
       "failed refresh invalidates both views",
     );
     second = "pending";

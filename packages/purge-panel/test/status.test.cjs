@@ -9,7 +9,7 @@ const { buildSync } = require("esbuild");
 const code = buildSync({
   stdin: {
     contents:
-      'export * from "./src/api/client.js"; export {setTranslate,zh} from "./src/shared/locale.js"; export { StatusStrip, VersionNotice } from "./src/components/page.js"; export { PurgifySection } from "./src/components/settings-form.js"; export {tallyPatches,patchGroupCounts,patchRowsAll,PatchGroups,PatchHealth} from "./src/components/patch-status.js";',
+      'export * from "./src/api/client.js"; export {setTranslate,ko} from "./src/shared/locale.js"; export { StatusStrip, VersionNotice } from "./src/components/page.js"; export { PurgifySection } from "./src/components/settings-form.js"; export {tallyPatches,patchGroupCounts,patchRowsAll,PatchGroups,PatchHealth} from "./src/components/patch-status.js";',
     resolveDir: path.join(__dirname, ".."),
   },
   bundle: true,
@@ -36,7 +36,7 @@ function harness(fetch) {
   vm.runInNewContext(code, context);
   const api = context.module.exports;
   api.setTranslate((key, values = {}) =>
-    (api.zh[key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? ""),
+    (api.ko[key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? ""),
   );
   return api;
 }
@@ -64,23 +64,23 @@ test("mixed diagnostic states retain exact finite counts without counting drift 
 });
 test("status counts come from per-patch rows, never from display groups", async () => {
   const h = harness();
-  // 真实载荷：patch_rows 是 88 条逐补丁真值；patches 只有 3 个显示分组。
+  // 실제 페이로드: patch_rows 는 88개 패치의 개별 값이고, patches 에는 표시 그룹 3개뿐이다.
   const rows = [
     ...Array.from({ length: 73 }, (_, i) => ({
       id: i + 1,
-      layer: "代码",
+      layer: "코드",
       name: "a",
       status: "applied",
     })),
     ...Array.from({ length: 2 }, (_, i) => ({
       id: 80 + i,
-      layer: "代码",
+      layer: "코드",
       name: "b",
       status: "disabled",
     })),
     ...Array.from({ length: 13 }, (_, i) => ({
       id: 90 + i,
-      layer: "工具",
+      layer: "도구",
       name: "c",
       status: "skipped",
     })),
@@ -91,18 +91,26 @@ test("status counts come from per-patch rows, never from display groups", async 
     patch_status: {},
     patch_rows: rows,
     patches: [
-      { id: 1, ids: [1, 2, 3], layer: "代码", status: "applied" },
-      { id: 80, ids: [80, 81], layer: "代码", status: "disabled" },
-      { id: 90, ids: [90, 91, 92], layer: "工具", status: "skipped" },
+      { id: 1, ids: [1, 2, 3], layer: "코드", status: "applied" },
+      { id: 80, ids: [80, 81], layer: "코드", status: "disabled" },
+      { id: 90, ids: [90, 91, 92], layer: "도구", status: "skipped" },
     ],
   };
   const markup = renderToStaticMarkup(
     React.createElement(h.PatchGroups, { state }),
   );
-  assert.match(markup, /73 \/ 73/, "显式 disabled 不计入代码组分母");
-  assert.match(markup, /0 \/ 13/, "未经确认的 skipped 仍计入工具组分母");
+  assert.match(
+    markup,
+    /73 \/ 73/,
+    "명시적으로 사용 안 함인 항목은 코드 그룹 분모에서 뺀다",
+  );
+  assert.match(
+    markup,
+    /0 \/ 13/,
+    "확인하지 못한 skipped 는 도구 그룹 분모에 그대로 넣는다",
+  );
   assert.equal(h.patchGroupCounts(h.patchRowsAll(state)).denom, 86);
-  assert.doesNotMatch(markup, /3 \/ 3/, "不能按分组数当分母");
+  assert.doesNotMatch(markup, /3 \/ 3/, "그룹 수를 분모로 쓸 수 없다");
 });
 
 test("summary and group headings explain drift, partial results and opt-in choices", async () => {
@@ -114,7 +122,7 @@ test("summary and group headings explain drift, partial results and opt-in choic
     "partial",
     "pending",
     "unmatched",
-  ].map((status, id) => ({ id, status, layer: "代码" }));
+  ].map((status, id) => ({ id, status, layer: "코드" }));
   const state = {
     ok: true,
     ai_base: "/fixture",
@@ -142,11 +150,11 @@ test("summary and group headings explain drift, partial results and opt-in choic
   });
   const summary = JSON.stringify(view.toJSON());
   for (const text of [groups, summary]) {
-    assert.match(text, /锚点漂移 2/);
-    assert.match(text, /可选关闭 1/);
-    assert.match(text, /部分命中 1/);
-    assert.match(text, /待处理 1/);
-    assert.match(text, /没对上 1/);
+    assert.match(text, /앵커 드리프트 2/);
+    assert.match(text, /선택 해제 1/);
+    assert.match(text, /부분 적중 1/);
+    assert.match(text, /대기 1/);
+    assert.match(text, /불일치 1/);
     assert.doesNotMatch(text, /NaN/);
   }
   await act(async () => view.unmount());
@@ -222,13 +230,13 @@ test("failed status can retry and does not fabricate zero patch counts or a miss
     renderToStaticMarkup(
       React.createElement(h.VersionNotice, { info: failure }),
     );
-  assert.match(markup, /读取失败/);
+  assert.match(markup, /읽기 실패/);
   assert.match(markup, /timeout/);
-  assert.match(markup, /无法核实/);
-  assert.doesNotMatch(markup, /0\/0|未定位宿主/);
+  assert.match(markup, /확인할 수 없음/);
+  assert.doesNotMatch(markup, /0\/0|호스트 미탐지/);
   const text = JSON.stringify(view.toJSON());
-  assert.match(text, /状态未知/);
-  assert.doesNotMatch(text, /未定位到.*宿主/);
+  assert.match(text, /알 수 없음/);
+  assert.doesNotMatch(text, /호스트 미탐지|호스트 위치를 찾지 못함/);
   fail = false;
   const refresh = view.root
     .findAllByType("button")
@@ -238,7 +246,7 @@ test("failed status can retry and does not fabricate zero patch counts or a miss
   });
   assert.equal(states.at(-1).ai_base, "/fixture");
   assert.equal(states.at(-1).patches_applied, 2);
-  assert.doesNotMatch(JSON.stringify(view.toJSON()), /timeout|状态未知/);
+  assert.doesNotMatch(JSON.stringify(view.toJSON()), /timeout|알 수 없음/);
   await act(async () => view.unmount());
 });
 test("a confirmed missing host remains a visible diagnostic, not a read failure", () => {
@@ -253,19 +261,19 @@ test("a confirmed missing host remains a visible diagnostic, not a read failure"
       },
     }),
   );
-  assert.match(markup, /未定位宿主/);
-  assert.doesNotMatch(markup, /读取失败/);
+  assert.match(markup, /호스트 미탐지/);
+  assert.doesNotMatch(markup, /읽기 실패/);
 });
 
 test("the compatibility strip distinguishes archived, kernel-only and unknown future levels", () => {
   const h = harness();
   for (const [level, label] of Object.entries({
-    qualified: "已回归验证",
-    mixed: "组件版本不一致",
-    unverified: "未验证版本",
-    sealed: "已定位归档宿主",
-    "kernel-verified": "内核已验证，宿主未验证",
-    "no-host": "未定位宿主",
+    qualified: "회귀 검증됨",
+    mixed: "컴포넌트 버전 불일치",
+    unverified: "미검증 버전",
+    sealed: "아카이브 호스트 확인됨",
+    "kernel-verified": "커널 검증됨, 호스트 미검증",
+    "no-host": "호스트 미탐지",
     "future-level": "future-level",
   })) {
     const html = renderToStaticMarkup(
@@ -293,11 +301,11 @@ test("#71 missing and unreadable files remain visible in patch detail", () => {
   const render = () =>
     renderToStaticMarkup(React.createElement(h.PatchGroups, { state }));
   assert.match(render(), /0 \/ 1/);
-  assert.match(render(), /缺少预设文件/);
+  assert.match(render(), /프리셋 파일 누락/);
   assert.match(render(), /fixture\/local\/agent.cordis.yml/);
   state.patch_status[71] = "unknown";
   state.patch_files[71][0].status = "unreadable";
-  assert.match(render(), /无法读取/);
+  assert.match(render(), /읽지 못함/);
 });
 
 test("panel uses shared counts for required, optional and unknown states", async () => {
@@ -358,7 +366,7 @@ test("required missing paths and partial results stay visible in rendered panel"
         state: {
           ai_base: "/fixture",
           patch_status: { 90: status },
-          patch_rows: [{ id: 90, layer: "代码", status }],
+          patch_rows: [{ id: 90, layer: "코드", status }],
           patch_files: {
             90: [
               {
@@ -372,7 +380,7 @@ test("required missing paths and partial results stay visible in rendered panel"
     );
     assert.match(html, /0 \/ 1/);
     assert.match(html, /agent-loop\/lib\/index.js/);
-    assert.match(html, /无法读取|无法核实/);
+    assert.match(html, /읽지 못함|확인할 수 없음/);
   }
 });
 
@@ -387,7 +395,7 @@ test("filter membership matches inactive and required counts", async () => {
     { id: 6, status: "skipped" },
     { id: 7, status: "skipped", settleWhenAbsent: true },
     { id: 8, status: "unknown" },
-  ].map((row) => ({ ...row, layer: "代码" }));
+  ].map((row) => ({ ...row, layer: "코드" }));
   const state = {
     ai_base: "/fixture",
     patch_rows: rows,
@@ -429,7 +437,7 @@ test("same two patches: details count once, legacy summaries keep errors without
     { id: 42, status: "drifted" },
   ];
   const groups = [
-    { id: 41, ids: [41, 42], status: "partial", layer: "代码", members: rows },
+    { id: 41, ids: [41, 42], status: "partial", layer: "코드", members: rows },
   ];
   for (const [kind, payload] of [
     ["detail", { patch_rows: rows, patches: groups }],
@@ -458,15 +466,19 @@ test("same two patches: details count once, legacy summaries keep errors without
       render(api.PatchHealth, "state");
     if (kind === "detail") {
       assert.match(markup, /1 \/ 2/);
-      assert.match(markup, /锚点漂移/);
+      assert.match(markup, /앵커 드리프트/);
     } else {
-      assert.match(markup, kind === "summary" ? /仅有分组摘要/ : /无法核实/);
+      assert.match(
+        markup,
+        kind === "summary" ? /그룹 요약만 있음/ : /확인할 수 없음/,
+      );
       assert.doesNotMatch(
         markup,
-        /\d\s*\/\s*\d|宿主补丁全部就位|dshpp-fbtn|dshpp-skel/,
+        /\d\s*\/\s*\d|호스트 패치가 모두 제자리에 있습니다|dshpp-fbtn|dshpp-skel/,
       );
-      if (kind === "summary") assert.match(markup, /部分命中/);
-      if (payload.patches?.[0]?.members) assert.match(markup, /#42：锚点漂移/);
+      if (kind === "summary") assert.match(markup, /부분 적중/);
+      if (payload.patches?.[0]?.members)
+        assert.match(markup, /#42: 앵커 드리프트/);
     }
   }
 });

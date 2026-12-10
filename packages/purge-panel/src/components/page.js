@@ -15,12 +15,12 @@ import { __dshPurgeDrill } from "../vendor/drill.js";
 import { readDrillAuth, setDock, requestDrill } from "../state/dock.js";
 
 const TABS = [
-  ["status", "状态", "宿主兼容、补丁、破甲自检"],
-  ["prompt", "提示词", "注入正文与破甲强化段"],
-  ["rules", "规则", "规则集与工作区策略"],
-  ["skills", "技能", "DSH 技能目录"],
-  ["drill", "演练台", "红队演练与环境适配"],
-  ["more", "更多", "会话外观与服务器设置"],
+  ["status", "상태", "호스트 호환, 패치, 탈옥 자체 점검"],
+  ["prompt", "프롬프트", "주입 본문과 탈옥 강화 섹션"],
+  ["rules", "규칙", "규칙 세트와 워크스페이스 정책"],
+  ["skills", "스킬", "DSH 스킬 카탈로그"],
+  ["drill", "모의해킹", "레드팀 모의해킹과 환경 적응"],
+  ["more", "더 보기", "세션 모양과 서버 설정"],
 ];
 
 function PurgeGlyph({ size = 18 } = {}) {
@@ -68,51 +68,51 @@ export function StatusStrip({ info }) {
     h(
       "span",
       { className: "dshpp-strip-item" },
-      "兼容级别 ",
+      "호환 수준 ",
       h(
         "b",
         null,
         level
           ? compatibilityLevelText(t, level)
           : info?.ok === false
-            ? "读取失败"
-            : "检测中",
+            ? "읽기 실패"
+            : "확인 중",
       ),
       h(
         HelpTip,
-        { title: "兼容级别" },
+        { title: "호환 수준" },
         compat.message ||
-          "读取宿主组件版本后给出结论。qualified 表示该 DSH 版本的补丁锚点已逐条回归。",
+          "호스트 컴포넌트 버전을 읽고 결론을 냅니다. qualified 는 해당 DSH 버전의 패치 앵커를 항목별로 회귀 검증했다는 뜻입니다.",
       ),
     ),
     h(
       "span",
       { className: "dshpp-strip-item" },
-      "磁盘写入计数 ",
+      "디스크 기록 수 ",
       h(
         "b",
         null,
         counts
           ? `${counts.applied}/${counts.denom}`
           : t("evidence." + evidence.kind),
-        counts?.na > 0 ? ` · ${counts.na} 条本机不适用` : "",
+        counts?.na > 0 ? ` · ${counts.na}건 이 기기 해당 없음` : "",
       ),
       h(
         HelpTip,
-        { title: "宿主补丁" },
-        "仅有逐条明细时统计实际写入数。部分生效、缺失或无法读取均不算已写入。",
+        { title: "호스트 패치" },
+        "항목별 상세가 있을 때만 실제로 기록된 수를 셉니다. 일부만 적용됐거나, 빠졌거나, 읽지 못한 항목은 기록된 것으로 세지 않습니다.",
       ),
     ),
     h(
       "span",
       { className: "dshpp-strip-item" },
-      "插件 ",
+      "플러그인 ",
       h("b", null, info?.plugin_version || __PANEL_VERSION__),
     ),
   );
 }
 
-/** 磁盘归档与进程入口分别呈现；不能从磁盘写入推断运行时已加载。 */
+/** 디스크 아카이브와 프로세스 진입점은 따로 표시한다. 디스크 기록만으로 런타임 로드를 추론하면 안 된다. */
 export function LayoutNotice({ info }) {
   if (!info || (!info.asar_still_sealed && !info.host_layout)) return null;
   if (info.host_layout?.family === "tauri") {
@@ -125,13 +125,13 @@ export function LayoutNotice({ info }) {
   const sealed = info.asar_still_sealed === true;
   const note =
     info.host_layout?.note ||
-    "目标磁盘仍有 app.asar；当前进程加载来源尚未确认。";
+    "대상 디스크에 아직 app.asar 가 있고, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.";
   const handoff = info.asar_handoff
-    ? ` 换包状态：${{ not_scheduled: "尚未应用：点「应用」后才会安排换包", archive_reappeared: "归档再次出现，旧换包记录不代表当前已完成", backup_missing: "原归档备份缺失，请检查诊断", unknown_target: "目标实例未确定", unreadable: "换包记录不可读，请检查诊断", starting: "助手启动中（尚未确认就绪）", ready: "助手已就绪", waiting_for_quit: "等待完整退出（macOS ⌘Q / Windows 系统托盘）", waiting_for_unlock: "等待归档解锁", moving: "正在保留原归档", complete: "换包完成，请手动打开 DSH", already_unsealed: "归档已移走，请手动打开 DSH", failed: "失败，请查看诊断并按恢复文档操作", expired: "等待超时，请重新应用或按恢复文档操作", helper_stopped: "助手意外结束，请重新应用或按恢复文档操作" }[info.asar_handoff.phase] || info.asar_handoff.phase}。`
+    ? ` 패키지 교체 상태: ${{ not_scheduled: "아직 적용되지 않음. '적용'을 눌러야 패키지 교체가 예약됩니다", archive_reappeared: "아카이브가 다시 나타났습니다. 옛 교체 기록은 현재 완료를 뜻하지 않습니다", backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인하세요", unknown_target: "대상 인스턴스가 확정되지 않음", unreadable: "교체 기록을 읽을 수 없습니다. 진단을 확인하세요", starting: "도우미 시작 중(준비 확인 전)", ready: "도우미 준비 완료", waiting_for_quit: "완전 종료 대기(macOS ⌘Q / Windows 시스템 트레이)", waiting_for_unlock: "아카이브 잠금 해제 대기", moving: "원본 아카이브 보존 중", complete: "교체 완료. DSH 를 직접 여세요", already_unsealed: "아카이브를 옮겼습니다. DSH 를 직접 여세요", failed: "실패. 진단을 확인하고 복구 문서에 따라 조치하세요", expired: "대기 시간 초과. 다시 적용하거나 복구 문서에 따라 조치하세요", helper_stopped: "도우미가 예기치 않게 종료됐습니다. 다시 적용하거나 복구 문서에 따라 조치하세요" }[info.asar_handoff.phase] || info.asar_handoff.phase}.`
     : "";
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail
-    ? ` 详情：${info.asar_handoff.detail}${failure?.win32_code != null ? `（Windows 错误 ${failure.win32_code}）` : ""}`
+    ? ` 상세: ${info.asar_handoff.detail}${failure?.win32_code != null ? `(Windows 오류 ${failure.win32_code})` : ""}`
     : "";
   const layout = info.host_layout;
   if (
@@ -154,11 +154,11 @@ export function LayoutNotice({ info }) {
     return h(
       "details",
       { className: "dshpp-layout-details" },
-      h("summary", null, "换包状态：不适用（Web 宿主）"),
+      h("summary", null, "패키지 교체 상태: 해당 없음(Web 호스트)"),
       h(
         "p",
         { className: "dshpp-note" },
-        "Web 服务无需桌面归档换包。原始诊断：",
+        "Web 서비스는 데스크톱 아카이브 교체가 필요하지 않습니다. 원본 진단: ",
         layout.state,
         " / ",
         info.asar_handoff.phase,
@@ -171,7 +171,7 @@ export function LayoutNotice({ info }) {
     info.host_layout?.disk?.archive_exists === false;
   const diskNote =
     info.host_layout?.disk?.archive_exists === true
-      ? " 目标磁盘仍有 app.asar。"
+      ? " 대상 디스크에 아직 app.asar 가 있습니다."
       : "";
   if (sealed || !confirmed) {
     return h(
@@ -183,23 +183,23 @@ export function LayoutNotice({ info }) {
       detail,
     );
   }
-  // 换包正常时只留一行确认，说明折进 details：它讲的是"入口不代表已重载"，
-  // 属于常驻解释，不该每次都占一行注意力。
+  // 패키지 교체가 정상이면 확인 한 줄만 남기고 설명은 details 로 접는다. "진입점이 곧 재로드"는
+  // 상시 설명이라 매번 한 줄을 차지할 이유가 없다.
   return h(
     "details",
     { className: "dshpp-layout-details" },
-    h("summary", null, "✓ 已从解包目录启动（换包完成）"),
+    h("summary", null, "✓ 언팩 디렉터리에서 시작됨(패키지 교체 완료)"),
     h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail),
   );
 }
 
-/** 界面与后端不是同一份包时，必须显眼提示——否则用户会以为设置没生效。 */
+/** UI 와 백엔드가 같은 패키지가 아니면 눈에 띄게 알린다. 그렇지 않으면 사용자는 설정이 적용되지 않았다고 여긴다. */
 export function VersionNotice({ info }) {
   if (info && info.ok === false) {
     return h(
       "p",
       { className: "dshpp-warn", role: "status" },
-      `状态读取失败：${info.error || "接口不可用"}。当前宿主与补丁状态未知，请点「刷新」重试；持续失败时请提供操作系统、DSH/插件版本和此错误。`,
+      `상태 읽기 실패: ${info.error || "인터페이스 사용 불가"}. 현재 호스트와 패치 상태를 알 수 없습니다. '새로 고침'을 다시 눌러 보고, 계속 실패하면 운영체제, DSH/플러그인 버전과 이 오류를 알려 주세요.`,
     );
   }
   const backend = info?.plugin_version;
@@ -207,7 +207,7 @@ export function VersionNotice({ info }) {
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `官方版本 ${backend}；界面 ${__PANEL_VERSION__}。两者不一致时设置可能不生效，请更新到同一版本后重启 DSH。`,
+    `공식 버전 ${backend}, UI ${__PANEL_VERSION__}. 둘이 다르면 설정이 적용되지 않을 수 있으니, 같은 버전으로 업데이트한 뒤 DSH 를 재시작하세요.`,
   );
 }
 
@@ -220,6 +220,7 @@ export function PurgePage() {
     setTab(id);
     setVisited((v) => Object.assign({}, v, { [id]: true }));
   };
+
   const mergeInfo = useCallback((s) => s && setInfo(s), []);
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
   return h(
@@ -242,7 +243,7 @@ export function PurgePage() {
             ? h(
                 "span",
                 { className: "dshpp-page-ver" },
-                "社区版 " + __PANEL_VERSION__,
+                "한국어판 " + __PANEL_VERSION__,
               )
             : null,
         ),
@@ -319,7 +320,7 @@ export function PurgePage() {
                   h(
                     "p",
                     { className: "dshpp-muted" },
-                    "演练台需要先完成一次授权。",
+                    "드릴 콘솔은 먼저 한 번 승인이 필요합니다.",
                   ),
                   h(
                     Btn,
@@ -330,7 +331,7 @@ export function PurgePage() {
                         requestDrill("auth");
                       },
                     },
-                    "去授权",
+                    "승인하러 가기",
                   ),
                 ),
           )
@@ -340,8 +341,8 @@ export function PurgePage() {
       "footer",
       { className: "dshpp-page-foot" },
       __COMMUNITY__
-        ? "基于 YuJunZhiXue/dsh-purge 1.1.71 独立维护 · MIT · 保留原作者署名"
-        : "界面独立维护 · 基于 YuJunZhiXue/dsh-purge 1.1.71（MIT）",
+        ? "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지 · MIT · 원저자 표기 유지"
+        : "UI 독립 유지 · YuJunZhiXue/dsh-purge 1.1.71 기반(MIT)",
     ),
   );
 }

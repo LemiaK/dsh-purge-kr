@@ -1,8 +1,8 @@
-// ZIP 解压只走 Node 读取器：外部工具分支已移除，三条保护不能被绕过。
+// ZIP 해제는 Node 리더로만 수행한다: 외부 도구 분기는 제거되었고, 세 가지 보호를 우회할 수 없다.
 //
-// 背景：曾有 tar/unzip/python3/Expand-Archive 的回退链，但那条路径只做
-// 名字与符号链接检查，没有 maxEntries / verifyCrc / assertNoLinkedDescendants。
-// 回退一旦生效，这三层会静默失效。现在所有调用都走同一个受限读取器。
+// 배경: 과거에는 tar/unzip/python3/Expand-Archive 로 이어지는 폴백 체인이 있었지만, 그 경로는
+// 이름과 심볼릭 링크 검사만 했고 maxEntries / verifyCrc / assertNoLinkedDescendants 는 없었다.
+// 폴백이 한 번이라도 발동하면 이 세 계층이 조용히 무력화된다. 지금은 모든 호출이 같은 제한 리더를 거친다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -77,18 +77,18 @@ function tmpdir(t) {
   return dir;
 }
 
-test("外部解压工具入口与无用列目录导出已移除", () => {
-  // 这些符号若被重新引入，要么说明外部工具回退链回来了（缺三层保护），
-  // 要么说明加了无人调用的导出。
+test("외부 압축 해제 도구 진입점과 쓰이지 않는 디렉터리 목록 export 를 제거했다", () => {
+  // 이 심볼들이 다시 들어오면 외부 도구 폴백 체인이 되살아났거나(세 계층 보호 누락),
+  // 아무도 호출하지 않는 export 를 추가했다는 뜻이다.
   for (const name of ["unzipTools", "listZipFile", "listZipEntries"]) {
-    assert.equal(typeof zipModule[name], "undefined", `${name} 应已删除`);
+    assert.equal(typeof zipModule[name], "undefined", `${name} 는 삭제되어 있어야 합니다`);
   }
   assert.equal(typeof zipModule.extractZipArchive, "function");
   assert.equal(typeof zipModule.extractZipBuffer, "function");
   assert.equal(typeof zipModule.safeArchiveName, "function");
 });
 
-test("extractZipArchive 始终返回 node，且与 extractZipBuffer 结果一致", (t) => {
+test("extractZipArchive 는 항상 node 를 반환하고 extractZipBuffer 와 결과가 같다", (t) => {
   const dir = tmpdir(t);
   const zip = path.join(dir, "a.zip");
   fs.writeFileSync(zip, buildZip([
@@ -101,7 +101,7 @@ test("extractZipArchive 始终返回 node，且与 extractZipBuffer 结果一致
   assert.ok(fs.existsSync(path.join(dest, "pkg", "sub", "a.txt")));
 });
 
-test("符号链接条目经 archive 入口被拒绝", (t) => {
+test("심볼릭 링크 항목은 archive 진입점에서 거부된다", (t) => {
   const dir = tmpdir(t);
   const zip = path.join(dir, "link.zip");
   fs.writeFileSync(zip, buildZip([
@@ -109,11 +109,11 @@ test("符号链接条目经 archive 入口被拒绝", (t) => {
     { name: "pkg/esc/x", data: "pwn" },
   ]));
   const dest = path.join(dir, "out");
-  assert.throws(() => extractZipArchive(zip, dest), /链接条目/);
+  assert.throws(() => extractZipArchive(zip, dest), /링크 항목/);
   assert.equal(fs.existsSync(path.join(dest, "pkg", "esc")), false);
 });
 
-test("maxEntries 经 archive 入口生效", (t) => {
+test("maxEntries 는 archive 진입점에서 적용된다", (t) => {
   const dir = tmpdir(t);
   const zip = path.join(dir, "many.zip");
   fs.writeFileSync(zip, buildZip(
@@ -121,11 +121,11 @@ test("maxEntries 经 archive 入口生效", (t) => {
   ));
   assert.throws(
     () => extractZipArchive(zip, path.join(dir, "out"), { maxEntries: 3 }),
-    /文件太多/,
+    /항목이 너무 많습니다/,
   );
 });
 
-test("verifyCrc 经 archive 入口生效", (t) => {
+test("verifyCrc 는 archive 진입점에서 적용된다", (t) => {
   const dir = tmpdir(t);
   const zip = path.join(dir, "badcrc.zip");
   fs.writeFileSync(zip, buildZip([
@@ -133,23 +133,23 @@ test("verifyCrc 经 archive 入口生效", (t) => {
   ]));
   assert.throws(
     () => extractZipArchive(zip, path.join(dir, "out"), { verifyCrc: true }),
-    /CRC 校验失败/,
+    /CRC 검증에 실패/,
   );
-  // 关闭时不校验，说明这是可选项而非恒真
+  // 끄면 검증하지 않으므로 선택 사항이지 늘 켜지는 검증이 아님을 보여준다
   assert.doesNotThrow(() => extractZipArchive(zip, path.join(dir, "out2"), { verifyCrc: false }));
 });
 
-test("maxBytes 经 archive 入口生效", (t) => {
+test("maxBytes 는 archive 진입점에서 적용된다", (t) => {
   const dir = tmpdir(t);
   const zip = path.join(dir, "big.zip");
   fs.writeFileSync(zip, buildZip([{ name: "a.bin", data: Buffer.alloc(4096, 0x41) }]));
   assert.throws(
     () => extractZipArchive(zip, path.join(dir, "out"), { maxBytes: 1024 }),
-    /超出大小上限/,
+    /크기 상한을 넘었습니다/,
   );
 });
 
-test("extractZipBuffer 与 archive 入口对重复路径同样拒绝", (t) => {
+test("extractZipBuffer 도 archive 진입점과 마찬가지로 중복 경로를 거부한다", (t) => {
   const dir = tmpdir(t);
   const zip = path.join(dir, "dup.zip");
   const bytes = buildZip([
@@ -157,6 +157,6 @@ test("extractZipBuffer 与 archive 入口对重复路径同样拒绝", (t) => {
     { name: "pkg/a.txt", data: "2" },
   ]);
   fs.writeFileSync(zip, bytes);
-  assert.throws(() => extractZipArchive(zip, path.join(dir, "out")), /重复路径/);
-  assert.throws(() => extractZipBuffer(bytes, path.join(dir, "out2")), /重复路径/);
+  assert.throws(() => extractZipArchive(zip, path.join(dir, "out")), /중복 경로/);
+  assert.throws(() => extractZipBuffer(bytes, path.join(dir, "out2")), /중복 경로/);
 });

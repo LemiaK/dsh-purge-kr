@@ -13,15 +13,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'kingcharleslzy-ai/dsh-purge' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'success')
+    if: github.repository == 'wnduddld0513/dsh-purge-kr' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm --prefix market ci --ignore-scripts --legacy-peer-deps
@@ -29,14 +29,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: node market/validate.mjs market-dist/index.json
+      # Pages 가 꺼진 저장소(또는 Pages API 를 못 읽는 순간)에서 스케줄 작업이 실패하지 않도록 먼저 확인한다.
+      - name: Check whether Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not enabled for ${GITHUB_REPOSITORY}; the market index is only uploaded as an artifact."
+          fi
+      - name: Upload the index as an artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: market-dist
+          path: market-dist
+          if-no-files-found: error
       - name: Compare scheduled build with live market
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' && steps.pages.outputs.enabled == 'true'
         id: compare
         shell: bash
         run: |
           set -euo pipefail
           for file in market-dist/*; do
-            url="https://kingcharleslzy-ai.github.io/dsh-purge/$(basename "$file")"
+            url="https://wnduddld0513.github.io/dsh-purge-kr/$(basename "$file")"
             if ! curl -fsS --max-time 20 "$url" -o "$RUNNER_TEMP/live-file" || ! cmp -s "$file" "$RUNNER_TEMP/live-file"; then
               exit 0
             fi
@@ -44,7 +62,7 @@ jobs:
           echo 'unchanged=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         id: upload
-        if: steps.compare.outputs.unchanged != 'true'
+        if: steps.pages.outputs.enabled == 'true' && steps.compare.outputs.unchanged != 'true'
         with:
           path: market-dist
 
@@ -75,4 +93,4 @@ jobs:
           exit 1
       - name: Deploy index
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

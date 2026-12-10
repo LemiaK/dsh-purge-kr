@@ -1,8 +1,8 @@
-// /dsh-purge/community 的准入必须与其他 /dsh-purge/* 路由同口径。
+// /dsh-purge/community 의 접근 허용 판정은 다른 /dsh-purge/* 라우트와 같은 기준이어야 한다.
 //
-// 这条路由在 apply() 里单独注册，不走 installWebServer 的 registerPluginRoute 包装，
-// 曾经因此漏掉「监听器绑定地址也算本机」这一条：非回环绑定时只有它返回 403，
-// 其余路由正常。下面同时钉住三件事：绑定地址可访问、回环可访问、rebinding 被拒。
+// 이 라우트는 apply() 안에서 따로 등록되어 installWebServer 의 registerPluginRoute 래퍼를 거치지 않는다.
+// 그래서 「리스너가 바인딩한 주소도 이 기기로 본다」는 규칙을 놓쳤다: 비루프백 바인딩에서 이것만 403 을 돌려주고
+// 나머지 라우트는 정상이었다. 아래에서 세 가지를 함께 고정한다: 바인딩 주소 접근 가능, 루프백 접근 가능, rebinding 거부.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
@@ -15,10 +15,10 @@ import { allowPluginRequest } from "../lib/index.js";
 const BIND = "192.168.1.50";
 
 /**
- * 直接调用准入函数，验证「传绑定地址」与「不传」的差别。
+ * 허용 함수를 직접 호출해 「바인딩 주소를 넘기는 경우」와 「넘기지 않는 경우」의 차이를 확인한다.
  *
- * 这是回归的核心断言：不传第三个参数（= 旧代码的做法）时绑定地址被拒，
- * 传入后放行。两者必须在同一条测试里对照，否则修好一侧也看不出来。
+ * 이것이 이 회귀의 핵심 단언이다: 세 번째 인자를 넘기지 않으면(= 옛 코드의 방식) 바인딩 주소가 거부되고,
+ * 넘기면 허용된다. 둘을 같은 테스트에서 대조해야 한쪽만 고친 경우에도 드러난다.
  */
 const decide = (headers, trusted) => {
   const res = { writeHead(code) { this.code = code; }, end() {} };
@@ -29,15 +29,15 @@ const decide = (headers, trusted) => {
   return allowed;
 };
 
-test("绑定地址在「传 trustedHostnames(bind)」时放行、在「不传」时被拒", () => {
+test("바인딩 주소는 trustedHostnames(bind) 를 넘기면 허용되고, 넘기지 않으면 거부된다", () => {
   const withBind = new Set([BIND]);
   const headers = { host: `${BIND}:43120` };
 
-  assert.equal(decide(headers), false, "不传绑定地址时必须拒绝（这是旧 community 路由的行为）");
-  assert.equal(decide(headers, withBind), true, "传了绑定地址才放行（其余路由的行为）");
+  assert.equal(decide(headers), false, "바인딩 주소를 넘기지 않으면 거부해야 한다(옛 community 라우트의 동작)");
+  assert.equal(decide(headers, withBind), true, "바인딩 주소를 넘겨야 허용된다(나머지 라우트의 동작)");
 });
 
-test("回环与非回环绑定地址之外的 Host 一律拒绝", () => {
+test("루프백과 비루프백 바인딩 주소 외의 Host 는 모두 거부한다", () => {
   const withBind = new Set([BIND]);
   for (const host of ["127.0.0.1:43120", "localhost:43120", "[::1]:43120"]) {
     assert.equal(decide({ host }, withBind), true, host);
@@ -48,10 +48,10 @@ test("回环与非回环绑定地址之外的 Host 一律拒绝", () => {
 });
 
 /**
- * 起一个最小宿主，让 apply() 注册出真实路由并逐个驱动。
+ * 최소 호스트를 띄워 apply() 가 실제 라우트를 등록하게 하고 하나씩 구동한다.
  *
- * apply() 还依赖若干宿主服务；这里只需要 web 部分能把路由挂上，
- * 其余服务缺失时 apply 会抛错，但路由往往已经注册完毕 —— 所以用 try 包住。
+ * apply() 는 호스트 서비스 몇 개에 더 의존한다; 여기서는 web 부분이 라우트를 걸 수 있으면 된다.
+ * 나머지 서비스가 없으면 apply 가 예외를 던지지만 라우트는 대개 이미 등록된 뒤다 — 그래서 try 로 감싼다.
  */
 async function bootRoutes(t, hostEntries = []) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "purge-community-route-"));
@@ -88,7 +88,7 @@ async function bootRoutes(t, hostEntries = []) {
   }
   await ctx.plugin(Connection);
   await ctx.plugin(Web);
-  try { apply(ctx, { enabled: false }); } catch { /* 只关心 web 路由是否挂上 */ }
+  try { apply(ctx, { enabled: false }); } catch { /* web 라우트가 걸렸는지만 본다 */ }
   if (hostEntries.length) installWebServer(ctx, {});
   await new Promise((resolve) => setTimeout(resolve, 200));
 
@@ -124,21 +124,21 @@ async function bootRoutes(t, hostEntries = []) {
   return { ctx, call, home };
 }
 
-test("/dsh-purge/community 在非回环绑定下不再返回 403", async (t) => {
+test("/dsh-purge/community 는 비루프백 바인딩에서도 더 이상 403 을 돌려주지 않는다", async (t) => {
   const { ctx, call } = await bootRoutes(t);
   const spec = ctx.webServer.routes.get("/dsh-purge/community");
-  if (!spec) return t.skip("该环境未注册 community 路由，跳过");
+  if (!spec) return t.skip("이 환경에는 community 라우트가 등록되지 않아 건너뛴다");
 
   const result = await call("/dsh-purge/community", { host: `${BIND}:43120` });
-  // 401/403 是准入拒绝；任何别的状态码（含业务层 400/500）都说明放行到 handler 了。
-  assert.notEqual(result.code, 403, "绑定地址访问 community 路由不应被准入拒绝");
+  // 401/403 은 접근 거부다; 그 밖의 상태 코드(비즈니스 계층의 400/500 포함)는 handler 까지 통과했다는 뜻이다.
+  assert.notEqual(result.code, 403, "바인딩 주소로 community 라우트에 접근할 때 접근이 거부되면 안 된다");
   assert.notEqual(result.code, 401);
 });
 
-test("/dsh-purge/community 仍然拒绝 DNS rebinding", async (t) => {
+test("/dsh-purge/community 는 여전히 DNS rebinding 을 거부한다", async (t) => {
   const { ctx, call } = await bootRoutes(t);
   const spec = ctx.webServer.routes.get("/dsh-purge/community");
-  if (!spec) return t.skip("该环境未注册 community 路由，跳过");
+  if (!spec) return t.skip("이 환경에는 community 라우트가 등록되지 않아 건너뛴다");
 
   const result = await call("/dsh-purge/community", {
     host: "rebind.evil.example:43120",

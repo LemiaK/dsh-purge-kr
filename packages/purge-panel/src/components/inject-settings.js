@@ -5,7 +5,7 @@ import { noticeNode } from "./primitives.js";
 
 const LAYERS = ["main", "boost", "protocol"];
 
-// 逗号或换行分隔的文本 -> 字符串数组
+// 쉼표나 줄바꿈으로 나눈 텍스트 -> 문자열 배열
 function parseList(text) {
   return String(text || "")
     .split(/[\n,，]/)
@@ -17,7 +17,7 @@ function listText(list) {
   return Array.isArray(list) ? list.join(", ") : "";
 }
 
-// 把服务端返回的 config 写进表单状态
+// 서버가 돌려준 config 를 폼 상태에 채운다
 function applyConfig(cfg, setters) {
   const presets = listText(cfg.excludePresets);
   const sessions = listText(cfg.excludeSessions);
@@ -39,10 +39,10 @@ function applyConfig(cfg, setters) {
 }
 
 /**
- * 注入层设置。
+ * 주입 계층 설정.
  *
- * 写盘走宿主 configEditor（官方 Loader 路径），不做任何手写文件的后备方案。
- * 宿主不提供该服务时给出明确提示，而不是静默失败。
+ * 저장은 호스트 configEditor(공식 Loader 경로)로만 한다. 파일을 직접 쓰는 대체 경로는 두지 않는다.
+ * 호스트가 이 서비스를 제공하지 않으면 조용히 실패하지 않고 분명히 알린다.
  */
 export function InjectSettings() {
   const t = useT();
@@ -59,7 +59,7 @@ export function InjectSettings() {
   });
   const [layered, setLayered] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // 记录上次成功写入的列表值，避免失焦时无变化也触发 Loader 协调。
+  // 마지막으로 저장에 성공한 목록 값을 기억해, 포커스만 옮겨도 Loader 조정이 돌지 않게 한다.
   const lastSavedPresets = useRef("");
   const lastSavedSessions = useRef("");
 
@@ -109,7 +109,7 @@ export function InjectSettings() {
       setNotice({ kind: "ok", text: t("inject.saved") });
     } catch (e) {
       const msg = String(e && e.message ? e.message : e);
-      // configEditor 不可用属于宿主能力缺失，不是用户操作错误，单独提示。
+      // configEditor 를 쓸 수 없는 것은 호스트 기능 부재이지 사용자 조작 실수가 아니므로 따로 알린다.
       const hint = /configEditor|unavailable|not found/i.test(msg)
         ? " " + t("inject.noHost")
         : "";

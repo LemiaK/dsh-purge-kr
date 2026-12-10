@@ -131,8 +131,8 @@ Linux CLI/Web 先按 README 下载脚本；只有已在仓库根目录才可用 
 
 ## 9. 应用失败与拒绝率
 
-- **任务未完成却显示「已完成」**：若最后一条响应只有思考、没有正文、工具调用或附件，却返回 `stop`，原生循环会把它记为完成。插件现在把这类会话响应转为既有的 `EMPTY_RESPONSE` 错误，在原回合、原步骤内沿用宿主重试策略；不额外发送「继续」。持续失败仍按原重试上限报错，不保证每次重试都能从服务端取得正文。
-- 此检查逐块透传，保留用量和诊断，不改正常回答、工具调用、输出上限或用户停止，也不改变自动继续的默认开关。回归测试：`node --test test/continue-retry.test.mjs`；可将 `PURGE_TEST_HOST` 指向官方 rc.5 运行时的 `node_modules/@deepseek-ai`，追加真实执行引擎验收，模型与工具响应均为内存夹具，无需模型 API。
+- **일이 끝나지 않았는데 「완료」로 표시됨**: 마지막 응답에 생각만 있고 본문·도구 호출·첨부가 없는데 `stop` 이 돌아오면, 네이티브 루프는 그것을 완료로 기록합니다. 이제 플러그인이 그런 세션 응답을 기존 `EMPTY_RESPONSE` 오류로 바꿔, 같은 턴·같은 단계 안에서 호스트의 재시도 정책을 그대로 따릅니다. 「계속」을 따로 보내지 않습니다. 계속 실패하면 원래 재시도 상한대로 오류를 내며, 매번 재시도가 서버에서 본문을 받아온다고 보장하지는 않습니다.
+- 이 검사는 청크를 그대로 통과시키며 사용량과 진단을 보존합니다. 정상 응답, 도구 호출, 출력 상한, 사용자의 중단을 바꾸지 않고 자동 계속의 기본 스위치도 건드리지 않습니다. 회귀 테스트: `node --test test/continue-retry.test.mjs`. `PURGE_TEST_HOST` 를 공식 rc.5 런타임의 `node_modules/@deepseek-ai` 로 지정하면 실제 실행 엔진 검수를 덧붙일 수 있으며, 모델과 도구 응답은 메모리 픽스처이므로 모델 API 는 필요하지 않습니다.
 - 不要把所有 `complete: false` 都归为 CMD 故障：按 `failed`、`host_written`、`hook_restore_failed`、`cli_repair`、`cmd_flash` 的明确结果逐项诊断。旧后端缺字段时保留未知，不假定成功或提示词已写入。收集客户端发行名称、客户端与底层 DSH 版本、操作系统及脱敏错误。
 - 升级遇到 `Desktop CLI runtime repair failed` 时看同一次响应的 `cli_repair`，不要断言用户没点应用。只有同一安装的 `app/runtime` 链接指向外层 `runtime`，且当前架构目录与 pnpm 加载器都解析在该运行时内，才备份链接并迁移；真实目录、其他活链接、越界与权限错误仍停止，不删除目标目录。创建/校验失败恢复原链接，恢复失败保留备份并显式报错。
 - 拒绝检测：`purge-community retry on|off`（默认 **off**，存在 `tuning.json` 的 `refusalRetry`），`retry decompose on|off` 控 `refusalDecompose`（默认开）。实现在 `llm/stream` waterfall 上包一层，不改宿主、不改注入正文。

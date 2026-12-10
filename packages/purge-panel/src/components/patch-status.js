@@ -51,18 +51,19 @@ export function shimKind(v) {
 }
 
 export const LAYER_GROUP = {
-  提示词: "prompt",
-  代码: "code",
-  工具: "tools",
-  "0.1.5 兼容": "compat",
-  "0.2.0 兼容": "dsh20",
+  프롬프트: "prompt",
+  코드: "code",
+  도구: "tools",
+  "0.1.5 호환": "compat",
+  "0.2.0 호환": "dsh20",
 };
 
 export const GROUP_ORDER = ["prompt", "code", "tools", "compat", "dsh20"];
 
-// 补丁按"谁在管它"分成三组，状态页的开关和计数都按这个口径走。
-// 权限/沙箱/审批补丁已整体移除：其效果由 DSH 原生 danger-full-access + approval policy
-// 完全达成，无需改写宿主源码。保留空数组，使状态页与分组逻辑无需特殊分支。
+// 패치를 "누가 관리하는지"로 세 묶음으로 나눈다. 상태 페이지의 스위치와 집계도 이 기준을 따른다.
+// 권한/샌드박스/승인 패치는 통째로 걷어냈다: 그 효과는 DSH 네이티브 danger-full-access +
+// approval policy 로 이미 달성되므로 호스트 소스를 고칠 필요가 없다. 빈 배열을 남겨 두어
+// 상태 페이지와 그룹 로직에 특수 분기를 만들지 않는다.
 export const PERMISSION_PATCH_IDS = [];
 export const CONTEXT_PATCH_IDS = [18, 19];
 export const NA_PATCH_IDS = [54, 76, 80];
@@ -181,7 +182,7 @@ function Tile({ kind, label, value, title, text }) {
   );
 }
 
-/** 顶部健康度：一条主数字 + 四格拆分 + 进度条。 */
+/** 상단 상태 요약: 대표 숫자 하나 + 네 칸 분석 + 진행 막대. */
 export function PatchHealth({ state }) {
   const t = useT();
   if (!state || !state.ai_base) return null;
@@ -302,8 +303,8 @@ function Switch({ on, busy, label, desc, hintTitle, hint, chip, onToggle }) {
 }
 
 /**
- * 两个补丁组开关。只改 tuning，不写宿主：
- * 关掉权限补丁不会立刻回滚已写入的文件，下次「应用」才生效——这是刻意的。
+ * 항목 그룹 스위치 두 개. tuning 만 바꾸고 호스트에는 쓰지 않는다.
+ * 권한 항목을 꺼도 이미 기록한 파일이 곧바로 되돌아가지는 않고 다음 "적용" 때 반영된다. 이건 의도된 동작이다.
  */
 export function PatchGroupSwitches({ state, onSaved }) {
   const t = useT();
@@ -423,7 +424,7 @@ export function PatchGroupSwitches({ state, onSaved }) {
 
 const FILTERS = ["all", "pending", "off", "na"];
 
-/** 补丁明细：过滤条 + 分组表。组内保留状态说明文字，便于直接看出"要修什么"。 */
+/** 항목 상세: 필터 줄 + 그룹 표. 그룹 안에 상태 설명을 남겨 "무엇을 고쳐야 하는지" 바로 보이게 한다. */
 export function PatchGroups({ state }) {
   const t = useT();
   const [open, setOpen] = useState({ code: true });
@@ -450,14 +451,14 @@ export function PatchGroups({ state }) {
             g.layer,
             g.name,
             Array.isArray(g.ids)
-              ? g.ids.map((id) => "#" + id).join("、")
+              ? g.ids.map((id) => "#" + id).join(", ")
               : g.id != null
                 ? "#" + g.id
                 : "",
           ]
             .filter(Boolean)
             .join(" · "),
-          "：",
+          ": ",
           statusLabel(typeof g.status === "string" ? g.status : "unknown", t),
           Array.isArray(g.members) &&
             h(
@@ -469,7 +470,7 @@ export function PatchGroups({ state }) {
                   h(
                     "li",
                     { key: j },
-                    "#" + m.id + "：" + statusLabel(m.status, t),
+                    "#" + m.id + ": " + statusLabel(m.status, t),
                   ),
                 ),
             ),
@@ -541,7 +542,7 @@ export function PatchGroups({ state }) {
         notes.push(t("metric.driftedShort", { n: tally.drifted }));
       if (tally.disabled)
         notes.push(t("metric.disabledShort", { n: tally.disabled }));
-      // 「本端不适用」已经由顶部数字和组头灰色胶囊表达，这里不再重复一个「跳过 n」。
+      // "이 쪽에는 해당 없음"은 상단 숫자와 그룹 머리의 회색 배지로 이미 드러나므로 여기서 "건너뜀 n"을 또 반복하지 않는다.
       const expanded = !!open[key];
       return h(
         "div",
@@ -627,11 +628,11 @@ export function PatchGroups({ state }) {
                       (t("patch." + r.id) !== "patch." + r.id
                         ? t("patch." + r.id)
                         : r.name) || "patch." + r.id,
-                      // 样稿是两行：中文名 + 英文标识符。英文只在有独立名字时补一行。
+                      // 시안은 두 줄 구성이다: 이름 + 영문 식별자. 영문은 따로 이름이 있을 때만 한 줄 덧붙인다.
                       r.name && t("patch." + r.id) !== "patch." + r.id
                         ? h("span", { className: "dshpp-row-en" }, r.name)
                         : null,
-                      // 已应用的行不再重复解释原因：60 行同样的字只会把表撑长。
+                      // 이미 적용된 행에는 이유를 다시 붙이지 않는다. 같은 글자가 60줄 반복되면 표만 길어진다.
                       r.st === "applied" || r.st === "already"
                         ? null
                         : h(
@@ -696,7 +697,7 @@ export function PatchGroups({ state }) {
   );
 }
 
-/** 写入流程：说清"点应用 → 你自己重开 → 回来核对"，插件不会替你重启。 */
+/** 기록 절차: "적용 클릭 → 직접 다시 열기 → 돌아와서 확인"을 분명히 밝힌다. 플러그인이 대신 재시작하지 않는다. */
 export function PatchApplySteps() {
   const t = useT();
   const step = (n, title, desc) =>

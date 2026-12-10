@@ -108,7 +108,7 @@ export function PurgifySection({
 
   const updateErrorText = (tr, e) => {
     const msg = String((e && e.message) || e || "");
-    if (msg === "timeout" || /aborted|abort|超时/i.test(msg))
+    if (msg === "timeout" || /aborted|abort|타임아웃|시간 ?초과/i.test(msg))
       return tr("update.timeout");
     if (/\b404\b/.test(msg) || /non-json/.test(msg))
       return tr("update.needRestart");
@@ -305,7 +305,7 @@ export function PurgifySection({
           setState(d);
           try {
             setScannedAt(
-              new Date().toLocaleTimeString("zh-CN", {
+              new Date().toLocaleTimeString("ko-KR", {
                 hour: "2-digit",
                 minute: "2-digit",
                 hour12: false,
@@ -480,7 +480,7 @@ export function PurgifySection({
               if (d.manualQuit) {
                 setNotice({
                   kind: "ok",
-                  text: "补丁已写入磁盘，当前进程尚未加载。换包助手等待你完整退出（macOS 用 ⌘Q，Windows 从系统托盘退出）。确认换包完成后再手动打开 DSH，不会自动重启。",
+                  text: "패치를 디스크에 기록했지만 현재 프로세스는 아직 로드하지 않았습니다. 패키지 교체 도우미가 완전 종료를 기다립니다(macOS 는 ⌘Q, Windows 는 시스템 트레이에서 종료). 교체가 끝난 것을 확인한 뒤 DSH 를 직접 여세요. 자동 재시작은 하지 않습니다.",
                 });
                 setAskRestart(false);
                 refreshStatus();
@@ -537,7 +537,7 @@ export function PurgifySection({
         rejectNeedPrompt(t);
         return;
       }
-      if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+      if (!d || !d.ok) throw new Error((d && d.error) || "저장 실패");
       const unchanged = readPromptBox() === content;
       if (unchanged && typeof d.content === "string") {
         overrideRef.current = d.content;
@@ -547,7 +547,7 @@ export function PurgifySection({
         kind: "ok",
         text: unchanged
           ? t("saved.override")
-          : "已保存提交的版本；当前修改尚未保存。",
+          : "제출한 버전을 저장했습니다. 현재 수정분은 아직 저장하지 않았습니다.",
       });
     } catch (e) {
       if (ticket === actionTicket.current)
@@ -569,7 +569,7 @@ export function PurgifySection({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ content }),
       });
-      if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+      if (!d || !d.ok) throw new Error((d && d.error) || "저장 실패");
       const unchanged = ownRef.current === content;
       if (unchanged && typeof d.content === "string") {
         ownRef.current = d.content;
@@ -578,7 +578,7 @@ export function PurgifySection({
       setNotice({
         kind: "ok",
         text: !unchanged
-          ? "已保存提交的版本；当前修改尚未保存。"
+          ? "제출한 버전을 저장했습니다. 현재 수정분은 아직 저장하지 않았습니다."
           : d.dropped > 0
             ? t("saved.own.dropped", { n: d.dropped })
             : t("saved.own"),
@@ -622,7 +622,7 @@ export function PurgifySection({
           kind: "ok",
           text: unchanged
             ? tr("saved.restoreInject")
-            : "已恢复默认值；当前修改尚未保存。",
+            : "기본값으로 되돌렸습니다. 현재 수정분은 아직 저장하지 않았습니다.",
         });
       })
       .catch((e) => {
@@ -840,7 +840,7 @@ export function PurgifySection({
     h(
       "div",
       { hidden: page !== "status" },
-      // 标题行：左侧页面名，右侧操作组 + 扫描时间（对齐样稿，不再用 hero 卡包一层）
+      // 제목 줄: 왼쪽은 페이지 이름, 오른쪽은 동작 묶음 + 스캔 시각(시안에 맞추고 hero 카드로 한 겹 더 감싸지 않는다)
       h(
         "div",
         { className: "dshpp-status-head" },
@@ -895,7 +895,9 @@ export function PurgifySection({
         ? h(
             "p",
             { className: "dshpp-status-note" },
-            sealedReady ? "宿主还没解开：点「应用」" : t("metric.unlocated"),
+            sealedReady
+              ? "호스트가 아직 풀리지 않았습니다. '적용'을 누르세요"
+              : t("metric.unlocated"),
           )
         : null,
       noticeNode(notice),
@@ -928,7 +930,7 @@ export function PurgifySection({
       h(
         "details",
         null,
-        h("summary", null, "高级选项"),
+        h("summary", null, "고급 옵션"),
         h(HooksDenySection, { onSaved: refreshStatus }),
       ),
       askUninstall
@@ -1063,7 +1065,7 @@ export function PurgifySection({
       h("textarea", {
         className: "dshpp-area",
         ref: promptAreaRef,
-        "aria-label": "提示词内容",
+        "aria-label": "프롬프트 내용",
         disabled: !overrideLoaded,
         value: override,
         onChange: (e) => {
@@ -1113,7 +1115,7 @@ export function PurgifySection({
       ),
       h("textarea", {
         className: "dshpp-area",
-        "aria-label": "服务器名单",
+        "aria-label": "서버 목록",
         disabled: !ownLoaded,
         value: ownServers,
         onChange: (e) => {

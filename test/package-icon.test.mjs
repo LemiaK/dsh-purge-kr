@@ -21,34 +21,34 @@ const FORMATS = {
 
 function declaredIcon() {
   const icon = manifest.icon ?? manifest.exports?.["./icon"];
-  assert.equal(typeof icon, "string", "package.json 缺少 icon 字段");
+  assert.equal(typeof icon, "string", "package.json 에 icon 필드가 없다");
   return icon.default ?? icon;
 }
 
 test("the declared icon is a path inside the package", () => {
   const icon = declaredIcon();
-  assert.ok(icon.startsWith("./"), `icon 必须是相对路径：${icon}`);
-  assert.ok(!icon.includes("\\"), `icon 必须使用 / 分隔：${icon}`);
+  assert.ok(icon.startsWith("./"), `icon 은 상대 경로여야 한다: ${icon}`);
+  assert.ok(!icon.includes("\\"), `icon 은 / 구분자를 써야 한다: ${icon}`);
   const target = path.resolve(root, icon);
   const outside = path.relative(root, target);
-  assert.ok(outside && !outside.startsWith("..") && !path.isAbsolute(outside), `icon 越出包目录：${icon}`);
-  assert.ok(path.basename(target).includes("."), `icon 必须带扩展名：${icon}`);
+  assert.ok(outside && !outside.startsWith("..") && !path.isAbsolute(outside), `icon 이 패키지 디렉터리를 벗어난다: ${icon}`);
+  assert.ok(path.basename(target).includes("."), `icon 에 확장자가 있어야 한다: ${icon}`);
 });
 
 test("the icon exists, decodes as a known image, and stays under 256 KiB", () => {
   const target = path.resolve(root, declaredIcon());
   const bytes = fs.readFileSync(target);
-  assert.ok(bytes.length <= 256 * 1024, `icon 超过 256 KiB：${bytes.length} 字节`);
+  assert.ok(bytes.length <= 256 * 1024, `icon 이 256 KiB 를 넘는다: ${bytes.length} 바이트`);
   const decode = FORMATS[path.extname(target).toLowerCase()];
-  assert.ok(decode, `不支持的图标格式：${path.extname(target)}`);
-  assert.ok(decode(bytes), `icon 内容不是有效的 ${path.extname(target)}：${path.basename(target)}`);
+  assert.ok(decode, `지원하지 않는 아이콘 형식이다: ${path.extname(target)}`);
+  assert.ok(decode(bytes), `icon 내용이 유효한 ${path.extname(target)} 가 아니다: ${path.basename(target)}`);
 });
 
 test("the icon ships with the package", () => {
   const relative = declaredIcon().replace(/^\.\//, "");
   assert.ok(
     manifest.files.some((entry) => entry === relative || entry === `*${path.extname(relative)}`),
-    `files 未包含 ${relative}，发行包不会带上图标`,
+    `files 에 ${relative} 이 없어서 배포 패키지에 아이콘이 실리지 않는다`,
   );
 });
 
@@ -59,7 +59,7 @@ test("a documented detail document is packaged with the icon", () => {
     const file = path.join(root, "locale", `${locale}.json`);
     const detail = JSON.parse(fs.readFileSync(file, "utf8")).meta?.detail;
     if (!detail) continue;
-    assert.ok(manifest.files.includes("locale"), `files 未包含 locale，${detail} 找不到`);
-    assert.ok(fs.existsSync(path.join(root, detail)), `${locale} 声明的详情文档不存在：${detail}`);
+    assert.ok(manifest.files.includes("locale"), `files 에 locale 이 없어서 ${detail} 를 찾을 수 없다`);
+    assert.ok(fs.existsSync(path.join(root, detail)), `${locale} 가 선언한 상세 문서가 없다: ${detail}`);
   }
 });

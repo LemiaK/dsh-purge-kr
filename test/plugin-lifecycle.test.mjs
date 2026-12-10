@@ -66,8 +66,8 @@ test("real Cordis late service, replacement and parent reload retain commands an
       const res={writeHead(code){this.code=code;},end(body){this.body=body;}};
       await routes.get("/dsh-purge/update").handler(req,res);
       assert.equal(res.code,500);
-      // Windows can reject this plaintext fixture at file protection before JSON parsing.
-      assert.match(JSON.parse(res.body).error,/无法读取更新密钥设置.*JSON|Windows 更新密钥文件保护失败/);
+      // Windows 는 이 평문 픽스처를 JSON 파싱 전에 파일 보호 단계에서 거부할 수 있다.
+      assert.match(JSON.parse(res.body).error,/업데이트 키 설정을 읽지 못했습니다.*JSON|Windows 업데이트 키 파일 보호 실패/);
       assert(!res.body.includes("FAKE_SECRET"));
       assert.equal(fs.readFileSync(path.join(tmp,"dsh-purge/update-channel.json"),'utf8'),"FAKE_SECRET_broken_json");
     }

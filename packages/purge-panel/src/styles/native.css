@@ -238,7 +238,7 @@
   font-size: 0.78em !important;
 }
 
-/* 演练台：旧版跑在可拖拽悬浮窗里，现在嵌在右侧栏，必须自己撑开并允许滚动 */
+/* 드릴 콘솔: 옛 버전은 드래그 가능한 플로팅 창에서 돌았지만, 지금은 오른쪽 사이드바에 내장되므로 스스로 높이를 잡고 스크롤을 허용해야 한다 */
 .dshpp-native-drill {
   width: 100%;
   min-width: 0;
@@ -257,7 +257,7 @@
   height: auto;
   overflow: visible;
 }
-/* 右侧栏很窄：内部所有 flex 行都得能换行，输入框不能把兄弟元素挤成 1ch 宽 */
+/* 오른쪽 사이드바는 아주 좁다: 안쪽의 모든 flex 행이 줄바꿈될 수 있어야 하고, 입력창이 형제 요소를 1ch 폭으로 밀어내면 안 된다 */
 .dshpp-native-drill .rt-dock,
 .dshpp-native-drill .rt-dock * {
   box-sizing: border-box;
@@ -272,9 +272,9 @@
   max-width: 100%;
 }
 
-/* 「更新通道」与「自动检查更新 / 每 N 小时」同行并排：高度、圆角、字号对齐 select。
-   同一组件同时挂在插件设置页(.dshpp-native)和左侧 Purge 整页(.dshpp-page)，
-   两处根 class 不同，选择器必须都覆盖。 */
+/* "업데이트 채널"과 "자동 확인 / N시간마다"를 한 줄에 나란히: 높이, 모서리 반경, 글자 크기를 select 에 맞춘다.
+   같은 컴포넌트가 플러그인 설정 페이지(.dshpp-native)와 왼쪽 Purge 전체 페이지(.dshpp-page)에 동시에 붙고,
+   두 곳의 루트 class 가 달라 선택자가 양쪽을 모두 덮어야 한다. */
 :is(.dshpp-native, .dshpp-page) .dshpp-updch-open {
   min-height: 32px;
   padding: 4px 12px;
@@ -282,7 +282,7 @@
   font-size: 0.9em;
   white-space: nowrap;
 }
-/* 旧版标题行右对齐布局保留给可能的外部调用，但主入口已移到设置行。 */
+/* 옛 버전의 제목 행 오른쪽 정렬 레이아웃은 외부 호출 가능성을 위해 남겨 두지만, 주 진입점은 이미 설정 행으로 옮겼다. */
 :is(.dshpp-native, .dshpp-page) .dshpp-updch-head {
   display: flex;
   align-items: center;
@@ -293,7 +293,7 @@
 :is(.dshpp-native, .dshpp-page) .dshpp-updch-head h3 {
   margin: 0;
 }
-/* 更新通道对话框：面板里没有可靠的 react-dom portal，用固定定位 + 遮罩自己实现 */
+/* 업데이트 채널 대화상자: 패널에는 믿을 만한 react-dom portal 이 없어 고정 위치 + 오버레이로 직접 구현한다 */
 :is(.dshpp-native, .dshpp-page) .dshpp-updch-mask {
   position: fixed;
   inset: 0;

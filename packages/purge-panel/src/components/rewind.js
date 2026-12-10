@@ -1,4 +1,6 @@
-// Headless compatibility for callers using the existing rewind HTTP API.
+// 기존 rewind HTTP 인터페이스를 쓰는 호출자를 위한 헤드리스 호환 계층이다.
+// 1.7.22 부터 플러그인 자체의 되돌리기 UI 는 없다. 버튼도 표시 설정도 없고,
+// 초안 전달만 남는다.
 import { useEffect } from "../shared/react.js";
 import { apiJson } from "../api/client.js";
 import {

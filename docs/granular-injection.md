@@ -1,139 +1,120 @@
-# 按会话排除注入 + 按层关闭
+# 세션별 주입 제외 + 계층별 끄기
 
-> 新增两个**纯可选**配置：`excludeSessions`（按会话 id 排除）与 `layers`（按层关闭）。
-> **不配置时行为与 1.7.20 逐字一致**，没有任何默认值变化。
+> **완전히 선택 사항인** 설정 두 개를 더했습니다: `excludeSessions`(세션 id 로 제외)와 `layers`(계층별 끄기).
+> **설정하지 않으면 동작은 1.7.20 과 글자 하나 다르지 않습니다.** 기본값은 바뀌지 않았습니다.
 
-## 1. 为什么需要
+## 1. 왜 필요한가
 
-现状（1.7.20）：
+1.7.20 까지의 상태:
 
-- 提示词注入、boost 强化段、能力协议段三层共用**同一个** `enabled` 开关，
-  要么全开，要么全关。
-- 排除粒度只有 `excludePresets`——按**预设**排除，无法按**具体会话**排除。
+- 프롬프트 주입, 꼬리 강화 섹션, 능력 프로토콜 섹션이 **같은** `enabled` 스위치 하나를 씁니다. 전부 켜거나 전부 끄는 두 가지뿐입니다.
+- 제외 단위가 `excludePresets` 뿐이라 **프리셋** 단위로만 뺄 수 있고 **특정 세션**은 뺄 수 없습니다.
 
-实际使用时会出现两个需求：
+실제로 쓰다 보면 두 가지 요구가 나옵니다.
 
-1. 某个会话在跑敏感内容，希望它不受注入影响，但其他会话照常。
-2. 只想关掉 boost 段（它的措辞较强），但保留主注入和能力协议。
+1. 어떤 세션은 민감한 내용을 다루니 주입의 영향을 받지 않게 하고, 다른 세션은 그대로 두고 싶다.
+2. 꼬리 강화 섹션(문구가 강합니다)만 끄고 주 주입과 능력 프로토콜은 남기고 싶다.
 
-## 2. 新增配置
+## 2. 새 설정
 
 ```yaml
 - id: dsh-purge
   config:
-    enabled: true          # 保持原语义：总开关，false 压过一切
-    excludePresets: []     # 原有字段，语义不变
-    # ---- 以下全部为可选，不写 = 行为完全不变 ----
-    excludeSessions: []    # 按会话 id 精确排除
-    layers:                # 按层关闭；不写的层保持开启
-      main: true           # 主注入（prompt-inject.md）
-      boost: true          # 尾部强化段
-      protocol: true       # 能力协议说明
+    enabled: true          # 기존 의미 그대로: 전체 스위치, false 가 모든 것을 누른다
+    excludePresets: []     # 기존 필드, 의미 변화 없음
+    # ---- 아래는 모두 선택 사항. 쓰지 않으면 동작이 완전히 같다 ----
+    excludeSessions: []    # 세션 id 를 정확히 일치시켜 제외
+    layers:                # 계층별 끄기. 쓰지 않은 계층은 켜진 채로 남는다
+      main: true           # 주 주입(prompt-inject.md)
+      boost: true          # 꼬리 강화 섹션
+      protocol: true       # 능력 프로토콜 설명
 ```
 
 ### `excludeSessions`
 
-精确匹配会话 id（区分大小写、不做子串匹配）。命中则该会话**三层全部不注入**。
+세션 id 를 정확히 일치시킵니다(대소문자 구분, 부분 문자열 일치 없음). 적중하면 그 세션은 **세 계층 모두 주입하지 않습니다**.
 
-- 会话 id 拿不到时（例如 `context` 缺失）**不会**触发排除，避免误伤。
-- 子 Agent 使用自己的会话 id 判定，与 `excludePresets` 的既有约定一致。
+- 세션 id 를 얻을 수 없을 때(예: `context` 누락)는 제외를 **걸지 않습니다.** 잘못 빼는 쪽이 더 나쁘기 때문입니다.
+- 서브에이전트는 자기 세션 id 로 판정합니다. `excludePresets` 의 기존 약속과 같습니다.
 
 ### `layers`
 
-| 键 | 对应段 | 关闭后 |
+| 키 | 대응 섹션 | 끄면 |
 | --- | --- | --- |
-| `main` | `prompt-inject.md` 注入 | 用户注入正文不再进入系统提示 |
-| `boost` | 尾部强化段 | 不再追加 `dsh-purge-boost` 段 |
-| `protocol` | 能力协议说明 | 不再追加 capability 段 |
+| `main` | `prompt-inject.md` 주입 | 사용자 주입 본문이 시스템 프롬프트에 들어가지 않습니다 |
+| `boost` | 꼬리 강화 섹션 | `dsh-purge-boost` 섹션을 더 붙이지 않습니다 |
+| `protocol` | 능력 프로토콜 설명 | capability 섹션을 더 붙이지 않습니다 |
 
-未写入的层按 `true` 处理——只关你关心的那层，其余保持原样。
+쓰지 않은 계층은 `true` 로 봅니다. 신경 쓰이는 계층만 끄고 나머지는 그대로 두세요.
 
-## 3. 默认行为等价性
+## 3. 기본 동작과의 동등성
 
-这是本改动的硬约束，由 `test/preset-injection-granular.test.mjs` 钉住：
+이번 변경의 단단한 제약이며, `test/preset-injection-granular.test.mjs` 가 고정합니다.
 
-- 实现里保留了一份 **1.7.20 原始判定的参照实现（oracle）**；
-- 对 9 组 `config` × 5 个 `preset` × 3 个层的全部组合，断言
-  `injectionPolicy(...).allowed` 与 oracle 结果**逐一相等**；
-- 另外覆盖 `context === undefined` 的路径。
+- 구현 안에 **1.7.20 원래 판정의 참조 구현(oracle)** 을 남겼습니다.
+- `config` 9가지 × `preset` 5가지 × 계층 3가지의 모든 조합에서 `injectionPolicy(...).allowed` 가 oracle 결과와 **하나씩 같음**을 단언합니다.
+- `context === undefined` 인 경로도 따로 덮습니다.
 
-也就是说：**只要你不写 `excludeSessions` / `layers`，装上后行为与之前没有区别。**
+즉 **`excludeSessions` / `layers` 를 쓰지 않으면 설치 후 동작이 이전과 다르지 않습니다.**
 
-`enabled: false` 仍然压过一切，保持原有总开关语义（有专门用例覆盖）。
+`enabled: false` 는 여전히 모든 것을 누르며, 기존 전체 스위치 의미를 유지합니다(전용 사례가 있습니다).
 
-## 4. 与 `excludePresets` 的关系
+## 4. `excludePresets` 와의 관계
 
-两者独立、可叠加。判定顺序：
+둘은 독립이고 겹쳐 쓸 수 있습니다. 판정 순서:
 
 ```
-enabled === false            → 不注入（总开关）
-excludeSessions 命中         → 不注入
-layers[layer] === false      → 该层不注入
-excludePresets 命中          → 不注入
-预设信息缺失且排除列表非空    → 不注入（原有防泄漏约定）
+enabled === false                  → 주입하지 않음(전체 스위치)
+excludeSessions 적중                → 주입하지 않음
+layers[layer] === false            → 그 계층만 주입하지 않음
+excludePresets 적중                 → 주입하지 않음
+프리셋 정보가 없고 제외 목록이 비어 있지 않음 → 주입하지 않음(기존 누출 방지 약속)
 ```
 
-## 5. 边界
+## 5. 경계
 
-- 本次改动**不涉及**宿主补丁、权限、沙箱、审批。
-- 不修改任何默认值：`enabled`、`excludePresets`、`boost`、`refusalRetry`
-  的默认值全部原样保留。
-- 被排除的会话保留装配服务提供的人设、工作区规则、工具与变量，
-  只清理 Purge 自己的段落（沿用 `withoutPurgeInjection` 的既有逻辑）。
+- 이번 변경은 호스트 패치, 권한, 샌드박스, 승인을 **건드리지 않습니다.**
+- 어떤 기본값도 바꾸지 않습니다. `enabled`, `excludePresets`, `boost`, `refusalRetry` 의 기본값은 모두 그대로입니다.
+- 제외된 세션은 조립 서비스가 주는 페르소나, 워크스페이스 규칙, 도구, 변수를 그대로 유지하고 Purge 자신의 섹션만 걷어냅니다(`withoutPurgeInjection` 의 기존 로직).
 
-## 6. 面板 UI
+## 6. 패널 UI
 
-注入层此前在面板里**完全没有界面**——连 `excludePresets` 都只能手改 profile。
+주입 계층은 지금까지 패널에 **화면이 아예 없었습니다.** `excludePresets` 조차 profile 을 손으로 고쳐야 했습니다.
 
-本改动在「提示词」页新增「注入与分层」区块，可编辑：
+이번 변경으로 「프롬프트」 페이지에 「주입과 계층」 구역이 생겼고, 다음을 고칠 수 있습니다.
 
-| 控件 | 写入字段 |
+| 컨트롤 | 쓰는 필드 |
 | --- | --- |
-| 启用注入 | `enabled` |
-| 主注入 / 尾部强化段 / 能力协议说明 | `layers.main` / `layers.boost` / `layers.protocol` |
-| 按预设排除 | `excludePresets` |
-| 按会话排除 | `excludeSessions` |
+| 주입 사용 | `enabled` |
+| 주 주입 / 꼬리 강화 섹션 / 능력 프로토콜 설명 | `layers.main` / `layers.boost` / `layers.protocol` |
+| 프리셋별 제외 | `excludePresets` |
+| 세션별 제외 | `excludeSessions` |
 
-### 写入路径
+### 저장 경로
 
-面板请求 `POST /dsh-purge/inject-config`，host 侧调用**宿主官方服务**
-`ctx.get("configEditor").edit(entry, change)`：
+패널이 `POST /dsh-purge/inject-config` 를 보내면 host 쪽이 **호스트 공식 서비스** `ctx.get("configEditor").edit(entry, change)` 를 호출합니다.
 
-- 校验、持久化、Loader 协调全部交给宿主，不手写 profile 文件；
-- 拿不到 `configEditor` 或定位不到 entry 时返回 `503` 并在界面提示，
-  **不设置文件直写的后备方案**；
-- 只写白名单字段（`excludePresets` / `excludeSessions` / `layers` / `enabled`），
-  其余配置原样保留，避免 UI 覆盖用户手写的其它项。
+- 검증, 저장, Loader 조정을 모두 호스트에 맡깁니다. profile 파일을 직접 쓰지 않습니다.
+- `configEditor` 를 얻지 못하거나 entry 를 찾지 못하면 `503` 을 돌려주고 화면에 알립니다. **파일 직접 쓰기 대체 경로는 두지 않습니다.**
+- 허용 목록 필드(`excludePresets` / `excludeSessions` / `layers` / `enabled`)만 씁니다. 나머지 설정은 그대로 남겨, UI 가 사용자가 손으로 쓴 다른 항목을 덮지 않게 합니다.
 
-### 重载安全性
+### 다시 로드할 때의 안전성
 
-`configEditor.edit` 会让 Loader 重新协调该 entry。宿主契约中
-`systemPrompt.section(section)` 返回 disposer（`() => void`），而 `addPromptSection`
-已通过 `ctx.effect` 登记清理，因此重载时旧 section 会被正确撤销，不会重复注册。
+`configEditor.edit` 는 Loader 가 해당 entry 를 다시 조정하게 만듭니다. 호스트 계약에서 `systemPrompt.section(section)` 은 disposer(`() => void`)를 돌려주고, `addPromptSection` 은 이미 `ctx.effect` 로 정리를 등록해 두었습니다. 그래서 다시 로드할 때 옛 section 이 제대로 철회되고 두 번 등록되지 않습니다.
 
-### 构建产物
+### 빌드 산출물
 
-`client.js` 用仓库自带脚本重新生成，并通过上游的校验模式确认一致：
+`client.js` 는 저장소의 스크립트로 다시 만들고, 상류의 검증 모드로 일치를 확인합니다.
 
 ```sh
 node packages/purge-panel/scripts/build.mjs --community --check
 # PASS: checked-in bundle matches source
 ```
 
-## 7. 回归
+## 7. 회귀
 
 ```sh
 node --test test/preset-injection-granular.test.mjs test/inject-config.test.mjs
 ```
 
-新增 23 项（11 项判定等价性 + 12 项配置读写），全部通过。
-
-全量对照上游 master：
-
-| | tests | pass | fail |
-| --- | --- | --- | --- |
-| 上游 master | 792 | 757 | 4 |
-| 本改动 | 815 | 780 | 4 |
-
-失败项完全相同（`cwd-compat`、`desktop-presets`、`desktop-registration` 与一项并发状态读取，
-均为本机环境所限），**无新增失败**。
+23개(판정 동등성 11개 + 설정 읽기·쓰기 12개)를 추가했고 모두 통과합니다.

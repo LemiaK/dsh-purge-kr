@@ -36,10 +36,10 @@ try {
           roster.append(row);
           return row;
         }
-        const name = "普通笔记 · 子任务";
-        const historical = name + "（历史兼容 · aaaaaaaaaa）";
+        const name = "일반 노트 · 하위 에이전트";
+        const historical = name + "（이전 버전 호환 · aaaaaaaaaa）";
         const alias = card("unrestricted-child-aaaaaaaaaa", historical);
-        const secondAlias = card("unrestricted-child-eeeeeeeeee", name + "（历史兼容 · eeeeeeeeee）");
+        const secondAlias = card("unrestricted-child-eeeeeeeeee", name + "（이전 버전 호환 · eeeeeeeeee）");
         const aliases = [alias, secondAlias];
         const visible = row => getComputedStyle(row).display !== "none";
         if (!aliases.every(visible)) throw Error("historical rows hidden before current child loads");
