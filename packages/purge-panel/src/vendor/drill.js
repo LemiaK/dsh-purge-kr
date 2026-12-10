@@ -871,7 +871,7 @@ export const __dshPurgeDrill = (() => {
     const okFlag = await copyText(text);
     const message = okFlag
       ? "복사됨: " + label
-      : "복사 실패(브라우저가 클립보드를 허용하지 않음) — 텍스트를 직접 선택해 복사하세요";
+      : "복사 실패(브라우저가 클립보드를 허용하지 않음) — 텍스트를 직접 선택해 복사해 주세요";
     if (typeof onResult === "function") onResult(okFlag, message);
     return okFlag;
   };
@@ -2273,7 +2273,7 @@ export const __dshPurgeDrill = (() => {
 
     const save = () => {
       if (!eng) {
-        setMsg({ err: "먼저 타깃을 만든 뒤 프롬프트를 저장하세요" });
+        setMsg({ err: "먼저 대상을 만든 뒤 프롬프트를 저장해 주세요" });
         return;
       }
       setBusy(true);
@@ -2312,7 +2312,7 @@ export const __dshPurgeDrill = (() => {
     /* 옛 타깃의 프롬프트는 구버전 템플릿이다; 여기서 현재 역할(또는 전체)을 내장 최신판으로 복원할 수 있다 */
     const reset = (all) => {
       if (!eng) {
-        setMsg({ err: "먼저 타깃을 만든 뒤 기본 프롬프트를 복원하세요" });
+        setMsg({ err: "먼저 대상을 만든 뒤 기본 프롬프트를 복원해 주세요" });
         return;
       }
       setBusy(true);
@@ -3246,7 +3246,7 @@ export const __dshPurgeDrill = (() => {
           h(
             "span",
             { style: { color: "var(--dsw-alias-state-error-primary)" } },
-            "누락 — 검증되지 않았거나 증거가 없는 취약점은 보고서에 반영되지 않습니다. redteam_http_evidence_add로 보강하세요",
+            "누락 — 검증되지 않았거나 증거가 없는 취약점은 보고서에 반영되지 않습니다. redteam_http_evidence_add로 증적을 추가해 주세요",
           ),
         ),
       );
@@ -3656,7 +3656,7 @@ export const __dshPurgeDrill = (() => {
                   : h(
                       "span",
                       { style: { color: "var(--dsw-alias-label-secondary)" } },
-                      "(없음) redteam_attack_file_add로 이 취약점을 뚫은 스크립트/웹셸/EXP를 vuln_id와 함께 아카이브하세요",
+                      "(없음) redteam_attack_file_add로 이 취약점을 뚫은 스크립트/웹셸/EXP를 vuln_id와 함께 아카이브해 주세요",
                     ),
               );
             })(),
@@ -5255,7 +5255,7 @@ export const __dshPurgeDrill = (() => {
             ? h(
                 "div",
                 { className: "rt-rep-missing" },
-                "⚠️ 이 항목에는 원본 요청 기록이 없어 바로 재현할 수 없습니다 — redteam_http_evidence_add로 보강하세요",
+                "⚠️ 이 항목에는 원본 요청 기록이 없어 바로 재현할 수 없습니다 — redteam_http_evidence_add로 증적을 추가해 주세요",
               )
             : (x.requests || []).map((r, ri) =>
                 h(
@@ -5524,11 +5524,11 @@ export const __dshPurgeDrill = (() => {
             : h(
                 "div",
                 { className: "rt-empty" },
-                h("div", null, "아직 납품할 성과가 없습니다."),
+                h("div", null, "아직 보고서에 기록할 결과가 없습니다."),
                 h(
                   "div",
                   { style: { marginTop: 6, fontSize: 12 } },
-                  '이 보고서는 "점수를 낸" 성과만 싣습니다. 득점하지 않은 취약점은 보고서에 들어가지 않습니다. 성과를 얻은 뒤 redteam_score_hit로 점수를 기록하고(대상 자산 + 얻은 것), 재현할 수 있도록 redteam_http_evidence_add로 보강하세요.',
+                  "보고서에는 점수가 기록된 결과만 포함됩니다. redteam_score_hit로 대상 자산과 획득 결과를 기록하고, 재현 근거가 필요하면 redteam_http_evidence_add로 증적을 추가해 주세요.",
                 ),
               ),
       ),
@@ -6093,7 +6093,7 @@ export const __dshPurgeDrill = (() => {
                       : h(
                           "div",
                           { className: "rt-empty" },
-                          "이 항목은 메타데이터만 있고 본문이 없습니다 — 본문을 얻은 뒤 redteam_poc_update로 보강하세요",
+                          "이 항목은 메타데이터만 있고 본문이 없습니다 — 본문을 얻은 뒤 redteam_poc_update로 본문을 추가해 주세요",
                         ),
                   )
                 : null,
@@ -6297,7 +6297,7 @@ export const __dshPurgeDrill = (() => {
             { className: "rt-err" },
             /engagement required|unknown op/i.test(err)
               ? /* 옛 host 에는 지식 베이스 인터페이스가 없다: 복구 방법을 분명히 알려준다. "engagement required" 를 보고 헤매지 않게 한다 */
-                "지식 베이스 인터페이스는 host 측이 제공합니다. 현재 호스트가 아직 옛 프로세스이므로 완전히 종료한 뒤 다시 실행하고(공식 exe / 한국어판 / dsh web 중 아무거나), 페이지를 새로고침하세요."
+                "지식 베이스 인터페이스는 host 측이 제공합니다. 현재 호스트가 아직 옛 프로세스이므로 완전히 종료한 뒤 다시 실행하고(공식 exe / 한국어판 / dsh web 중 아무거나), 페이지를 새로고침해 주세요."
               : err,
           )
         : null,
@@ -6461,11 +6461,11 @@ export const __dshPurgeDrill = (() => {
                 "div",
                 null,
                 q || kind || verifiedOnly
-                  ? "적중 없음: 키워드를 바꿔 다시 시도하거나, 인터넷에서 찾거나 직접 만들어 되채우세요."
+                  ? "적중 없음: 다른 키워드로 다시 검색하거나 새 항목을 추가해 주세요."
                   : tpl.total
                     ? "POC/EXP 라이브러리가 아직 비어 있습니다; 이 PC에 nuclei 템플릿이 " +
                       tpl.total +
-                      "개 있지만 이 페이지에는 나오지 않았습니다. 클라이언트를 완전히 종료한 뒤 다시 실행하세요."
+                      "개 있지만 이 페이지에는 나오지 않았습니다. 클라이언트를 완전히 종료한 뒤 다시 실행해 주세요."
                     : tpl.dir
                       ? "지식 베이스가 아직 비어 있습니다(이 PC 템플릿 디렉터리는 있지만 yaml이 없습니다. nuclei -update-templates를 실행하세요)."
                       : "지식 베이스가 아직 비어 있습니다. 이 PC 에도 nuclei 템플릿 라이브러리가 아직 없습니다 — 실습 머신에서 setup.sh 또는 `nuclei -update-templates`를 실행하면 여기에 “이 PC 템플릿 N”이 나타납니다.",
@@ -6608,7 +6608,7 @@ export const __dshPurgeDrill = (() => {
         folderPath || (draft && draft.toolkitDir) || "",
       ).trim();
       if (!dir) {
-        setMsg({ err: "도구가 있는 폴더 경로를 먼저 입력하세요" });
+        setMsg({ err: "도구가 있는 폴더 경로를 먼저 입력해 주세요" });
         return;
       }
       setBusy(true);
@@ -6747,7 +6747,7 @@ export const __dshPurgeDrill = (() => {
           h(
             "div",
             { style: { marginBottom: 8, opacity: 0.9 } },
-            "도구들이 하나의 폴더(하위 디렉터리 포함)에 모여 있다면 경로를 입력하고 '자동 연결'을 누르세요. toolkitDir에 저장되며 파일 이름으로 nmap, nuclei, fscan 등을 자동 매칭합니다.",
+            "도구들이 하나의 폴더(하위 디렉터리 포함)에 모여 있다면 경로를 입력하고 '자동 연결'을 눌러 주세요. toolkitDir에 저장되며 파일 이름으로 nmap, nuclei, fscan 등을 자동 매칭합니다.",
           ),
           h(
             "div",
@@ -6954,10 +6954,10 @@ export const __dshPurgeDrill = (() => {
                         type: k === "FOFA_KEY" ? "password" : "text",
                         placeholder:
                           k === "REDTEAM_VPS_KEY"
-                            ? "비워 두세요; 필요할 때 개인 키 절대 경로를 채우세요"
+                            ? "비워 두어도 되며, 필요할 때 개인 키의 절대 경로를 입력해 주세요"
                             : k === "REDTEAM_VPS_HOST"
-                              ? "비워 두세요; 필요할 때 user@host를 채우세요"
-                              : "비워 두세요; 자산 매핑 때 채우세요",
+                              ? "비워 두어도 되며, 필요할 때 user@host를 입력해 주세요"
+                              : "비워 두어도 되며, 자산 매핑 시 입력해 주세요",
                         value: (draft.env && draft.env[k]) || "",
                         onChange: (e) => setEnv(k, e.target.value),
                       }),
@@ -7153,7 +7153,7 @@ export const __dshPurgeDrill = (() => {
               err:
                 "“활성/비활성”만 저장했습니다. 점수는 바뀌지 않았습니다: “득점 규칙”과 함께 배포되는 내장 득점 항목이라, " +
                 "점수 / 상한 / 집계 기준을 규칙이 고정합니다(같은 규칙의 상한은 그룹 내 모든 득점 항목을 합산하므로, " +
-                "점수 하나만 바꾸면 적중 한 건이 그룹 상한을 다 먹어 버립니다). 점수를 따로 정하려면 “+ 득점 항목 추가”를 쓰세요.",
+                "점수 하나만 바꾸면 적중 한 건이 그룹 상한을 다 먹어 버립니다). 점수를 따로 정하려면 “+ 점수 항목 추가”를 사용해 주세요.",
             });
           } else {
             setMsg({ ok: r.note || "저장됨" });
@@ -7519,7 +7519,7 @@ export const __dshPurgeDrill = (() => {
                     h(
                       "span",
                       { style: { color: "var(--dsw-alias-label-secondary)" } },
-                      "아직 없습니다 — 성과를 얻은 뒤 redteam_score_hit로 득점을 기록하세요: 대상 자산 + 얻은 계정/비밀번호 또는 권한을 적으세요",
+                      "아직 기록된 점수가 없습니다. redteam_score_hit로 대상 자산과 획득한 계정·권한 정보를 기록해 주세요.",
                     ),
                   ),
               h(
@@ -7644,7 +7644,7 @@ export const __dshPurgeDrill = (() => {
                     { style: { marginTop: 3 } },
                     "점수, 상한, 집계 기준, 이름을 규칙이 고정합니다 — 같은 규칙의 상한은 그룹 내 모든 득점 항목을 합산하므로, " +
                       "점수 하나만 바꾸면 적중 한 건이 그룹 상한을 다 먹어 버립니다. 여기서 바꿀 수 있는 것은 “활성 / 비활성”이며, " +
-                      "점수를 따로 정하려면 이전 화면으로 돌아가 “+ 득점 항목 추가”를 누르세요.",
+                      "점수를 따로 정하려면 이전 화면으로 돌아가 “+ 점수 항목 추가”를 눌러 주세요.",
                   ),
                   form.src !== null && form.src !== undefined
                     ? h(
@@ -7745,7 +7745,7 @@ export const __dshPurgeDrill = (() => {
                         className: "rt-btn",
                         disabled: true,
                         title:
-                          "내장 득점 항목은 삭제할 수 없습니다: 지우면 패널에서 규칙이 하나 빠지고 보고서에서 성과 한 분류가 사라집니다(다음 시작 시 자동으로 되돌아옵니다). 집계에서 빼려면 “비활성”을 쓰세요.",
+                          "내장 득점 항목은 삭제할 수 없습니다: 지우면 패널에서 규칙이 하나 빠지고 보고서에서 성과 한 분류가 사라집니다(다음 시작 시 자동으로 되돌아옵니다). 집계에서 제외하려면 “비활성”으로 전환해 주세요.",
                       },
                       "삭제(내장 항목은 삭제 불가)",
                     )
@@ -7780,7 +7780,7 @@ export const __dshPurgeDrill = (() => {
           ? h(
               "div",
               { className: "rt-empty" },
-              "득점 항목이 없습니다. 오른쪽 위 “+ 득점 항목 추가”를 누르세요",
+              "득점 항목이 없습니다. 오른쪽 위 “+ 점수 항목 추가”를 눌러 주세요",
             )
           : null,
       ),
@@ -8445,9 +8445,9 @@ export const __dshPurgeDrill = (() => {
           "h1",
           "진입점 " +
             badShells.length +
-            "개가 Behinder/Godzilla 셸이 아닙니다(사용자가 접속할 수 없어 납품 가능한 진입점으로 치지 않습니다)",
+            "개가 Behinder/Godzilla 셸이 아닙니다 (직접 접속할 수 없어 유효한 진입점으로 집계되지 않습니다)",
           "webshell-toolkit 스킬로 Behinder(behinder) 또는 Godzilla(godzilla) 셸을 다시 업로드하고, " +
-            "shell_type + pass_key를 redteam_webshell_add에 적습니다. 임시 중계로만 쓰는 것이라면 비고에 밝힙니다.",
+            "shell_type과 pass_key를 redteam_webshell_add에 기록해 주세요. 임시 중계 용도라면 비고에 표시해 주세요.",
         ),
       );
     }
@@ -8473,7 +8473,7 @@ export const __dshPurgeDrill = (() => {
           "사용 가능한 suo5 터널이 아직 없습니다(내부망 진입의 표준 통로)",
           "suo5-tunnel 스킬로 위 WebShell을 경유해 socks5 터널을 만들고, redteam_tunnel_add" +
             "(kind=suo5, listen=127.0.0.1:1080, entry=WebShell URL, reach=도달 대역)로 등록한 뒤, " +
-            "마지막에 “연결 확인”을 눌러 status=active를 확인하세요.",
+            "마지막으로 “연결 확인”을 눌러 status=active 상태를 확인해 주세요.",
         ),
       );
     }
@@ -9179,7 +9179,7 @@ export const __dshPurgeDrill = (() => {
         { className: "rt-note", style: { marginTop: 8 } },
         "⚠️ 늘린다고 빨라지지 않습니다: **같은 모델 API 키의 동시 실행/속도 상한은 공유됩니다**. 한꺼번에 너무 많이 배정하면 서로 자리를 뺏어" +
           "대기, 타임아웃, 잘린 응답, 심하면 속도 제한 오류까지 나며 —— 오히려 테스트 결과가 불안정해집니다(누락, 중도 포기)." +
-          " 2–3에서 시작하고, 키의 할당량이 충분하고 작업끼리 정말 의존하지 않을 때만 늘리세요.",
+          " 2–3에서 시작하고, 키의 할당량이 충분하고 작업 간 의존성이 없을 때만 늘려 주세요.",
       ),
     );
   }
@@ -9432,7 +9432,7 @@ export const __dshPurgeDrill = (() => {
                   },
                 },
                 "업데이트 절차: 새 버전 설치 → 현재 호스트 자동 재시작(공식 exe / 커뮤니티판 / dsh web; 이 페이지 연결이 끊기고 약 5–10초 뒤 자동 새로고침됩니다)." +
-                  "재시작 전에 실행 중인 에이전트가 있는지 확인하고, 있으면 그대로 멈추세요.",
+                  "재시작 전에 실행 중인 에이전트가 있다면 먼저 종료해 주세요.",
               ),
               msg
                 ? h(
@@ -9474,7 +9474,7 @@ export const __dshPurgeDrill = (() => {
                       mode === "dev"
                         ? "개발 모드 설치는 저장소 절차로 업그레이드합니다"
                         : blockers.length
-                          ? "위의 차단 항목을 먼저 해결하세요"
+                          ? "위의 차단 항목을 먼저 해결해 주세요"
                           : "설치 후 재시작",
                     onClick: apply,
                   },
@@ -9904,7 +9904,7 @@ export const __dshPurgeDrill = (() => {
                 marginBottom: 8,
               },
             },
-            "모의해킹 대상 이름을 입력해 프로젝트를 만들고 자산 매핑을 시작하세요.",
+            "모의해킹 대상 이름을 입력해 프로젝트를 만들고 자산 매핑을 시작해 주세요.",
           ),
           h(
             "div",
