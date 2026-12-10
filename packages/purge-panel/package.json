@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge-panel",
   "version": "1.1.2",
-  "description": "Purge UI: 독립된 오른쪽 진입점과 네이티브 스타일 설정 페이지. 공식 Purge 는 따로 업데이트할 수 있다.",
+  "description": "Purge 독립 UI 플러그인: 사이드바 진입점과 네이티브 스타일 설정 화면을 제공합니다.",
   "type": "module",
   "main": "index.js",
   "exports": {

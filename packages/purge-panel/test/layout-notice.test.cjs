@@ -46,7 +46,7 @@ test("layout notice never equates a disk archive or absent archive with loaded c
     },
   });
   assert.match(different, /설치와 다르다/);
-  assert.match(different, /대상 디스크에 아직 app\.asar 가 있습니다/);
+  assert.match(different, /대상 디스크에 app\.asar가 남아 있습니다/);
 });
 
 test("unknown, different and unreadable layouts never claim handoff completion", () => {

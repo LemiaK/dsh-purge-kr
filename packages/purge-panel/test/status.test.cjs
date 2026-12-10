@@ -151,8 +151,8 @@ test("summary and group headings explain drift, partial results and opt-in choic
   const summary = JSON.stringify(view.toJSON());
   for (const text of [groups, summary]) {
     assert.match(text, /앵커 드리프트 2/);
-    assert.match(text, /선택 해제 1/);
-    assert.match(text, /부분 적중 1/);
+    assert.match(text, /사용 안 함 1/);
+    assert.match(text, /부분 적용 1/);
     assert.match(text, /대기 1/);
     assert.match(text, /불일치 1/);
     assert.doesNotMatch(text, /NaN/);
@@ -233,10 +233,10 @@ test("failed status can retry and does not fabricate zero patch counts or a miss
   assert.match(markup, /읽기 실패/);
   assert.match(markup, /timeout/);
   assert.match(markup, /확인할 수 없음/);
-  assert.doesNotMatch(markup, /0\/0|호스트 미탐지/);
+  assert.doesNotMatch(markup, /0\/0|호스트 미감지/);
   const text = JSON.stringify(view.toJSON());
   assert.match(text, /알 수 없음/);
-  assert.doesNotMatch(text, /호스트 미탐지|호스트 위치를 찾지 못함/);
+  assert.doesNotMatch(text, /호스트 미감지|호스트 위치를 찾지 못함/);
   fail = false;
   const refresh = view.root
     .findAllByType("button")
@@ -261,19 +261,19 @@ test("a confirmed missing host remains a visible diagnostic, not a read failure"
       },
     }),
   );
-  assert.match(markup, /호스트 미탐지/);
+  assert.match(markup, /호스트 미감지/);
   assert.doesNotMatch(markup, /읽기 실패/);
 });
 
 test("the compatibility strip distinguishes archived, kernel-only and unknown future levels", () => {
   const h = harness();
   for (const [level, label] of Object.entries({
-    qualified: "회귀 검증됨",
-    mixed: "컴포넌트 버전 불일치",
+    qualified: "검증됨",
+    mixed: "구성 요소 버전 불일치",
     unverified: "미검증 버전",
-    sealed: "아카이브 호스트 확인됨",
-    "kernel-verified": "커널 검증됨, 호스트 미검증",
-    "no-host": "호스트 미탐지",
+    sealed: "아카이브 호스트 감지됨",
+    "kernel-verified": "커널 검증됨 (호스트 미검증)",
+    "no-host": "호스트 미감지",
     "future-level": "future-level",
   })) {
     const html = renderToStaticMarkup(
@@ -301,11 +301,11 @@ test("#71 missing and unreadable files remain visible in patch detail", () => {
   const render = () =>
     renderToStaticMarkup(React.createElement(h.PatchGroups, { state }));
   assert.match(render(), /0 \/ 1/);
-  assert.match(render(), /프리셋 파일 누락/);
+  assert.match(render(), /프리셋 파일 없음/);
   assert.match(render(), /fixture\/local\/agent.cordis.yml/);
   state.patch_status[71] = "unknown";
   state.patch_files[71][0].status = "unreadable";
-  assert.match(render(), /읽지 못함/);
+  assert.match(render(), /읽기 실패/);
 });
 
 test("panel uses shared counts for required, optional and unknown states", async () => {
@@ -380,7 +380,7 @@ test("required missing paths and partial results stay visible in rendered panel"
     );
     assert.match(html, /0 \/ 1/);
     assert.match(html, /agent-loop\/lib\/index.js/);
-    assert.match(html, /읽지 못함|확인할 수 없음/);
+    assert.match(html, /읽기 실패|확인할 수 없음/);
   }
 });
 
@@ -470,13 +470,13 @@ test("same two patches: details count once, legacy summaries keep errors without
     } else {
       assert.match(
         markup,
-        kind === "summary" ? /그룹 요약만 있음/ : /확인할 수 없음/,
+        kind === "summary" ? /그룹 요약만 표시됨/ : /확인할 수 없음/,
       );
       assert.doesNotMatch(
         markup,
-        /\d\s*\/\s*\d|호스트 패치가 모두 제자리에 있습니다|dshpp-fbtn|dshpp-skel/,
+        /\d\s*\/\s*\d|모든 호스트 패치가 정상 적용되었습니다|dshpp-fbtn|dshpp-skel/,
       );
-      if (kind === "summary") assert.match(markup, /부분 적중/);
+      if (kind === "summary") assert.match(markup, /부분 적용/);
       if (payload.patches?.[0]?.members)
         assert.match(markup, /#42: 앵커 드리프트/);
     }

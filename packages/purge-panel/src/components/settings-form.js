@@ -480,7 +480,7 @@ export function PurgifySection({
               if (d.manualQuit) {
                 setNotice({
                   kind: "ok",
-                  text: "패치를 디스크에 기록했지만 현재 프로세스는 아직 로드하지 않았습니다. 패키지 교체 도우미가 완전 종료를 기다립니다(macOS 는 ⌘Q, Windows 는 시스템 트레이에서 종료). 교체가 끝난 것을 확인한 뒤 DSH 를 직접 여세요. 자동 재시작은 하지 않습니다.",
+                  text: "패치를 디스크에 기록했습니다. DSH를 완전히 종료(macOS ⌘Q, Windows 시스템 트레이 종료)하면 패키지 교체가 진행되며, 완료 후 DSH를 다시 열어 주세요.",
                 });
                 setAskRestart(false);
                 refreshStatus();
@@ -896,7 +896,7 @@ export function PurgifySection({
             "p",
             { className: "dshpp-status-note" },
             sealedReady
-              ? "호스트가 아직 풀리지 않았습니다. '적용'을 누르세요"
+              ? "호스트 패키지가 아직 언팩되지 않았습니다. '적용'을 눌러 주세요."
               : t("metric.unlocated"),
           )
         : null,

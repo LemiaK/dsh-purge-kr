@@ -198,7 +198,7 @@ const test = async () => {
   assert(
     root
       .findAll((x) => x.props.role === "status")
-      .some((x) => x.children.join("").includes("공식 버전 2.0.0")),
+      .some((x) => x.children.join("").includes("백엔드 버전 2.0.0")),
     "Compatibility banner must follow refreshed status",
   );
   assert.equal(
@@ -267,7 +267,7 @@ const test = async () => {
     assert(
       tree.root
         .findAll((x) => x.props.role === "status")
-        .some((x) => x.children.join("").includes("공식 버전 2.0.0")),
+        .some((x) => x.children.join("").includes("백엔드 버전 2.0.0")),
     );
     await act(async () => tree.unmount());
     responses["/dsh-purge/status"] = { ok: false, error: "unavailable" };

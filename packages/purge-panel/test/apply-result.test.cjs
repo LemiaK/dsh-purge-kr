@@ -72,11 +72,11 @@ test("legacy incomplete response never invents a CMD failure or claims prompt pe
     { ok: true, complete: false, failed: 0, cmd_flash: { ok: true } },
     h.tr,
   );
-  assert.match(message, /구체적 원인을 반환하지 않았습니다/);
+  assert.match(message, /구체적인 원인을 반환하지 않았습니다/);
   assert.doesNotMatch(message, /CMD|터미널 창 억제|프롬프트를 기록/);
   assert.match(
     h.incompleteApplyDetail({ complete: false }, h.tr),
-    /구체적 원인을 반환하지 않았습니다/,
+    /구체적인 원인을 반환하지 않았습니다/,
   );
 });
 test("explicit host, restoration and runtime failures remain distinct and visible", () => {
@@ -107,7 +107,7 @@ test("actual terminal check failures and failed item IDs are retained together",
   assert.match(message, /#12,13/);
   assert.match(
     message,
-    /터미널 창 억제 검사가 통과하지 못했습니다 \(missing\)/,
+    /터미널 창 억제 검사를 통과하지 못했습니다 \(missing\)/,
   );
   assert.match(
     h.incompleteApplyDetail({ failed: 1, failed_items: "bad" }, h.tr),
@@ -124,7 +124,7 @@ for (const [name, result, expected] of [
   [
     "legacy unknown",
     { ok: true, complete: false, failed: 0, cmd_flash: { ok: true } },
-    /구체적 원인을 반환하지 않았습니다/,
+    /구체적인 원인을 반환하지 않았습니다/,
   ],
   [
     "confirmed host condition",
@@ -160,7 +160,7 @@ for (const [name, result, expected] of [
         (n) =>
           n.type === "span" &&
           n.props.className === "dshpp-notice is-bad" &&
-          n.children.join("").startsWith("적용이 끝나지 않았습니다"),
+          n.children.join("").startsWith("적용이 완료되지 않았습니다"),
       );
       assert(notice.length > 0);
       assert(

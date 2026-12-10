@@ -98,17 +98,17 @@ test("loading, read failure and empty backup lists are distinct; refresh recover
       : reply({ ok: true, backups: [] }),
   );
   const tree = await mount(h);
-  assert(text(tree).includes("백업을 읽는 중…"));
-  assert(!text(tree).includes("백업 없음"));
+  assert(text(tree).includes("백업 목록 불러오는 중…"));
+  assert(!text(tree).includes("저장된 백업이 없습니다."));
   await act(async () => {
     resolve(reply({ ok: false, error: "profile ambiguous" }));
     await flush();
   });
-  assert(text(tree).includes("백업 읽기 실패: profile ambiguous"));
-  assert(!text(tree).includes("백업 없음"));
+  assert(text(tree).includes("백업 목록 불러오기 실패: profile ambiguous"));
+  assert(!text(tree).includes("저장된 백업이 없습니다."));
   mode = "empty";
-  await click(tree, "백업 목록 새로 고침");
-  assert(text(tree).includes("백업 없음"));
+  await click(tree, "백업 목록 새로고침");
+  assert(text(tree).includes("저장된 백업이 없습니다."));
   await unmount(tree);
 });
 test("HTTP 200 business failure shows the update error and rereads recovery backups without replaying writes", async () => {
@@ -132,11 +132,11 @@ test("HTTP 200 business failure shows the update error and rereads recovery back
     return reply({ ok: false, errors: ["CLI not located"] });
   });
   const tree = await mount(h);
-  await click(tree, "한국어판 업데이트 확인");
+  await click(tree, "업데이트 확인");
   await click(tree, "선택한 버전 설치");
   assert(text(tree).includes("CLI not located"));
   assert(text(tree).includes("recovery"));
-  assert(!text(tree).includes("백업을 만들었습니다: undefined"));
+  assert(!text(tree).includes("백업을 생성했습니다: undefined"));
   assert.equal(h.calls.filter((c) => c.body?.op === "update").length, 1);
   assert.equal(
     tree.root.findByProps({ "aria-label": "롤백할 백업 선택" }).props.value,
@@ -161,13 +161,13 @@ test("successful update reports its version and DSH process restart, not a backu
           }),
   );
   const tree = await mount(h);
-  await click(tree, "한국어판 업데이트 확인");
+  await click(tree, "업데이트 확인");
   await click(tree, "선택한 버전 설치");
   assert(text(tree).includes("플러그인을 설치했습니다: 1.6.4"));
   assert(
-    text(tree).includes("브라우저만 새로 고치면 새 백엔드가 로드되지 않습니다"),
+    text(tree).includes("DSH 프로세스를 재시작해야 새 백엔드가 로드됩니다"),
   );
-  assert(!text(tree).includes("백업을 만들었습니다: "));
+  assert(!text(tree).includes("백업을 생성했습니다: "));
   await unmount(tree);
 });
 test("no-op, backup success and partial update failure keep their own result semantics", async () => {
@@ -178,7 +178,7 @@ test("no-op, backup success and partial update failure keep their own result sem
   );
   const tree = await mount(h);
   await click(tree, "지금 백업");
-  assert(text(tree).includes("백업을 만들었습니다: created"));
+  assert(text(tree).includes("백업을 생성했습니다: created"));
   await unmount(tree);
   const context = { module: { exports: {} }, exports: {}, require };
   context.exports = context.module.exports;
@@ -186,7 +186,7 @@ test("no-op, backup success and partial update failure keep their own result sem
   const { maintenanceNotice, assertMaintenanceResult } = context.module.exports;
   assert(
     maintenanceNotice("update", { ok: true, applied: false }).includes(
-      "새 버전을 설치하지 않았습니다",
+      "새 버전이 설치되지 않았습니다",
     ),
   );
   assert.match(
@@ -204,7 +204,7 @@ test("no-op, backup success and partial update failure keep their own result sem
         applied: true,
         error: "one target failed",
       }),
-    /일부 대상은 이미 업데이트했습니다/,
+    /일부 대상은 이미 업데이트되었습니다/,
   );
 });
 test("late reads from an unmounted panel cannot update a new panel", async () => {
@@ -244,7 +244,7 @@ test("update switches save separate preferences without invoking install or rest
     return reply({ ok: true, update_preferences: prefs });
   });
   const tree = await mount(h);
-  assert(text(tree).includes("DSH 를 직접 재시작하기를 기다립니다"));
+  assert(text(tree).includes("DSH를 재시작하면 반영됩니다"));
   await act(async () => {
     await tree.root
       .findByProps({ "aria-label": "자동 업데이트 설치" })
@@ -279,7 +279,7 @@ test("update switches save separate preferences without invoking install or rest
       .findByProps({ "aria-label": "자동 업데이트 설치 (설명 보기)" })
       .props.onMouseEnter();
   });
-  assert(text(tree).includes("DSH 를 자동으로 재시작하지 않습니다"));
+  assert(text(tree).includes("DSH를 직접 재시작해 주세요"));
   await unmount(tree);
 });
 
@@ -349,10 +349,10 @@ test("cached releases and failed fallbacks are visible instead of claiming lates
           ),
     );
     const tree = await mount(h);
-    await click(tree, "한국어판 업데이트 확인");
+    await click(tree, "업데이트 확인");
     assert(text(tree).includes("할당량 소진"));
-    assert(text(tree).includes(failed ? "프록시 시간 초과" : "캐시 목록"));
-    assert(!text(tree).includes("이미 최신 정식 버전입니다"));
+    assert(text(tree).includes(failed ? "프록시 시간 초과" : "캐시된 목록"));
+    assert(!text(tree).includes("최신 정식 버전입니다"));
     await unmount(tree);
   }
 });
@@ -375,14 +375,14 @@ test("update status distinguishes loaded code, pending disk version and independ
     pendingVersion: "1.6.41",
     restartRequired: true,
   });
-  assert(text(tree).includes("디스크 버전 1.6.41, 현재 실행 1.6.40"));
+  assert(text(tree).includes("설치된 버전 1.6.41 (실행 중: 1.6.40)"));
   await render({
     runningVersion: "1.6.41",
     restartRequired: false,
     checkedAt: "2026-10-21T00:00:00Z",
     installError: "web rollback failed",
   });
-  assert(!text(tree).includes("DSH 를 직접 재시작하기를 기다립니다"));
+  assert(!text(tree).includes("DSH를 재시작하면 반영됩니다"));
   assert(text(tree).includes("web rollback failed"));
   await render({
     restartRequired: true,
@@ -391,11 +391,11 @@ test("update status distinguishes loaded code, pending disk version and independ
     error: "network timeout",
     installError: "web rollback failed",
   });
-  assert(text(tree).includes("설치 상태 확인 대기"));
+  assert(text(tree).includes("설치 상태 확인이 필요해"));
   assert(text(tree).includes("package unreadable"));
   assert(text(tree).includes("network timeout"));
   assert(text(tree).includes("web rollback failed"));
-  assert(!text(tree).includes("DSH 를 직접 재시작하기를 기다립니다"));
+  assert(!text(tree).includes("DSH를 재시작하면 반영됩니다"));
   assert.equal(
     h.calls.length,
     0,
@@ -478,7 +478,9 @@ test("mirror changes save only the transport preference and clearing it is expli
         }),
       );
     });
-    const field = tree.root.findByProps({ placeholder: "https://미러호스트/" });
+    const field = tree.root.findByProps({
+      placeholder: "https://mirror.example.com/",
+    });
     assert.equal(field.props.value, initial);
     await act(async () => field.props.onChange({ target: { value: next } }));
     await click(tree, "저장");

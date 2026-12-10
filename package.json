@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge-community",
   "version": "1.7.26",
-  "description": "AI가 학습과 스스로 해 보는 실험에 집중하도록 돕습니다. DSH 부가 기능으로 상태 자체 점검, 프롬프트·규칙 관리, 로컬 백업과 롤백을 제공합니다.",
+  "description": "DeepSeek Harness용 로컬 패치·프롬프트·규칙 관리 플러그인. 25계층 상태 자체 점검, 계층별 주입 제어, 로컬 백업 및 롤백을 지원합니다.",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.png",
