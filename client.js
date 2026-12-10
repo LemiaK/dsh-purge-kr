@@ -290,7 +290,7 @@ function platformLabel(platform) {
     case "linux":
       return "Linux";
     case "unknown":
-      return "\u672A\u77E5\u5E73\u53F0";
+      return "\uC54C \uC218 \uC5C6\uB294 \uD50C\uB7AB\uD3FC";
     default:
       return platform;
   }

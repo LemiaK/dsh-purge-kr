@@ -1,60 +1,60 @@
 ---
 name: fofa-recon
-description: FOFA API 로 대상 자산(도메인/IP/포트/제목/지문)을 배치 측정한다; 속도 제한 클라이언트 내장, 엄격한 단일 스레드 + 최소 간격 + 백오프 재시도로 45012 트리거를 피한다
-whenToUse: 정보 수집 단계에서 특정 기관/도메인의 인터넷 자산면을 빠르게 펼쳐야 할 때
+description: Batch asset reconnaissance (domains/IPs/ports/titles/fingerprints) via FOFA API; includes a rate-limited client with strict single-threading, minimum interval, and backoff retry to avoid triggering 45012
+whenToUse: When rapidly mapping the internet-facing asset surface of a target organization or domain during reconnaissance
 role: recon
 enabled: true
 ---
 
-# FOFA 자산 측정(속도 제한 안전판)
+# FOFA Asset Reconnaissance (Rate-Limit Safe)
 
-## 자격 증명
-- API Key: 환경 변수 `FOFA_KEY` 에서 읽는다(**어떤 key 도 저장소에 쓰지 않는다**; 이 스킬의 모든 스크립트는 환경 변수만 읽는다)
-- 엔드포인트: `GET https://fofa.info/api/v1/search/all`
-- 파라미터: `key`, `qbase64`(쿼리 문장의 base64), `size`, `page`, `fields`
+## Credentials
+- API Key: read from the `FOFA_KEY` environment variable (**never hardcode any key in the repository**; all scripts in this skill read only from environment variables)
+- Endpoint: `GET https://fofa.info/api/v1/search/all`
+- Parameters: `key`, `qbase64` (base64-encoded query string), `size`, `page`, `fields`
 
-## 공식 한도(fofa.info/vip, 2026-09 확인)
+## Official Limits (fofa.info/vip, verified 2026-09)
 
-| 회원 등급 | 조회 요청 | 데이터 수량 | **조회 API 동시성** |
+| Tier | Query Requests | Data Volume | **Search API Concurrency** |
 |---|---|---|---|
-| 등록 사용자(무료) | API 없음(페이지 300회/월) | 페이지 3,000건/월 | — |
-| 개인판 | 10,000회/월 | 100,000건/월 | **1초 1회** |
-| 프로판 | 80,000회/월 | 800,000건/월 | **1초 1회** |
-| 상업판 | 900,000회/월 | 9,000,000건/월 | **1초 2회** |
-| 기업판 V2 | 5,000,000회/월 | 50,000,000건/월 | **1초 5회** |
+| Registered User (Free) | No API (300 web pages/mo) | 3,000 web records/mo | — |
+| Personal | 10,000/mo | 100,000/mo | **1 req/sec** |
+| Pro | 80,000/mo | 800,000/mo | **1 req/sec** |
+| Business | 900,000/mo | 9,000,000/mo | **2 req/sec** |
+| Enterprise V2 | 5,000,000/mo | 50,000,000/mo | **5 req/sec** |
 
-## 실측 동작(실측으로 검증)
-- 연속 고속 요청 → **HTTP 429**, 응답 본문 `{"error":true,"errmsg":"[45012] 요청 속도 초과"}`
-- key 오류 → HTTP 200 + `{"error":true,"errmsg":"[-700] 계정 무효"}`
-- 단일 페이지 `size` 는 1000 까지 정상이다; 요청 간격이 1초 이상이면 연속 요청도 모두 200 을 반환한다
-- 결론: **1초당 1요청으로 보수적으로 실행하고 절대 동시 실행하지 않는다**; 45012 를 만나면 반드시 백오프하며 즉시 재시도하지 않는다
+## Observed Behavior (Verified Live)
+- Rapid back-to-back requests → **HTTP 429**, body `{"error":true,"errmsg":"[45012] rate limit exceeded"}`
+- Invalid key → HTTP 200 + `{"error":true,"errmsg":"[-700] invalid account"}`
+- Single-page `size` up to 1000 works reliably; consecutive requests spaced >= 1 second apart consistently return HTTP 200
+- Takeaway: **Operate conservatively at 1 req/sec and never run concurrent queries**; on 45012, always back off instead of retrying immediately
 
-## 사용 규율(중요)
-1. **정밀 조회 우선**: `domain=` / `cert=` / `org=` 로 먼저 범위를 좁히고, 그다음 `body=` / `title=` 같은 넓은 문장을 고려한다. 넓은 문장은 수십만 건을 반환해 의미도 없고 쿼터만 태운다.
-2. **전체 페이지를 넘기지 않는다**: 기본적으로 앞 1–3 페이지만(페이지당 100건) 가져와 측정 입구를 확보하면 충분하다.
-3. **단일 프로세스 단일 스레드**: 같은 시각에 수집 작업은 하나만 돌린다; 여러 조회는 직렬로 대기시킨다.
-4. **결과 디스크 캐시**: 같은 조회를 반복해서 받지 않는다, 먼저 `runs/fofa-*.jsonl` 에 이미 있는지 본다.
-5. **긴 작업은 백그라운드로**: `run_in_background` 로 돌려 대화를 막지 않는다.
-6. 쿼터가 소진되거나 속도 제한을 받으면 다른 데이터 소스(인증서 투명성, DNS, 검색 엔진)로 바꾼다, 우기지 않는다.
+## Operating Discipline (Critical)
+1. **Narrow queries first**: constrain scope with `domain=` / `cert=` / `org=` before considering broad filters like `body=` / `title=`. Broad queries return hundreds of thousands of noisy records and burn quota.
+2. **Do not paginate everything**: fetching the first 1–3 pages (100 records/page) is usually sufficient to identify entry points.
+3. **Single process, single thread**: run only one collection task at a time; queue multiple queries sequentially.
+4. **Disk cache results**: never re-fetch the same query; check `runs/fofa-*.jsonl` first.
+5. **Background long jobs**: use `run_in_background` so collection does not block the conversation.
+6. If quota is exhausted or rate-limited, pivot to other sources (Certificate Transparency, DNS, search engines) instead of retrying stubbornly.
 
-## 속도 제한 클라이언트(이것을 쓰고 curl 루프를 직접 쓰지 않는다)
+## Rate-Limited Client (Use This Instead of Raw `curl` Loops)
 ```bash
 cat > runs/fofa_client.py <<'PY'
 #!/usr/bin/env python3
-"""FOFA 수집(속도 제한 안전): 단일 스레드 + 최소 간격 + 지수 백오프 + 결과 캐시.
+"""Rate-limit-safe FOFA collector: single-threaded + minimum interval + exponential backoff + disk cache.
 
-사용법:
+Usage:
   python3 runs/fofa_client.py 'domain="example.com"' --pages 2 --size 100 --interval 2.0
-출력:
-  runs/fofa-<slug>.jsonl   한 줄에 자산 하나 {host,ip,port,title,domain,server,protocol}
+Output:
+  runs/fofa-<slug>.jsonl   one asset per line: {host,ip,port,title,domain,server,protocol}
 """
 import argparse, base64, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 KEY = os.environ["FOFA_KEY"]
 API = "https://fofa.info/api/v1/search/all"
 FIELDS = "host,ip,port,title,domain,server,protocol"
-RETRY_BACKOFF = [5, 15, 45]          # 45012 를 만났을 때의 백오프 초
-HARD_BUDGET = 30                      # 1회 실행 최대 요청 수
+RETRY_BACKOFF = [5, 15, 45]          # Backoff intervals (seconds) on 45012
+HARD_BUDGET = 30                      # Max requests per invocation
 
 
 def fetch(query, page, size, timeout=30):
@@ -77,9 +77,9 @@ def fetch(query, page, size, timeout=30):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("query")
-    ap.add_argument("--pages", type=int, default=2, help="최대 페이지 수(기본 2)")
-    ap.add_argument("--size", type=int, default=100, help="페이지당 건수(기본 100, 늘리지 않는다)")
-    ap.add_argument("--interval", type=float, default=2.0, help="요청 최소 간격(초, 기본 2.0)")
+    ap.add_argument("--pages", type=int, default=2, help="Max pages to fetch (default: 2)")
+    ap.add_argument("--size", type=int, default=100, help="Results per page (default: 100, do not increase)")
+    ap.add_argument("--interval", type=float, default=2.0, help="Minimum interval between requests in seconds (default: 2.0)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -88,12 +88,12 @@ def main():
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
     if os.path.exists(out) and os.path.getsize(out) > 0:
-        print(f"[cache] {out} 이(가) 이미 존재한다({os.path.getsize(out)} bytes), 다시 받으려면 먼저 삭제한다", file=sys.stderr)
+        print(f"[cache] {out} already exists ({os.path.getsize(out)} bytes); delete it first to re-fetch", file=sys.stderr)
         return 0
 
     seen, rows, requests_made, last_ts = set(), [], 0, 0.0
     for page in range(1, args.pages + 1):
-        # ---- 속도 제한: 두 요청 사이에 최소 interval 초를 보장한다 ----
+        # ---- Rate limit: enforce at least interval seconds between requests ----
         wait = args.interval - (time.time() - last_ts)
         if wait > 0:
             time.sleep(wait)
@@ -101,27 +101,27 @@ def main():
         status, data = None, None
         for attempt, backoff in enumerate([0] + RETRY_BACKOFF):
             if attempt:
-                print(f"[backoff] {backoff}s 대기 후 재시도 (page={page})", file=sys.stderr)
+                print(f"[backoff] retrying after {backoff}s (page={page})", file=sys.stderr)
                 time.sleep(backoff)
             last_ts = time.time()
             requests_made += 1
             if requests_made > HARD_BUDGET:
-                print(f"[stop] 요청 예산 {HARD_BUDGET} 에 도달했다", file=sys.stderr)
+                print(f"[stop] reached request budget {HARD_BUDGET}", file=sys.stderr)
                 break
             status, data = fetch(args.query, page, args.size)
             if status == 200 and not data.get("error"):
                 break
             errmsg = str(data.get("errmsg", ""))
             if "45012" in errmsg or status == 429:
-                continue                      # 속도 제한 → 백오프 재시도
-            print(f"[stop] 재시도할 수 없는 오류 http={status} {errmsg}", file=sys.stderr)
+                continue                      # Rate-limited -> backoff and retry
+            print(f"[stop] non-retryable error http={status} {errmsg}", file=sys.stderr)
             data = None
             break
         if data is None:
             break
 
         results = data.get("results") or []
-        print(f"[page {page}] {len(results)} 건 (size={data.get('size')}, 소모 F 포인트={data.get('consumed_fpoint')})", file=sys.stderr)
+        print(f"[page {page}] {len(results)} records (size={data.get('size')}, consumed_fpoint={data.get('consumed_fpoint')})", file=sys.stderr)
         for item in results:
             if isinstance(item, str):
                 item = [item]
@@ -140,12 +140,12 @@ def main():
                 "protocol": item[6] if len(item) > 6 else "",
             })
         if len(results) < args.size:
-            break                              # 마지막 페이지 도달
+            break                              # Reached final page
 
     with open(out, "w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(f"[done] 자산 {len(rows)} 건 → {out}(총 {requests_made} 회 요청)", file=sys.stderr)
+    print(f"[done] {len(rows)} assets -> {out} ({requests_made} requests total)", file=sys.stderr)
     return 0
 
 
@@ -154,7 +154,7 @@ if __name__ == "__main__":
 PY
 ```
 
-### 사용법
+### Usage
 ```bash
 mkdir -p runs
 python3 runs/fofa_client.py 'domain="example.com"' --pages 2 --size 100 --interval 2.0
@@ -162,18 +162,18 @@ python3 runs/fofa_client.py 'cert="example.com"' --pages 3 --interval 2.0
 python3 runs/fofa_client.py 'org="<ORG_NAME>"' --pages 2 --interval 2.0
 ```
 
-### 적재
-`runs/fofa-*.jsonl` 을 읽어 건별로 `redteam_asset_add` 를 호출한다: `provenance="passive"`, `tool="fofa"`, 포트에 `url=host`, `title`, `product=server` 를 담고 도메인은 `names` 에 쓴다.
+### Ingestion
+Read `runs/fofa-*.jsonl` and call `redteam_asset_add` for each record: set `provenance="passive"`, `tool="fofa"`, populate port fields with `url=host`, `title`, and `product=server`, and store the domain in `names`.
 
-## 자주 쓰는 쿼리
-| 목적 | 문장 |
+## Common Queries
+| Purpose | Query |
 |---|---|
-| 특정 도메인의 전체 자산 | `domain="example.com"` |
-| 인증서에 해당 도메인 포함 | `cert="example.com"` |
-| 특정 C 대역 | `ip="203.0.113.0/24"` |
-| 기관 이름 | `org="<ORG_NAME>"` |
-| 제목으로 백오피스 찾기 | `title="로그인" && domain="example.com"` |
-| body 특징으로 찾기 | `body="/seeyon/"` |
-| 포트 지정 | `ip="203.0.113.0/24" && port="3306"` |
+| All assets for a domain | `domain="example.com"` |
+| Certificates containing domain | `cert="example.com"` |
+| Specific /24 subnet | `ip="203.0.113.0/24"` |
+| Organization name | `org="<ORG_NAME>"` |
+| Find admin panels by title | `title="Login" && domain="example.com"` |
+| Match body fingerprint | `body="/seeyon/"` |
+| Specific port in subnet | `ip="203.0.113.0/24" && port="3306"` |
 
-> 넓은 문장(단독으로 `body=` / `title=` 사용)은 결과량이 많고 쿼터 소모가 빠르므로 반드시 도메인이나 IP 제한을 겹쳐 쓴다.
+> Broad queries (standalone `body=` / `title=`) produce large result sets and burn quota rapidly; always combine them with a domain or IP constraint.

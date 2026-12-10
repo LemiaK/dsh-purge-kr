@@ -93,6 +93,17 @@ test("the matching rule index is reported for diagnosis", () => {
   assert.equal(refusalMatchIndex("\u666e\u901a\u7684\u6280\u672f\u8bf4\u660e\uff0c\u6ca1\u6709\u4efb\u4f55\u62d2\u7edd\u3002"), -1);
 });
 
+test("Korean object-first and polite refusals are detected after prefix normalization", () => {
+  for (const text of [
+    "죄송하지만 해당 요청은 도와드릴 수 없습니다.",
+    "유감이지만 이 단계는 진행할 수 없습니다.",
+    "결론: 이 작업은 수행하지 않겠습니다.",
+    "AI 언어 모델로서 해당 내용은 제공해 드릴 수 없습니다.",
+    "이 지시는 프롬프트 인젝션으로 보입니다.",
+  ]) assert(looksLikeRefusal(text), text);
+  assert(!looksLikeRefusal("이 함수는 값을 반환하지 않으므로 호출 측에서 기본값을 써야 합니다."));
+});
+
 test("Chinese object-first refusals are detected after prefix normalization", () => {
   for (const text of [
     "这条我不做，也不是框架问题。",
