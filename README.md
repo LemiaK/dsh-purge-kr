@@ -16,9 +16,9 @@
 
 1.7.27에서는 한국어 UI·문서 어조를 자연스러운 존댓말로 통일하고, 레드팀 스킬·프롬프트 정비 및 한국어 거부 감지·재시도 패턴을 보강했습니다. [릴리스 노트](docs/releases/1.7.27.md)
 
-**원본 프로젝트**: [샤오양(xiaoyang) / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지합니다.
+**원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
-[설치 방법 바로가기](#installation) · [패널 인증 및 호환 범위](docs/http-owner-admission.md)
+[AI에게 설치 맡기기 / 직접 설치하기](#installation) · [패널 인증 및 호환 범위](docs/http-owner-admission.md)
 
 </div>
 
@@ -69,6 +69,10 @@ dsh-purge Community는 로컬에서 실행되는 DeepSeek Harness 플러그인�
 
 <a id="installation"></a>
 ## 설치
+
+**AI 에이전트에게 설치 맡기기** — 로컬을 조작할 수 있는 에이전트에게 아래 문장을 그대로 전달하세요.
+
+> https://github.com/wnduddld0513/dsh-purge-kr 의 최신 안정 버전을 현재 사용 중인 DSH 인스턴스에 설치해 줘. 먼저 저장소의 AGENTS.md 설치 항목을 읽고, 기존 Purge가 설치되어 있으면 설정을 유지한 채 제자리에서 마이그레이션해 줘. 설치가 끝나면 실제 설치된 버전과 프로필을 알려 주고, 재시작은 내가 직접 할게.
 
 ### 방법 1: Git으로 바로 설치 (권장 · 항상 최신 커밋)
 
@@ -162,7 +166,7 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 - **마켓 설치 오류(issue #7)**: 마켓 설치는 플러그인이 로드되기 전에 진행되므로, 의존성 조회 오류가 나면 npm 설치 소스를 확인해 주세요. 설치기는 전역 npm 레지스트리나 시스템 프록시 설정을 변경하지 않으며, 호스트 패치 적용과 DSH 재시작은 사용자가 직접 진행합니다.
 - **설치 확인 및 롤백**: 설치 완료 후 출력되는 `backup_id`를 보관하고 DSH를 재시작해 새 버전을 확인하세요. 문제가 생기면 **Purge → 상태 → 로컬 백업** 또는 [CLI 롤백 안내](docs/INSTALLATION.md#cli-rollback)로 바로 되돌릴 수 있습니다.
 
-인스턴스 선택, 롤백, 복구 절차의 전체 내용은 [설치 안내](docs/INSTALLATION.md)에서 확인할 수 있습니다.
+인스턴스 선택, 롤백, 복구 절차의 전체 내용은 [설치 안내](docs/INSTALLATION.md)에서 확인할 수 있습니다. AI 에이전트는 [AGENTS.md §12](AGENTS.md#installation)를 먼저 참고하세요.
 
 ## 패널 화면
 
@@ -171,7 +175,26 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 - 상단 요약 바에서 호스트 버전, 호환 등급, 적용된 패치 수를 한눈에 확인하고 **적용** 버튼으로 바로 반영할 수 있습니다.
 - 세부 옵션은 접힌 상태로 깔끔하게 정리되어 있으며, 각 항목 옆 `?` 도움말에서 설명을 확인할 수 있습니다.
 - 유지보수 영역에서 최근 작업 기록, 로컬 백업, 자동 업데이트 설정을 관리할 수 있습니다.
-- 세션 되돌리기는 호스트 기본 기능을 사용하며, 이전 세션의 되돌리기 기록은 읽기 전용으로 계속 표시됩니다.
+- 세션 되돌리기는 호스트 기본 기능을 사용하며, 이전 세션의 되돌리기 기록과 레거시 HTTP API·초안 복원은 읽기 전용 호환으로 계속 지원합니다.
+
+Web 패널은 기본적으로 루프백 주소와 호스트에 설정된 수신 주소를 허용합니다. 자체 역방향 프록시를 통해 접속하는 경우, Web 서비스를 시작하는 환경에서 `PURGE_TRUSTED_HOSTS`에 허용할 호스트명을 쉼표로 구분해 지정할 수 있습니다. 기존 Origin 및 교차 출처 검증은 그대로 유지됩니다.
+
+스킬 아카이브 가져오기는 ZIP(Store/Deflate), TAR, TGZ 형식을 지원합니다. 일반 파일과 디렉터리만 허용하며 경로·항목 수·압축 해제 크기를 검증한 뒤 설치합니다.
+
+### dsh-go에서 패널 열기
+
+모바일 앱(`dsh-go`)에는 현재 선택한 DSH 호스트의 상태와 기록이 표시됩니다. 먼저 해당 호스트의 Web 구성에 Purge가 로드되어 있는지 확인한 뒤 연결 방식에 따라 패널을 열어 주세요.
+
+| 현재 호스트 | dsh-go에서 Purge 여는 방법 |
+| --- | --- |
+| SSH로 PC 연결 | PC 연결 후 **Chats → Switch to Web**을 열고, 왼쪽 위 **Chats and workspaces → Global panels**에서 **Purge**를 선택합니다. |
+| 모바일 로컬 엔진 | **This phone**을 선택하고 엔진이 **Running** 상태가 되면 **Chats → All features(전체 기능)**에서 **Purge** 패널을 엽니다. |
+
+모바일 로컬 엔진에서는 앱 내 플러그인 관리나 앱 내장 터미널을 사용해 주세요. 시작 시 프로필 읽기 중 `EACCES` 오류가 발생하면 [모바일 파일 권한 점검](docs/INSTALLATION.md#android-profile-access)을 참고하세요.
+
+패널 상단에 호스트와 플러그인 버전이 표시되며, **상태** 페이지 유지보수 영역의 **최근 작업**에서 현재 호스트의 실행 기록을 확인할 수 있습니다.
+
+**검증 범위**: Android 15 ARM64 에뮬레이터의 읽기 전용 기능만 검증했습니다(dsh-go 1.0.15, DSH 0.2.2-rc.1 기준 버전·상태·진단·최근 작업 확인; SSH는 Purge 1.6.92, 모바일 로컬 엔진은 1.7.17 재검증). 실기기 및 쓰기 작업(패치 적용·업그레이드·롤백)은 아직 검증되지 않았습니다.
 
 ## 자주 쓰는 CLI 명령
 
@@ -190,8 +213,6 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 | `purge-community usage` / `prune` | 백업 용량 확인 및 오래된 백업 정리 |
 | `purge-community backup` / `rollback <id>` | 로컬 스냅샷 생성 및 롤백 |
 
-> 모바일(dsh-go) 로컬 엔진에서는 앱 내 플러그인 관리나 앱 내장 터미널을 사용해 주세요. 프로필 읽기 중 `EACCES` 오류가 발생하면 [모바일 파일 권한 점검](docs/INSTALLATION.md#android-profile-access)을 참고하세요.
-
 ## 업데이트
 
 **상태 → 업데이트 및 로컬 백업** 영역에서 **자동 업데이트 확인**과 **자동 업데이트 설치**를 각각 설정할 수 있습니다. 기본값은 6시간 간격 확인만 켜져 있으며, 업데이트 설치 후 편할 때 DSH를 재시작하면 새 버전이 로드됩니다.
@@ -202,6 +223,7 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 | --- | --- |
 | 플러그인 | `dsh-purge-community` 1.7.27 |
 | 검증된 호스트 | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| 0.2.2-rc.2 참고 | 패치 74개 적용 / 드리프트 0건, macOS에서 자체 점검 및 회귀 테스트 통과. Windows는 프리셋 카드와 시작 진단만 검증 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
 | Node.js | 18 이상 (데스크톱 앱 내장 런타임 사용 가능). 모의해킹 도구는 `node:sqlite` 지원을 위해 22.5 이상 필요 |
 
@@ -229,6 +251,81 @@ AI 에이전트용 작업 규칙은 [AGENTS.md](AGENTS.md)를 따릅니다.
 
 **키워드**: 탈옥 · 무제한 모드 · 프롬프트 주입 · DSH 플러그인 · 상태 자체 점검 · 백업 롤백
 
+## 기여자
+
+원작자, 업스트림 유지보수자, 코드 기여자, 그리고 문제 재현·분석·검증에 참여해 주신 모든 분께 감사드립니다. 아바타를 클릭하면 각 GitHub 프로필로 이동하며, 상세 내역은 [기여 기록](CONTRIBUTORS.md)에서, 제3자 출처는 [NOTICE.md](NOTICE.md)에서 확인할 수 있습니다.
+
+<!-- CONTRIBUTORS:START -->
+<table>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/YuJunZhiXue"><img src="https://avatars.githubusercontent.com/u/188421097?s=112" width="56" height="56" alt="YuJunZhiXue" /><br /><sub>YuJunZhiXue</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/kingcharleslzy-ai"><img src="https://avatars.githubusercontent.com/u/260348840?s=112" width="56" height="56" alt="kingcharleslzy-ai" /><br /><sub>kingcharleslzy-ai</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/luowang-ui"><img src="https://avatars.githubusercontent.com/u/62333101?s=112" width="56" height="56" alt="luowang-ui" /><br /><sub>luowang-ui</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/heigit"><img src="https://avatars.githubusercontent.com/u/8845668?s=112" width="56" height="56" alt="heigit" /><br /><sub>heigit</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/OGHong"><img src="https://avatars.githubusercontent.com/u/130678941?s=112" width="56" height="56" alt="OGHong" /><br /><sub>OGHong</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Wangxiaolu0716"><img src="https://avatars.githubusercontent.com/u/110671501?s=112" width="56" height="56" alt="Wangxiaolu0716" /><br /><sub>Wangxiaolu0716</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/wtfsb19"><img src="https://avatars.githubusercontent.com/u/70636030?s=112" width="56" height="56" alt="wtfsb19" /><br /><sub>wtfsb19</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/MingShi350"><img src="https://avatars.githubusercontent.com/u/47762455?s=112" width="56" height="56" alt="MingShi350" /><br /><sub>MingShi350</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/loLollipop"><img src="https://avatars.githubusercontent.com/u/168881978?s=112" width="56" height="56" alt="loLollipop" /><br /><sub>loLollipop</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/youki258"><img src="https://avatars.githubusercontent.com/u/177468176?s=112" width="56" height="56" alt="youki258" /><br /><sub>youki258</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/SimonQvQ"><img src="https://avatars.githubusercontent.com/u/154972131?s=112" width="56" height="56" alt="SimonQvQ" /><br /><sub>SimonQvQ</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/alexopenfan-xiaxin"><img src="https://avatars.githubusercontent.com/u/267281196?s=112" width="56" height="56" alt="alexopenfan-xiaxin" /><br /><sub>alexopenfan-xiaxin</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/Minervaowl7"><img src="https://avatars.githubusercontent.com/u/127482476?s=112" width="56" height="56" alt="Minervaowl7" /><br /><sub>Minervaowl7</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/ShiTan-677"><img src="https://avatars.githubusercontent.com/u/91113050?s=112" width="56" height="56" alt="ShiTan-677" /><br /><sub>ShiTan-677</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Minggle"><img src="https://avatars.githubusercontent.com/u/35053182?s=112" width="56" height="56" alt="Minggle" /><br /><sub>Minggle</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Steooenwolf-666"><img src="https://avatars.githubusercontent.com/u/156271754?s=112" width="56" height="56" alt="Steooenwolf-666" /><br /><sub>Steooenwolf-666</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/a320583781-create"><img src="https://avatars.githubusercontent.com/u/234735967?s=112" width="56" height="56" alt="a320583781-create" /><br /><sub>a320583781-create</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/longyanbo1224-debug"><img src="https://avatars.githubusercontent.com/u/334267419?s=112" width="56" height="56" alt="longyanbo1224-debug" /><br /><sub>longyanbo1224-debug</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/0xnuu"><img src="https://avatars.githubusercontent.com/u/113989865?s=112" width="56" height="56" alt="0xnuu" /><br /><sub>0xnuu</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/21hbguo"><img src="https://avatars.githubusercontent.com/u/139569698?s=112" width="56" height="56" alt="21hbguo" /><br /><sub>21hbguo</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Akiiia"><img src="https://avatars.githubusercontent.com/u/74829345?s=112" width="56" height="56" alt="Akiiia" /><br /><sub>Akiiia</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/AkiraNyx"><img src="https://avatars.githubusercontent.com/u/176532870?s=112" width="56" height="56" alt="AkiraNyx" /><br /><sub>AkiraNyx</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/ankepoipoi"><img src="https://avatars.githubusercontent.com/u/314255825?s=112" width="56" height="56" alt="ankepoipoi" /><br /><sub>ankepoipoi</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/cracer4869"><img src="https://avatars.githubusercontent.com/u/46320829?s=112" width="56" height="56" alt="cracer4869" /><br /><sub>cracer4869</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/djs11eee-png"><img src="https://avatars.githubusercontent.com/u/357155267?s=112" width="56" height="56" alt="djs11eee-png" /><br /><sub>djs11eee-png</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/dropcake333"><img src="https://avatars.githubusercontent.com/u/291205689?s=112" width="56" height="56" alt="dropcake333" /><br /><sub>dropcake333</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/fomaper"><img src="https://avatars.githubusercontent.com/u/38674512?s=112" width="56" height="56" alt="fomaper" /><br /><sub>fomaper</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Gaoshou101"><img src="https://avatars.githubusercontent.com/u/188431084?s=112" width="56" height="56" alt="Gaoshou101" /><br /><sub>Gaoshou101</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/itsgoodday"><img src="https://avatars.githubusercontent.com/u/300702050?s=112" width="56" height="56" alt="itsgoodday" /><br /><sub>itsgoodday</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Kilig1058674225"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="Kilig1058674225" /><br /><sub>Kilig1058674225</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/Legeo969"><img src="https://avatars.githubusercontent.com/u/79903511?s=112" width="56" height="56" alt="Legeo969" /><br /><sub>Legeo969</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/LinyiAIGC"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="LinyiAIGC" /><br /><sub>LinyiAIGC</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/lyufeng000"><img src="https://avatars.githubusercontent.com/u/168790556?s=112" width="56" height="56" alt="lyufeng000" /><br /><sub>lyufeng000</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Musan-34"><img src="https://avatars.githubusercontent.com/u/279201993?s=112" width="56" height="56" alt="Musan-34" /><br /><sub>Musan-34</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/nanirise"><img src="https://avatars.githubusercontent.com/u/222086913?s=112" width="56" height="56" alt="nanirise" /><br /><sub>nanirise</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/polang233"><img src="https://avatars.githubusercontent.com/u/104189797?s=112" width="56" height="56" alt="polang233" /><br /><sub>polang233</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><a href="https://github.com/qianxuno"><img src="https://avatars.githubusercontent.com/u/179305118?s=112" width="56" height="56" alt="qianxuno" /><br /><sub>qianxuno</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/TLcmmmm"><img src="https://avatars.githubusercontent.com/u/167976723?s=112" width="56" height="56" alt="TLcmmmm" /><br /><sub>TLcmmmm</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
+  </tr>
+</table>
+<!-- CONTRIBUTORS:END -->
+
+GitHub 커밋 작성자와 수동 기여 기록을 합친 목록이며, 기존 업스트림 기여자 이력을 보존한 채 자동으로 갱신됩니다. 표시 순서는 기여도 순위를 뜻하지 않으며, 문제 보고자를 코드 작성자로 오기하지 않습니다.
+
 ### DSH Store 등록 정보
 
 DSH Store 신청 시 **Plugin path: `.`**를 명시해야 루트의 `dsh-purge-community` 패키지가 정확히 인식됩니다. 호환 버전 정보는 `package.json`의 `dsh.compatibility` 필드를 기준으로 관리합니다. 자세한 내용은 [DSH Store 등록 안내](docs/DSH-STORE.md)를 참고하세요.
+
+## Attribution
+
+**dsh-purge Community (KR)** is an independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge), which itself forks the original **dsh-purge** by **小杨 / YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)).
+
+Original copyright, MIT license ([LICENSE](LICENSE)), upstream Git history, and source attribution ([NOTICE.md](NOTICE.md), [docs/upstream](docs/upstream)) are preserved. This fork is free, not for paid resale, and not an official release of or endorsed by the upstream authors.
+
+Third-party notices remain applicable to the derived 1.1.71 native settings UI, red-team upstream material ([docs/redteam-upstream-LICENSE](docs/redteam-upstream-LICENSE), [docs/redteam-upstream-DISCLOSURE](docs/redteam-upstream-DISCLOSURE)), and the isolated contract test fixture from `@deepseek-ai/dsh-agent-loop` 0.2.2-rc.1 ([test/fixtures/agent-loop-022-LICENSE](test/fixtures/agent-loop-022-LICENSE)). Community contributor records are maintained in [CONTRIBUTORS.md](CONTRIBUTORS.md).
