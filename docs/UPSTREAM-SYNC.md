@@ -1,0 +1,126 @@
+# 업스트림 동기화 및 포크 유지보수 가이드
+
+이 문서는 한국어 포크(`wnduddld0513/dsh-purge-kr`)가 원본 저장소(`kingcharleslzy-ai/dsh-purge`)의 변경 사항을 반영할 때 **기존 한글화·영문화 정비를 날리지 않고, 불필요한 커밋과 재번역 없이, GitHub에 `behind commits`도 남기지 않는** 표준 절차입니다.
+
+---
+
+## 핵심 원칙 4가지
+
+1. **절대 일반 `git merge upstream/master`를 곧바로 치지 않는다.**
+   UI·문서·스킬·프롬프트가 이미 현지화된 상태에서 일반 병합을 실행하면 대량 충돌이 발생하고, 충돌 해결 과정에서 기존 번역을 덮어쓰거나 파일 전체를 다시 번역하게 됩니다.
+2. **오직 직전 동기화 지점 이후의 차분(`merge-base..upstream/master`)만 가져온다.**
+   `node scripts/upstream-delta.mjs`로 새로 들어온 업스트림 커밋과 변경 파일만 구역별로 분류해 필요한 hunk만 이식합니다.
+3. **GitHub `0 commits behind` 유지 (`-s ours` 단일 병합 커밋 패턴).**
+   `cherry-pick`만 하면 업스트림 커밋 SHA가 조상(ancestor)으로 연결되지 않아 GitHub에 `N commits behind`가 계속 쌓입니다. 전용 동기화 브랜치에서 `git merge --no-commit --no-ff -s ours upstream/master`로 부모 포인터만 먼저 연결해 두고, 우리 트리 위에 **업스트림 차분만 선별 반영한 뒤 한 번에 커밋**하면 기존 번역을 100% 보존하면서도 `behind = 0`을 유지합니다.
+4. **모든 작업은 전용 브랜치 → 테스트 통과 → `master`에 `--no-ff` 병합.**
+   - 업스트림 반영: `sync/upstream-vX.Y.Z`
+   - 포크 자체 현지화/개선: `localization/<주제>`
+
+---
+
+## 파일 구역별 처리 규칙 (4-Zone Policy)
+
+`node scripts/upstream-delta.mjs`가 변경 파일을 아래 4개 구역으로 자동 분류합니다.
+
+| 구역 | 대상 파일 | 처리 원칙 | 금지 사항 |
+| --- | --- | --- | --- |
+| **Zone 1: UI·사용자 문서** | `packages/purge-panel/src/**`, `README.md`, `release-notes.md`, `docs/*.md`, `docs/releases/*.md`, `NATIVE-PANEL.md`, `presets/*/preset.yml`, `market/README.md`, `lib/host-layout.js`, `lib/platform-display.js`, `lib/selfcheck.js`, `lib/redteam/platform-config.js` | `git diff $BASE..upstream/master -- <파일>`로 **바뀐 hunk만** 읽어 자연스러운 **존댓말 한국어**(`~합니다 / ~됩니다 / ~해 주세요 / ~할까요?`)로 반영 | 파일 전체 재번역, 반말/명령투 혼용, 불필요한 AI식 면책 패딩, `표적`/`납품`/`으뜸`/`공방`/`드릴 콘솔` 같은 직역체 |
+| **Zone 2: 프롬프트·페르소나·스킬·거부 감지** | `presets/*/agent.cordis.yml`, `presets/redteam/anchor-gate.mjs`, `skills/redteam/*.md`, `lib/redteam/store-core.js`(`COMMON_*`, `DEFAULT_PROMPTS`), `lib/asset-table.js`, `lib/boost.js`, `lib/capability-protocol.js`, `lib/refusal-retry.js` | 기본 **영어** 유지 + 필요한 한국어 지시/거부 표현만 치환. 업스트림 중국어 변경분은 **중국어 원본 diff에서 바로 영어로 직역**(한국어 중역 금지) | 스킬/역할 프롬프트를 한국어로 번역, `unauth-exploit.md`의 `NONCE` SHA256 블록/``static marker``/`<?php` 금지 계약 훼손, `lib/refusal-retry.js`의 한국어 거부 패턴 삭제 |
+| **Zone 3: 코드 로직·내부 주석·테스트** | 그 외 `lib/**`, `bin/**`, `scripts/**`, `test/**` | 순수 로직 변경은 `git diff $BASE..upstream/master -- <파일> \| git apply --3way` 등으로 깔끔하게 이식. **내부 코드 주석·테스트 주석은 원문 그대로 유지(번역 불필요)** | 의미 없는 주석 번역 커밋, `lib/patches/**` 앵커 및 `test/bypass-contract.test.mjs` 지문 훼손 |
+| **Zone 4: 포크 전용 소유·자동 생성 산출물** | `package.json`(repo/homepage/bugs), `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`, `lib/asset-table.js` | 업스트림 파일로 **절대 덮어쓰지 않음**. 포크 URL(`wnduddld0513/dsh-purge-kr`) 유지. 번들·봉인 파일은 소스 반영 후 명령으로 재생성 | `client.js` 수동 충돌 해결, 업스트림 `asset-table.js` 그대로 덮어쓰기 |
+
+---
+
+## 표준 업스트림 동기화 절차 (Zero-Behind Selective Sync)
+
+### 1단계: 업스트림 차분 조회 (읽기 전용)
+```bash
+git fetch upstream
+node scripts/upstream-delta.mjs
+```
+출력되는 `BASE`(= `git merge-base master upstream/master`), 신규 커밋 목록, 구역별 변경 파일 목록을 확인합니다.
+
+### 2단계: 동기화 브랜치 생성 및 `MERGE_HEAD` 준비
+```bash
+git checkout master
+git checkout -b sync/upstream-vX.Y.Z
+
+# 우리 트리(현지화 완료 상태)를 한 줄도 덮어쓰지 않으면서 upstream/master를 두 번째 부모로 등록
+git merge --no-commit --no-ff -s ours upstream/master
+```
+> 이 시점에서 워킹 트리는 100% 우리 `master` 상태 그대로이고, Git 내부에만 `MERGE_HEAD = upstream/master`가 기록되어 있습니다.
+
+### 3단계: 구역별로 업스트림 델타만 선별 이식
+```bash
+BASE=$(git merge-base master upstream/master)
+```
+
+1. **Zone 3 (순수 코드/테스트)**:
+   ```bash
+   # 파일 단위로 3-way 패치 적용 (충돌이 난 파일만 수동 확인)
+   git diff "$BASE..upstream/master" -- <code-file> | git apply --3way
+   ```
+   - `git diff --cached` / `git diff`로 기존 한국어 오류 메시지나 테스트 단언(`test/platform-display.test.mjs`, `test/official-installer.test.mjs`, `test/redteam-host.test.mjs`, `test/host-layout.test.mjs` 등)이 중국어로 되돌아가지 않았는지 확인합니다.
+2. **Zone 1 (UI/문서)**:
+   - `git diff "$BASE..upstream/master" -- <file>`만 읽고 새로 추가·수정된 항목만 존댓말 한국어로 반영합니다.
+   - `README.md`, `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`, `AGENTS.md`, `release-notes.md`, `docs/releases/<ver>.md`는 포크 URL(`wnduddld0513/dsh-purge-kr`)과 버전을 유지합니다.
+3. **Zone 2 (프롬프트/페르소나/스킬)**:
+   - `git diff "$BASE..upstream/master" -- <file>`(중국어 원본 diff)에서 바뀐 줄만 영어 기술 문장으로 직역해 반영합니다.
+   - `lib/asset-table.js`가 업스트림에서 변경된 경우:
+     - `upstream/master`의 구버전(`$BASE`)과 신버전(`upstream/master`)을 각각 복호화해 diff만 확인한 뒤, 현재 우리 포크의 복호화 본문에 해당 델타만 반영하고 `sealSlot`으로 재봉인합니다.
+     - [test/fixtures/inject-clauses.json](../test/fixtures/inject-clauses.json) 필수 조항 전수 일치를 확인합니다.
+4. **Zone 4 (자동 생성 산출물 재생성)**:
+   ```bash
+   npm run build:client
+   npm --prefix packages/purge-panel run build
+   ```
+   - Windows 환경에서 편집 도구 때문에 줄바꿈(CRLF/LF)이 뒤바뀐 파일이 있다면 `HEAD`의 줄바꿈 규약으로 정규화해 diff에 잡음이 끼지 않게 합니다.
+
+### 4단계: 전체 검증 (하나라도 실패하면 커밋 금지)
+```powershell
+# PowerShell (Windows)
+$env:PSExecutionPolicyPreference='Bypass'; npm test
+npm --prefix packages/purge-panel test
+npm run test:ui
+npm run check:docs
+npm run check:client
+npm --prefix packages/purge-panel run check:build
+npm --prefix packages/purge-panel run format:check
+```
+추가 확인:
+- `skills/redteam/*.md` 23개 및 `DEFAULT_PROMPTS` 6개 역할: 한글/한자 0건 확인
+- UI/런타임 문자열(`packages/purge-panel/src/**`, `lib/**` 코드 본문): 의도된 `lib/refusal-retry.js` 중국어 거부 정규식 외 잔여 한자 0건 확인
+
+### 5단계: 단일 병합 커밋 확정 및 `master` 반영
+```bash
+git add -A
+git commit -m "chore(upstream): sync upstream vX.Y.Z preserving Korean localization"
+git push -u origin sync/upstream-vX.Y.Z
+
+git checkout master
+git merge --no-ff sync/upstream-vX.Y.Z -m "Merge branch 'sync/upstream-vX.Y.Z'"
+git push origin master
+
+# GitHub behind = 0 확인 (왼쪽 숫자가 반드시 0이어야 함)
+git rev-list --left-right --count upstream/master...master
+```
+
+> 다음 동기화 때는 `git merge-base master upstream/master`가 자동으로 방금 반영한 `upstream/master` 커밋을 가리키므로, **별도 상태 파일 없이도** 다음 업스트림 차분만 정확히 추출됩니다.
+
+---
+
+## 버전 번호 규칙 (자동 업데이트 호환 필수)
+
+이미 설치된 클라이언트의 자동 업데이트 검사는 다음 두 제약을 강제합니다.
+1. **엄격 3자리 SemVer (`vX.Y.Z`)만 허용** — `v1.7.26-1` 같은 프리릴리즈 접미사는 기존 5곳의 `/^v\d+\.\d+\.\d+$/` 정규식에서 거절되고, SemVer 비교에서도 `1.7.26-1 < 1.7.26`으로 판정되어 자동 업데이트가 동작하지 않습니다.
+2. **단조 증가 원칙**:
+   - 업스트림은 `1.7.26`에 머물러 있는데 포크 자체 개선을 배포해야 한다면 **`1.7.27`**로 patch를 올립니다.
+   - 이후 업스트림이 `1.7.27`을 릴리즈하면, 이미 포크에서 `1.7.27`을 선점했으므로 포크 버전은 **`1.7.28`**로 올리고 `release-notes.md`와 `docs/releases/1.7.28.md` 상단에 `업스트림 v1.7.27 기반`을 명시합니다.
+   - 업스트림이 더 높은 버전(예: `1.8.0`)을 내면 포크도 그대로 `1.8.0`에 맞춥니다.
+
+### 릴리즈 시 동기화 필수 파일 (`npm run check:docs` 검증 항목)
+- `package.json`, `package-lock.json` (루트 + `packages[""]`)
+- `README.md`, `docs/README.en.md` (버전 줄 + `vX.Y.Z` TGZ 다운로드 URL)
+- `release-notes.md` (첫 줄 `# X.Y.Z`), `docs/releases/X.Y.Z.md` (8 KiB 이하)
+- `AGENTS.md` (머리말 + §9 버전 표), `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`
+- GitHub Release 발행 시 반드시 `-R wnduddld0513/dsh-purge-kr` 명시 (`upstream`으로 잘못 향하지 않게 주의)

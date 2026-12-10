@@ -3,6 +3,7 @@
 > 이 파일은 **DSH 안에서 일하는 agent** 를 위해 쓴 것이며, 마케팅 문서가 아니다.
 > 현재 버전 **1.7.26** · DSH Desktop **0.2.2-rc.3** 대응(0.2.2-rc.1 / rc.2 / rc.3 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 도 동일하게 통과)
 > 버전 번호는 `npm run check:docs` 와 `package.json` 이 검증하며, 릴리스 때 반드시 동기화한다; 옛 버전과 PR 기록은 [maintenance-archive](docs/maintenance-archive.md) 에 두고 이 파일로 다시 가져오지 않는다.
+> 한국어 포크 업스트림 동기화·현지화 규칙·`behind 0` 유지 절차는 [UPSTREAM-SYNC](docs/UPSTREAM-SYNC.md) (및 프로젝트 스킬 `.agents/skills/dsh-purge-upstream-sync/SKILL.md`, 도우미 `node scripts/upstream-delta.mjs`)를 따른다.
 
 ---
 

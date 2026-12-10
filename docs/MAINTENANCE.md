@@ -52,6 +52,8 @@ Web/Headless 환경의 인스턴스 판별 규칙은 [Web 유지보수 안내](W
 
 ## 릴리스 점검
 
+업스트림 변경 반영 및 포크 버전 규칙은 [업스트림 동기화 가이드](UPSTREAM-SYNC.md)와 `node scripts/upstream-delta.mjs`를 참고하세요.
+
 ```sh
 npm run check:docs     # package.json · release-notes · README · 문서 버전 동기화 확인
 npm run check:client   # 패널 번들과 소스 일치 확인

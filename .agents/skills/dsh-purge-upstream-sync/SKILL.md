@@ -1,0 +1,97 @@
+---
+name: dsh-purge-upstream-sync
+description: Selective zero-behind upstream sync and localization maintenance workflow for the Korean fork wnduddld0513/dsh-purge-kr (avoids naive merges, prevents re-translation churn, preserves English prompts/skills and polite Korean UI/docs)
+whenToUse: When syncing new commits/releases from upstream (kingcharleslzy-ai/dsh-purge) into wnduddld0513/dsh-purge-kr, or when localizing/releasing fork updates without creating behind commits or regression churn
+enabled: true
+---
+
+# Upstream Sync & Fork Maintenance Skill (`dsh-purge-kr`)
+
+Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge`) into `origin/master` (`wnduddld0513/dsh-purge-kr`) or cutting a fork release. Full Korean reference: `docs/UPSTREAM-SYNC.md`.
+
+## Hard Rules (Never Violate)
+
+1. **NEVER run a plain `git merge upstream/master` directly on `master`.** It triggers massive localization conflicts and causes accidental full-file re-translations.
+2. **NEVER re-translate untouched files or untouched paragraphs.** Only port the actual delta in `$(git merge-base master upstream/master)..upstream/master`.
+3. **NEVER leave `behind commits` on GitHub.** Always use the `-s ours` merge-parent anchor pattern below so `git rev-list --left-right --count upstream/master...master` prints `0 <ahead>` after merging to `master`.
+4. **NEVER overwrite fork-owned files or generated bundles from upstream.** Keep `wnduddld0513/dsh-purge-kr` URLs, Korean refusal detection in `lib/refusal-retry.js`, Korean-adapted `lib/asset-table.js`, and regenerate `client.js` / `packages/purge-panel/client.js` via build scripts.
+5. **NEVER use pre-release version suffixes like `v1.7.26-1`.** Always use strict 3-part SemVer (`vX.Y.Z`).
+6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`), push it, and merge into `master` with `--no-ff`.
+7. **Always pass `-R wnduddld0513/dsh-purge-kr` to `gh` CLI commands** so nothing targets `upstream`.
+
+## 4-Zone File Policy
+
+Run `node scripts/upstream-delta.mjs` first — it computes `BASE = git merge-base master upstream/master`, lists new upstream commits, and auto-classifies every changed file into these 4 zones:
+
+- **Zone 1 — UI & User Docs** (`packages/purge-panel/src/**`, `README.md`, `release-notes.md`, `docs/*.md`, `docs/releases/*.md`, `NATIVE-PANEL.md`, `presets/*/preset.yml`, `market/README.md`, `lib/host-layout.js`, `lib/platform-display.js`, `lib/selfcheck.js`, `lib/redteam/platform-config.js`):
+  - Inspect ONLY `git diff "$BASE..upstream/master" -- <file>`.
+  - Port ONLY added/modified hunks in natural **polite Korean** (`~합니다 / ~됩니다 / ~해 주세요 / ~할까요?`).
+  - No mixed 반말/명령투, no AI/GPT-style defensive disclaimers, no calques (`표적`, `납품`, `으뜸`, `공방`, `드릴 콘솔`).
+- **Zone 2 — Prompts, Personas, Skills & Refusal Detection** (`presets/*/agent.cordis.yml`, `presets/redteam/anchor-gate.mjs`, `skills/redteam/*.md`, `lib/redteam/store-core.js` `COMMON_*`/`DEFAULT_PROMPTS`, `lib/asset-table.js`, `lib/boost.js`, `lib/capability-protocol.js`, `lib/refusal-retry.js`):
+  - Keep fundamentally in **English** with selective Korean output directives / refusal keywords.
+  - Translate upstream Chinese hunks **directly from Chinese (`git diff "$BASE..upstream/master"`) into English** — never relay-translate through Korean.
+  - Preserve `skills/redteam/unauth-exploit.md` first `sh`/`powershell` `NONCE` blocks, `static marker` phrasing, and zero `<?php`/`<?=` occurrences.
+  - Preserve all 31 mandatory clauses in `test/fixtures/inject-clauses.json` when updating `lib/asset-table.js` (decode `$BASE` vs `upstream/master` to inspect delta, apply to our decoded fork text, re-seal via `sealSlot`).
+  - Preserve Korean patterns, Korean prefix stripping, Korean meta-refusal detection, and polite `지금 실행할까요?` in `lib/refusal-retry.js`.
+- **Zone 3 — Pure Logic, Internal Comments & Tests** (remaining `lib/**`, `bin/**`, `scripts/**`, `test/**`):
+  - Port cleanly via `git diff "$BASE..upstream/master" -- <file> | git apply --3way` (resolve conflicts manually if any).
+  - **Leave internal code comments and test comments in their original language** — do not waste commits translating comments.
+  - Do not break patch anchors in `lib/patches/**` or fingerprints in `test/bypass-contract.test.mjs`.
+- **Zone 4 — Fork-Owned & Generated Artifacts** (`package.json` repo metadata, `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`):
+  - Keep fork repository identity (`wnduddld0513/dsh-purge-kr`).
+  - Never hand-merge `client.js` or `packages/purge-panel/client.js`; always regenerate with `npm run build:client` and `npm --prefix packages/purge-panel run build`.
+
+## Step-by-Step Execution
+
+```bash
+# 1. Fetch & inspect upstream delta
+git fetch upstream
+node scripts/upstream-delta.mjs
+
+# 2. Start sync branch & attach upstream/master as parent #2 WITHOUT overwriting our localized tree
+git checkout master
+git checkout -b sync/upstream-vX.Y.Z
+git merge --no-commit --no-ff -s ours upstream/master
+
+# 3. Port delta by Zone (BASE = git merge-base master upstream/master)
+#    - Zone 3: git diff "$BASE..upstream/master" -- <file> | git apply --3way
+#    - Zone 1/2: read git diff "$BASE..upstream/master" -- <file> and edit only changed hunks
+#    - Zone 4: rebuild client bundles & re-seal asset-table.js if changed
+npm run build:client
+npm --prefix packages/purge-panel run build
+```
+
+## Mandatory Verification Before Commit
+
+Normalize CRLF/LF on modified files to match `HEAD`, then run:
+
+```powershell
+$env:PSExecutionPolicyPreference='Bypass'; npm test
+npm --prefix packages/purge-panel test
+npm run test:ui
+npm run check:docs
+npm run check:client
+npm --prefix packages/purge-panel run check:build
+npm --prefix packages/purge-panel run format:check
+```
+
+Verify zero Han/Korean drift in `skills/redteam/*.md` (23/23 English) and `DEFAULT_PROMPTS` (6/6 English), then commit and merge:
+
+```bash
+git add -A
+git commit -m "chore(upstream): sync upstream vX.Y.Z preserving Korean localization"
+git push -u origin sync/upstream-vX.Y.Z
+
+git checkout master
+git merge --no-ff sync/upstream-vX.Y.Z -m "Merge branch 'sync/upstream-vX.Y.Z'"
+git push origin master
+
+# Confirm 0 behind upstream/master
+git rev-list --left-right --count upstream/master...master
+```
+
+## Versioning Rule
+
+- Strict 3-part SemVer `vX.Y.Z` only.
+- If a fork-only release bumped `1.7.26` -> `1.7.27`, then when upstream later releases `1.7.27`, bump the fork to **`1.7.28`** and note `업스트림 v1.7.27 기반` in `release-notes.md` and `docs/releases/1.7.28.md`.
+- Always update every file enforced by `npm run check:docs` (`package.json`, `package-lock.json`, `README.md`, `docs/README.en.md`, `release-notes.md`, `docs/releases/<ver>.md`, `AGENTS.md`, `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`).
