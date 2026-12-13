@@ -4,7 +4,7 @@
 
 **DeepSeek Harness를 로컬에서 자유롭게 제어하고 관리하기 위한 플러그인입니다.**
 
-호스트 패치 74개 · 25계층 상태 자체 점검 · 사이드바 전체 페이지 설정 · 로컬 백업 및 롤백
+호스트 패치 73개 · 25계층 상태 자체 점검 · 사이드바 전체 페이지 설정 · 로컬 백업 및 롤백
 
 [![Release](https://img.shields.io/github/v/release/wnduddld0513/dsh-purge-kr?label=release)](https://github.com/wnduddld0513/dsh-purge-kr/releases)
 [![Checks](https://img.shields.io/github/actions/workflows/community.yml/badge.svg)](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml)
@@ -12,13 +12,15 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.7.27** · **DSH Desktop 0.2.2-rc.3** 대응 (0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.7.33** · **DSH Desktop 0.2.2-rc.3** 대응 (0.3.0-rc.1 / 0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.7.27에서는 한국어 UI·문서 어조를 자연스러운 존댓말로 통일하고, 레드팀 스킬·프롬프트 정비 및 한국어 거부 감지·재시도 패턴을 보강했습니다. [릴리스 노트](docs/releases/1.7.27.md)
+1.7.33에서는 업스트림 v1.7.27~v1.7.33 변경 사항을 반영해 DSH 0.3.0-rc.1 대응, 프롬프트 주입 해제 시 패널 유지, Windows 업그레이드·런타임 보호 및 패치 #18 결과 기반 판정을 적용했습니다. [릴리스 노트](docs/releases/1.7.33.md)
 
 **원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
 [AI에게 설치 맡기기 / 직접 설치하기](#installation) · [패널 인증 및 호환 범위](docs/http-owner-admission.md)
+
+**호스트 지원 범위**: 현재 공식 Desktop과 Web을 지원합니다. TUI 및 headless 환경에는 별도 어댑터가 없어 파일 자체 점검만으로 세션 내 프리셋 등록이나 재시작 대상을 확인할 수 없습니다. 다중 프로필 환경에서는 실제 실행 중인 프로필과 호스트 디렉터리를 함께 확인해 주세요. 서드파티 클라이언트는 셸 버전과 내부 DSH 버전을 구분해 기록해야 하며, 내부 버전이 같더라도 업데이터와 플러그인 패널 구현이 다를 수 있습니다.
 
 </div>
 
@@ -99,10 +101,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: DSH 공식 CLI (최초 설치)
 
-`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.7.27) TGZ를 직접 설치할 수 있습니다.
+`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.7.33) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.27/dsh-purge-community-1.7.27.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.33/dsh-purge-community-1.7.33.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -162,7 +164,7 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 ### 설치 시 참고 사항
 
 - **자동 백업 및 설정 보존**: 마이그레이션 전 현재 상태를 백업하고, 기존 프롬프트·규칙·업데이트 설정·다른 플러그인 설정을 그대로 유지합니다.
-- **런타임 링크 보정**: 언팩된 데스크톱 환경에서 `app/runtime` 링크가 없거나 깨져 있으면 자동으로 복구합니다. 읽기 전용 Linux 시스템 설치 환경에서는 사용자 디렉터리 사본으로 전환할 수 있습니다.
+- **런타임 링크 보정**: Windows 구버전 설치본에 `app/runtime` 정션이 남아 있다면 DSH를 업그레이드하기 전에 이 버전으로 업데이트한 뒤 **적용**을 한 번 실행해 정션을 제거해 주세요. 언팩된 CLI가 같은 설치본의 `runtime`을 직접 참조하며, 마이그레이션에 실패하면 원인을 먼저 점검하고 덮어쓰기 설치를 보류하세요. 읽기 전용 Linux 시스템 설치 환경에서는 사용자 디렉터리 사본으로 전환할 수 있습니다. 자세한 내용은 [설치 안내](docs/INSTALLATION.md)를 참고하세요.
 - **마켓 설치 오류(issue #7)**: 마켓 설치는 플러그인이 로드되기 전에 진행되므로, 의존성 조회 오류가 나면 npm 설치 소스를 확인해 주세요. 설치기는 전역 npm 레지스트리나 시스템 프록시 설정을 변경하지 않으며, 호스트 패치 적용과 DSH 재시작은 사용자가 직접 진행합니다.
 - **설치 확인 및 롤백**: 설치 완료 후 출력되는 `backup_id`를 보관하고 DSH를 재시작해 새 버전을 확인하세요. 문제가 생기면 **Purge → 상태 → 로컬 백업** 또는 [CLI 롤백 안내](docs/INSTALLATION.md#cli-rollback)로 바로 되돌릴 수 있습니다.
 
@@ -221,8 +223,8 @@ Web 패널은 기본적으로 루프백 주소와 호스트에 설정된 수신 
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.7.27 |
-| 검증된 호스트 | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| 플러그인 | `dsh-purge-community` 1.7.33 |
+| 검증된 호스트 | DSH Desktop [0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 참고 | 패치 74개 적용 / 드리프트 0건, macOS에서 자체 점검 및 회귀 테스트 통과. Windows는 프리셋 카드와 시작 진단만 검증 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
 | Node.js | 18 이상 (데스크톱 앱 내장 런타임 사용 가능). 모의해킹 도구는 `node:sqlite` 지원을 위해 22.5 이상 필요 |

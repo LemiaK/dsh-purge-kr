@@ -117,3 +117,56 @@ test("only a confirmed Web target without desktop evidence or failures gets a ne
     assert.doesNotMatch(render(info), /해당 없음\(Web 호스트\)/);
   }
 });
+
+test("failed archive handoff distinguishes measured startup from unknown entry", () => {
+  for (const state of ["archive_entry", "unknown_runtime"]) {
+    const result = renderToStaticMarkup(
+      React.createElement(LayoutNotice, {
+        info: {
+          host_layout: {
+            state,
+            process: { matches_target: state === "archive_entry" },
+            disk: { archive_exists: true },
+          },
+          asar_still_sealed: true,
+          asar_handoff: { phase: "failed", detail: "ETIMEDOUT" },
+        },
+      }),
+    );
+    assert.match(result, /패키지 교체가 완료되지 않았습니다/);
+    assert.match(result, /ETIMEDOUT/);
+    assert.match(
+      result,
+      state === "archive_entry"
+        ? /app\.asar에서 시작되었으므로/
+        : /로드되었는지 확인할 수 없/,
+    );
+    assert.doesNotMatch(result, /교체 완료/);
+  }
+});
+
+test("Liangshen drift remains visible alongside a successfully patched copy", () => {
+  const render = (liangshen_prompt) =>
+    renderToStaticMarkup(
+      React.createElement(sandbox.module.exports.LiangshenNotice, {
+        info: { liangshen_prompt },
+      }),
+    );
+  assert.equal(render({ status: "missing", files: [] }), "");
+  const html = render({
+    status: "pattern_miss",
+    ok: false,
+    files: [
+      { file: "a/minimal-prompt.mjs", status: "already" },
+      {
+        file: "b/minimal-prompt.mjs",
+        status: "pattern_miss",
+        error: "<changed>",
+      },
+    ],
+  });
+  assert.match(html, /필터 조건 불일치/);
+  assert.match(html, /b\/minimal-prompt.mjs/);
+  assert.match(html, /&lt;changed&gt;/);
+  assert.match(html, /기록 완료/);
+});

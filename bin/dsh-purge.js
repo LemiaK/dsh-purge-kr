@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { manualApplyProfileError } from "../lib/manual-apply-profile.js";
 import * as core from "../lib/core.js";
 import * as rules from "../lib/rules.js";
 
@@ -23,6 +24,9 @@ function printStatus(state) {
   out.push(`  shim 디렉터리   ${state.shim_dir || "미확인 / not found"}`);
   out.push(`  백업 / backup  ${state.has_backup ? "있음 / yes" : "없음 / no"}`);
   out.push(`  주입 파일       ${state.override_path}`);
+  for (const row of state.liangshen_prompt?.files || []) out.push(["  량신 프롬프트",row.status,row.file,row.error].filter(Boolean).join(" "));
+  if (state.host_layout) out.push("  실행 진입 증거   " + state.host_layout.note);
+  if (state.asar_handoff?.phase === "failed") out.push("  패키지 교체 실패, 디스크 카운트만으로 로드 여부를 확인할 수 없습니다 " + (state.asar_handoff.detail || ""));
   out.push(`  주입 상태       ${state.override_status}`);
   out.push("");
   out.push(`  패치 ${state.patches_applied}/${core.ALL_PATCHES.length} 정리됨, ${state.patches_pending} 정리 대기`);
@@ -65,6 +69,12 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       console.log("[ERROR] " + hostCore.missingAiBaseMessage());
       process.exit(1);
     }
+    const profileError = manualApplyProfileError(state);
+    if (profileError) {
+      console.error("[ERROR] " + profileError);
+      process.exitCode = 1;
+      return;
+    }
     const inject = hostRules.resolveInjectText(state.dsh_home);
     if (!inject.text) {
       console.log("[ERROR] 프롬프트와 규칙 세트가 모두 비어 있습니다. 먼저 프롬프트를 추가해야 합니다");
@@ -84,6 +94,7 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     const flashHost = hosts[0]?.aiBase || state.ai_base;
     const flash = hostCore.silenceCmdFlash(flashHost);
     console.log(`  cmd-flash=${flash.entry} phase-1=${flash.phase1} ok=${flash.ok}`);
+    for (const row of flash.liangshenDetails?.files || []) console.log(["  량신 프롬프트",row.status,row.file,row.error].filter(Boolean).join(" "));
     if (flash.ok === false) failed = true;
     if (hosts.length > 1) {
       console.log(`  다중 호스트 / multi-host: ${hosts.length}개 @deepseek-ai 정리됨`);

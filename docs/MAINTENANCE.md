@@ -1,10 +1,10 @@
 # 유지보수, 마이그레이션 및 복구 가이드
 
-현재 버전 **1.7.27**. 패키지 이름은 `dsh-purge-community`이며 GitHub Releases를 통해 배포됩니다. 내부 Cordis ID(`dsh-purge`), HTTP 라우트(`/dsh-purge/*`), 사용자 데이터 디렉터리는 기존과 동일하게 유지됩니다. 설치 절차는 [설치 안내](INSTALLATION.md)를 참고하세요.
+현재 버전 **1.7.33**. 패키지 이름은 `dsh-purge-community`이며 GitHub Releases를 통해 배포됩니다. 내부 Cordis ID(`dsh-purge`), HTTP 라우트(`/dsh-purge/*`), 사용자 데이터 디렉터리는 기존과 동일하게 유지됩니다. 설치 절차는 [설치 안내](INSTALLATION.md)를 참고하세요.
 
 ## 운영 원칙
 
-- **검증된 호스트**: DSH Desktop 0.2.2-rc.1~rc.3 및 0.2.1-rc.1~rc.3 / rc.5. 그 외 버전은 패널에 `미검증 버전`으로 표시되므로 `selfcheck` / `diagnose`로 항목별 상태를 확인하세요.
+- **검증된 호스트**: DSH Desktop 0.3.0-rc.1, 0.2.2-rc.1~rc.3 및 0.2.1-rc.1~rc.3 / rc.5. 그 외 버전은 패널에 `미검증 버전`으로 표시되므로 `selfcheck` / `diagnose`로 항목별 상태를 확인하세요.
 - **단계 분리**: 설치/업데이트, 호스트 패치 적용, DSH 재시작은 각각 독립된 단계로 동작합니다. 업데이트 확인(기본 켜짐)과 자동 설치(기본 꺼짐)도 별도로 설정할 수 있습니다.
 
 ## 스냅샷 및 백업 구조

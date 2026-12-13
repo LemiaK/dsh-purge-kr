@@ -4,7 +4,7 @@
 
 **Local controls and management plugin for DeepSeek Harness.**
 
-74 host patches · 25-layer state self-check · full-sidebar page settings · local backup and rollback
+73 host patches · 25-layer state self-check · full-sidebar page settings · local backup and rollback
 
 [![Release](https://img.shields.io/github/v/release/wnduddld0513/dsh-purge-kr?label=release)](https://github.com/wnduddld0513/dsh-purge-kr/releases)
 [![Checks](https://img.shields.io/github/actions/workflows/community.yml/badge.svg)](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml)
@@ -12,9 +12,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.7.27** · Targets **DSH Desktop 0.2.2-rc.3** (0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also pass) · [한국어](../README.md)
+Current version **1.7.33** · Targets **DSH Desktop 0.2.2-rc.3** (0.3.0-rc.1 / 0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also pass) · [한국어](../README.md)
 
-1.7.27 polishes Korean UI/documentation tone and runtime strings, aligns the bundled red-team skills and role prompts to clean technical English (keeping Korean user reports), and adds Korean refusal-detection patterns and prefix normalization. [Release notes](releases/1.7.27.md)
+1.7.33 syncs upstream v1.7.27–v1.7.33 while preserving Korean localization: adds DSH 0.3.0-rc.1 support, keeps the owner panel reachable with injection off, hardens Windows upgrade/runtime guards, and judges patch #18 by result. [Release notes](releases/1.7.33.md)
 
 **Original project and upstream**: Independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) and the original [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Original copyright and MIT license are retained; see [NOTICE.md](../NOTICE.md) and [LICENSE](../LICENSE).
 
@@ -102,7 +102,7 @@ Catalog maintainers can synchronize versioned install targets using the [market 
 For CLI/Web users who have `dsh` installed and use the `web` profile:
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.27/dsh-purge-community-1.7.27.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.33/dsh-purge-community-1.7.33.tgz"
 ```
 
 Match `<profile>` to the profile you actually start. Because this project distributes via GitHub Releases, use the TGZ URL above instead of bare npm package names (`add dsh-purge` / `add dsh-purge-community`). Choose Method 4 if you want Release SHA256 verification and migration snapshots.
@@ -219,8 +219,8 @@ Configure **auto-check** and **auto-install** independently under **Status → U
 
 | Component | Support |
 | --- | --- |
-| Plugin | `dsh-purge-community` 1.7.27 |
-| Verified hosts | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| Plugin | `dsh-purge-community` 1.7.33 |
+| Verified hosts | DSH Desktop [0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 notes | 74 applied / 0 drift, self-check and regressions pass on macOS; Windows verified for preset cards and startup diagnostics |
 | Other hosts | Installation allowed (self-check reports "unverified" — run `diagnose` first) |
 | Node.js | ≥ 18 (desktop bundled runtime works); red-team tools require ≥ 22.5 for `node:sqlite` |

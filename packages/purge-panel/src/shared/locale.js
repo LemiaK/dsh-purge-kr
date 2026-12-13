@@ -187,7 +187,12 @@ export const ko = {
     "세션 ID를 쉼표로 구분해 입력해 주세요. 비워 두면 모든 세션에 적용됩니다.",
   "inject.sessionsPlaceholder": "세션 ID 입력",
   "inject.saved": "저장되었습니다.",
-  "inject.retry": "다시 시도",
+  "inject.loading": "주입 설정을 불러오는 중…",
+  "inject.readError": "주입 설정을 불러오지 못했습니다: {error}",
+  "inject.invalid": "호스트가 유효한 주입 스위치 상태를 반환하지 않았습니다.",
+  "inject.off":
+    "프롬프트 주입이 꺼져 있습니다. 패널은 계속 사용할 수 있으며, 다시 켜면 저장된 계층 및 제외 설정이 그대로 적용됩니다.",
+  "inject.retry": "주입 설정 다시 불러오기",
   "inject.noHost":
     "호스트가 configEditor를 지원하지 않아 화면에서 저장할 수 없습니다.",
   "sw.permission.desc":
@@ -266,6 +271,10 @@ export const ko = {
   delete: "삭제",
   "btn.apply": "적용",
   "btn.apply.busy": "적용 중…",
+  "action.busy":
+    "이전 작업이 아직 처리 중입니다. 중복 제출을 피하려면 잠시 후 상태를 새로 고쳐 주세요.",
+  "action.timeout":
+    "{action} 요청 시간이 초과되었습니다. 백그라운드에서 계속 처리 중일 수 있으니 중복 제출을 피하려면 잠시 후 상태를 새로 고쳐 주세요.\n{error}",
   "btn.revert": "되돌리기",
   "btn.uninstall": "제거",
   "btn.uninstall.busy": "제거 중…",
@@ -515,8 +524,7 @@ export const ko = {
   "patch.78": "패치 파일 누락 시 .bak 백업에서 복원",
   "patch.80": "공식 minimal 도구 표 복원",
   "patch.82": "메인 프로세스 DSH_PROFILE=desktop 폴백",
-  "patch.83": "host 시그널 종료 시 오류 대화상자 표시 안 함",
-  "patch.84": "host 정상 종료(code=0) 시 중지 대화상자 제거",
+  "patch.83": "Host 종료 시 시작 대기 마무리",
   "status.unlocated": "위치 미확인",
   "status.na": "해당 없음",
   "metric.unlocated": "로컬 Harness를 찾지 못했습니다",
@@ -730,7 +738,12 @@ export const en = {
     "Session IDs, comma separated. Empty means no exclusion.",
   "inject.sessionsPlaceholder": "session id",
   "inject.saved": "Saved",
-  "inject.retry": "Retry",
+  "inject.loading": "Loading injection settings…",
+  "inject.readError": "Could not read injection settings: {error}",
+  "inject.invalid": "The host did not return a valid injection state.",
+  "inject.off":
+    "Prompt injection is off. The panel stays available and your saved layers and exclusions will be used when you turn injection back on.",
+  "inject.retry": "Reload injection settings",
   "inject.noHost":
     "The host does not provide configEditor, so this cannot be written from the UI.",
   "sw.permission.desc":
@@ -811,6 +824,10 @@ export const en = {
   delete: "Delete",
   "btn.apply": "Apply",
   "btn.apply.busy": "Working…",
+  "action.busy":
+    "An operation is still running. Refresh the status before trying again.",
+  "action.timeout":
+    "{action} timed out. Work may still be running. Refresh the status before trying again.\n{error}",
   "btn.revert": "Restore",
   "btn.uninstall": "Uninstall",
   "btn.uninstall.busy": "Uninstalling…",
@@ -1059,8 +1076,7 @@ export const en = {
   "patch.78": "Restore missing overlay from .bak backup",
   "patch.80": "Restore official minimal tool plugins",
   "patch.82": "Fallback DSH_PROFILE=desktop in main process",
-  "patch.83": "Don't fail on signal kill (no crash dialog)",
-  "patch.84": "Don't fail on code=0 clean exit (no stopped dialog)",
+  "patch.83": "Settle desktop startup when the Host exits",
   "status.na": "Not for this host",
   "metric.sealed": "Official client found. Apply to unpack",
   "metric.sealed.count": "Sealed",

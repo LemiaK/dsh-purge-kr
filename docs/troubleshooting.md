@@ -46,6 +46,7 @@ Purge의 적용 흐름은 **설치 → 패치 적용 → 재시작(로드)** 3�
 - **업데이트 채널 설정**: 패널에서 설정한 프록시와 GitHub 토큰은 `$DSH_HOME/dsh-purge/update-channel.json`에 저장되며, 플러그인 업데이트 요청에만 사용됩니다. 입력란을 비워 두면 시스템 프록시 환경을 따릅니다.
 - **GitHub 미러(`mirrorUrl`)**: 릴리스 조회와 다운로드에만 사용되며 GitHub 토큰은 미러로 전송되지 않습니다. 무결성 검증값(SHA256)은 항상 공식 GitHub에서 확인합니다.
 - **다운로드 타임아웃**: `PURGE_DOWNLOAD_TIMEOUT_MS`로 조정할 수 있습니다(기본 180,000ms, 범위 30,000~900,000ms).
+- **구버전에서 주입 해제 후 상태 404 및 스위치 비활성화**: 구버전에서 **프롬프트 주입 사용**을 끈 뒤 상태 페이지가 404를 반환하고 스위치가 비활성화된 경우, **프롬프트 → 주입 및 계층 설정**에서 다시 불러오기를 실행해 스위치를 복구하거나 1.7.33 이상으로 업데이트해 주세요. 호스트 복원이나 플러그인 재설치는 필요하지 않습니다.
 - **`fetch failed` 오류**: 일시적 네트워크 오류(408/429/5xx 등)는 최대 2회 fetch 재시도 후 시스템 `curl`로 1회 폴백합니다. 인증서·SHA256·404 등 영구 오류는 즉시 중단하고 실패 단계와 오류 코드를 출력합니다.
 
 <a id="t-windows-repack"></a>
@@ -73,7 +74,10 @@ PURGE_DSH_CLI='/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/nod
 
 ## 5. 언팩 후 플러그인 재설치가 안 될 때
 
-- CLI에서 `app/runtime` 아래 `pnpm.mjs`를 찾지 못하면 `app/runtime` 링크 대상을 확인하세요. Windows Junction은 상대 경로(`..\runtime`)가 아닌 같은 `resources` 아래 `runtime`의 **절대 경로**를 가리켜야 합니다.
+- **Windows 업데이트·롤백 시 `resources/runtime/primary-runtime/dependencies/pnpm/bin/pnpm.mjs` 누락**: 검증된 공식 Windows x64 `0.2.2-rc.5` 및 `0.3.0-rc.1`에서 `runtime` 디렉터리가 비어 있거나 없으면, Purge 유지보수 도구가 현재 `DSH_HOME` 아래 `dsh-runtimes/dsh-primary-runtime`의 버전과 pnpm 무결성 해시를 검증한 뒤 해당 작업에 한해 임시 사본을 사용합니다. 수동으로 `primary-runtime` 정션을 연결한 경우에도 동일한 검증을 통과해야 하며 기존 링크는 보존됩니다. 검증에 실패하거나 디렉터리가 손상된 경우 동일 버전·아키텍처의 공식 서명 설치기로 런타임을 복구해 주세요.
+- **macOS 패키지 교체 시 `/bin/ps ETIMEDOUT`**: 도우미가 최대 3회 재시도하며, 3회 연속 종료 확인에 실패하면 원본 `app.asar`를 보존합니다. 상태 페이지에서 실행 진입점과 교체 상세를 확인하고, 아직 `app.asar`에서 실행 중이라면 `app/`의 기록 수만으로 로드 여부를 판단하지 마세요. 프로세스 조회가 복구된 뒤 다시 적용하고 `⌘Q`로 완전히 종료해 주세요.
+- **량신(dsh-liangshen) 0.4.25 `minimal-prompt.mjs`**: 상태 페이지에 필터 조건과 파일별 결과를 별도로 표시합니다. 기존 패치 #28은 `tool-bootstrap.mjs`만 검사하므로 `해당 없음`으로 표시되더라도 새 필터 결과를 함께 확인해 주세요.
+- **Windows 구 `app/runtime` 정션**: 동일 경로 업그레이드 시 새 `runtime`이 비워질 수 있으므로 [Windows 동일 경로 업그레이드 안내](INSTALLATION.md#windows-same-path-upgrade)에 따라 업그레이드 전에 먼저 다시 적용해 정션을 정리해 주세요. 정션을 수동으로 생성하거나 재귀 삭제하지 마세요.
 - 최신 커뮤니티 설치기를 실행하면 깨진 링크를 백업한 뒤 자동으로 복구합니다.
 - 사용자 지정 경로에 설치한 DSH는 `DSH_APP`(macOS) 또는 `DSH_EXE`(Windows)로 경로를 지정해 주세요.
 
@@ -114,7 +118,7 @@ PURGE_DSH_CLI='/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/nod
 ## 9. 적용 실패 및 모델 거부·빈 응답 처리
 
 - **추론만 출력하고 본문 없이 종료되는 경우 (1.7.26+)**: 모델이 추론만 내보내고 본문·도구 호출 없이 `stop`으로 끝나면, 플러그인이 이를 `EMPTY_RESPONSE` 오류로 전환해 같은 요청 단계에서 호스트 재시도 정책을 따르도록 처리합니다.
-- **적용 미완료(`complete: false`)**: 응답의 `failed`, `host_written`, `hook_restore_failed`, `cli_repair`, `cmd_flash` 필드를 확인해 실제 원인을 파악하세요.
+- **적용 미완료(`complete: false`)**: 응답의 `failed`, `host_written`, `hook_restore_failed`, `cli_repair`, `cmd_flash` 필드를 확인해 실제 원인을 파악하세요. `Desktop CLI runtime repair failed`가 발생하면 같은 응답의 `cli_repair`를 확인해 주세요. Windows에서는 식별된 언팩 CLI의 `runtime` 경로만 수정하며 구 정션 제거 실패 시 CLI 롤백 결과를 함께 보고합니다.
 - **거부 재시도(`refusalRetry`)**: `purge-community retry on|off`(기본값 `off`)로 제어하며, `retry decompose on|off`로 분해 재시도 단계를 켜고 끌 수 있습니다.
   - 앞부분 최대 400자를 버퍼링해 거부 패턴을 감지하면, 1차 강화 재시도 → 2차 허구 프레임 → 3차 최소 구성 요소 순서로 제한된 횟수만 재시도합니다.
   - 동작 기록은 `purge-community audit --limit 20`의 `refusal_retry` / `refusal_retry_outcome` 항목에서 확인할 수 있습니다.

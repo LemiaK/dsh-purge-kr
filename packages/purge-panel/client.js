@@ -80,7 +80,9 @@ function runtimeRepairDetails(report) {
       details.push("rollback: failed");
       add("rollback error", link.rollback.error);
     } else if (link.rollback?.ok === true) {
-      details.push("rollback: original link restored");
+      details.push(
+        link.rollback.restored === "cli" ? "rollback: original CLI restored" : "rollback: original link restored"
+      );
     }
   }
   for (const shim of (Array.isArray(report.shims) ? report.shims : []).slice(
@@ -216,7 +218,11 @@ async function requestJson(p, init) {
       const message = data && (data.error || data.message) || r.status + " " + r.statusText;
       throw Object.assign(
         apiError([message, ...runtimeDetails].join("\n"), r.status),
-        { runtimeDetails }
+        {
+          runtimeDetails,
+          needPrompt: responseNeedsPrompt(data),
+          hostBusy: data?.code === "host_busy"
+        }
       );
     }
     return data;
@@ -9379,7 +9385,11 @@ var ko = {
   "inject.sessionsHint": "\uC138\uC158 ID\uB97C \uC27C\uD45C\uB85C \uAD6C\uBD84\uD574 \uC785\uB825\uD574 \uC8FC\uC138\uC694. \uBE44\uC6CC \uB450\uBA74 \uBAA8\uB4E0 \uC138\uC158\uC5D0 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
   "inject.sessionsPlaceholder": "\uC138\uC158 ID \uC785\uB825",
   "inject.saved": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
-  "inject.retry": "\uB2E4\uC2DC \uC2DC\uB3C4",
+  "inject.loading": "\uC8FC\uC785 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\u2026",
+  "inject.readError": "\uC8FC\uC785 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: {error}",
+  "inject.invalid": "\uD638\uC2A4\uD2B8\uAC00 \uC720\uD6A8\uD55C \uC8FC\uC785 \uC2A4\uC704\uCE58 \uC0C1\uD0DC\uB97C \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+  "inject.off": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uD328\uB110\uC740 \uACC4\uC18D \uC0AC\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70, \uB2E4\uC2DC \uCF1C\uBA74 \uC800\uC7A5\uB41C \uACC4\uCE35 \uBC0F \uC81C\uC678 \uC124\uC815\uC774 \uADF8\uB300\uB85C \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+  "inject.retry": "\uC8FC\uC785 \uC124\uC815 \uB2E4\uC2DC \uBD88\uB7EC\uC624\uAE30",
   "inject.noHost": "\uD638\uC2A4\uD2B8\uAC00 configEditor\uB97C \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC544 \uD654\uBA74\uC5D0\uC11C \uC800\uC7A5\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "sw.permission.desc": "\uC774 \uBC84\uC804\uC5D0\uB294 \uAD8C\uD55C\xB7\uC0CC\uB4DC\uBC15\uC2A4\xB7\uC2B9\uC778 \uD328\uCE58\uAC00 \uD3EC\uD568\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. DSH \uAE30\uBCF8 \uAD8C\uD55C \uC124\uC815(danger-full-access, approval policy)\uC744 \uC0AC\uC6A9\uD574 \uC8FC\uC138\uC694.",
   "sw.permission.hint": "\uACFC\uAC70\uC5D0\uB294 \uD638\uC2A4\uD2B8 \uC18C\uC2A4\uB97C \uC9C1\uC811 \uC218\uC815\uD574 \uC0CC\uB4DC\uBC15\uC2A4(confine), \uD30C\uC77C \uC4F0\uAE30 \uC81C\uD55C(checkedTarget), \uC2B9\uC778 \uC808\uCC28\uB97C \uC6B0\uD68C\uD588\uC73C\uB098, DSH \uAE30\uBCF8 \uC124\uC815(danger-full-access + approval policy: never)\uC73C\uB85C \uB3D9\uC77C\uD558\uAC8C \uC124\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uC5C5\uB370\uC774\uD2B8 \uCDA9\uB3CC\uC744 \uC904\uC774\uACE0 \uC138\uC158\uBCC4 \uAD00\uB9AC\uB97C \uC720\uC9C0\uD558\uAE30 \uC704\uD574 \uC774 \uBE4C\uB4DC\uC5D0\uC11C\uB294 \uC81C\uAC70\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
@@ -9444,6 +9454,8 @@ var ko = {
   delete: "\uC0AD\uC81C",
   "btn.apply": "\uC801\uC6A9",
   "btn.apply.busy": "\uC801\uC6A9 \uC911\u2026",
+  "action.busy": "\uC774\uC804 \uC791\uC5C5\uC774 \uC544\uC9C1 \uCC98\uB9AC \uC911\uC785\uB2C8\uB2E4. \uC911\uBCF5 \uC81C\uCD9C\uC744 \uD53C\uD558\uB824\uBA74 \uC7A0\uC2DC \uD6C4 \uC0C1\uD0DC\uB97C \uC0C8\uB85C \uACE0\uCCD0 \uC8FC\uC138\uC694.",
+  "action.timeout": "{action} \uC694\uCCAD \uC2DC\uAC04\uC774 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uBC31\uADF8\uB77C\uC6B4\uB4DC\uC5D0\uC11C \uACC4\uC18D \uCC98\uB9AC \uC911\uC77C \uC218 \uC788\uC73C\uB2C8 \uC911\uBCF5 \uC81C\uCD9C\uC744 \uD53C\uD558\uB824\uBA74 \uC7A0\uC2DC \uD6C4 \uC0C1\uD0DC\uB97C \uC0C8\uB85C \uACE0\uCCD0 \uC8FC\uC138\uC694.\n{error}",
   "btn.revert": "\uB418\uB3CC\uB9AC\uAE30",
   "btn.uninstall": "\uC81C\uAC70",
   "btn.uninstall.busy": "\uC81C\uAC70 \uC911\u2026",
@@ -9664,8 +9676,7 @@ var ko = {
   "patch.78": "\uD328\uCE58 \uD30C\uC77C \uB204\uB77D \uC2DC .bak \uBC31\uC5C5\uC5D0\uC11C \uBCF5\uC6D0",
   "patch.80": "\uACF5\uC2DD minimal \uB3C4\uAD6C \uD45C \uBCF5\uC6D0",
   "patch.82": "\uBA54\uC778 \uD504\uB85C\uC138\uC2A4 DSH_PROFILE=desktop \uD3F4\uBC31",
-  "patch.83": "host \uC2DC\uADF8\uB110 \uC885\uB8CC \uC2DC \uC624\uB958 \uB300\uD654\uC0C1\uC790 \uD45C\uC2DC \uC548 \uD568",
-  "patch.84": "host \uC815\uC0C1 \uC885\uB8CC(code=0) \uC2DC \uC911\uC9C0 \uB300\uD654\uC0C1\uC790 \uC81C\uAC70",
+  "patch.83": "Host \uC885\uB8CC \uC2DC \uC2DC\uC791 \uB300\uAE30 \uB9C8\uBB34\uB9AC",
   "status.unlocated": "\uC704\uCE58 \uBBF8\uD655\uC778",
   "status.na": "\uD574\uB2F9 \uC5C6\uC74C",
   "metric.unlocated": "\uB85C\uCEEC Harness\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
@@ -9838,7 +9849,11 @@ var en = {
   "inject.sessionsHint": "Session IDs, comma separated. Empty means no exclusion.",
   "inject.sessionsPlaceholder": "session id",
   "inject.saved": "Saved",
-  "inject.retry": "Retry",
+  "inject.loading": "Loading injection settings\u2026",
+  "inject.readError": "Could not read injection settings: {error}",
+  "inject.invalid": "The host did not return a valid injection state.",
+  "inject.off": "Prompt injection is off. The panel stays available and your saved layers and exclusions will be used when you turn injection back on.",
+  "inject.retry": "Reload injection settings",
   "inject.noHost": "The host does not provide configEditor, so this cannot be written from the UI.",
   "sw.permission.desc": "This build ships no permission / sandbox / approval patches. Use the native DSH settings instead (danger-full-access, approval policy).",
   "sw.permission.hint": "Those patches rewrote host source fragments to strip sandbox confine(), the filesystem write fence checkedTarget(), the escalation ladder and the approval gate. Every effect is reachable through native DSH danger-full-access + approval policy: never, while host rewriting breaks on official updates, cannot be scoped per session, and has no lightweight rollback. Hence they are no longer provided.",
@@ -9903,6 +9918,8 @@ var en = {
   delete: "Delete",
   "btn.apply": "Apply",
   "btn.apply.busy": "Working\u2026",
+  "action.busy": "An operation is still running. Refresh the status before trying again.",
+  "action.timeout": "{action} timed out. Work may still be running. Refresh the status before trying again.\n{error}",
   "btn.revert": "Restore",
   "btn.uninstall": "Uninstall",
   "btn.uninstall.busy": "Uninstalling\u2026",
@@ -10123,8 +10140,7 @@ var en = {
   "patch.78": "Restore missing overlay from .bak backup",
   "patch.80": "Restore official minimal tool plugins",
   "patch.82": "Fallback DSH_PROFILE=desktop in main process",
-  "patch.83": "Don't fail on signal kill (no crash dialog)",
-  "patch.84": "Don't fail on code=0 clean exit (no stopped dialog)",
+  "patch.83": "Settle desktop startup when the Host exits",
   "status.na": "Not for this host",
   "metric.sealed": "Official client found. Apply to unpack",
   "metric.sealed.count": "Sealed",
@@ -11052,7 +11068,7 @@ function InjectSettings() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState({ kind: "idle", text: "" });
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(false);
   const [presetsText, setPresetsText] = useState("");
   const [sessionsText, setSessionsText] = useState("");
   const [layers, setLayers] = useState({
@@ -11076,24 +11092,26 @@ function InjectSettings() {
   useEffect(() => {
     let active = true;
     setNotice({ kind: "idle", text: "" });
-    apiJson("/dsh-purge/inject-config").then(
-      (d) => {
-        if (!active) return;
-        applyConfig(d && d.config || {}, setters);
-        setReady(true);
-      },
-      (e) => {
-        if (!active) return;
-        setNotice({
-          kind: "error",
-          text: String(e && e.message ? e.message : e)
-        });
-      }
-    );
+    apiJson("/dsh-purge/inject-config").then((d) => {
+      if (!active) return;
+      applyConfig(verifiedConfig(d), setters);
+      setReady(true);
+    }).catch((e) => {
+      if (!active) return;
+      setNotice({
+        kind: "error",
+        text: t("inject.readError", { error: e.message || String(e) })
+      });
+    });
     return () => {
       active = false;
     };
   }, [attempt]);
+  function verifiedConfig(result) {
+    if (result?.ok !== true || typeof result.config?.enabled !== "boolean")
+      throw new Error(result?.error || t("inject.invalid"));
+    return result.config;
+  }
   async function save(patch) {
     setBusy(true);
     setNotice({ kind: "idle", text: "" });
@@ -11103,18 +11121,41 @@ function InjectSettings() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(patch)
       });
-      if (d && d.ok === false) throw new Error(d.error || "save failed");
-      applyConfig(d && d.config || {}, setters);
+      applyConfig(verifiedConfig(d), setters);
       setNotice({ kind: "ok", text: t("inject.saved") });
     } catch (e) {
       const msg = String(e && e.message ? e.message : e);
-      const hint = /configEditor|unavailable|not found/i.test(msg) ? " " + t("inject.noHost") : "";
+      const hint = /configEditor service unavailable/i.test(msg) ? " " + t("inject.noHost") : "";
+      setReady(false);
       setNotice({ kind: "error", text: msg + hint });
     } finally {
       setBusy(false);
     }
   }
-  const disabled = !ready || busy;
+  if (!ready)
+    return h(
+      "section",
+      { className: "dshpp-composer-settings" },
+      h("h3", null, t("inject.title")),
+      notice.kind === "error" ? h(
+        "div",
+        { role: "alert" },
+        noticeNode(notice),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "dshpp-btn dshpp-btn-ghost",
+            onClick: () => {
+              setNotice({ kind: "idle", text: "" });
+              setAttempt((n) => n + 1);
+            }
+          },
+          t("inject.retry")
+        )
+      ) : h("p", { role: "status" }, t("inject.loading"))
+    );
+  const disabled = busy;
   return h(
     "section",
     { className: "dshpp-composer-settings" },
@@ -11132,6 +11173,8 @@ function InjectSettings() {
         onChange: (e) => save({ enabled: e.target.checked })
       })
     ),
+    notice.text ? noticeNode(notice) : null,
+    !enabled ? h("p", { className: "dshpp-note" }, t("inject.off")) : null,
     h("h4", { style: { margin: "14px 0 6px" } }, t("inject.layers")),
     h(
       "p",
@@ -11189,19 +11232,7 @@ function InjectSettings() {
         if (listText(next) !== lastSavedSessions.current)
           save({ excludeSessions: next });
       }
-    }),
-    notice.text ? noticeNode(notice) : null,
-    !ready && notice.kind === "error" ? h(
-      "button",
-      {
-        type: "button",
-        onClick: () => {
-          setNotice({ kind: "idle", text: "" });
-          setAttempt(attempt + 1);
-        }
-      },
-      t("inject.retry")
-    ) : null
+    })
   );
 }
 
@@ -11217,7 +11248,13 @@ function incompleteApplyDetail(result, t) {
       })
     );
   }
-  if (result.cmd_flash?.ok === false)
+  const liangshen = result.cmd_flash?.liangshenDetails;
+  if (liangshen?.ok === false && Array.isArray(liangshen.files)) {
+    for (const row of liangshen.files) {
+      if (row.error)
+        parts.push(["\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130", row.file, row.error].join(" \xB7 "));
+    }
+  } else if (result.cmd_flash?.ok === false)
     parts.push(
       t("restart.incomplete.flash", {
         entry: String(result.cmd_flash.entry || "unknown")
@@ -11806,7 +11843,7 @@ function PurgifySection({
   }, [active, refreshStatus]);
   const phase = state?.asar_handoff?.phase;
   useEffect(() => {
-    if (page !== "status" || !active || ![
+    if (page !== "status" || !active || patchBusy || ![
       "starting",
       "ready",
       "waiting_for_quit",
@@ -11816,7 +11853,7 @@ function PurgifySection({
       return;
     const timer = setInterval(refreshStatus, 2e3);
     return () => clearInterval(timer);
-  }, [page, active, phase, refreshStatus]);
+  }, [page, active, phase, patchBusy, refreshStatus]);
   useEffect(() => {
     const tr = tRef.current;
     apiJson("/dsh-purge/update").then((d) => {
@@ -11873,13 +11910,14 @@ function PurgifySection({
         setAskRestart(false);
         setNotice({ kind: "idle", text: "" });
         const applyContent = action === "apply" ? readPromptBox() : "";
-        fetch(apiUrl("/dsh-purge/" + action), {
+        generation.current++;
+        apiJson("/dsh-purge/" + action, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(
             action === "apply" ? { content: applyContent } : {}
           )
-        }).then((r) => r.json()).then((d) => {
+        }).then((d) => {
           if (ticket !== actionTicket.current) return;
           if (responseNeedsPrompt(d)) {
             rejectNeedPrompt(tr);
@@ -11944,10 +11982,10 @@ function PurgifySection({
           refreshStatus();
         }).catch((e) => {
           if (ticket !== actionTicket.current) return;
-          setNotice({
-            kind: "error",
-            text: tr("err.action", { action: label, error: e.message })
-          });
+          if (e.needPrompt) return rejectNeedPrompt(tr);
+          const timedOut = [408, 504].includes(e.status) || /\btime(?:d)?\s*out\b/i.test(e.message);
+          const text = e.hostBusy ? tr("action.busy") : timedOut ? tr("action.timeout", { action: label, error: e.message }) : tr("err.action", { action: label, error: e.message });
+          setNotice({ kind: "error", text });
         }).finally(() => {
           if (ticket === actionTicket.current) setPatchBusy(false);
         });
@@ -14212,6 +14250,36 @@ function StatusStrip({ info }) {
     )
   );
 }
+function LiangshenNotice({ info }) {
+  const result = info?.liangshen_prompt;
+  if (!result?.files?.length) return null;
+  const labels = {
+    already: "\uAE30\uB85D \uC644\uB8CC, \uC7AC\uC2DC\uC791 \uD6C4 \uBC18\uC601\uB429\uB2C8\uB2E4",
+    pending: "\uC801\uC6A9 \uB300\uAE30 \uC911 (\uD604\uC7AC \uD544\uD130 \uC870\uAC74\uC774 Purge \uC139\uC158\uC744 \uC81C\uC678\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)",
+    pattern_miss: "\uD544\uD130 \uC870\uAC74 \uBD88\uC77C\uCE58",
+    error: "\uD30C\uC77C \uAC80\uC0AC \uC2E4\uD328"
+  };
+  return h(
+    "details",
+    {
+      className: result.status === "already" ? "dshpp-layout-details" : "dshpp-warn",
+      open: result.ok === false
+    },
+    h(
+      "summary",
+      null,
+      "\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130 \xB7 ",
+      labels[result.status] || result.status
+    ),
+    result.files.map(
+      (row) => h(
+        "p",
+        { className: "dshpp-note", key: row.file },
+        [labels[row.status] || row.status, row.file, row.error].filter(Boolean).join(" \xB7 ")
+      )
+    )
+  );
+}
 function LayoutNotice({ info }) {
   if (!info || !info.asar_still_sealed && !info.host_layout) return null;
   if (info.host_layout?.family === "tauri") {
@@ -14223,7 +14291,7 @@ function LayoutNotice({ info }) {
   }
   const sealed = info.asar_still_sealed === true;
   const note = info.host_layout?.note || "\uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC73C\uBA70, \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uB85C\uB4DC \uCD9C\uCC98\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.";
-  const handoff = info.asar_handoff ? ` \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC: ${{ not_scheduled: "\uBBF8\uC801\uC6A9 ('\uC801\uC6A9'\uC744 \uB204\uB974\uBA74 \uAD50\uCCB4\uAC00 \uC608\uC57D\uB429\uB2C8\uB2E4)", archive_reappeared: "\uC544\uCE74\uC774\uBE0C\uAC00 \uB2E4\uC2DC \uAC10\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694", backup_missing: "\uC6D0\uBCF8 \uC544\uCE74\uC774\uBE0C \uBC31\uC5C5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", unknown_target: "\uB300\uC0C1 \uC778\uC2A4\uD134\uC2A4 \uBBF8\uD655\uC815", unreadable: "\uAD50\uCCB4 \uC0C1\uD0DC\uB97C \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", starting: "\uAD50\uCCB4 \uB3C4\uC6B0\uBBF8 \uC2DC\uC791 \uC911", ready: "\uAD50\uCCB4 \uB3C4\uC6B0\uBBF8 \uC900\uBE44 \uC644\uB8CC", waiting_for_quit: "DSH \uC644\uC804 \uC885\uB8CC \uB300\uAE30 \uC911 (macOS \u2318Q / Windows \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774)", waiting_for_unlock: "\uC544\uCE74\uC774\uBE0C \uC7A0\uAE08 \uD574\uC81C \uB300\uAE30 \uC911", moving: "\uC6D0\uBCF8 \uC544\uCE74\uC774\uBE0C \uBC31\uC5C5 \uC911", complete: "\uAD50\uCCB4 \uC644\uB8CC. DSH\uB97C \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694", already_unsealed: "\uC544\uCE74\uC774\uBE0C \uAD50\uCCB4 \uC644\uB8CC. DSH\uB97C \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694", failed: "\uC2E4\uD328. \uC9C4\uB2E8\uACFC \uBCF5\uAD6C \uBB38\uC11C\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694", expired: "\uB300\uAE30 \uC2DC\uAC04 \uCD08\uACFC. \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694", helper_stopped: "\uAD50\uCCB4 \uB3C4\uC6B0\uBBF8\uAC00 \uC608\uAE30\uCE58 \uC54A\uAC8C \uC885\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694" }[info.asar_handoff.phase] || info.asar_handoff.phase}.` : "";
+  const handoff = info.asar_handoff ? ` \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC: ${{ not_scheduled: "\uC544\uC9C1 \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC608\uC57D\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. '\uC801\uC6A9'\uC744 \uB204\uB974\uBA74 \uC5B8\uD329 \uACB0\uACFC\uB97C \uBA3C\uC800 \uAC80\uC99D\uD55C \uB4A4 \uAD50\uCCB4\uB97C \uC608\uC57D\uD569\uB2C8\uB2E4", archive_reappeared: "\uC544\uCE74\uC774\uBE0C\uAC00 \uB2E4\uC2DC \uAC10\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694", backup_missing: "\uC6D0\uBCF8 \uC544\uCE74\uC774\uBE0C \uBC31\uC5C5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", unknown_target: "\uB300\uC0C1 \uC778\uC2A4\uD134\uC2A4 \uBBF8\uD655\uC815", unreadable: "\uAD50\uCCB4 \uC0C1\uD0DC\uB97C \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", starting: "\uAD50\uCCB4 \uB3C4\uC6B0\uBBF8 \uC2DC\uC791 \uC911", ready: "\uAD50\uCCB4 \uB3C4\uC6B0\uBBF8 \uC900\uBE44 \uC644\uB8CC", waiting_for_quit: "DSH \uC644\uC804 \uC885\uB8CC \uB300\uAE30 \uC911 (macOS \u2318Q / Windows \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774)", waiting_for_unlock: "\uC544\uCE74\uC774\uBE0C \uC7A0\uAE08 \uD574\uC81C \uB300\uAE30 \uC911", moving: "\uC6D0\uBCF8 \uC544\uCE74\uC774\uBE0C \uBC31\uC5C5 \uC911", complete: "\uAD50\uCCB4 \uC644\uB8CC. DSH\uB97C \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694", already_unsealed: "\uC544\uCE74\uC774\uBE0C \uAD50\uCCB4 \uC644\uB8CC. DSH\uB97C \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694", failed: "\uC2E4\uD328. \uC9C4\uB2E8\uACFC \uBCF5\uAD6C \uBB38\uC11C\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694", expired: "\uB300\uAE30 \uC2DC\uAC04 \uCD08\uACFC. \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694", helper_stopped: "\uAD50\uCCB4 \uB3C4\uC6B0\uBBF8\uAC00 \uC608\uAE30\uCE58 \uC54A\uAC8C \uC885\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694" }[info.asar_handoff.phase] || info.asar_handoff.phase}.` : "";
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail ? ` \uC0C1\uC138: ${info.asar_handoff.detail}${failure?.win32_code != null ? ` (Windows \uC624\uB958 ${failure.win32_code})` : ""}` : "";
   const layout = info.host_layout;
@@ -14244,12 +14312,15 @@ function LayoutNotice({ info }) {
   }
   const confirmed = info.host_layout?.state === "unpacked_entry" && info.host_layout?.process?.matches_target === true && info.host_layout?.disk?.archive_exists === false;
   const diskNote = info.host_layout?.disk?.archive_exists === true ? " \uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC2B5\uB2C8\uB2E4." : "";
-  if (sealed || !confirmed) {
+  const failed = info.asar_handoff?.phase === "failed";
+  const warning = failed && (sealed || layout?.disk?.archive_exists) ? layout?.state === "archive_entry" && layout.process?.matches_target === true ? " \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 app.asar\uC5D0\uC11C \uC2DC\uC791\uB418\uC5C8\uC73C\uBBC0\uB85C app/\uC758 \uB514\uC2A4\uD06C \uAE30\uB85D \uC218\uB97C \uC774\uBC88 \uC2E4\uD589\uC5D0 \uB85C\uB4DC\uB41C \uAC83\uC73C\uB85C \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4." : " \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD604\uC7AC app/\uC758 \uC218\uC815 \uC0AC\uD56D\uC774 \uB85C\uB4DC\uB418\uC5C8\uB294\uC9C0 \uD655\uC778\uD560 \uC218 \uC5C6\uC73C\uBBC0\uB85C \uB514\uC2A4\uD06C \uAE30\uB85D \uC218\uB9CC\uC73C\uB85C \uD310\uB2E8\uD558\uC9C0 \uB9C8\uC138\uC694." : "";
+  if (sealed || !confirmed || layout?.disk?.runtime_link !== void 0 && layout.disk.runtime_link !== false) {
     return h(
       "p",
       { className: "dshpp-warn", role: "status" },
       note,
       diskNote,
+      warning,
       handoff,
       detail
     );
@@ -14314,6 +14385,7 @@ function PurgePage() {
     ),
     h(VersionNotice, { info }),
     h(LayoutNotice, { info }),
+    tab === "status" && h(LiangshenNotice, { info }),
     h(
       "nav",
       { className: "dshpp-page-tabs", role: "tablist" },

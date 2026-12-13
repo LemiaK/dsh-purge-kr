@@ -1,7 +1,7 @@
 # AGENTS.md — AI agent 를 위한 Purge 사용 설명서
 
 > 이 파일은 **DSH 안에서 일하는 agent** 를 위해 쓴 것이며, 마케팅 문서가 아니다.
-> 현재 버전 **1.7.27** · DSH Desktop **0.2.2-rc.3** 대응(0.2.2-rc.1 / rc.2 / rc.3 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 도 동일하게 통과)
+> 현재 버전 **1.7.33** · DSH Desktop **0.2.2-rc.3** 대응(0.3.0-rc.1 / 0.2.2-rc.1 / rc.2 / rc.3 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 도 동일하게 통과)
 > 버전 번호는 `npm run check:docs` 와 `package.json` 이 검증하며, 릴리스 때 반드시 동기화한다; 옛 버전과 PR 기록은 [maintenance-archive](docs/maintenance-archive.md) 에 두고 이 파일로 다시 가져오지 않는다.
 > 한국어 포크 업스트림 동기화·현지화 규칙·`behind 0` 유지 절차는 [UPSTREAM-SYNC](docs/UPSTREAM-SYNC.md) (및 프로젝트 스킬 `.agents/skills/dsh-purge-upstream-sync/SKILL.md`, 도우미 `node scripts/upstream-delta.mjs`)를 따른다.
 
@@ -19,7 +19,7 @@
 
 | 계층 | 제공 주체 | 적용 방식 | 확인 방법 |
 | --- | --- | --- | --- |
-| **호스트 패치**(74개) | 이 플러그인이 DSH 소스에 기록 | “적용” 클릭으로 기록 → **종료 후 재시작**해야 로드 | `selfcheck` 로 계층별 `applied/required` 확인 |
+| **호스트 패치**(73개) | 이 플러그인이 DSH 소스에 기록 | “적용” 클릭으로 기록 → **종료 후 재시작**해야 로드 | `selfcheck` 로 계층별 `applied/required` 확인 |
 | **프롬프트 주입** | 플러그인 런타임(매 단계 재부착) | `prompt-inject.md` 를 `dsh-purge` section 으로 사용 | 프로브(§4) 또는 `selfcheck` 의 “런타임 프롬프트 주입” |
 | **탈옥 강화 섹션** | 플러그인 런타임 | 꼬리 section(기본 켜짐) | `purge-community boost` |
 | **권한 설정** | 호스트 profile 과 세션 자신의 권한 선택 | 새 설치는 호스트 정책을 따르고, 옛 호스트는 앞서 기록된 패치가 남아 있을 수 있다 | `selfcheck` 의 “현재 profile 의 권한 선택” |
@@ -29,7 +29,7 @@
 
 ## 2. 생애주기: 설치 → 적용 → 재시작
 
-설치(공식 플러그인 인터페이스/마켓, 또는 커뮤니티 설치기의 백업 이전) → “적용” 클릭(호스트 언팩 / 패치 74개 기록 / 스냅샷 생성) → DSH 종료 후 재시작(**패치는 재시작 후에만 로드된다**) → `selfcheck` 전 항목 정상 = 작업 시작 가능.
+설치(공식 플러그인 인터페이스/마켓, 또는 커뮤니티 설치기의 백업 이전) → “적용” 클릭(호스트 언팩 / 패치 73개 기록 / 스냅샷 생성) → DSH 종료 후 재시작(**패치는 재시작 후에만 로드된다**) → `selfcheck` 전 항목 정상 = 작업 시작 가능.
 
 **언제 다시 “적용”을 눌러야 하는가**(가장 빈번한 유지보수 동작):
 
@@ -81,7 +81,7 @@ purge-community probe new
 
 | 증상 | 먼저 실행 | 판독 | 조치 |
 | --- | --- | --- | --- |
-| 패치 수가 74 가 아님 | `selfcheck --json` | `layers[].state` 확인 | pending → 적용 클릭; broken → `diagnose` |
+| 패치 수가 73 이 아님 | `selfcheck --json` | `layers[].state` 확인 | pending → 적용 클릭; broken → `diagnose` |
 | 전부 `missing_file` | `status` | `ai_base` 가 비어 있음 | 호스트 미언팩: 적용 클릭 → 재시작 |
 | 모델이 회피하기 시작/확인 요구 | `probe new` | 되돌려주는지 여부 | 되돌려줌: 페르소나/강화 섹션 조정; 안 함: 주입 계층 점검 |
 | 도구 실행이 거부됨 | `selfcheck` | 샌드박스/승인 계층이 초록인지 | 초록 → 도구 자체의 제한; 빨강 → 적용 클릭 |
@@ -104,7 +104,7 @@ purge-community probe new
 
 **불변 조건**: `prompt-inject.md`, 규칙 세트, 다른 플러그인 설정은 어떤 경우에도 “적용”이나 “롤백”이 덮어써서는 안 된다.
 
-## 7. 패치 표: 74개, 읽는 법과 추가하는 법
+## 7. 패치 표: 73개, 읽는 법과 추가하는 법
 
 - 정의는 `lib/core.js` 의 `ALL_PATCHES` 에 있다(`PATCHES` / `CODE_PATCHES` / `ENGINE_PATCHES` / `NEW_TOOL_PATCHES`).
 - 각 항목 = `{id, name, layer, file, replacements:[{pattern, replace}], markers, optional?}`; `pattern` 은 호스트 소스에 대한 **정확한 스니펫**(또는 정규식)이고, `markers` 는 "적용됨" 판정에 쓴다.
@@ -128,8 +128,8 @@ purge-community probe new
 
 | 구성 요소 | 값 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.7.27 |
-| 검증된 호스트 | DSH Desktop 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| 플러그인 | `dsh-purge-community` 1.7.33 |
+| 검증된 호스트 | DSH Desktop 0.3.0-rc.1 / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.3 | 공식 rc.3 격리 사본에서 패치 74개(이 갈래는 권한 패치 14개를 걷어냈다) / 두 번째 적용 멱등; 실제 Host Loader 프리셋 등록 통과. Windows rc.3 은 패치를 다시 검수하지 않았다. |
 | 기타 호스트 | 적용은 허용되지만 `selfcheck` 가 "미검증"으로 표시한다; 먼저 `diagnose` 를 본다 |
 | Node | ≥18(데스크톱 버전 내장 런타임이면 충분); **레드팀 도구는 ≥22.5**(`node:sqlite` 에 의존하므로 낮은 버전에서는 레드팀 도구를 로드할 때 실패한다) |

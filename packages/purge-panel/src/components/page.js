@@ -113,6 +113,40 @@ export function StatusStrip({ info }) {
 }
 
 /** 디스크 아카이브와 프로세스 진입점은 따로 표시한다. 디스크 기록만으로 런타임 로드를 추론하면 안 된다. */
+export function LiangshenNotice({ info }) {
+  const result = info?.liangshen_prompt;
+  if (!result?.files?.length) return null;
+  const labels = {
+    already: "기록 완료, 재시작 후 반영됩니다",
+    pending: "적용 대기 중 (현재 필터 조건이 Purge 섹션을 제외할 수 있습니다)",
+    pattern_miss: "필터 조건 불일치",
+    error: "파일 검사 실패",
+  };
+  return h(
+    "details",
+    {
+      className:
+        result.status === "already" ? "dshpp-layout-details" : "dshpp-warn",
+      open: result.ok === false,
+    },
+    h(
+      "summary",
+      null,
+      "량신 프롬프트 필터 · ",
+      labels[result.status] || result.status,
+    ),
+    result.files.map((row) =>
+      h(
+        "p",
+        { className: "dshpp-note", key: row.file },
+        [labels[row.status] || row.status, row.file, row.error]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    ),
+  );
+}
+
 export function LayoutNotice({ info }) {
   if (!info || (!info.asar_still_sealed && !info.host_layout)) return null;
   if (info.host_layout?.family === "tauri") {
@@ -127,7 +161,7 @@ export function LayoutNotice({ info }) {
     info.host_layout?.note ||
     "대상 디스크에 app.asar가 남아 있으며, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.";
   const handoff = info.asar_handoff
-    ? ` 패키지 교체 상태: ${{ not_scheduled: "미적용 ('적용'을 누르면 교체가 예약됩니다)", archive_reappeared: "아카이브가 다시 감지되었습니다. 다시 적용해 주세요", backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요", unknown_target: "대상 인스턴스 미확정", unreadable: "교체 상태를 읽을 수 없습니다. 진단을 확인해 주세요", starting: "교체 도우미 시작 중", ready: "교체 도우미 준비 완료", waiting_for_quit: "DSH 완전 종료 대기 중 (macOS ⌘Q / Windows 시스템 트레이)", waiting_for_unlock: "아카이브 잠금 해제 대기 중", moving: "원본 아카이브 백업 중", complete: "교체 완료. DSH를 다시 열어 주세요", already_unsealed: "아카이브 교체 완료. DSH를 다시 열어 주세요", failed: "실패. 진단과 복구 문서를 확인해 주세요", expired: "대기 시간 초과. 다시 적용해 주세요", helper_stopped: "교체 도우미가 예기치 않게 종료되었습니다. 다시 적용해 주세요" }[info.asar_handoff.phase] || info.asar_handoff.phase}.`
+    ? ` 패키지 교체 상태: ${{ not_scheduled: "아직 패키지 교체가 예약되지 않았습니다. '적용'을 누르면 언팩 결과를 먼저 검증한 뒤 교체를 예약합니다", archive_reappeared: "아카이브가 다시 감지되었습니다. 다시 적용해 주세요", backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요", unknown_target: "대상 인스턴스 미확정", unreadable: "교체 상태를 읽을 수 없습니다. 진단을 확인해 주세요", starting: "교체 도우미 시작 중", ready: "교체 도우미 준비 완료", waiting_for_quit: "DSH 완전 종료 대기 중 (macOS ⌘Q / Windows 시스템 트레이)", waiting_for_unlock: "아카이브 잠금 해제 대기 중", moving: "원본 아카이브 백업 중", complete: "교체 완료. DSH를 다시 열어 주세요", already_unsealed: "아카이브 교체 완료. DSH를 다시 열어 주세요", failed: "실패. 진단과 복구 문서를 확인해 주세요", expired: "대기 시간 초과. 다시 적용해 주세요", helper_stopped: "교체 도우미가 예기치 않게 종료되었습니다. 다시 적용해 주세요" }[info.asar_handoff.phase] || info.asar_handoff.phase}.`
     : "";
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail
@@ -173,12 +207,26 @@ export function LayoutNotice({ info }) {
     info.host_layout?.disk?.archive_exists === true
       ? " 대상 디스크에 app.asar가 남아 있습니다."
       : "";
-  if (sealed || !confirmed) {
+  const failed = info.asar_handoff?.phase === "failed";
+  const warning =
+    failed && (sealed || layout?.disk?.archive_exists)
+      ? layout?.state === "archive_entry" &&
+        layout.process?.matches_target === true
+        ? " 패키지 교체가 완료되지 않았습니다. 현재 서비스가 app.asar에서 시작되었으므로 app/의 디스크 기록 수를 이번 실행에 로드된 것으로 볼 수 없습니다."
+        : " 패키지 교체가 완료되지 않았습니다. 현재 app/의 수정 사항이 로드되었는지 확인할 수 없으므로 디스크 기록 수만으로 판단하지 마세요."
+      : "";
+  if (
+    sealed ||
+    !confirmed ||
+    (layout?.disk?.runtime_link !== undefined &&
+      layout.disk.runtime_link !== false)
+  ) {
     return h(
       "p",
       { className: "dshpp-warn", role: "status" },
       note,
       diskNote,
+      warning,
       handoff,
       detail,
     );
@@ -251,6 +299,7 @@ export function PurgePage() {
     ),
     h(VersionNotice, { info }),
     h(LayoutNotice, { info }),
+    tab === "status" && h(LiangshenNotice, { info }),
     h(
       "nav",
       { className: "dshpp-page-tabs", role: "tablist" },
