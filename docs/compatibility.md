@@ -9,7 +9,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 플러그인 버전 | `dsh-purge-community` 1.8.3 |
+| 플러그인 버전 | `dsh-purge-community` 1.8.5 |
 | 선언 범위 | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.3.0"` |
 | 지원 프로필 | `desktop`, `web` |
 | 버전별 상태 필드 | `dsh.compatibility.dshReleases` |
