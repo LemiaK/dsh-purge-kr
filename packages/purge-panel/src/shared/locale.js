@@ -270,6 +270,16 @@ export const ko = {
   unknown: "알 수 없음",
   delete: "삭제",
   "btn.apply": "적용",
+  "runtime.repair": "런타임 복구",
+  "runtime.help":
+    "이 PC의 설치 패키지를 확인하고, 필요하면 DeepSeek에서 같은 버전의 서명된 패키지를 내려받습니다. 외부 캐시는 유지하며 재시작이나 패치 적용은 하지 않습니다.",
+  "runtime.done": "복구가 끝났습니다. 이제 '적용'을 다시 눌러 주세요.",
+  "runtime.backup": "이전 디렉터리 백업",
+  "runtime.details": "세부 정보 보기",
+  "runtime.check": "다시 확인",
+  "runtime.confirm": "복구 확인",
+  "runtime.cancel": "취소",
+  "runtime.busy": "런타임을 확인하는 중…",
   "btn.apply.busy": "적용 중…",
   "action.busy":
     "이전 작업이 아직 처리 중입니다. 중복 제출을 피하려면 잠시 후 상태를 새로 고쳐 주세요.",
@@ -823,6 +833,16 @@ export const en = {
   unknown: "Unknown",
   delete: "Delete",
   "btn.apply": "Apply",
+  "runtime.repair": "Repair runtime",
+  "runtime.help":
+    "Check the local installer or download the matching signed release from DeepSeek. Keep external data and do not restart or apply patches.",
+  "runtime.done": "Runtime restored. Select Apply to continue.",
+  "runtime.backup": "Previous runtime backup",
+  "runtime.details": "Details",
+  "runtime.check": "Recheck",
+  "runtime.confirm": "Confirm repair",
+  "runtime.cancel": "Cancel",
+  "runtime.busy": "Checking the runtime…",
   "btn.apply.busy": "Working…",
   "action.busy":
     "An operation is still running. Refresh the status before trying again.",
