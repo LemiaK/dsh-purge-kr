@@ -9423,7 +9423,8 @@ var ko = {
   "hint.skipped": "\uD604\uC7AC \uC124\uCE58\uBCF8\uC5D0 \uB300\uC0C1 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "hint.missing_file": "\uD604\uC7AC \uC124\uCE58\uBCF8\uC5D0 \uB300\uC0C1 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "hint.drifted": "\uC575\uCEE4 \uB4DC\uB9AC\uD504\uD2B8: \uD638\uC2A4\uD2B8 \uCF54\uB4DC\uAC00 \uBCC0\uACBD\uB418\uC5B4 \uD328\uCE58 \uC5C5\uB370\uC774\uD2B8\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.",
-  "hint.unmatched": "\uBC84\uC804 \uBD88\uC77C\uCE58: \uD604\uC7AC \uD638\uC2A4\uD2B8 \uBC84\uC804\uACFC \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "hint.unmatched": "\uB300\uC0C1 \uD30C\uC77C\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC138\uBD80 \uB0B4\uC6A9\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "hint.subagentPartial": "\uC77C\uBD80 \uAD6C\uC131 \uC694\uC18C\uB294 \uC774\uBBF8 \uC801\uC6A9\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \u300C\uC801\uC6A9\u300D\uC744 \uB20C\uB7EC \uB0A8\uC740 \uD30C\uC77C\uC744 \uB9C8\uC800 \uC801\uC6A9\uD574 \uC8FC\uC138\uC694.",
   "hint.partial": "\uC77C\uBD80 \uB300\uC0C1 \uD30C\uC77C\uB9CC \uC801\uC6A9\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
   "hint.off": "\uAEBC\uC9D0",
   "metric.unverifiedShort": "\uBBF8\uD655\uC778 {n}",
@@ -9896,7 +9897,8 @@ var en = {
   "hint.skipped": "Target file is not part of this install.",
   "hint.missing_file": "Target file is not part of this install.",
   "hint.drifted": "Drifted: the host changed this code; the patch needs an update.",
-  "hint.unmatched": "No match: host version mismatch.",
+  "hint.unmatched": "Could not verify the target. Check the file details.",
+  "hint.subagentPartial": "Some components are already updated. Select Apply to finish the remaining files.",
   "hint.partial": "Some targets matched, another existed but did not match.",
   "hint.off": "Off.",
   "metric.unverifiedShort": "{n} unverified",
@@ -10919,7 +10921,7 @@ function PatchGroups({ state }) {
                   r.st === "applied" || r.st === "already" ? null : h(
                     "span",
                     { className: "dshpp-row-note" },
-                    r.st === "missing_file" && !isNaRow(r) ? t("file.missing_file") : t("hint." + (r.st || "unknown"))
+                    r.st === "missing_file" && !isNaRow(r) ? t("file.missing_file") : r.id === 37 && r.st === "partial" ? t("hint.subagentPartial") : t("hint." + (r.st || "unknown"))
                   )
                 ),
                 h(
@@ -10939,7 +10941,8 @@ function PatchGroups({ state }) {
                       },
                       (["missing_file", "unreadable", "unknown"].includes(
                         file.status
-                      ) ? t("file." + file.status) : statusLabel(file.status, t)) + " \xB7 " + file.path
+                      ) ? t("file." + file.status) : statusLabel(file.status, t)) + " \xB7 " + file.path,
+                      typeof file.error === "string" && h("div", null, file.error)
                     )
                   ),
                   r.st === "partial" ? h(

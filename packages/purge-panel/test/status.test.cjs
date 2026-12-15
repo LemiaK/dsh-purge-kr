@@ -557,3 +557,33 @@ test("status refresh ignores late results and retries without reloading editable
   );
   await act(async () => tree.unmount());
 });
+
+test("#452 distinguishes a partial update from a mismatched component", () => {
+  const ui = harness();
+  const render = (status, files) =>
+    renderToStaticMarkup(
+      React.createElement(ui.PatchGroups, {
+        state: {
+          ai_base: "/fixture",
+          patch_status: { 37: status },
+          patch_rows: [{ id: 37, layer: "코드", status }],
+          patch_files: { 37: files },
+        },
+      }),
+    );
+  const html = render("partial", [
+    { path: "/fixture/index.js", status: "applied" },
+    { path: "/fixture/types/child-agent.js", status: "pending" },
+  ]);
+  assert.match(html, /남은 파일을 마저 적용해 주세요/);
+  assert.match(html, /types\/child-agent\.js/);
+  const bad = render("unmatched", [
+    {
+      path: "/fixture/index.js",
+      status: "unmatched",
+      error: "incomplete component",
+    },
+  ]);
+  assert.match(bad, /incomplete component/);
+  assert.doesNotMatch(bad, /버전 불일치: 현재 호스트 버전과 맞지 않습니다/);
+});

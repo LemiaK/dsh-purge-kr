@@ -234,7 +234,10 @@ export const ko = {
   "hint.missing_file": "현재 설치본에 대상 파일이 없습니다.",
   "hint.drifted":
     "앵커 드리프트: 호스트 코드가 변경되어 패치 업데이트가 필요합니다.",
-  "hint.unmatched": "버전 불일치: 현재 호스트 버전과 맞지 않습니다.",
+  "hint.unmatched":
+    "대상 파일을 확인할 수 없습니다. 세부 내용을 확인해 주세요.",
+  "hint.subagentPartial":
+    "일부 구성 요소는 이미 적용되었습니다. 「적용」을 눌러 남은 파일을 마저 적용해 주세요.",
   "hint.partial": "일부 대상 파일만 적용되었습니다.",
   "hint.off": "꺼짐",
   "metric.unverifiedShort": "미확인 {n}",
@@ -797,7 +800,9 @@ export const en = {
   "hint.missing_file": "Target file is not part of this install.",
   "hint.drifted":
     "Drifted: the host changed this code; the patch needs an update.",
-  "hint.unmatched": "No match: host version mismatch.",
+  "hint.unmatched": "Could not verify the target. Check the file details.",
+  "hint.subagentPartial":
+    "Some components are already updated. Select Apply to finish the remaining files.",
   "hint.partial": "Some targets matched, another existed but did not match.",
   "hint.off": "Off.",
   "metric.unverifiedShort": "{n} unverified",
