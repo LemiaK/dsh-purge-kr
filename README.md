@@ -4,7 +4,7 @@
 
 **DeepSeek Harness를 로컬에서 자유롭게 제어하고 관리하기 위한 플러그인입니다.**
 
-호스트 패치 73개 · 25계층 상태 자체 점검 · 사이드바 전체 페이지 설정 · 로컬 백업 및 롤백
+호스트 패치 73개 · 계층별 상태 자체 점검 · 사이드바 전체 페이지 설정 · 로컬 백업 및 롤백
 
 [![Release](https://img.shields.io/github/v/release/wnduddld0513/dsh-purge-kr?label=release)](https://github.com/wnduddld0513/dsh-purge-kr/releases)
 [![Checks](https://img.shields.io/github/actions/workflows/community.yml/badge.svg)](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml)
@@ -12,9 +12,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.7.33** · **DSH Desktop 0.2.2-rc.3** 대응 (0.3.0-rc.1 / 0.2.2-rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.8.1** · **DSH Desktop 0.3.0-rc.2** 대응 (0.3.0-rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.7.33에서는 업스트림 v1.7.27~v1.7.33 변경 사항을 반영해 DSH 0.3.0-rc.1 대응, 프롬프트 주입 해제 시 패널 유지, Windows 업그레이드·런타임 보호 및 패치 #18 결과 기반 판정을 적용했습니다. [릴리스 노트](docs/releases/1.7.33.md)
+1.8.1에서는 새 기본 프롬프트(delivery contract + Scoped Rules)로 교체한 뒤에도 예전 「Little Code Sauce」 기본 프롬프트가 남아 있던 업그레이드 문제를 고쳤습니다. 옛 기본 프롬프트는 자동으로 새 기본 프롬프트로 마이그레이션되며, Windows CI에 새 설치·새 세션 프롬프트 테스트를 추가했습니다. [릴리스 노트](docs/releases/1.8.1.md)
 
 **원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
@@ -101,10 +101,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: DSH 공식 CLI (최초 설치)
 
-`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.7.33) TGZ를 직접 설치할 수 있습니다.
+`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.1) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.33/dsh-purge-community-1.7.33.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.1/dsh-purge-community-1.8.1.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -223,9 +223,9 @@ Web 패널은 기본적으로 루프백 주소와 호스트에 설정된 수신 
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.7.33 |
-| 검증된 호스트 | DSH Desktop [0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
-| 0.2.2-rc.2 참고 | 패치 74개 적용 / 드리프트 0건, macOS에서 자체 점검 및 회귀 테스트 통과. Windows는 프리셋 카드와 시작 진단만 검증 |
+| 플러그인 | `dsh-purge-community` 1.8.1 |
+| 검증된 호스트 | DSH Desktop [0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| 0.2.2-rc.2 참고 | 역사적인 macOS 회귀 검증에서 패치 드리프트가 없었습니다. 해당 버전의 Windows는 프리셋 카드와 시작 진단만 검증했습니다. 내장 되돌리기 버튼은 제거되었습니다 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
 | Node.js | 18 이상 (데스크톱 앱 내장 런타임 사용 가능). 모의해킹 도구는 `node:sqlite` 지원을 위해 22.5 이상 필요 |
 
@@ -314,6 +314,7 @@ AI 에이전트용 작업 규칙은 [AGENTS.md](AGENTS.md)를 따릅니다.
     <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/ZhizhenS"><img src="https://avatars.githubusercontent.com/u/290656878?s=112" width="56" height="56" alt="ZhizhenS" /><br /><sub>ZhizhenS</sub></a></td>
   </tr>
 </table>
 <!-- CONTRIBUTORS:END -->

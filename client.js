@@ -14246,7 +14246,7 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       "\uD50C\uB7EC\uADF8\uC778 ",
-      h("b", null, info?.plugin_version || "1.7.33")
+      h("b", null, info?.plugin_version || "1.8.1")
     )
   );
 }
@@ -14341,11 +14341,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.7.33") return null;
+  if (!backend || backend === "1.8.1") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `\uBC31\uC5D4\uB4DC \uBC84\uC804 ${backend}, UI \uBC84\uC804 ${"1.7.33"}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.`
+    `\uBC31\uC5D4\uB4DC \uBC84\uC804 ${backend}, UI \uBC84\uC804 ${"1.8.1"}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.`
   );
 }
 function PurgePage() {
@@ -14378,7 +14378,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            "\uD55C\uAD6D\uC5B4\uD310 1.7.33"
+            "\uD55C\uAD6D\uC5B4\uD310 1.8.1"
           ) : null
         )
       )
@@ -15557,7 +15557,7 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.7.33");
+    return h("span", null, "Purge \xB7 1.8.1");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 function PanelOverlays() {

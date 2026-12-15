@@ -74,7 +74,7 @@ PURGE_DSH_CLI='/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/nod
 
 ## 5. 언팩 후 플러그인 재설치가 안 될 때
 
-- **Windows 업데이트·롤백 시 `resources/runtime/primary-runtime/dependencies/pnpm/bin/pnpm.mjs` 누락**: 검증된 공식 Windows x64 `0.2.2-rc.5` 및 `0.3.0-rc.1`에서 `runtime` 디렉터리가 비어 있거나 없으면, Purge 유지보수 도구가 현재 `DSH_HOME` 아래 `dsh-runtimes/dsh-primary-runtime`의 버전과 pnpm 무결성 해시를 검증한 뒤 해당 작업에 한해 임시 사본을 사용합니다. 수동으로 `primary-runtime` 정션을 연결한 경우에도 동일한 검증을 통과해야 하며 기존 링크는 보존됩니다. 검증에 실패하거나 디렉터리가 손상된 경우 동일 버전·아키텍처의 공식 서명 설치기로 런타임을 복구해 주세요.
+- **Windows 업데이트·롤백 시 `resources/runtime/primary-runtime/dependencies/pnpm/bin/pnpm.mjs` 누락**: 검증된 공식 Windows x64 `0.2.2-rc.5` 및 `0.3.0-rc.1`에서 `runtime` 디렉터리가 비어 있거나 없으면, Purge 유지보수 도구가 현재 `DSH_HOME` 아래 `dsh-runtimes/dsh-primary-runtime`의 버전과 pnpm 무결성 해시를 검증한 뒤 해당 작업에 한해 임시 사본을 사용합니다. 수동으로 `primary-runtime` 정션을 연결한 경우에도 동일한 검증을 통과해야 하며 기존 링크는 보존됩니다. 검증에 실패하거나 디렉터리가 손상된 경우, 먼저 [Windows 동일 경로 업그레이드 안내](INSTALLATION.md#windows-same-path-upgrade)에서 구 정션 문제를 확인한 뒤 동일 버전·아키텍처의 공식 서명 설치기로 런타임을 복구해 주세요.
 - **macOS 패키지 교체 시 `/bin/ps ETIMEDOUT`**: 도우미가 최대 3회 재시도하며, 3회 연속 종료 확인에 실패하면 원본 `app.asar`를 보존합니다. 상태 페이지에서 실행 진입점과 교체 상세를 확인하고, 아직 `app.asar`에서 실행 중이라면 `app/`의 기록 수만으로 로드 여부를 판단하지 마세요. 프로세스 조회가 복구된 뒤 다시 적용하고 `⌘Q`로 완전히 종료해 주세요.
 - **량신(dsh-liangshen) 0.4.25 `minimal-prompt.mjs`**: 상태 페이지에 필터 조건과 파일별 결과를 별도로 표시합니다. 기존 패치 #28은 `tool-bootstrap.mjs`만 검사하므로 `해당 없음`으로 표시되더라도 새 필터 결과를 함께 확인해 주세요.
 - **Windows 구 `app/runtime` 정션**: 동일 경로 업그레이드 시 새 `runtime`이 비워질 수 있으므로 [Windows 동일 경로 업그레이드 안내](INSTALLATION.md#windows-same-path-upgrade)에 따라 업그레이드 전에 먼저 다시 적용해 정션을 정리해 주세요. 정션을 수동으로 생성하거나 재귀 삭제하지 마세요.
