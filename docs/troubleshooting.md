@@ -56,6 +56,8 @@ Purge의 적용 흐름은 **설치 → 패치 적용 → 재시작(로드)** 3�
 - 밀봉된 데스크톱 앱에서 **적용**을 누르면 패치를 디스크에 기록하고 교체 도우미를 실행합니다. 창을 닫는 것만으로는 종료되지 않으므로 **시스템 트레이에서 DSH를 완전히 종료**한 뒤 교체가 끝나면 다시 실행하세요.
 - `/dsh-purge/status`의 `asar_handoff.phase`로 진행 상태를 확인할 수 있습니다: `starting`(시작 요청) → `ready` / `waiting_for_quit`(종료 대기) → `complete`(교체 완료).
 - `failed` / `expired` / `helper_stopped` 상태가 되면 `resources/app.asar.purge-handoff.json`과 `.log`(필요 시 `.json.broker.log`, `.json.launch.log`)에서 상세 원인과 Win32 오류 코드를 확인하세요.
+- Windows에서 `broker_exit_code=1`이 표시되면 먼저 패널의 실패 단계를 확인하세요. 시작 브로커, 프로세스 확인, 도우미 생성, 도우미가 준비를 확인하기 전 종료, 확인 대기 시간 초과를 각각 기록합니다. 실제로 확인한 도우미 종료 코드만 도우미의 종료 코드로 표시하며, `unknown`은 확인할 수 없음을 뜻합니다.
+- 문의할 때는 실패 시각과 설치 디렉터리의 `resources/app.asar.purge-handoff.json.broker.log` 끝부분에서 이번 작업에 해당하는 오류 줄을 첨부해 주세요. 파일이 비어 있거나 없다면 그 사실도 알려 주시고, 개인 경로는 가린 뒤 보내 주세요. 전체 설정이나 세션 기록은 올리지 마세요.
 - Windows에서 심볼릭 링크/Junction 정리는 링크를 따라가지 않는 `removeTreeNoFollow`를 사용합니다.
 
 <a id="t-macos-repack"></a>
