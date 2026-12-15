@@ -71,11 +71,53 @@ jobs:
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
+          tag="$GITHUB_REF_NAME"
+          asset="dsh-purge-community-$version.tgz"
+
+          verify_published_release() {
+            local dir
+            dir="$(mktemp -d)"
+            if ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$dir" --pattern "$asset" --pattern SHA256SUMS.txt; then
+              echo "::error::$tag 릴리스에 필요한 자산($asset, SHA256SUMS.txt)이 없습니다."
+              return 1
+            fi
+            (
+              cd "$dir"
+              sha256sum -c SHA256SUMS.txt
+              tar -xOf "$asset" package/package.json > extracted-package.json
+              node -e '
+                const fs = require("node:fs");
+                const pkg = JSON.parse(fs.readFileSync("extracted-package.json", "utf8"));
+                if (pkg.name !== "dsh-purge-community" || pkg.version !== process.argv[1]) {
+                  console.error(`Unexpected package identity: ${pkg.name}@${pkg.version}`);
+                  process.exit(1);
+                }
+              ' "$version"
+            )
+            rm -rf "$dir"
+            echo "::notice::$tag 릴리스가 이미 게시되어 있습니다 — 기존 자산 검증을 통과해 게시를 건너뜁니다."
+          }
+
+          # preflight 는 워크플로 시작 시점에만 확인한다. 설치 검증 매트릭스가 도는 동안
+          # 다른 경로(수동 게시 등)로 같은 태그의 릴리스가 먼저 게시될 수 있으므로,
+          # 게시 직전에 다시 확인하고 이미 있으면 자산을 검증한 뒤 성공으로 종료한다.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            verify_published_release
+            exit 0
+          fi
+
           # 발행 본문에는 이번 버전 구간만 넣는다. 과거 버전 기록은 release-notes.md 에 그대로 남는다.
           notes="docs/releases/$version.md"
           cp "$notes" release-body.md
           test -s release-body.md
-          gh release create "$GITHUB_REF_NAME" "dsh-purge-community-$version.tgz" SHA256SUMS.txt --verify-tag --title "dsh-purge Community $version" --notes-file release-body.md
+          if ! gh release create "$tag" "$asset" SHA256SUMS.txt --verify-tag --title "dsh-purge Community $version" --notes-file release-body.md; then
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::notice::$tag 릴리스가 동시에 게시되었습니다 — 게시된 자산을 검증합니다."
+              verify_published_release
+              exit 0
+            fi
+            exit 1
+          fi
 
   installer:
     needs: preflight
