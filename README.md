@@ -314,6 +314,8 @@ AI 에이전트용 작업 규칙은 [AGENTS.md](AGENTS.md)를 따릅니다.
     <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
+  </tr>
+  <tr>
     <td align="center" width="120"><a href="https://github.com/ZhizhenS"><img src="https://avatars.githubusercontent.com/u/290656878?s=112" width="56" height="56" alt="ZhizhenS" /><br /><sub>ZhizhenS</sub></a></td>
   </tr>
 </table>
