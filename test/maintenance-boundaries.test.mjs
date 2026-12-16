@@ -131,14 +131,36 @@ test('staged archive must have all packed and external files at their declared s
   fs.mkdirSync(dest);
   fs.writeFileSync(path.join(dest, 'previous'), 'preserve');
   const { next } = extractAsarToSide(asar, dest);
-  assert.throws(() => verifyStagedAsar(asar, next), /압축 해제가 불완전.*native/);
+  assert.throws(() => verifyStagedAsar(asar, next), /압축 해제가 불완전.*fixture\.asar\.unpacked\/native.*누락.*ENOENT/);
   fs.mkdirSync(asar + '.unpacked');
   fs.writeFileSync(path.join(asar + '.unpacked', 'native'), 'ABC');
   overlayAsarUnpacked(asar, next);
   verifyStagedAsar(asar, next);
   fs.truncateSync(path.join(next, 'original'), 1);
-  assert.throws(() => verifyStagedAsar(asar, next), /압축 해제가 불완전.*original/);
+  assert.throws(() => verifyStagedAsar(asar, next), /압축 해제가 불완전.*fixture\.asar\/original.*예상 4바이트, 실제 1바이트/);
   assert.equal(fs.readFileSync(path.join(dest, 'previous'), 'utf8'), 'preserve');
+}));
+
+test('#460 staged entry diagnostics identify the manifest path without exposing a private staging path', owned(root => {
+  const asar = archive(root, { bin: { unpacked: true, files: { native: {size: 3} } } });
+  const stage = path.join(root, 'private-stage');
+  const dir = path.join(stage, 'bin');
+  fs.mkdirSync(stage);
+  fs.writeFileSync(dir, 'ABC');
+  assert.throws(() => verifyStagedAsar(asar, stage), /unpacked\/bin.*예상 디렉터리, 실제 파일/);
+  fs.unlinkSync(dir);
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'native'), 'ABC');
+  const original = fs.lstatSync;
+  try {
+    fs.lstatSync = (file, ...args) => {
+      if (file === path.join(dir, 'native')) throw Object.assign(Error(file), {code:'EACCES', syscall:'lstat'});
+      return original(file, ...args);
+    };
+    assert.throws(() => verifyStagedAsar(asar, stage), error =>
+      /unpacked\/bin\/native.*읽기 실패.*lstat EACCES/.test(error.message) && !error.message.includes(root));
+  } finally { fs.lstatSync = original; }
+  verifyStagedAsar(asar, stage);
 }));
 
 test('retry leaves recorded recovery tree in place and reads fresh archive data', owned(root => {
@@ -162,7 +184,7 @@ test('unpacked integrity rejects a substituted file and unrecognized signed-size
   fs.writeFileSync(binary, 'ABC');
   verifyStagedAsar(asar, stage);
   fs.writeFileSync(binary, 'ABD');
-  assert.throws(() => verifyStagedAsar(asar, stage), /SHA256 mismatch/);
+  assert.throws(() => verifyStagedAsar(asar, stage), /fixture\.asar\.unpacked\/signed\.exe.*SHA256 mismatch/);
   fs.writeFileSync(binary, 'ABC-certificate');
-  assert.throws(() => verifyStagedAsar(asar, stage), /unexpected entry/);
+  assert.throws(() => verifyStagedAsar(asar, stage), /unexpected entry size.*예상 3바이트, 실제 15바이트/);
 }));

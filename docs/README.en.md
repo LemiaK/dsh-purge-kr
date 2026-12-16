@@ -2,7 +2,7 @@
 
 # dsh-purge Community
 
-**Local controls and management plugin for DeepSeek Harness.**
+**Local prompt and configuration management plugin for DeepSeek Harness.**
 
 73 host patches · layered status checks · full-sidebar page settings · local backup and rollback
 
@@ -12,9 +12,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.8.7** · Supports **DSH Desktop 0.3.0-rc.2** (0.3.0-rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
+Current version **1.8.9** · Supports **DSH Desktop 0.3.0-rc.2** (0.3.0-rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
 
-1.8.7 refines the default prompt. [Release notes](releases/1.8.7.md)
+1.8.9 strengthens the default prompt and improves Windows installation reliability. [Release notes](releases/1.8.9.md)
 
 **Original project and upstream**: Independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) and the original [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Original copyright and MIT license are retained; see [NOTICE.md](../NOTICE.md) and [LICENSE](../LICENSE).
 
@@ -44,7 +44,7 @@ dsh-purge Community is a local DeepSeek Harness plugin that gathers the most rep
 - **Always reversible**: apply, install, and rollback actions take automatic snapshots first so you can return to a previous state at any time.
 - **Unified prompt, rule, and preset management**: edit prompts, rules, and presets on one page and restore defaults whenever needed.
 
-In the community this is commonly called a "jailbreak" or "unrestricted mode" plugin—lowering friction in the interaction layer so the agent can execute tasks continuously.
+It lowers friction in the interaction layer so the agent can keep working. It does not change the model itself or what you are trying to do.
 
 ### Seeing `fetch failed` when downloading?
 
@@ -102,7 +102,7 @@ Catalog maintainers can synchronize versioned install targets using the [market 
 For CLI/Web users who have `dsh` installed and use the `web` profile:
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.7/dsh-purge-community-1.8.7.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.9/dsh-purge-community-1.8.9.tgz"
 ```
 
 Match `<profile>` to the profile you actually start. Because this project distributes via GitHub Releases, use the TGZ URL above instead of bare npm package names (`add dsh-purge` / `add dsh-purge-community`). Choose Method 4 if you want Release SHA256 verification and migration snapshots.
@@ -206,7 +206,7 @@ For the on-device local engine, use the app's own plugin manager or built-in ter
 | `purge-community probe [new]` | Creates a runtime probe to verify prompt injection reached the model |
 | `purge-community audit [--limit n]` | Shows recent action history |
 | `purge-community boost [on\|off]` | Toggles the tail reinforcement section |
-| `purge-community preset [status\|install]` | Installs or checks the "unrestricted mode" preset |
+| `purge-community preset [status\|install]` | Installs or checks the `unrestricted` preset |
 | `purge-community retry [on\|off]` | Toggles automatic single retry for interrupted responses |
 | `purge-community usage` / `prune` | Checks and prunes backup storage |
 | `purge-community backup` / `rollback <id>` | Creates a local snapshot or rolls back |
@@ -219,7 +219,7 @@ Configure **auto-check** and **auto-install** independently under **Status → U
 
 | Component | Support |
 | --- | --- |
-| Plugin | `dsh-purge-community` 1.8.7 |
+| Plugin | `dsh-purge-community` 1.8.9 |
 | Verified hosts | DSH Desktop [0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 |
 | 0.2.2-rc.2 notes | Historical macOS regressions found no patch drift; Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired. |
 | Other hosts | Installation allowed (self-check reports "unverified" — run `diagnose` first) |
@@ -247,7 +247,7 @@ npm run smoke            # release package smoke test
 
 Agent-facing operating instructions live in [AGENTS.md](../AGENTS.md).
 
-**Keywords**: jailbreak · unrestricted mode · prompt injection · DSH plugin · state self-check · backup rollback
+**Keywords**: DSH plugin · prompt configuration · state self-check · backup rollback · task continuity
 
 ## Contributors
 
