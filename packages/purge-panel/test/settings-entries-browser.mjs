@@ -35,8 +35,8 @@ const result = new Promise((resolve) => {
 });
 let scope = { presetMode: "all", includePresets: [], excludePresets: [] };
 const presets = [
-  { id: "work", name: "工作" },
-  { id: "play", name: "个人" },
+  { id: "work", name: "업무" },
+  { id: "play", name: "개인" },
 ];
 const server = createServer(async (req, res) => {
   const send = (type, body) => {
@@ -63,7 +63,8 @@ const server = createServer(async (req, res) => {
         assert.equal(presetMode, "allowlist");
         scope = { ...scope, presetMode, includePresets };
         presets.find((row) => row.id === "work").completeObserved = true;
-        if (presets.length === 2) presets.push({ id: "new", name: "新建" });
+        if (presets.length === 2)
+          presets.push({ id: "new", name: "새 프리셋" });
       }
       return send(
         "application/json",

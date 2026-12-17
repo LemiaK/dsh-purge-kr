@@ -12,9 +12,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.8.12** · **DSH Desktop 0.3.0-rc.3** 대응 (0.3.0-rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.8.12** · **DSH Desktop 0.3.0-rc.3** 대응(0.3.0-rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.8.12에서는 Agent 프리셋별 적용 범위를 선택할 수 있고, 프로필별 완전 비활성화와 DSH 0.3.0-rc.3 호환성을 개선했습니다. [릴리스 노트](docs/releases/1.8.12.md)
+1.8.12에서는 Agent 프리셋별로 적용 범위를 선택하는 기능을 추가하고, 프로필별 완전 비활성화와 DSH 0.3.0-rc.3 호환성을 개선했습니다. [릴리스 노트](docs/releases/1.8.12.md)
 
 **원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
@@ -54,11 +54,11 @@ dsh-purge Community는 로컬에서 실행되는 DeepSeek Harness 플러그인�
 
 ### 프리셋·세션별 주입 제어
 
-**Purge → 프리셋 → 허용 목록**에서 허용할 Agent 프리셋을 선택하고 **저장 및 적용**을 누릅니다. 목록은 현재 DSH에서 읽으며 정확한 프리셋 ID로 선택을 기억합니다. 선택하지 않았거나 새로 만들었거나 식별할 수 없는 프리셋은 기본적으로 Purge 세션 기능을 사용하지 않으며, 빈 허용 목록은 어떤 세션도 활성화하지 않습니다. 기존 설치는 기존 전체/제외 모드를 유지하고, 범위를 바꿔도 꺼 둔 프롬프트 주입 전체 스위치는 켜지지 않습니다.
+**Purge → 프리셋 → 허용 목록**을 열어 허용할 Agent 프리셋을 선택한 뒤 **저장 및 적용**을 누릅니다. 목록은 현재 DSH에서 불러오고, 프리셋 ID를 기준으로 선택 항목을 기억합니다. 선택하지 않았거나 새로 만든 프리셋, 식별할 수 없는 프리셋은 기본적으로 비활성화되며, 목록이 비어 있으면 어떤 세션에서도 활성화되지 않습니다. 업그레이드할 때는 기존의 전체 또는 제외 모드를 그대로 유지하고, 범위를 바꿔도 꺼 둔 프롬프트 주입 전체 스위치는 켜지지 않습니다.
 
-저장하면 기존 데스크톱 셸 수정 5건을 유지하고 검증 가능한 공유 호스트 변경 사항을 되돌립니다. 재시작이 필요하면 안내 창이 뜨므로 작업을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. 목록만 바꿨고 파일 변경이 없으면 재시작하지 않아도 됩니다. **'되돌리기'를 따로 누를 필요는 없습니다.** 선택한 프리셋은 세션 기능을 사용하며, 격리할 수 없는 공유 로직은 DSH 기본 동작을 따릅니다. 자세한 내용은 [항목별 안내](docs/preset-isolation.md)를 참고하세요.
+저장하면 기존 데스크톱 셸 수정 5건은 유지하고, 검증 가능한 공유 호스트 변경 사항은 되돌립니다. 재시작이 필요하면 안내 창이 표시되므로 작업을 저장한 뒤 DSH를 완전히 종료하고 다시 실행해 주세요. 목록만 수정하고 파일 변경이 없으면 재시작하지 않아도 됩니다. **'되돌리기'를 따로 누를 필요는 없습니다.** 선택한 프리셋은 세션 기능을 사용하며, 격리할 수 없는 공유 로직은 DSH 기본 동작을 따릅니다. 자세한 내용은 [항목별 안내](docs/preset-isolation.md)를 참고하세요.
 
-선택하지 않은 세션의 로그 업로드는 DSH 설정을 따릅니다. 기존 기록은 변경되지 않으며, 새 세션에서 확인하시길 권장합니다. `excludePresets`와 `excludeSessions`, `layers` 설정도 계속 사용할 수 있습니다. 자세한 내용은 [프리셋 및 세션 범위](docs/granular-injection.md), [이전 제외 방식 안내](docs/maintenance-issue-53.md)를 참고하세요.
+선택하지 않은 세션의 로그 업로드는 DSH 설정을 따릅니다. 기존 기록은 변경되지 않으며, 새 세션을 만들어 확인하는 것을 권장합니다. `excludePresets`, `excludeSessions`, `layers` 설정도 계속 사용할 수 있습니다. 자세한 내용은 [프리셋 및 세션 범위](docs/granular-injection.md)와 [이전 제외 방식 안내](docs/maintenance-issue-53.md)를 참고하세요.
 
 ## 설계 원칙
 
@@ -189,19 +189,19 @@ Web 패널은 기본적으로 루프백 주소와 호스트에 설정된 수신 
 
 스킬 아카이브 가져오기는 ZIP(Store/Deflate), TAR, TGZ 형식을 지원합니다. 일반 파일과 디렉터리만 허용하며 경로·항목 수·압축 해제 크기를 검증한 뒤 설치합니다.
 
-### 잠시 비활성화 및 다시 활성화
+### 일시 비활성화 및 재활성화
 
-1.8.11부터 다음 기능을 사용할 수 있습니다. 편집 중인 내용을 먼저 저장한 뒤 왼쪽 사이드바 또는 플러그인 상세에서 Purge의 **상태** 페이지를 여세요.
+아래 기능은 1.8.11부터 사용할 수 있습니다. 편집 중인 내용을 먼저 저장한 뒤 왼쪽 사이드바나 플러그인 상세 화면에서 Purge의 **상태** 페이지를 열어 주세요.
 
 | 작업 | DSH를 완전히 종료하고 다시 연 뒤의 결과 |
 | --- | --- |
-| 되돌리기 | 호스트 패치를 되돌립니다. Purge는 계속 로드되며 프롬프트 등의 기능은 기존 설정대로 동작합니다. |
-| 완전 비활성화 | 호스트 패치를 되돌리고 현재 프로필의 실행 기능과 자동 업데이트를 중지합니다. 패널 진입점, 개인 설정, 프롬프트, 규칙, 프리셋, 스킬, 모의해킹 데이터는 유지됩니다. |
-| 비활성화 후 '적용' | 패치를 다시 기록하고 저장된 설정대로 로드합니다. 원래 꺼 둔 옵션은 계속 꺼져 있습니다. 다시 설치할 필요는 없습니다. |
+| 되돌리기 | 호스트 패치를 되돌립니다. Purge는 계속 로드되며, 프롬프트 등의 기능은 기존 설정대로 동작합니다. |
+| 완전 비활성화 | 호스트 패치를 되돌리고 현재 프로필의 실행 기능과 자동 업데이트를 일시 중지합니다. 패널 진입점, 개인 설정, 프롬프트, 규칙, 프리셋, 스킬, 모의해킹 데이터는 그대로 유지합니다. |
+| 비활성화 후 '적용' | 패치를 다시 기록하고 저장된 설정대로 로드합니다. 원래 꺼 둔 옵션은 꺼진 상태로 유지됩니다. 다시 설치하지 않아도 됩니다. |
 
-macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료해 주세요. 플러그인이 대신 재시작하지는 않습니다. 호스트 파일은 같은 설치의 여러 프로필이 공유하며, 비활성화 표식은 현재 프로필에만 저장됩니다. 다른 프로필과 DSH는 각자 로드한 개인 파일을 계속 사용할 수 있습니다.
+macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료해 주세요. 플러그인이 대신 재시작하지 않습니다. 호스트 파일은 같은 설치본의 여러 프로필이 공유하지만, 비활성화 표식은 현재 프로필에만 저장됩니다. 다른 프로필과 DSH는 자체적으로 로드한 개인 파일을 계속 사용할 수 있습니다.
 
-작업이 완료되지 않았다고 표시되면 패널에 표시된 경로에서 백업과 파일 접근 권한을 확인한 뒤 다시 시도해 주세요. 완전 비활성화가 중간에 실패하면 비활성화 표식을 남겨 다음 시작 시 호스트를 자동으로 다시 기록하지 않게 합니다. 임시 비활성화 대신 '제거'를 사용하지 말아 주세요.
+작업이 완료되지 않았다고 표시되면 패널에 안내된 경로에서 백업이나 파일 접근 권한을 확인하고 조치한 뒤 다시 시도해 주세요. 완전 비활성화가 중간에 실패하면 다음에 시작할 때 호스트를 자동으로 다시 쓰지 않도록 비활성화 표식을 유지합니다. 임시 비활성화 대신 '제거'를 사용하지 마세요.
 
 ### dsh-go에서 패널 열기
 
@@ -306,37 +306,38 @@ AI 에이전트용 작업 규칙은 [AGENTS.md](AGENTS.md)를 따릅니다.
   <tr>
     <td align="center" width="120"><a href="https://github.com/0xnuu"><img src="https://avatars.githubusercontent.com/u/113989865?s=112" width="56" height="56" alt="0xnuu" /><br /><sub>0xnuu</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/21hbguo"><img src="https://avatars.githubusercontent.com/u/139569698?s=112" width="56" height="56" alt="21hbguo" /><br /><sub>21hbguo</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/751836594"><img src="https://avatars.githubusercontent.com/u/15062343?s=112" width="56" height="56" alt="751836594" /><br /><sub>751836594</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/Akiiia"><img src="https://avatars.githubusercontent.com/u/74829345?s=112" width="56" height="56" alt="Akiiia" /><br /><sub>Akiiia</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/AkiraNyx"><img src="https://avatars.githubusercontent.com/u/176532870?s=112" width="56" height="56" alt="AkiraNyx" /><br /><sub>AkiraNyx</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/ankepoipoi"><img src="https://avatars.githubusercontent.com/u/314255825?s=112" width="56" height="56" alt="ankepoipoi" /><br /><sub>ankepoipoi</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/cracer4869"><img src="https://avatars.githubusercontent.com/u/46320829?s=112" width="56" height="56" alt="cracer4869" /><br /><sub>cracer4869</sub></a></td>
   </tr>
   <tr>
+    <td align="center" width="120"><a href="https://github.com/cracer4869"><img src="https://avatars.githubusercontent.com/u/46320829?s=112" width="56" height="56" alt="cracer4869" /><br /><sub>cracer4869</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/djs11eee-png"><img src="https://avatars.githubusercontent.com/u/357155267?s=112" width="56" height="56" alt="djs11eee-png" /><br /><sub>djs11eee-png</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/dropcake333"><img src="https://avatars.githubusercontent.com/u/291205689?s=112" width="56" height="56" alt="dropcake333" /><br /><sub>dropcake333</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/fomaper"><img src="https://avatars.githubusercontent.com/u/38674512?s=112" width="56" height="56" alt="fomaper" /><br /><sub>fomaper</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/Gaoshou101"><img src="https://avatars.githubusercontent.com/u/188431084?s=112" width="56" height="56" alt="Gaoshou101" /><br /><sub>Gaoshou101</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/itsgoodday"><img src="https://avatars.githubusercontent.com/u/300702050?s=112" width="56" height="56" alt="itsgoodday" /><br /><sub>itsgoodday</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Kilig1058674225"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="Kilig1058674225" /><br /><sub>Kilig1058674225</sub></a></td>
   </tr>
   <tr>
+    <td align="center" width="120"><a href="https://github.com/Kilig1058674225"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="Kilig1058674225" /><br /><sub>Kilig1058674225</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/Legeo969"><img src="https://avatars.githubusercontent.com/u/79903511?s=112" width="56" height="56" alt="Legeo969" /><br /><sub>Legeo969</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/LinyiAIGC"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="LinyiAIGC" /><br /><sub>LinyiAIGC</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/lyufeng000"><img src="https://avatars.githubusercontent.com/u/168790556?s=112" width="56" height="56" alt="lyufeng000" /><br /><sub>lyufeng000</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/Musan-34"><img src="https://avatars.githubusercontent.com/u/279201993?s=112" width="56" height="56" alt="Musan-34" /><br /><sub>Musan-34</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/nanirise"><img src="https://avatars.githubusercontent.com/u/222086913?s=112" width="56" height="56" alt="nanirise" /><br /><sub>nanirise</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/polang233"><img src="https://avatars.githubusercontent.com/u/104189797?s=112" width="56" height="56" alt="polang233" /><br /><sub>polang233</sub></a></td>
   </tr>
   <tr>
+    <td align="center" width="120"><a href="https://github.com/polang233"><img src="https://avatars.githubusercontent.com/u/104189797?s=112" width="56" height="56" alt="polang233" /><br /><sub>polang233</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/qianxuno"><img src="https://avatars.githubusercontent.com/u/179305118?s=112" width="56" height="56" alt="qianxuno" /><br /><sub>qianxuno</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/RedContritio"><img src="https://avatars.githubusercontent.com/u/25874478?s=112" width="56" height="56" alt="RedContritio" /><br /><sub>RedContritio</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/TLcmmmm"><img src="https://avatars.githubusercontent.com/u/167976723?s=112" width="56" height="56" alt="TLcmmmm" /><br /><sub>TLcmmmm</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/xiaobaifly7"><img src="https://avatars.githubusercontent.com/u/196511160?s=112" width="56" height="56" alt="xiaobaifly7" /><br /><sub>xiaobaifly7</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
   </tr>
   <tr>
+    <td align="center" width="120"><a href="https://github.com/xiaobaifly7"><img src="https://avatars.githubusercontent.com/u/196511160?s=112" width="56" height="56" alt="xiaobaifly7" /><br /><sub>xiaobaifly7</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/ZhizhenS"><img src="https://avatars.githubusercontent.com/u/290656878?s=112" width="56" height="56" alt="ZhizhenS" /><br /><sub>ZhizhenS</sub></a></td>
   </tr>

@@ -124,3 +124,50 @@ git rev-list --left-right --count upstream/master...master
 - `release-notes.md` (첫 줄 `# X.Y.Z`), `docs/releases/X.Y.Z.md` (8 KiB 이하)
 - `AGENTS.md` (머리말 + §9 버전 표), `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`
 - GitHub Release 발행 시 반드시 `-R wnduddld0513/dsh-purge-kr` 명시 (`upstream`으로 잘못 향하지 않게 주의)
+
+---
+
+## 번역 기준선과 윤문 절차(1.8.12부터)
+
+현재 `master`에 반영된 1.8.12 번역을 앞으로의 한국어 기준선으로 삼습니다. 기존 문서·UI·런타임 오류 문구를 다시 번역하지 않고, 다음 동기화에서는 새로 추가되거나 바뀐 업스트림 중국어 hunk만 이 기준선에 맞춰 현지화합니다. `docs/README.en.md`는 영문 사본이며, 과거 릴리스 노트·유지보수 아카이브의 원문은 그대로 보존합니다.
+
+### 새 번역 윤문
+
+1. 중국어 원문에서 새로 번역할 문구만 뽑고, 현재 한국어 초안이 있으면 함께 준비합니다.
+2. 한 번에 너무 많은 내용을 넣지 말고 UI 문자열은 8개 이하, 문서는 한 문단 또는 표 한 행처럼 **단어·문장 단위**로 나눕니다. 각 항목에 중국어 원문과 현재 한국어 번역을 함께 전달합니다.
+3. 로컬 `agy`에서 사용 가능한 최상위 Neon 모델인 `gemini-4-neon-xhigh`를 호출합니다. 예:
+
+   ```powershell
+   agy --model gemini-4-neon-xhigh --print-timeout 300s -p="다음 중국어 원문과 현재 한국어 번역을 비교해 자연스러운 존댓말로 다듬어 주세요. 설명 없이 다듬은 한국어만 출력하세요.`n`n중국어: ...`n현재 번역: ..."
+   ```
+
+4. 결과는 그대로 덮어쓰지 말고 코드 식별자·경로·명령·링크·플레이스홀더(`{n}`, `${...}`)·기술적 사실이 보존됐는지 확인합니다. 지나치게 딱딱하거나 뜻이 흐려진 문장은 원문과 대조해 다듬고, UI·런타임이 실제로 렌더링하는 문자열과 테스트 기대 문구도 함께 맞춥니다.
+5. 번역 윤문 뒤에는 `npm run build:client`와 `npm --prefix packages/purge-panel run build`로 번들을 재생성하고, 자동 테스트·문서·클라이언트·포맷·스모크 검증을 모두 통과한 뒤 커밋·푸시합니다.
+
+### 기준 용어
+
+| 원문 | 기준 번역 |
+| --- | --- |
+| preset | 프리셋 |
+| allowlist | 허용 목록 |
+| exclude selected presets | 지정 프리셋 제외 |
+| Save and apply | 저장 및 적용 |
+| Save scope | 범위 저장 |
+| Fully disable | 완전 비활성화 |
+| Restore / Revert | 되돌리기 (버튼) · 되돌리기/복원 (문맥에 맞게) |
+| Apply | 적용 |
+| host | 호스트 |
+| shared patches | 공유 패치 |
+| desktop shell fixes | 데스크톱 셸 수정 |
+| rewind | 되돌리기 |
+| rewrite marker | 되돌리기 표식 |
+
+### 같은 버전 릴리스 자산 교체
+
+버전 번호는 올리지 않고 번역·문서만 갱신해 이미 게시한 릴리스를 교체해야 하면 `.github/workflows/refresh-release.yml`을 GitHub Actions에서 실행합니다.
+
+```powershell
+gh workflow run refresh-release.yml -R wnduddld0513/dsh-purge-kr --ref master -f version=X.Y.Z -f confirm=true
+```
+
+이 워크플로는 기존 릴리스가 `github-actions[bot]` 소유이고 draft/prerelease가 아닌지 확인한 뒤 전체 검증과 패키지 빌드를 수행합니다. 이어 Actions 안에서 같은 태그를 검증된 `master` 커밋으로 옮기고 `gh release upload --clobber`·`gh release edit`로 TGZ·SHA256SUMS.txt·본문을 교체한 다음, 자산 두 개·체크섬·패키지 신원·발행인을 다시 확인합니다. 로컬에서 태그를 만들거나 `gh release create/upload/edit/delete`를 직접 실행하지 않습니다.

@@ -77,7 +77,7 @@ export function SkillsSection() {
         if (!allowed) {
           fail(
             Error(
-              "현재 호스트가 스킬 관리 기능을 지원한다고 보고하지 않았습니다. 플러그인 버전을 확인해 주세요.",
+              "현재 호스트에서 스킬 관리 지원이 보고되지 않았습니다. 플러그인 버전을 확인해 주세요.",
             ),
           );
           return;
@@ -355,11 +355,11 @@ export function SkillsSection() {
         className: "dshpp-hint",
         style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 },
       },
-      "개인 스킬은 $DSH_HOME/skills에서 관리합니다. 모의해킹 콘솔 전용 스킬은 별도로 저장" +
+      "개인 스킬은 $DSH_HOME/skills에서 불러옵니다. 모의해킹 콘솔 전용 스킬은 별도로 저장됩니다" +
         (Number.isInteger(st?.dedicated_skill_count)
-          ? " (이 PC " + st.dedicated_skill_count + "개 파일)"
+          ? " (이 PC 파일 " + st.dedicated_skill_count + "개)"
           : "") +
-        "되어 개인 목록에 추가되지 않습니다.",
+        ". 개인 목록에는 추가되지 않습니다.",
       st?.dedicated_skills_error &&
         h(
           "span",

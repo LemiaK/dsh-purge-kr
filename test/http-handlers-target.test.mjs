@@ -649,7 +649,7 @@ test("preset save preflights the whole host, rolls back failed edits and preserv
     const {base}=await read("presets");
     const body={presetMode:"allowlist",includePresets:["Work"],base,applyScope:true};
     const submit=(changes={},expected=409)=>read("presets",{method:"POST",expected,body:{...body,...changes}});
-    assert.match((await submit({applyScope:false})).error,/새로고침한 뒤/);
+    assert.match((await submit({applyScope:false})).error,/새로고침해 새 버전의 프리셋 페이지를 불러온 뒤/);
     assert.match((await submit()).error,/백업이 없습니다/);
     write(backup,"");
     assert.match((await submit()).error,/Invalid backup/);
@@ -668,7 +668,7 @@ test("preset save preflights the whole host, rolls back failed edits and preserv
     assert.equal((await read("presets")).restart_required,true);
     assert.equal(saved.custom,"untouched");
     assert.deepEqual(saved.includePresets,["Work"]);
-    assert.match((await submit()).error,/새로고침한 뒤/);
+    assert.match((await submit()).error,/다른 페이지에서 프리셋 범위를 변경했습니다/);
     const again=await submit({base:first.base, includePresets:[]},200);
     assert.equal(again.transition.restored,0);
     assert.equal(again.restart_required,true);

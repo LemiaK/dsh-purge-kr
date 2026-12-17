@@ -11,12 +11,12 @@ const modes = [
   [
     "allowlist",
     "허용 목록",
-    "선택한 프리셋에만 적용합니다. 새로 만들었거나 선택하지 않았거나 인식할 수 없는 프리셋에는 적용하지 않습니다.",
+    "선택한 프리셋에만 적용됩니다. 새로 만든 프리셋과 선택하지 않았거나 인식할 수 없는 프리셋에서는 활성화되지 않습니다.",
   ],
   [
     "exclude",
     "지정 프리셋 제외",
-    "선택한 프리셋에는 Purge의 세션 기능을 적용하지 않습니다. 새 프리셋은 기본으로 적용되며, 공유 패치는 계속 호스트 전체에 영향을 줍니다.",
+    "선택한 프리셋에는 Purge의 세션 기능을 적용하지 않습니다. 새로 만든 프리셋에는 기본적으로 적용되며, 공유 패치는 여전히 호스트 전체에 영향을 미칩니다.",
   ],
 ];
 const path = "/dsh-purge/presets";
@@ -39,21 +39,19 @@ function ScopeRestart({ result, onClose }) {
     h(
       "h3",
       { id: "dshpp-scope-dialog-title" },
-      "저장했습니다. DSH를 재시작해 주세요",
+      "저장되었습니다. DSH를 재시작해 주세요",
     ),
     h(
       "p",
       null,
-      "호스트 파일 " +
-        result.restored +
-        "개를 되돌렸습니다. 허용 목록을 저장했지만, 현재 프로세스는 이전 패치를 계속 사용할 수 있습니다.",
+      `호스트 파일 ${result.restored}개를 되돌렸습니다. 허용 목록은 저장되었지만, 현재 프로세스에서는 여전히 이전 패치를 사용 중일 수 있습니다.`,
     ),
     h(
       "p",
       null,
       result.surface === "desktop"
-        ? "작업 중인 내용을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. macOS에서는 ⌘Q를, Windows에서는 시스템 트레이에서 종료해 주세요."
-        : "작업 중인 내용을 저장한 뒤 현재 DSH 서비스를 중지했다가 다시 시작해 주세요. 브라우저만 새로고침하면 호스트 파일이 다시 로드되지 않습니다.",
+        ? "작업 내용을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. macOS에서는 ⌘Q를 누르고, Windows에서는 시스템 트레이에서 종료해 주세요."
+        : "작업 내용을 저장한 뒤 현재 DSH 서비스를 중지하고 다시 시작해 주세요. 브라우저만 새로고침하면 호스트 파일이 다시 로드되지 않습니다.",
     ),
     h(
       "div",
@@ -111,7 +109,7 @@ export function PresetSettings({ active, onStatus }) {
         !response.config ||
         typeof response.base !== "string"
       )
-        throw Error(response?.error || "프리셋 목록 응답이 올바르지 않습니다");
+        throw Error(response?.error || "프리셋 목록 응답이 올바르지 않습니다.");
       if (
         submit &&
         (response.config.presetMode !== mode ||
@@ -119,7 +117,7 @@ export function PresetSettings({ active, onStatus }) {
             JSON.stringify(response.config[key]) !== JSON.stringify(selected)))
       )
         throw Error(
-          "반환된 범위가 선택 내용과 일치하지 않습니다. 새로고침한 뒤 확인해 주세요.",
+          "반환된 범위가 선택한 내용과 일치하지 않습니다. 새로고침한 뒤 확인해 주세요.",
         );
       const transition = response.transition;
       if (
@@ -130,7 +128,7 @@ export function PresetSettings({ active, onStatus }) {
           transition.restored < 0)
       )
         throw Error(
-          "호스트가 파일 상태를 확인하지 못했습니다. DSH를 재시작한 뒤 다시 확인해 주세요.",
+          "호스트에서 파일 상태를 확인하지 못했습니다. DSH를 재시작한 뒤 다시 확인해 주세요.",
         );
       setSaved(response);
       setDraft(response.config);
@@ -139,8 +137,8 @@ export function PresetSettings({ active, onStatus }) {
         if (transition?.restored > 0) setRestart(transition);
         setNotice({
           text: response.restart_required
-            ? "저장했습니다. DSH 재시작을 기다리는 중입니다"
-            : "범위를 저장했습니다. 재시작이 필요하지 않습니다",
+            ? "저장되었습니다. DSH 재시작 대기 중입니다."
+            : "범위가 저장되었습니다. 재시작하지 않아도 됩니다.",
         });
         window.dispatchEvent(new Event("purge-preset-saved"));
       }
@@ -167,7 +165,7 @@ export function PresetSettings({ active, onStatus }) {
     if (
       !dirty ||
       window.confirm(
-        "새로고침하면 이 페이지에서 저장하지 않은 선택이 사라집니다. 계속할까요?",
+        "새로고침하면 이 페이지에서 저장하지 않은 선택 내용이 사라집니다. 계속할까요?",
       )
     )
       sync();
@@ -198,8 +196,7 @@ export function PresetSettings({ active, onStatus }) {
       h(
         "div",
         { className: "dshpp-scope-actions" },
-        dirty &&
-          h("span", { className: "dshpp-scope-muted" }, "변경 사항 미저장"),
+        dirty && h("span", { className: "dshpp-scope-muted" }, "저장되지 않음"),
         h(Btn, { disabled: busy, onClick: refresh }, "프리셋 새로고침"),
         h(
           Btn,
@@ -226,7 +223,7 @@ export function PresetSettings({ active, onStatus }) {
       ),
     !saved &&
       busy &&
-      h("p", { role: "status" }, "DSH의 Agent 프리셋을 읽는 중…"),
+      h("p", { role: "status" }, "DSH의 Agent 프리셋을 불러오는 중…"),
     saved &&
       h(
         "div",
@@ -259,7 +256,7 @@ export function PresetSettings({ active, onStatus }) {
           "p",
           { className: "dshpp-scope-muted" },
           chosen?.[2] ||
-            "구성이 올바르지 않아 현재 어떤 프리셋에도 적용하지 않습니다. 올바른 모드를 선택하고 저장해 주세요.",
+            "설정이 올바르지 않아 현재 어떤 프리셋에도 적용하지 않습니다. 유효한 모드를 선택한 뒤 저장해 주세요.",
         ),
         saved.config.enabled === false &&
           h(
@@ -275,18 +272,18 @@ export function PresetSettings({ active, onStatus }) {
             h(
               "p",
               null,
-              "저장하면 기존 데스크톱 셸 수정은 유지하고, 검증된 나머지 공유 변경 사항은 되돌립니다. 승인, 샌드박스 및 공유 도구는 DSH 설정을 따릅니다. 단독 프롬프트를 사용하는 프리셋(complete)은 자체 프롬프트를 계속 사용합니다.",
+              "저장하면 기존 데스크톱 셸 수정은 유지하고, 검증된 다른 공유 변경 사항은 되돌립니다. 승인, 샌드박스, 공유 도구는 DSH 설정을 따릅니다. 단독 프롬프트를 사용하는 프리셋(complete)은 자체 프롬프트를 계속 사용합니다.",
             ),
             h(
               "p",
               null,
-              "선택하지 않은 프리셋의 세션은 DSH 설정에 따라 로그를 업로드합니다. 이전 메시지는 유지되며, 범위를 바꾼 뒤에는 새 세션을 여는 것을 권장합니다.",
+              "선택하지 않은 프리셋의 세션은 DSH 설정에 따라 로그 업로드를 처리합니다. 이전 메시지는 유지되며, 범위를 변경한 뒤에는 새 세션을 시작하는 것을 권장합니다.",
             ),
             saved.restart_required &&
               h(
                 "p",
                 { role: "status" },
-                "DSH를 완전히 종료하고 다시 연 뒤에야 디스크의 변경 사항이 적용됩니다.",
+                "DSH를 완전히 종료하고 다시 실행해야 디스크의 변경 사항이 적용됩니다.",
               ),
             !dirty &&
               h(Btn, { tiny: true, onClick: onStatus }, "호스트 상태 확인"),
@@ -305,7 +302,7 @@ export function PresetSettings({ active, onStatus }) {
                   ).length +
                   " / " +
                   roster.length
-              : "전체 " + roster.length + "개",
+              : `전체 ${roster.length}개`,
           ),
           h("input", {
             type: "search",
@@ -366,7 +363,7 @@ export function PresetSettings({ active, onStatus }) {
               "p",
               { className: "dshpp-empty" },
               query
-                ? "검색과 일치하는 프리셋이 없습니다"
+                ? "일치하는 프리셋이 없습니다."
                 : "DSH가 아직 프리셋을 반환하지 않았습니다.",
             ),
         ),

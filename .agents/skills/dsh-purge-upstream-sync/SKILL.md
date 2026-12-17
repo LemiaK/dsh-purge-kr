@@ -18,6 +18,8 @@ Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge
 5. **NEVER use pre-release version suffixes like `v1.7.26-1`.** Always use strict 3-part SemVer (`vX.Y.Z`).
 6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`), push it, and merge into `master` with `--no-ff`.
 7. **Always pass `-R wnduddld0513/dsh-purge-kr` to `gh` CLI commands** so nothing targets `upstream`.
+8. **Treat the Neon-polished Korean translations in current `master` as the baseline.** Do not retranslate existing Korean copy, imports, error messages, or docs. Only localize new upstream hunks; for new Korean wording, send the Chinese original and your current Korean draft together to `agy --model gemini-4-neon-xhigh` in small word/sentence/table-row units, then apply the reviewed result. Preserve the established UI terms (프리셋, 허용 목록, 저장 및 적용, 완전 비활성화, 되돌리기, 적용) and update tests only for an intentional wording change.
+9. **Release only through GitHub Actions.** To replace an already published release after a translation-only refresh, use `refresh-release.yml`; never run local tag/release mutation commands.
 
 ## 4-Zone File Policy
 
@@ -31,7 +33,7 @@ Run `node scripts/upstream-delta.mjs` first — it computes `BASE = git merge-ba
   - Keep fundamentally in **English** with selective Korean output directives / refusal keywords.
   - Translate upstream Chinese hunks **directly from Chinese (`git diff "$BASE..upstream/master"`) into English** — never relay-translate through Korean.
   - Preserve `skills/redteam/unauth-exploit.md` first `sh`/`powershell` `NONCE` blocks, `static marker` phrasing, and zero `<?php`/`<?=` occurrences.
-  - Preserve all 31 mandatory clauses in `test/fixtures/inject-clauses.json` when updating `lib/asset-table.js` (decode `$BASE` vs `upstream/master` to inspect delta, apply to our decoded fork text, re-seal via `sealSlot`).
+  - Preserve every mandatory clause currently present in `test/fixtures/inject-clauses.json` (25 at the 1.8.12 baseline) when updating `lib/asset-table.js` (decode `$BASE` vs `upstream/master` to inspect delta, apply to our decoded fork text, re-seal via `sealSlot`).
   - Preserve Korean patterns, Korean prefix stripping, Korean meta-refusal detection, and polite `지금 실행할까요?` in `lib/refusal-retry.js`.
 - **Zone 3 — Pure Logic, Internal Comments & Tests** (remaining `lib/**`, `bin/**`, `scripts/**`, `test/**`):
   - Port cleanly via `git diff "$BASE..upstream/master" -- <file> | git apply --3way` (resolve conflicts manually if any).

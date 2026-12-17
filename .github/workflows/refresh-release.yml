@@ -1,0 +1,129 @@
+name: Refresh community release
+
+# 이미 게시한 버전의 번역·문서만 갱신했을 때 GitHub Actions가 같은 태그와
+# 릴리스 자산을 다시 빌드·검증·게시한다. 일반 릴리스 발행 경로와 분리된 수동 전용이다.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Rebuild and replace existing X.Y.Z release"
+        required: true
+        type: string
+      confirm:
+        description: "Confirm replacing the GitHub Actions release assets and tag target"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-community-release-v${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'wnduddld0513/dsh-purge-kr'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/purge-panel/package-lock.json
+      - name: Validate replacement request
+        env:
+          VERSION: ${{ inputs.version }}
+          CONFIRM: ${{ inputs.confirm }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$CONFIRM" = "true"
+          test "$GITHUB_REF" = "refs/heads/master"
+          test "$(node -p "require('./package.json').version")" = "$VERSION"
+          tag="v$VERSION"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json author,isDraft,isPrerelease,tagName |
+            jq -e --arg tag "$tag" '.tagName == $tag and .author.login == "github-actions[bot]" and .isDraft == false and .isPrerelease == false'
+      - run: npm ci --ignore-scripts --legacy-peer-deps
+      - run: npm --prefix packages/purge-panel ci --ignore-scripts --legacy-peer-deps
+      - name: Verify complete source and localization before replacing assets
+        run: |
+          npm test
+          npm run check:client
+          npm run check:docs
+          npm run test:ui
+          npm --prefix packages/purge-panel test
+          npm --prefix packages/purge-panel run format:check
+          npm run smoke
+      - name: Build verified replacement assets
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          notes="docs/releases/$version.md"
+          test "$(head -n 1 "$notes")" = "# $version"
+          test "$(grep -cE "^# [0-9]+\.[0-9]+\.[0-9]+" "$notes")" = 1
+          test "$(wc -c < "$notes")" -le 8192
+          rm -f dsh-purge-community-*.tgz SHA256SUMS.txt
+          npm pack --ignore-scripts
+          sha256sum "dsh-purge-community-$version.tgz" > SHA256SUMS.txt
+      - name: Retag verified commit and replace published assets in place
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          asset="dsh-purge-community-$VERSION.tgz"
+          notes="docs/releases/$VERSION.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "$tag" "$GITHUB_SHA"
+          git push --force origin "refs/tags/$tag"
+          gh release upload "$tag" "$asset" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "dsh-purge Community $VERSION" --notes-file "$notes"
+      - name: Verify replaced release metadata, assets and checksums
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          asset="dsh-purge-community-$VERSION.tgz"
+          notes="docs/releases/$VERSION.md"
+          release="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json author,isDraft,isPrerelease,tagName,publishedAt,assets,body)"
+          echo "$release" | jq -e --arg tag "$tag" --arg asset "$asset" '
+            .tagName == $tag and .author.login == "github-actions[bot]" and
+            .isDraft == false and .isPrerelease == false and
+            ([.assets[].name] | sort) == ([$asset, "SHA256SUMS.txt"] | sort)
+          '
+          echo "$release" | jq -r .body > /tmp/published-body.json.txt
+          node -e '
+            const fs = require("node:fs");
+            const normalize = (value) => value.replace(/\r\n/g, "\n").replace(/\n+$/, "");
+            const expected = normalize(fs.readFileSync(process.argv[1], "utf8"));
+            const published = normalize(fs.readFileSync("/tmp/published-body.json.txt", "utf8"));
+            if (expected !== published) {
+              console.error("Published release body differs from " + process.argv[1]);
+              process.exit(1);
+            }
+          ' "$notes"
+          dir="$(mktemp -d)"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$dir"
+          (
+            cd "$dir"
+            sha256sum -c SHA256SUMS.txt
+            test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
+            tar -xOf "$asset" package/package.json > extracted-package.json
+            node -e '
+              const fs = require("node:fs");
+              const pkg = JSON.parse(fs.readFileSync("extracted-package.json", "utf8"));
+              if (pkg.name !== "dsh-purge-community" || pkg.version !== process.argv[1]) process.exit(1);
+            ' "$VERSION"
+          )
+          rm -rf "$dir"
+          echo "::notice::$tag replaced by GitHub Actions from $GITHUB_SHA"

@@ -383,7 +383,7 @@ test('a failed second restore rolls back earlier edits and preserves any concurr
   await assert.rejects(commitPresetRestore(plan,()=>{
     fs.writeFileSync(writes[0].file,'new edit');
     return {ok:false,error:'editor failure'};
-  }),/editor failure.*되돌리기가 완료되지 않아[\s\S]*concurrent update/);
+  }),/editor failure.*되돌리기가 완전히 이루어지지 않아[\s\S]*concurrent update/);
   writes[0].check('new edit');
   writes[1].check();
 }));

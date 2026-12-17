@@ -305,7 +305,8 @@ export function PatchGroupSwitches({ state, onSaved }) {
     apiJson("/dsh-purge/boost")
       .then((d) => {
         if (!alive) return;
-        if (!d?.ok) throw Error(d?.error || "컨텍스트 설정을 읽지 못했습니다");
+        if (!d?.ok)
+          throw Error(d?.error || "컨텍스트 설정을 불러오지 못했습니다");
         setFlags({
           contextManagement: d.contextManagement === true,
         });

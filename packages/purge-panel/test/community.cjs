@@ -380,7 +380,7 @@ win.confirm = () => true;
   Object.assign(status, { paused: true, pause_phase: "restoring" });
   await click("완전 비활성화");
   assert.match(visible(), /index.js · bad backup/);
-  assert.match(visible(), /지난 작업이 완료되지 않았습니다/);
+  assert.match(visible(), /이전 작업이 완료되지 않아/);
   assert.doesNotMatch(visible(), /Purge가 완전히 비활성화되었습니다/);
   responses[pause] = { ok: true, complete: true, paused: true };
   Object.assign(status, {

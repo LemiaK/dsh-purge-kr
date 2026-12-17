@@ -79,28 +79,28 @@ window.testEntries = async () => {
     const names = [
       ...document.querySelectorAll("#" + entry + " [role=tab]"),
     ].map((el) => el.textContent);
-    if (names.slice(0, 3).join("/") !== "状态/预设/提示词")
+    if (names.slice(0, 3).join("/") !== "상태/프리셋/프롬프트")
       throw Error("preset tab order");
-    tab(entry, "预设").click();
+    tab(entry, "프리셋").click();
   }
   await until(
-    () => button("sidebar", "白名单") && button("bundle", "白名单"),
+    () => button("sidebar", "허용 목록") && button("bundle", "허용 목록"),
     "preset roster",
   );
-  button("sidebar", "白名单").click();
+  button("sidebar", "허용 목록").click();
   await until(() => preset("sidebar", "work"), "allowlist");
   if (preset("sidebar", "work").checked)
     throw Error("unexpected auto-selection");
   preset("sidebar", "work").click();
   await until(
-    () => !button("sidebar", "保存并生效").disabled,
+    () => !button("sidebar", "저장 및 적용").disabled,
     "save on sidebar",
   );
-  button("sidebar", "保存并生效").click();
+  button("sidebar", "저장 및 적용").click();
   const dialog = () => document.querySelector(".dshpp-scope-dialog[open]");
   await until(dialog, "restart prompt");
   if (
-    !dialog().textContent.includes("2 个宿主文件") ||
+    !dialog().textContent.includes("호스트 파일 2개를 되돌렸습니다") ||
     !dialog().textContent.includes("⌘Q")
   )
     throw Error("desktop restart instructions");
@@ -115,12 +115,12 @@ window.testEntries = async () => {
   if (
     !document
       .querySelector("#bundle .dshpp-presets")
-      .textContent.includes("检测到独占提示词")
+      .textContent.includes("단독 프롬프트가 감지")
   )
     throw Error("missing complete preset explanation");
   preset("bundle", "play").click();
-  await until(() => !button("bundle", "保存并生效").disabled, "save on bundle");
-  button("bundle", "保存并生效").click();
+  await until(() => !button("bundle", "저장 및 적용").disabled, "save on bundle");
+  button("bundle", "저장 및 적용").click();
   await until(() => preset("sidebar", "play")?.checked, "bundle → sidebar");
   if (dialog()) throw Error("repeated restart prompt");
   root.render(row);
@@ -157,9 +157,9 @@ window.testEntries = async () => {
       document.querySelector("#row .dshpp-fold-n")?.textContent === n + " / 2";
     scan();
     await until(() => both(1), "initial 1/2");
-    tab("row", "规则").click();
+    tab("row", "규칙").click();
     await until(
-      () => tab("row", "规则").getAttribute("aria-selected") === "true",
+      () => tab("row", "규칙").getAttribute("aria-selected") === "true",
       "left status",
     );
     second = "applied";

@@ -262,7 +262,7 @@ export function RulesSection() {
     h(
       "p",
       { className: "dshpp-hint" },
-      "이곳에서는 $DSH_HOME/rules의 개인 규칙을 관리합니다. Purge의 내장 기본 내용은 '프롬프트' 페이지에서 확인할 수 있으며 개인 규칙으로 집계되지 않습니다.",
+      "여기에서 $DSH_HOME/rules의 개인 규칙을 관리합니다. Purge의 내장 기본 내용은 '프롬프트' 페이지에서 확인할 수 있으며, 개인 규칙에 포함되지 않습니다.",
     ),
     h(
       "div",
