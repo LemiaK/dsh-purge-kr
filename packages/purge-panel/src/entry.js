@@ -1,3 +1,4 @@
+import { apiJson } from "./api/client.js";
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import { h, react } from "./shared/react.js";
 import { PURGE_CSS } from "./styles/index.js";
@@ -115,32 +116,30 @@ export function PanelOverlays() {
 
 export function apply(ctx) {
   ctx.effect(() => installLegacyVisibility(), "panel legacy visibility");
-  ctx.inject(["sessions", "uiWorkspace"], (host) => {
-    host.effect(() => bindSessionContext(host), "panel session context");
-  });
-  ctx.inject(["remote", "remote.agentPresets"], (host) =>
-    host.effect(
-      () => bindPresetMenu(document, () => host.remote.agentPresets.list()),
-      "preset menu aliases",
-    ),
-  );
-  ctx.effect(startGrantSync, "panel grant sync");
-  // Legacy API callers can still restore a composer draft. This slot renders nothing.
-  ctx.inject(["sessions", "uiWorkspace", "conversation"], (host) =>
-    installRewindDraftSync(host),
-  );
   setTranslate(translate);
   const t = translate;
-  ctx.slots.inject("shell.overlay", () =>
-    ctx.slots.register(
-      {
-        name: "shell.overlay",
-        id: "dsh-purge-panel-overlays",
-        order: 60,
-      },
-      PanelOverlays,
-    ),
-  );
+  if (__COMMUNITY__) {
+    ctx.effect(() => {
+      let alive = true;
+      apiJson("/dsh-purge/lifecycle")
+        .then((result) => {
+          if (
+            alive &&
+            result?.ok &&
+            !result.paused &&
+            !result.resume_restart_required
+          )
+            installRuntime(ctx);
+        })
+        .catch((error) => {
+          // An older backend does not have a lifecycle endpoint.
+          if (alive && error.status === 404) installRuntime(ctx);
+        });
+      return () => {
+        alive = false;
+      };
+    }, "panel lifecycle");
+  } else installRuntime(ctx);
   // 왼쪽 사이드바 진입점: 아이콘 + 전체 페이지. 오른쪽 드로어는 중복을 피하려고 다시 등록하지 않는다.
   ctx.slots.inject("sidebar.panellist", () =>
     ctx.slots.register(
@@ -182,6 +181,33 @@ export function apply(ctx) {
         inject: () => ({ t }),
       },
       DetailSettings,
+    ),
+  );
+}
+
+function installRuntime(ctx) {
+  ctx.inject(["sessions", "uiWorkspace"], (host) => {
+    host.effect(() => bindSessionContext(host), "panel session context");
+  });
+  ctx.inject(["remote", "remote.agentPresets"], (host) =>
+    host.effect(
+      () => bindPresetMenu(document, () => host.remote.agentPresets.list()),
+      "preset menu aliases",
+    ),
+  );
+  ctx.effect(startGrantSync, "panel grant sync");
+  // Legacy API callers can still restore a composer draft. This slot renders nothing.
+  ctx.inject(["sessions", "uiWorkspace", "conversation"], (host) =>
+    installRewindDraftSync(host),
+  );
+  ctx.slots.inject("shell.overlay", () =>
+    ctx.slots.register(
+      {
+        name: "shell.overlay",
+        id: "dsh-purge-panel-overlays",
+        order: 60,
+      },
+      PanelOverlays,
     ),
   );
 }

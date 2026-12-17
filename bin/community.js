@@ -212,6 +212,11 @@ if (LEGACY[op]) {
     // CLI 에서 직접 실행하면(node bin/community.js) argv 가 플러그인 자신을 가리켜 currentHost() 가 호스트를 못 알아본다.
     // selfCheck 는 빈 aiBase 를 넘기면 자체 해석을 쓰므로, 여기서 DSH_HOME 을 함께 넘겨 기본값으로 다시 추측하지 않게 한다.
     const report = await selfCheck(aiBase || "", process.env.DSH_HOME || findDshHome());
+    if (hostSurface(report.host) === "desktop") {
+      const { manualApplyProfileError } = await import("../lib/manual-apply-profile.js");
+      const blocked = manualApplyProfileError({ ai_base: report.host, dsh_home: home, surface: "desktop" });
+      if (blocked) report.apply_blocked = blocked;
+    }
     process.exitCode = report.state === "broken" ? 1 : 0;
     if (rawArgs.includes("--json")) result = report;
     else {
@@ -223,6 +228,7 @@ if (LEGACY[op]) {
         `  DSH ${report.host_version} · ${report.level} · 호스트 패치 ${report.patch.applied}/${report.patch.total}${naNote}${missingNote}`,
         "",
       ];
+      if (report.apply_blocked) lines.push("이번 자체 점검은 읽기 전용입니다. " + report.apply_blocked);
       if (report.support_note) lines.push(report.support_note);
       for (const layer of report.layers) {
         const mark = ["pending", "inferred", "unknown"].includes(layer.state) ? "⏳" : layer.ok ? "✓" : "✗";

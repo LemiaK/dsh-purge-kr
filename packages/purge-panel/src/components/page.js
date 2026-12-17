@@ -4,6 +4,7 @@
 import { h, useState, useCallback } from "../shared/react.js";
 import { PURGE_CSS, NATIVE_CSS, PAGE_CSS } from "../styles/index.js";
 import { compatibilityLevelText, useT } from "../shared/locale.js";
+import { PresetSettings } from "./preset-settings.js";
 import { InjectSettings } from "./inject-settings.js";
 import { Btn, HelpTip } from "./primitives.js";
 import { patchEvidence, patchGroupCounts } from "./patch-status.js";
@@ -16,6 +17,7 @@ import { readDrillAuth, setDock, requestDrill } from "../state/dock.js";
 
 const TABS = [
   ["status", "상태", "호스트 호환성, 패치 상태, 자체 점검"],
+  ["presets", "프리셋", "Purge를 적용할 Agent 프리셋 선택"],
   ["prompt", "프롬프트", "프롬프트 주입 및 하단 강화 섹션"],
   ["rules", "규칙", "규칙 세트 및 워크스페이스 정책"],
   ["skills", "스킬", "DSH 스킬 카탈로그"],
@@ -148,7 +150,11 @@ export function LiangshenNotice({ info }) {
 }
 
 export function LayoutNotice({ info }) {
-  if (!info || (!info.asar_still_sealed && !info.host_layout)) return null;
+  if (
+    !info ||
+    (!info.asar_still_sealed && !info.host_layout && !info.asar_handoff)
+  )
+    return null;
   if (info.host_layout?.family === "tauri") {
     return h(
       "p",
@@ -160,9 +166,38 @@ export function LayoutNotice({ info }) {
   const note =
     info.host_layout?.note ||
     "대상 디스크에 app.asar가 남아 있으며, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.";
-  const handoff = info.asar_handoff
-    ? ` 패키지 교체 상태: ${{ not_scheduled: "아직 패키지 교체가 예약되지 않았습니다. '적용'을 누르면 언팩 결과를 먼저 검증한 뒤 교체를 예약합니다", archive_reappeared: "아카이브가 다시 감지되었습니다. 다시 적용해 주세요", backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요", unknown_target: "대상 인스턴스 미확정", unreadable: "교체 상태를 읽을 수 없습니다. 진단을 확인해 주세요", starting: "교체 도우미 시작 중", ready: "교체 도우미 준비 완료", waiting_for_quit: "DSH 완전 종료 대기 중 (macOS ⌘Q / Windows 시스템 트레이)", waiting_for_unlock: "아카이브 잠금 해제 대기 중", moving: "원본 아카이브 백업 중", complete: "교체 완료. DSH를 다시 열어 주세요", already_unsealed: "아카이브 교체 완료. DSH를 다시 열어 주세요", failed: "실패. 진단과 복구 문서를 확인해 주세요", expired: "대기 시간 초과. 다시 적용해 주세요", helper_stopped: "교체 도우미가 예기치 않게 종료되었습니다. 다시 적용해 주세요" }[info.asar_handoff.phase] || info.asar_handoff.phase}.`
-    : "";
+  const phase = info.asar_handoff?.phase;
+  const retry =
+    info.paused || info.runtime_only || info.resume_restart_required
+      ? "먼저 호스트 진단을 확인해 주세요"
+      : "현재 데스크톱 인스턴스를 확인한 뒤 '적용'을 눌러 패키지 교체를 다시 예약해 주세요";
+  const action = {
+    not_scheduled:
+      "아직 패키지 교체가 예약되지 않았습니다. '적용'을 누르면 언팩 결과를 검증한 뒤 교체를 예약합니다",
+    archive_reappeared:
+      "아카이브가 다시 감지되었습니다. 이전 교체 기록만으로 현재 완료 여부를 판단할 수 없습니다",
+    backup_missing: "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요",
+    unknown_target: "대상 인스턴스를 확인하지 못했습니다",
+    unreadable: "교체 기록을 읽을 수 없습니다. 진단을 확인해 주세요",
+    starting:
+      "시작을 요청했습니다. 도우미가 아직 준비를 확인하지 않았으니 DSH를 열어 둔 상태로 기다려 주세요",
+    ready:
+      "도우미가 준비되어 아카이브를 확인하는 중입니다. 아직 DSH를 종료하지 말아 주세요",
+    waiting_for_quit:
+      "완전 종료 대기 중입니다(macOS는 ⌘Q, Windows는 시스템 트레이에서 종료). 앱 안의 재시작을 사용하지 말고, 교체가 끝난 뒤 직접 다시 열어 주세요",
+    waiting_for_unlock:
+      "아카이브 잠금 해제를 기다리는 중입니다. DSH를 다시 열지 말아 주세요",
+    moving: "원본 아카이브를 보관하는 중입니다. DSH를 다시 열지 말아 주세요",
+    complete: "패키지 교체가 완료되었습니다. DSH를 직접 다시 열어 주세요",
+    already_unsealed: "아카이브를 옮겼습니다. DSH를 직접 다시 열어 주세요",
+    failed:
+      "패키지 교체에 실패했습니다. 아래 원인과 호스트 진단을 확인해 주세요",
+    expired: "패키지 교체 대기 시간이 초과되었습니다. " + retry,
+    helper_stopped:
+      "도우미가 중지되었거나 시작이 확인되지 않았습니다. 시작 로그를 확인해 주세요. " +
+      retry,
+  }[phase];
+  const handoff = phase ? ` 패키지 교체 상태: ${action || phase}.` : "";
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail
     ? ` 상세: ${info.asar_handoff.detail}${failure?.win32_code != null ? ` (Windows 오류 ${failure.win32_code})` : ""}`
@@ -207,7 +242,13 @@ export function LayoutNotice({ info }) {
     info.host_layout?.disk?.archive_exists === true
       ? " 대상 디스크에 app.asar가 남아 있습니다."
       : "";
-  const failed = info.asar_handoff?.phase === "failed";
+  const failed = [
+    "failed",
+    "expired",
+    "helper_stopped",
+    "unreadable",
+    "backup_missing",
+  ].includes(phase);
   const warning =
     failed && (sealed || layout?.disk?.archive_exists)
       ? layout?.state === "archive_entry" &&
@@ -217,6 +258,7 @@ export function LayoutNotice({ info }) {
       : "";
   if (
     sealed ||
+    failed ||
     !confirmed ||
     (layout?.disk?.runtime_link !== undefined &&
       layout.disk.runtime_link !== false)
@@ -224,10 +266,10 @@ export function LayoutNotice({ info }) {
     return h(
       "p",
       { className: "dshpp-warn", role: "status" },
+      handoff,
       note,
       diskNote,
       warning,
-      handoff,
       detail,
     );
   }
@@ -264,12 +306,19 @@ export function PurgePage() {
   const [tab, setTab] = useState("status");
   const [visited, setVisited] = useState({ status: true });
   const [info, setInfo] = useState(null);
+  const limited = info?.paused || info?.resume_restart_required;
   const select = (id) => {
     setTab(id);
     setVisited((v) => Object.assign({}, v, { [id]: true }));
   };
-
-  const mergeInfo = useCallback((s) => s && setInfo(s), []);
+  const mergeInfo = useCallback((s) => {
+    if (!s) return;
+    setInfo(s);
+    if (s.paused || s.resume_restart_required) {
+      setTab("status");
+      setVisited({ status: true });
+    }
+  }, []);
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
   return h(
     "div",
@@ -299,11 +348,11 @@ export function PurgePage() {
     ),
     h(VersionNotice, { info }),
     h(LayoutNotice, { info }),
-    tab === "status" && h(LiangshenNotice, { info }),
+    !limited && tab === "status" && h(LiangshenNotice, { info }),
     h(
       "nav",
       { className: "dshpp-page-tabs", role: "tablist" },
-      TABS.map(([id, label]) =>
+      (limited ? TABS.slice(0, 1) : TABS).map(([id, label]) =>
         h(
           "button",
           {
@@ -324,15 +373,28 @@ export function PurgePage() {
       h(
         "div",
         { hidden: tab !== "status", className: "dshpp-sec" },
-        h(StatusStrip, { info }),
+        !limited && !info?.runtime_only && h(StatusStrip, { info }),
         h(PurgifySection, {
           page: "status",
+          community: __COMMUNITY__,
           active: tab === "status",
           onStatus: mergeInfo,
         }),
-        h(StatusExtras),
-        h(CommunityMaintenance, { localVersion: info?.plugin_version || "" }),
+        info?.ok && !limited && !info?.runtime_only && h(StatusExtras),
+        info?.ok &&
+          !limited &&
+          h(CommunityMaintenance, { localVersion: info?.plugin_version || "" }),
       ),
+      !limited &&
+        visited.presets &&
+        h(
+          "div",
+          { hidden: tab !== "presets", className: "dshpp-sec" },
+          h(PresetSettings, {
+            active: tab === "presets",
+            onStatus: () => select("status"),
+          }),
+        ),
       h(
         "div",
         { hidden: tab !== "prompt", className: "dshpp-sec" },

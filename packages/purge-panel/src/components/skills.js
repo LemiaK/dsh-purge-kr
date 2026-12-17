@@ -50,6 +50,7 @@ export function SkillsSection() {
       setSt({ ok: false, skills: [] });
       setNotice({
         kind: "error",
+        source: "load",
         text: skillsRouteMissing(e)
           ? tr("err.skills.needRestart")
           : tr("err.skills", {
@@ -58,27 +59,36 @@ export function SkillsSection() {
       });
     };
     const apply = (d) => {
-      if (d && d.ok) setSt({ ok: true, skills: d.skills || [] });
-      else fail({ message: (d && d.error) || "bad response" });
+      if (d?.ok && Array.isArray(d.skills)) {
+        setSt(d);
+        setNotice((prior) =>
+          prior.source === "load" ? { kind: "idle", text: "" } : prior,
+        );
+      } else fail({ message: (d && d.error) || "bad response" });
     };
     apiJson("/dsh-purge/status")
       .then((d) => {
+        if (!d?.ok || d.skills_error)
+          return fail(
+            Error(d?.skills_error || d?.error || "스킬을 읽지 못했습니다"),
+          );
         const allowed = skillUiAllowed(d);
         setOnBeta(allowed);
         if (!allowed) {
-          setSt(null);
+          fail(
+            Error(
+              "현재 호스트가 스킬 관리 기능을 지원한다고 보고하지 않았습니다. 플러그인 버전을 확인해 주세요.",
+            ),
+          );
           return;
         }
         if (d.skills) {
-          apply({ ok: true, skills: d.skills });
+          apply(d);
           return;
         }
         skillsApi("status").then(apply).catch(fail);
       })
-      .catch(() => {
-        setOnBeta(false);
-        setSt(null);
-      });
+      .catch(fail);
   }, []);
 
   useEffect(() => {
@@ -241,7 +251,12 @@ export function SkillsSection() {
       .finally(() => setBusy(false));
   };
 
-  if (!onBeta) return null;
+  if (!onBeta && st?.ok !== false)
+    return h(
+      "p",
+      { className: "dshpp-hint" },
+      "호스트의 스킬 지원 여부를 확인하는 중…",
+    );
 
   let list;
   if (!st) {
@@ -249,6 +264,8 @@ export function SkillsSection() {
       className: "dshpp-skel",
       style: { height: 80, margin: 12 },
     });
+  } else if (!st.ok) {
+    list = h(Btn, { onClick: loadStatus }, "스킬 다시 불러오기");
   } else if (!st.skills || st.skills.length === 0) {
     list = h("p", { className: "dshpp-empty" }, t("skills.empty"));
   } else {
@@ -338,6 +355,18 @@ export function SkillsSection() {
         className: "dshpp-hint",
         style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 },
       },
+      "개인 스킬은 $DSH_HOME/skills에서 관리합니다. 모의해킹 콘솔 전용 스킬은 별도로 저장" +
+        (Number.isInteger(st?.dedicated_skill_count)
+          ? " (이 PC " + st.dedicated_skill_count + "개 파일)"
+          : "") +
+        "되어 개인 목록에 추가되지 않습니다.",
+      st?.dedicated_skills_error &&
+        h(
+          "span",
+          { role: "alert" },
+          "전용 스킬 수를 집계하지 못했습니다 · " + st.dedicated_skills_error,
+        ),
+      h("br"),
       hostText(t, "skills.hint", hostSurfaceOf()),
     ),
     h(

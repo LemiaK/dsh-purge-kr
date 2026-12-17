@@ -12,9 +12,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.8.9** · Supports **DSH Desktop 0.3.0-rc.2** (0.3.0-rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
+Current version **1.8.12** · Supports **DSH Desktop 0.3.0-rc.3** (0.3.0-rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
 
-1.8.9 strengthens the default prompt and improves Windows installation reliability. [Release notes](releases/1.8.9.md)
+1.8.12 adds per-Agent-preset scope controls, per-profile full disable, and DSH 0.3.0-rc.3 compatibility improvements. [Release notes](releases/1.8.12.md)
 
 **Original project and upstream**: Independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) and the original [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Original copyright and MIT license are retained; see [NOTICE.md](../NOTICE.md) and [LICENSE](../LICENSE).
 
@@ -52,7 +52,11 @@ Since 1.6.39, the standalone installer reports the failing stage and error code,
 
 ### Per-preset and per-session injection control
 
-Configure `excludePresets`, `excludeSessions`, and `layers` (`main`/`boost`/`protocol`) to skip prompt injection for specific presets (such as `roleplay` or `minimal`) or sessions while keeping commands, panel, and tools active. See [per-preset exclusion](maintenance-issue-53.md) and [per-layer injection and session exclusion](granular-injection.md).
+Open **Purge → Presets → Allowlist**, select the Agent presets to enable, and choose **Save and apply**. The list comes from the active DSH registry and remembers exact preset IDs. New, unselected, or unidentified presets receive no Purge session features by default, and an empty allowlist enables none. Existing installations keep their All or Exclude mode, and changing scope never turns on a disabled prompt-injection master switch.
+
+Saving keeps the five existing desktop shell fixes and restores verified shared host edits. When a restart is required, save your work, fully quit DSH, and reopen it manually. Changing only the list without file changes needs no restart. **Do not use Restore separately.** Selected presets keep session features; shared logic that cannot be isolated follows DSH defaults. See [preset isolation](preset-isolation.md) for details.
+
+Unselected sessions follow DSH settings for log uploads. Existing history is not rewritten; verify changes in a new session. The `excludePresets`, `excludeSessions`, and `layers` (`main`/`boost`/`protocol`) options remain available. See [preset and session scope](granular-injection.md) and [legacy per-preset exclusion](maintenance-issue-53.md).
 
 ## Design principles
 
@@ -102,7 +106,7 @@ Catalog maintainers can synchronize versioned install targets using the [market 
 For CLI/Web users who have `dsh` installed and use the `web` profile:
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.9/dsh-purge-community-1.8.9.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.12/dsh-purge-community-1.8.12.tgz"
 ```
 
 Match `<profile>` to the profile you actually start. Because this project distributes via GitHub Releases, use the TGZ URL above instead of bare npm package names (`add dsh-purge` / `add dsh-purge-community`). Choose Method 4 if you want Release SHA256 verification and migration snapshots.
@@ -181,6 +185,20 @@ The Web panel accepts loopback addresses and the host's configured listen addres
 
 Skill archive import supports ZIP (Store/Deflate), TAR, and TGZ. Only regular files and directories are accepted, with path, entry count, and extracted size validation before installation.
 
+### Temporarily disable and re-enable
+
+The following controls are available from 1.8.11. Save pending edits, then open Purge's **Status** page from the left sidebar or plugin details.
+
+| Action | Effect after fully quitting and reopening DSH |
+| --- | --- |
+| Restore | Restores host patches. Purge stays loaded and prompt features keep their configured behavior. |
+| Fully disable | Restores host patches and pauses runtime features and automatic updates for the current profile. The panel entry point, personal settings, prompts, rules, presets, skills, and drill data stay saved. |
+| Apply after disabling | Writes patches again and loads the saved settings. Previously disabled options stay off. No reinstall is needed. |
+
+Quit with ⌘Q on macOS or from the system tray on Windows. The plugin never restarts DSH for you. Multiple profiles share host files under one installation; the pause marker is stored only for the current profile. Other profiles and DSH can still use the personal files they load.
+
+If an operation reports that it did not finish, check backups and file access permissions at the path shown in the panel, resolve the cause, and retry. An interrupted full disable keeps its pause marker so the next startup does not rewrite the host automatically. Do not use Uninstall as a substitute for temporary disable.
+
 ### Viewing the panel in dsh-go
 
 The mobile app (`dsh-go`) displays status and logs for the currently selected DSH host. Ensure Purge is loaded in that host's Web configuration first.
@@ -219,8 +237,8 @@ Configure **auto-check** and **auto-install** independently under **Status → U
 
 | Component | Support |
 | --- | --- |
-| Plugin | `dsh-purge-community` 1.8.9 |
-| Verified hosts | DSH Desktop [0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 |
+| Plugin | `dsh-purge-community` 1.8.12 |
+| Verified hosts | DSH Desktop [0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 |
 | 0.2.2-rc.2 notes | Historical macOS regressions found no patch drift; Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired. |
 | Other hosts | Installation allowed (self-check reports "unverified" — run `diagnose` first) |
 | Node.js | ≥ 18 (desktop bundled runtime works); red-team tools require ≥ 22.5 for `node:sqlite` |
@@ -305,6 +323,7 @@ Thank you to the original author, upstream maintainers, code contributors, and e
   </tr>
   <tr>
     <td align="center" width="120"><a href="https://github.com/qianxuno"><img src="https://avatars.githubusercontent.com/u/179305118?s=112" width="56" height="56" alt="qianxuno" /><br /><sub>qianxuno</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/RedContritio"><img src="https://avatars.githubusercontent.com/u/25874478?s=112" width="56" height="56" alt="RedContritio" /><br /><sub>RedContritio</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/TLcmmmm"><img src="https://avatars.githubusercontent.com/u/167976723?s=112" width="56" height="56" alt="TLcmmmm" /><br /><sub>TLcmmmm</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>

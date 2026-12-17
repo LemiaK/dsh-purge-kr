@@ -149,3 +149,30 @@ test("#418 a fresh handoff must not reuse the previous release's cached runtime 
   await assert.rejects(handoff(owner,path.join(root,"DeepSeek Harness.exe"),root), /업그레이드가 차단되었습니다/);
   assert.equal(quits,0);
 });
+
+test("#473 distinguish a worker that never logged, a missing component and an existing log", async t => {
+  const {handoffError} = await import("../lib/official-installer.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "installer-log-"));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const script = path.join(dir, "worker.ps1");
+  const launcher = path.join(dir, "launcher.jsw");
+  const log = path.join(dir, "result.jsonl");
+  for (const file of [launcher, script]) fs.writeFileSync(file, "fixture");
+  const report = () => handoffError("인계 도우미 조기 종료(1)", log, launcher, script).message;
+  for (const empty of [false, true]) {
+    if (empty) fs.writeFileSync(log, "");
+    assert.match(report(), /인계 도우미 조기 종료\(1\).*아직 로그를 쓰지 않았고.*실행 정책.*공식 서명 설치 관리자.*launcher\.jsw.*worker\.ps1/);
+    assert.ok(!report().includes(log));
+    assert.equal(fs.existsSync(log + ".confirmed"), false);
+  }
+  fs.writeFileSync(log, '{"phase":"checking"}\n');
+  assert.ok(report().includes(log));
+  assert.doesNotMatch(report(), /실행 정책/);
+  fs.unlinkSync(log);
+  fs.mkdirSync(log);
+  assert.match(report(), /로그를 읽을 수 없습니다.*일반 파일이 아닙니다/);
+  fs.unlinkSync(script);
+  assert.throws(report, /구성 요소가 누락되었거나 읽을 수 없습니다.*worker\.ps1/);
+  const source = fs.readFileSync(new URL("../lib/official-installer-launch.jsw", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /-ExecutionPolicy/i);
+});

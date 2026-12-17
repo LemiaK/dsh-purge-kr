@@ -156,7 +156,8 @@ export const ko = {
   "health.legacy.pending": "이전 권한 패치 복구 대기",
   "health.legacy.unmatched": "이전 권한 패치 확인 불가",
   "evidence.unknown": "확인할 수 없음",
-  "health.verdict.ok": "모든 호스트 패치가 정상 적용되었습니다",
+  "health.verdict.ok":
+    "디스크 기록이 완료되었습니다. 로드 상태는 위에서 확인해 주세요.",
   "groups.unreadable":
     "패치 상세 정보를 불러오지 못했습니다. 새로고침해 다시 시도해 주세요.",
   "filter.all": "전체",
@@ -166,7 +167,6 @@ export const ko = {
   "filter.hint":
     "그룹을 펼치면 개별 항목이 보이며, 상태에 마우스를 올리면 상세 사유를 확인할 수 있습니다.",
   "filter.empty": "선택한 조건에 맞는 패치가 없습니다.",
-  "sw.permission": "권한 패치 (제거됨)",
   "inject.title": "주입 및 계층 설정",
   "inject.desc":
     "Purge 프롬프트 주입을 적용할 세션과 계층을 세부적으로 설정합니다. 비워 두면 기본값으로 동작합니다.",
@@ -179,12 +179,9 @@ export const ko = {
   "inject.layer.main": "기본 주입 (prompt-inject.md)",
   "inject.layer.boost": "하단 강화 섹션",
   "inject.layer.protocol": "기능 프로토콜 안내",
-  "inject.presets": "제외할 프리셋",
-  "inject.presetsHint":
-    "표시 이름이 아닌 프리셋 ID를 쉼표로 구분해 입력해 주세요. 비워 두면 모든 프리셋에 적용됩니다.",
   "inject.sessions": "제외할 세션",
   "inject.sessionsHint":
-    "세션 ID를 쉼표로 구분해 입력해 주세요. 비워 두면 모든 세션에 적용됩니다.",
+    "세션 ID를 쉼표로 구분해 입력해 주세요. 비워 두면 제외하지 않습니다.",
   "inject.sessionsPlaceholder": "세션 ID 입력",
   "inject.saved": "저장되었습니다.",
   "inject.loading": "주입 설정을 불러오는 중…",
@@ -195,10 +192,6 @@ export const ko = {
   "inject.retry": "주입 설정 다시 불러오기",
   "inject.noHost":
     "호스트가 configEditor를 지원하지 않아 화면에서 저장할 수 없습니다.",
-  "sw.permission.desc":
-    "이 버전에는 권한·샌드박스·승인 패치가 포함되지 않습니다. DSH 기본 권한 설정(danger-full-access, approval policy)을 사용해 주세요.",
-  "sw.permission.hint":
-    "과거에는 호스트 소스를 직접 수정해 샌드박스(confine), 파일 쓰기 제한(checkedTarget), 승인 절차를 우회했으나, DSH 기본 설정(danger-full-access + approval policy: never)으로 동일하게 설정할 수 있습니다. 호스트 업데이트 충돌을 줄이고 세션별 관리를 유지하기 위해 이 빌드에서는 제거되었습니다.",
   "sw.context": "컨텍스트 관리",
   "sw.context.desc":
     "반복 호출 알림과 긴 도구 출력 축약을 끕니다. 켜면 토큰 사용량이 늘어납니다.",
@@ -221,7 +214,8 @@ export const ko = {
   "steps.1.t": "적용 클릭",
   "steps.1.d": "선택한 패치를 백업 후 호스트 파일에 기록합니다.",
   "steps.2.t": "DSH 재시작",
-  "steps.2.d": "DSH를 완전히 종료한 뒤 다시 열어 주세요.",
+  "steps.2.d":
+    "패키지 교체가 필요하면 위의 완전 종료 안내가 표시된 뒤 DSH를 직접 종료하고, 교체가 끝난 뒤 다시 열어 주세요.",
   "steps.3.t": "상태 확인",
   "steps.3.d":
     "패치 상태가 녹색인지 확인해 주세요. DSH 업데이트 후 '적용 대기'로 바뀌면 다시 적용해 주세요.",
@@ -289,6 +283,22 @@ export const ko = {
   "action.timeout":
     "{action} 요청 시간이 초과되었습니다. 백그라운드에서 계속 처리 중일 수 있으니 중복 제출을 피하려면 잠시 후 상태를 새로 고쳐 주세요.\n{error}",
   "btn.revert": "되돌리기",
+  "btn.pause": "완전 비활성화",
+  "pause.retry": "비활성화 다시 시도",
+  "pause.confirm":
+    "현재 호스트의 패치를 되돌리고 DSH를 완전히 종료한 뒤 다시 열면 이 프로필에서 Purge 기능이 비활성화됩니다. 개인 설정, 프롬프트, 규칙, 프리셋, 스킬은 유지되며, 나중에 Purge 패널에서 '적용'을 누르면 다시 활성화할 수 있습니다. 저장하지 않은 편집이 있다면 먼저 저장해 주세요. 계속할까요?",
+  "pause.requested":
+    "호스트 파일을 되돌렸습니다. DSH를 완전히 종료하고 다시 열어야 현재 프로세스의 기능이 비활성화됩니다. 개인 설정은 유지됩니다.",
+  "pause.stopped":
+    "Purge가 완전히 비활성화되었습니다. 개인 설정은 유지되며, '적용'을 누르면 다시 활성화할 수 있습니다.",
+  "pause.resume":
+    "원래 설정대로 적용했습니다. DSH를 완전히 종료하고 다시 열어야 플러그인 기능이 로드됩니다.",
+  "pause.incomplete":
+    "지난 작업이 완료되지 않았습니다. 호스트 파일이 일부만 복원되었을 수 있습니다. 오류를 확인한 뒤 비활성화를 다시 시도하거나 '적용'을 눌러 다시 활성화해 주세요.",
+  "revert.done":
+    "호스트 파일을 되돌렸습니다. 플러그인은 계속 활성화되어 있습니다. DSH를 완전히 종료한 뒤 다시 열어 주세요.",
+  "revert.failed":
+    "되돌리기를 완료하지 못했습니다. 실패한 항목 또는 오류 상세: {detail}",
   "btn.uninstall": "제거",
   "btn.uninstall.busy": "제거 중…",
   "uninstall.title": "dsh-purge 제거",
@@ -392,7 +402,7 @@ export const ko = {
   "btn.saveRule": "저장",
   "skills.title": "스킬",
   "skills.hint":
-    "공식 스킬 디렉터리로 가져오면 DSH에서 바로 사용할 수 있습니다. 채팅에서 '/이름'을 입력해 직접 실행하거나, 작업이 description/whenToUse와 일치하면 모델이 자동으로 호출합니다.",
+    "공식 스킬 디렉터리로 가져오면 DSH에서 바로 사용할 수 있습니다. 채팅에서 '/이름'을 입력해 직접 실행하거나, 작업이 description/whenToUse와 일치하면 모델이 자동으로 호출합니다. 본문에 '활성화'라고 적어도 실행되지 않습니다.",
   "skills.hint.desktop":
     "현재 데스크톱 호스트의 공식 스킬 디렉터리입니다. 채팅에서 '/이름'으로 바로 불러오거나, 작업이 description과 일치하면 모델이 자동으로 호출합니다.",
   "skills.empty": "등록된 사용자 스킬이 없습니다.",
@@ -721,7 +731,7 @@ export const en = {
   "health.legacy.pending": "Legacy permission restoration pending",
   "health.legacy.unmatched": "Legacy permission changes could not be verified",
   "evidence.unknown": "Cannot verify",
-  "health.verdict.ok": "All host patches in place",
+  "health.verdict.ok": "Written to disk. Check the loading status above.",
   "groups.unreadable":
     "Read failed; patch detail is unavailable. Refresh to retry.",
   "filter.all": "All",
@@ -730,7 +740,6 @@ export const en = {
   "filter.na": "Not for this host",
   "filter.hint": "Open a group for rows; hover a status for the reason",
   "filter.empty": "No patches match this filter.",
-  "sw.permission": "Permission patches (removed)",
   "inject.title": "Injection & layers",
   "inject.desc":
     "Control which sessions receive the Purge prompt injection. Nothing here changes default behaviour: leave it empty and it works exactly as before.",
@@ -743,9 +752,6 @@ export const en = {
   "inject.layer.main": "Main inject (prompt-inject.md)",
   "inject.layer.boost": "Boost tail",
   "inject.layer.protocol": "Capability protocol",
-  "inject.presets": "Exclude by preset",
-  "inject.presetsHint":
-    "Preset IDs (not display names), comma separated. Empty means no exclusion.",
   "inject.sessions": "Exclude by session",
   "inject.sessionsHint":
     "Session IDs, comma separated. Empty means no exclusion.",
@@ -759,10 +765,6 @@ export const en = {
   "inject.retry": "Reload injection settings",
   "inject.noHost":
     "The host does not provide configEditor, so this cannot be written from the UI.",
-  "sw.permission.desc":
-    "This build ships no permission / sandbox / approval patches. Use the native DSH settings instead (danger-full-access, approval policy).",
-  "sw.permission.hint":
-    "Those patches rewrote host source fragments to strip sandbox confine(), the filesystem write fence checkedTarget(), the escalation ladder and the approval gate. Every effect is reachable through native DSH danger-full-access + approval policy: never, while host rewriting breaks on official updates, cannot be scoped per session, and has no lightweight rollback. Hence they are no longer provided.",
   "sw.context": "Context management",
   "sw.context.desc":
     "Turn off the repeat-call reminder and tool-result pruning. Off by default; tokens grow when on.",
@@ -786,7 +788,8 @@ export const en = {
   "steps.1.d":
     "Writes the selected patches into host files, with a backup first.",
   "steps.2.t": "Quit DSH yourself",
-  "steps.2.d": "You close and reopen it; this plugin never restarts the app.",
+  "steps.2.d":
+    "For an archive swap, wait for the full quit prompt. Quit manually and reopen only after the swap finishes.",
   "steps.3.t": "Come back and check",
   "steps.3.d":
     "Everything should be green. Pending again means a host upgrade overwrote it; apply once more.",
@@ -854,6 +857,22 @@ export const en = {
   "action.timeout":
     "{action} timed out. Work may still be running. Refresh the status before trying again.\n{error}",
   "btn.revert": "Restore",
+  "btn.pause": "Fully disable",
+  "pause.retry": "Retry disabling",
+  "pause.confirm":
+    "Restore host patches and disable Purge for this profile after you quit and reopen DSH? Your saved settings, prompts, rules, presets and skills will be kept. Click Apply to enable it again. Save any pending edits first.",
+  "pause.requested":
+    "Host files restored. Quit and reopen DSH to stop the running features. Your settings are saved.",
+  "pause.stopped":
+    "Purge is disabled. Your settings are saved. Click Apply to enable it again.",
+  "pause.resume":
+    "Saved settings applied. Quit and reopen DSH to load the plugin.",
+  "pause.incomplete":
+    "The last operation did not finish. Some files may still be modified. Review errors and retry disabling or click Apply to enable Purge.",
+  "revert.done":
+    "Host files restored. The plugin remains enabled. Quit and reopen DSH.",
+  "revert.failed":
+    "Restore incomplete. Failed items or error details follow. {detail}",
   "btn.uninstall": "Uninstall",
   "btn.uninstall.busy": "Uninstalling…",
   "uninstall.title": "Uninstall dsh-purge",

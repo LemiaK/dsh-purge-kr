@@ -87,9 +87,14 @@ export function apiTimeoutMs(p, init) {
   if (path.indexOf("/dsh-purge/skill") !== -1)
     return method === "POST" ? 120000 : 20000;
   // status 는 "적용" 중에 백엔드의 동기 디스크 쓰기에 막혀 기본 20s 로는 반드시 abort 되고, 화면에는 "읽기 실패: timeout" 만 표시된다.
+  if (path.includes("/dsh-purge/presets") && method === "POST") return 120000;
   if (path.indexOf("/dsh-purge/status") !== -1) return 60000;
   if (path.indexOf("/dsh-purge/apply") !== -1) return 240000;
-  if (path.indexOf("/dsh-purge/revert") !== -1) return 120000;
+  if (
+    path.indexOf("/dsh-purge/revert") !== -1 ||
+    path.indexOf("/dsh-purge/pause") !== -1
+  )
+    return 120000;
   if (path.indexOf("/dsh-purge/restart") !== -1) return 60000;
   return 20000;
 }
