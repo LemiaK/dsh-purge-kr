@@ -1,3 +1,8 @@
+> [!NOTE]
+> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)), which itself forks the original **dsh-purge** by **YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)). Localization is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** invokes **Gemini 4 Neon** via **Antigravity** to perform and maintain the translations.
+>
+> This fork follows the licenses of both the original project and the community upstream, preserving the original copyright, MIT license ([LICENSE](LICENSE)), upstream Git history, source attribution, and third-party notices ([NOTICE.md](NOTICE.md)). It is provided free of charge and is not an official release of or endorsed by the upstream authors.
+
 <div align="center">
 
 # dsh-purge Community
@@ -349,11 +354,3 @@ GitHub 커밋 작성자와 수동 기여 기록을 합친 목록이며, 기존 �
 ### DSH Store 등록 정보
 
 DSH Store 신청 시 **Plugin path: `.`**를 명시해야 루트의 `dsh-purge-community` 패키지가 정확히 인식됩니다. 호환 버전 정보는 `package.json`의 `dsh.compatibility` 필드를 기준으로 관리합니다. 자세한 내용은 [DSH Store 등록 안내](docs/DSH-STORE.md)를 참고하세요.
-
-## Attribution
-
-**dsh-purge Community (KR)** is an independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge), which itself forks the original **dsh-purge** by **小杨 / YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)).
-
-Original copyright, MIT license ([LICENSE](LICENSE)), upstream Git history, and source attribution ([NOTICE.md](NOTICE.md), [docs/upstream](docs/upstream)) are preserved. This fork is free, not for paid resale, and not an official release of or endorsed by the upstream authors.
-
-Third-party notices remain applicable to the derived 1.1.71 native settings UI, red-team upstream material ([docs/redteam-upstream-LICENSE](docs/redteam-upstream-LICENSE), [docs/redteam-upstream-DISCLOSURE](docs/redteam-upstream-DISCLOSURE)), and the isolated contract test fixture from `@deepseek-ai/dsh-agent-loop` 0.2.2-rc.1 ([test/fixtures/agent-loop-022-LICENSE](test/fixtures/agent-loop-022-LICENSE)). Community contributor records are maintained in [CONTRIBUTORS.md](CONTRIBUTORS.md).
