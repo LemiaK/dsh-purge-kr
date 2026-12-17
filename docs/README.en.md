@@ -1,5 +1,5 @@
 > [!NOTE]
-> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)), which itself forks the original **dsh-purge** by **YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)). Localization is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** invokes **Gemini 4 Neon** via **Antigravity** to perform and maintain the translations.
+> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)), which itself forks the original **dsh-purge** by **YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)). Localization is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** invokes **Gemini 4 Neon (Medium)** via **Antigravity** for small translation batches. Each batch runs in a fresh headless session with a fresh context, and the temporary agy sessions are deleted after the run finishes.
 >
 > This fork follows the licenses of both the original project and the community upstream, preserving the original copyright, MIT license ([LICENSE](../LICENSE)), upstream Git history, source attribution, and third-party notices ([NOTICE.md](../NOTICE.md)). It is provided free of charge and is not an official release of or endorsed by the upstream authors.
 
@@ -17,9 +17,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.8.12** · Supports **DSH Desktop 0.3.0-rc.3** (0.3.0-rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
+Current version **1.8.13** · Supports **DSH Desktop 0.3.0-rc.4** (0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
 
-1.8.12 adds per-Agent-preset scope controls, per-profile full disable, and DSH 0.3.0-rc.3 compatibility improvements. [Release notes](releases/1.8.12.md)
+1.8.13 adds DSH Desktop and Web 0.3.0-rc.4 support, read-only environment checks with confirmed ordinary dependency installs, and safer rollback and data-saving behavior. [Release notes](releases/1.8.13.md)
 
 **Original project and upstream**: Independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) and the original [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Original copyright and MIT license are retained; see [NOTICE.md](../NOTICE.md) and [LICENSE](../LICENSE).
 
@@ -29,16 +29,21 @@ Current version **1.8.12** · Supports **DSH Desktop 0.3.0-rc.3** (0.3.0-rc.2 / 
 
 ---
 
-## Pairing: local image generation (Qwen Studio)
+## Deepfall — Open-Source macOS Skydive Built & Tuned for DeepSeek
 
-If you want to generate images locally, the companion plugin **Qwen Studio** (`dsh-qwen-studio`) connects Qwen Image 2.1 to DSH:
+**Press `⌥ Space`, then say or type what you want. DeepSeek Flash reads your screen and does the work across the apps on your Mac**: Chrome, WPS, Finder and any other desktop app. Look things up and save images, fill in sheets and build slides, tidy files, even play a browser mini-game.
 
-- **Apple Silicon Mac**: MLX / MFLUX local inference (loads models only while in use and unloads them when idle)
-- **Windows / Linux + NVIDIA**: connects to your own GPU gateway (ComfyUI or vLLM-Omni protocol) with optional SSH on-demand launch
-- Supports reference-image editing (style transfer and material swaps), LoRA, ControlNet, masks, preset sets, a gallery, and batch jobs
-- Once installed, say "draw me a picture…" or "turn this into a watercolor" in a session; the agent calls `qwen_generate_image` and returns the image directly in the conversation
+> “Find a seaside sunset photo in the browser and save it. Then make a three-slide weekend plan in WPS with that photo on the cover.”
 
-**Repository**: [kingcharleslzy-ai/dsh-qwen-studio](https://github.com/kingcharleslzy-ai/dsh-qwen-studio) · **Download**: [latest releases](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/releases/latest) · **Setup and hardware check**: [docs/SETUP.md](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/blob/main/docs/SETUP.md)
+1. **Its own clean process, fully separate from your everyday DSH**　Deepfall runs a dedicated background process with its own data folder and no listening ports. It loads none of the plugins, global hooks or patches from your everyday DSH (Purge included), so the two never interfere.
+2. **Always-on voice that yields at once**　Press the shortcut and just talk, or click the panel to type. Touch the keyboard or mouse while it works and it pauses immediately, waits until you have been idle for 3 seconds, rereads the window and carries on. It never fights you for the pointer.
+3. **Free, open source, zero prerequisites**　macOS 15.4 or newer. No Node, Homebrew or existing DSH needed: paste one line in Terminal. Models run on your own DeepSeek account or API key.
+
+```sh
+curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.13.0/install.sh | sh
+```
+
+[Open the Deepfall repository for screenshots and the full guide →](https://github.com/kingcharleslzy-ai/deepfall)　0.13.0 is experimental and its interface is mostly Chinese. Ask it to stop before consequential actions.
 
 ## What it is
 
@@ -111,7 +116,7 @@ Catalog maintainers can synchronize versioned install targets using the [market 
 For CLI/Web users who have `dsh` installed and use the `web` profile:
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.12/dsh-purge-community-1.8.12.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.13/dsh-purge-community-1.8.13.tgz"
 ```
 
 Match `<profile>` to the profile you actually start. Because this project distributes via GitHub Releases, use the TGZ URL above instead of bare npm package names (`add dsh-purge` / `add dsh-purge-community`). Choose Method 4 if you want Release SHA256 verification and migration snapshots.
@@ -242,8 +247,8 @@ Configure **auto-check** and **auto-install** independently under **Status → U
 
 | Component | Support |
 | --- | --- |
-| Plugin | `dsh-purge-community` 1.8.12 |
-| Verified hosts | DSH Desktop [0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 |
+| Plugin | `dsh-purge-community` 1.8.13 |
+| Verified hosts | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 |
 | 0.2.2-rc.2 notes | Historical macOS regressions found no patch drift; Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired. |
 | Other hosts | Installation allowed (self-check reports "unverified" — run `diagnose` first) |
 | Node.js | ≥ 18 (desktop bundled runtime works); red-team tools require ≥ 22.5 for `node:sqlite` |

@@ -388,6 +388,13 @@ var __dshPurgeDrill = (() => {
 .rt-card{border:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#444) 75%,transparent);border-radius:8px;padding:10px;margin-bottom:10px;
   background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,#2a2a2a) 48%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .rt-card h4{margin:0 0 6px;font-size:13px}
+.rt-env-head,.rt-env-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-env-head{justify-content:space-between}
+.rt-env-head h4{margin:0}
+.rt-env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:6px 18px;margin:10px 0}
+.rt-env-line{min-width:0;justify-content:space-between;border-bottom:1px solid var(--dsw-alias-border-l1);padding:5px 0}
+.rt-env-line .rt-tag{white-space:normal;overflow-wrap:anywhere;margin:0}
+.rt-env-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary);margin:6px 0 0}
 .rt-textarea{width:100%;min-height:260px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);
   color:inherit;border-radius:6px;padding:8px;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;
   line-height:1.6;resize:vertical;outline:none;box-sizing:border-box}
@@ -862,7 +869,10 @@ var __dshPurgeDrill = (() => {
   };
   const api = (req) => fetch(apiUrl("/redteam/api"), {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...req.op === "ordinaryInstall" ? { "x-purge-action": "ordinaryInstall" } : {}
+    },
     body: JSON.stringify(req)
   }).then(async (res) => {
     const text = await res.text().catch(() => "");
@@ -5893,7 +5903,7 @@ var __dshPurgeDrill = (() => {
           h2(
             "div",
             null,
-            q || kind || verifiedOnly ? "\uC801\uC911 \uC5C6\uC74C: \uB2E4\uB978 \uD0A4\uC6CC\uB4DC\uB85C \uB2E4\uC2DC \uAC80\uC0C9\uD558\uAC70\uB098 \uC0C8 \uD56D\uBAA9\uC744 \uCD94\uAC00\uD574 \uC8FC\uC138\uC694." : tpl.total ? "POC/EXP \uB77C\uC774\uBE0C\uB7EC\uB9AC\uAC00 \uC544\uC9C1 \uBE44\uC5B4 \uC788\uC2B5\uB2C8\uB2E4; \uC774 PC\uC5D0 nuclei \uD15C\uD50C\uB9BF\uC774 " + tpl.total + "\uAC1C \uC788\uC9C0\uB9CC \uC774 \uD398\uC774\uC9C0\uC5D0\uB294 \uB098\uC624\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD074\uB77C\uC774\uC5B8\uD2B8\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC2E4\uD589\uD574 \uC8FC\uC138\uC694." : tpl.dir ? "\uC9C0\uC2DD \uBCA0\uC774\uC2A4\uAC00 \uC544\uC9C1 \uBE44\uC5B4 \uC788\uC2B5\uB2C8\uB2E4(\uC774 PC \uD15C\uD50C\uB9BF \uB514\uB809\uD130\uB9AC\uB294 \uC788\uC9C0\uB9CC yaml\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. nuclei -update-templates\uB97C \uC2E4\uD589\uD558\uC138\uC694)." : "\uC9C0\uC2DD \uBCA0\uC774\uC2A4\uAC00 \uC544\uC9C1 \uBE44\uC5B4 \uC788\uC2B5\uB2C8\uB2E4. \uC774 PC \uC5D0\uB3C4 nuclei \uD15C\uD50C\uB9BF \uB77C\uC774\uBE0C\uB7EC\uB9AC\uAC00 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uC2E4\uC2B5 \uBA38\uC2E0\uC5D0\uC11C setup.sh \uB610\uB294 `nuclei -update-templates`\uB97C \uC2E4\uD589\uD558\uBA74 \uC5EC\uAE30\uC5D0 \u201C\uC774 PC \uD15C\uD50C\uB9BF N\u201D\uC774 \uB098\uD0C0\uB0A9\uB2C8\uB2E4."
+            q || kind || verifiedOnly ? "\uC801\uC911 \uC5C6\uC74C: \uB2E4\uB978 \uD0A4\uC6CC\uB4DC\uB85C \uB2E4\uC2DC \uAC80\uC0C9\uD558\uAC70\uB098 \uC0C8 \uD56D\uBAA9\uC744 \uCD94\uAC00\uD574 \uC8FC\uC138\uC694." : tpl.total ? "\uB85C\uCEEC \uC778\uB371\uC2A4\uC5D0\uC11C YAML \uD30C\uC77C " + tpl.total + "\uAC1C\uB97C \uC9D1\uACC4\uD588\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uD398\uC774\uC9C0\uC5D0\uB294 \uBC18\uD658\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC73C\uBA70, \uC804\uCCB4 \uD30C\uC77C \uC218\uC640 \uC774 \uD398\uC774\uC9C0\uC758 \uB808\uCF54\uB4DC \uC218\uB294 \uBCC4\uB3C4\uB85C \uC9D1\uACC4\uB429\uB2C8\uB2E4." : tpl.dir ? "\uC9C0\uC2DD \uBCA0\uC774\uC2A4\uAC00 \uC544\uC9C1 \uBE44\uC5B4 \uC788\uC2B5\uB2C8\uB2E4(\uC774 PC \uD15C\uD50C\uB9BF \uB514\uB809\uD130\uB9AC\uB294 \uC788\uC9C0\uB9CC yaml\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. nuclei -update-templates\uB97C \uC2E4\uD589\uD558\uC138\uC694)." : "\uC9C0\uC2DD \uBCA0\uC774\uC2A4\uAC00 \uBE44\uC5B4 \uC788\uC73C\uBA70, \uB85C\uCEEC \uD15C\uD50C\uB9BF \uB77C\uC774\uBE0C\uB7EC\uB9AC\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \u300C\uD658\uACBD \uC124\uC815\u300D\uC5D0\uC11C \uAE30\uC874 \uB514\uB809\uD130\uB9AC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."
           ),
           h2(
             "div",
@@ -5926,6 +5936,175 @@ var __dshPurgeDrill = (() => {
           null,
           "\uC804\uC5ED \uACF5\uC720(\uD0C0\uAE43 \uAC04) | \uC800\uC7A5 \uC704\uCE58: pocs/<code>/ | \uBC94\uC6A9\uC73C\uB85C \uC7AC\uC0AC\uC6A9 \uAC00\uB2A5\uD55C POC/EXP \uB9CC \uC218\uB85D\uD558\uACE0, \uD0C0\uAE43 \uC804\uC6A9 \uC2A4\uD06C\uB9BD\uD2B8\uB294 \u201C\uACF5\uACA9 \uD30C\uC77C\u201D\uB85C \uBCF4\uB0C5\uB2C8\uB2E4"
         )
+      )
+    );
+  }
+  function EnvironmentCheck() {
+    const [report, setReport] = import_react2.default.useState(null);
+    const [selected, setSelected] = import_react2.default.useState([]);
+    const [confirming, setConfirming] = import_react2.default.useState(false);
+    const [busy, setBusy] = import_react2.default.useState(false);
+    const [error, setError] = import_react2.default.useState("");
+    const job = report?.job;
+    const running = !!job?.running;
+    const disabled = busy || running;
+    const chosen = report?.items.filter((item) => selected.includes(item.id)) || [];
+    const read = async (install = false) => {
+      setBusy(true);
+      setError("");
+      setConfirming(false);
+      try {
+        const r = await api(
+          install ? { op: "ordinaryInstall", confirmed: true, ids: selected } : { op: "ordinaryCheck" }
+        );
+        if (!r?.ok || !Array.isArray(r.items) || !Array.isArray(r.checks))
+          throw Error(
+            r?.error || "\uD638\uC2A4\uD2B8\uAC00 \uC790\uCCB4 \uC810\uAC80 \uACB0\uACFC\uB97C \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."
+          );
+        setReport(r);
+        setSelected(
+          r.items.filter((item) => item.installable).map((item) => item.id)
+        );
+      } catch (e) {
+        setError(
+          (install ? "\uC124\uCE58 \uC0C1\uD0DC\uAC00 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC790\uCCB4 \uC810\uAC80\uC744 \uB2E4\uC2DC \uC2E4\uD589\uD574 \uC8FC\uC138\uC694. " : "\uC790\uCCB4 \uC810\uAC80\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4. ") + e.message
+        );
+        setReport(null);
+      } finally {
+        setBusy(false);
+      }
+    };
+    import_react2.default.useEffect(() => {
+      if (!running || busy) return;
+      const timer = setTimeout(() => read(), 1800);
+      return () => clearTimeout(timer);
+    }, [running, busy, report]);
+    return h2(
+      "section",
+      { className: "rt-card", "aria-label": "\uAE30\uBCF8 \uD658\uACBD" },
+      h2(
+        "div",
+        { className: "rt-env-head" },
+        h2(
+          "h4",
+          null,
+          "\uAE30\uBCF8 \uD658\uACBD",
+          report ? " \xB7 " + platformLabel(platformDisplay(report.platform)) : ""
+        ),
+        h2(
+          "button",
+          { className: "rt-btn", disabled, onClick: () => read() },
+          running ? "\uC124\uCE58 \uC911\u2026" : busy ? "\uC810\uAC80 \uC911\u2026" : "\uC6D0\uD074\uB9AD \uD658\uACBD \uC790\uCCB4 \uC810\uAC80"
+        )
+      ),
+      h2(
+        "p",
+        { className: "rt-env-note" },
+        "DSH\uAC00 \uC124\uCE58\uB41C \uAE30\uAE30\uC758 \uC2E4\uD589 \uD658\uACBD\uACFC \uC800\uC7A5\uB41C \uC124\uC815\uC744 \uC77D\uAE30 \uC804\uC6A9\uC73C\uB85C \uC810\uAC80\uD569\uB2C8\uB2E4. \uC591\uC2DD\uC744 \uC800\uC7A5\uD558\uAC70\uB098 \uAC10\uC9C0\uB41C \uBA85\uB839\uC744 \uC2E4\uD589\uD558\uAC70\uB098 \uD504\uB85D\uC2DC\uB97C \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+      ),
+      error && h2("p", { className: "rt-err", role: "alert" }, error),
+      report && h2(
+        import_react2.default.Fragment,
+        null,
+        h2(
+          "div",
+          { className: "rt-env-grid" },
+          [...report.checks, ...report.items].map(
+            (item) => h2(
+              "div",
+              { key: item.label, className: "rt-env-line" },
+              item.installable ? h2(
+                "label",
+                null,
+                h2("input", {
+                  type: "checkbox",
+                  disabled: disabled || confirming,
+                  checked: selected.includes(item.id),
+                  onChange: (e) => setSelected(
+                    e.target.checked ? [...selected, item.id] : selected.filter((id) => id !== item.id)
+                  )
+                }),
+                " ",
+                item.label
+              ) : h2("span", null, item.label),
+              h2(
+                "span",
+                {
+                  className: "rt-tag " + (item.issue || item.present === false ? "rt-tag-warn" : "rt-tag-live")
+                },
+                item.detail
+              )
+            )
+          )
+        ),
+        h2(
+          "div",
+          { role: "status" },
+          running && h2(
+            "p",
+            null,
+            job.current + " \uCC98\uB9AC \uC911\uC774\uBA70, \uC644\uB8CC\uB418\uBA74 \uC790\uB3D9\uC73C\uB85C \uB2E4\uC2DC \uC810\uAC80\uD569\uB2C8\uB2E4."
+          ),
+          job && !running && h2("div", { className: "rt-env-note" }, "\uCD5C\uADFC \uC124\uCE58 \uACB0\uACFC"),
+          job?.results.map(
+            (result) => h2(
+              "div",
+              {
+                key: result.label,
+                className: result.error ? "rt-err" : "rt-env-note"
+              },
+              result.label,
+              " \xB7 ",
+              result.error || result.status
+            )
+          ),
+          job?.error && h2("div", { className: "rt-err" }, job.error)
+        ),
+        !running && report.items.some((item) => !item.present) && h2(
+          "p",
+          { className: "rt-env-note" },
+          report.blocked || "\uCD94\uAC00 \uC124\uCE58\uAC00 \uD544\uC694\uD55C \uC77C\uBC18 \uC758\uC874\uC131\uB9CC \uC120\uD0DD\uD574 \uC8FC\uC138\uC694. \u2018\uCC3E\uC9C0 \uBABB\uD568\u2019\uC740 \uD604\uC7AC \uD638\uC2A4\uD2B8\uC758 \uC790\uC8FC \uC4F0\uC774\uB294 \uB514\uB809\uD130\uB9AC\uB098 \uAC80\uC0C9 \uACBD\uB85C\uC5D0\uC11C \uD574\uB2F9 \uBA85\uB839\uC744 \uCC3E\uC9C0 \uBABB\uD588\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        ),
+        !running && report.items.some((item) => item.installable) && (confirming ? h2(
+          "div",
+          null,
+          h2(
+            "p",
+            null,
+            report.manager + " \uD328\uD0A4\uC9C0 \uAD00\uB9AC\uC790\uB97C \uD1B5\uD574 DSH\uAC00 \uC788\uB294 \uAE30\uAE30\uC5D0 " + chosen.map((item) => item.label).join(", ") + " \uD56D\uBAA9\uC744 \uC124\uCE58\uD569\uB2C8\uB2E4. \uD328\uD0A4\uC9C0 \uAD00\uB9AC\uC790\uAC00 \uD544\uC694\uD55C \uC758\uC874\uC131\uC744 \uD568\uAED8 \uC124\uCE58\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC774\uBBF8 \uC788\uB294 \uD56D\uBAA9\uC740 \uAC74\uB108\uB6F0\uBA70, \uAD8C\uD55C\uC744 \uC790\uB3D9\uC73C\uB85C \uC0C1\uC2B9\uC2DC\uD0A4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+          ),
+          h2(
+            "div",
+            { className: "rt-env-head" },
+            h2(
+              "button",
+              {
+                className: "rt-btn",
+                disabled,
+                onClick: () => setConfirming(false)
+              },
+              "\uCDE8\uC18C"
+            ),
+            h2(
+              "button",
+              {
+                className: "rt-btn rt-btn-primary",
+                disabled: disabled || !chosen.length,
+                onClick: () => read(true)
+              },
+              "\uC124\uCE58 \uD655\uC778"
+            )
+          )
+        ) : h2(
+          "button",
+          {
+            className: "rt-btn rt-btn-primary",
+            style: { marginTop: 8 },
+            disabled: disabled || !chosen.length,
+            onClick: () => setConfirming(true)
+          },
+          "\uC120\uD0DD\uD55C \uC758\uC874\uC131 \uC124\uCE58 (" + chosen.length + ")"
+        ))
       )
     );
   }
@@ -6105,6 +6284,7 @@ var __dshPurgeDrill = (() => {
           { className: msg.err ? "rt-err" : "rt-foot" },
           msg.err || msg.ok
         ) : null,
+        h2(EnvironmentCheck),
         h2(
           "div",
           {
@@ -9534,7 +9714,8 @@ var ko = {
   "rules.title": "\uADDC\uCE59 \uC138\uD2B8",
   "rules.none": "\uC5C6\uC74C",
   "rules.reset": "\uBCF5\uC6D0",
-  "rules.reset.confirm": "\uC804\uC5ED \uC9C0\uC2DC \uD30C\uC77C\uC744 \uAE30\uBCF8 \uC0C1\uD0DC\uB85C \uBCF5\uC6D0\uD560\uAE4C\uC694? \uC800\uC7A5\uB41C \uADDC\uCE59 \uBAA9\uB85D\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+  "rules.activate.confirm": "\uC774 \uADDC\uCE59\uC744 \uC804\uC5ED \uC9C0\uC2DC $DSH_HOME/{target}\uC5D0 \uAE30\uB85D\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? Purge\uAC00 \uAD00\uB9AC\uD558\uB294 \uADDC\uCE59 \uAD6C\uAC04\uB9CC \uC5C5\uB370\uC774\uD2B8\uD558\uBA70, \uB2E4\uB978 \uB0B4\uC6A9\uC740 \uC720\uC9C0\uD569\uB2C8\uB2E4. \uADDC\uCE59\uC744 \uC804\uD658\uD558\uBA74 \uC774\uC804 \uADDC\uCE59 \uAD6C\uAC04\uC740 \uC81C\uAC70\uB429\uB2C8\uB2E4.",
+  "rules.reset.confirm": "\uD604\uC7AC \uC804\uC5ED \uC9C0\uC2DC\uC5D0\uC11C Purge \uADDC\uCE59 \uAD6C\uAC04\uC744 \uC81C\uAC70\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C? \uB2E4\uB978 \uB0B4\uC6A9\uACFC \uAC1C\uC778 \uADDC\uCE59 \uB77C\uC774\uBE0C\uB7EC\uB9AC\uB294 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
   "rules.empty": "\uB4F1\uB85D\uB41C \uADDC\uCE59\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "rules.pick": "\uADDC\uCE59 \uC120\uD0DD",
   "policy.title": "\uC6CC\uD06C\uC2A4\uD398\uC774\uC2A4 \uC815\uCC45",
@@ -10012,7 +10193,8 @@ var en = {
   "rules.title": "Rule sets",
   "rules.none": "None",
   "rules.reset": "Restore",
-  "rules.reset.confirm": "Restore global instruction files? The rule library is kept.",
+  "rules.activate.confirm": "Write this rule to $DSH_HOME/{target} for all sessions? Only the Purge block changes. Switching rules removes the previous block.",
+  "rules.reset.confirm": "Remove the active Purge block from global instructions? Other content and your rule library are kept.",
   "rules.empty": "No rules",
   "rules.pick": "Select a rule",
   "policy.title": "Workspace policy",
@@ -13360,7 +13542,11 @@ function RulesSection() {
               disabled: busy || isActive,
               onClick: (e) => {
                 e.stopPropagation();
-                if (!isActive) doPost("activate", { id: r.id });
+                if (!isActive && window.confirm(
+                  t("rules.activate.confirm", { target: r.target })
+                )) {
+                  doPost("activate", { id: r.id });
+                }
               }
             },
             isActive ? t("btn.inUse") : t("btn.use")
@@ -13622,12 +13808,18 @@ function RulesSection() {
                 {
                   kind: "primary",
                   disabled: busy,
-                  onClick: () => doPost("save", {
-                    id: editId,
-                    content,
-                    name: editName,
-                    target: editTarget
-                  })
+                  onClick: () => {
+                    if (st.active === editId && !window.confirm(
+                      t("rules.activate.confirm", { target: editTarget })
+                    ))
+                      return;
+                    doPost("save", {
+                      id: editId,
+                      content,
+                      name: editName,
+                      target: editTarget
+                    });
+                  }
                 },
                 t("btn.saveRule")
               ),
@@ -14860,7 +15052,7 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       "\uD50C\uB7EC\uADF8\uC778 ",
-      h("b", null, info?.plugin_version || "1.8.12")
+      h("b", null, info?.plugin_version || "1.8.13")
     )
   );
 }
@@ -14981,11 +15173,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.8.12") return null;
+  if (!backend || backend === "1.8.13") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `\uBC31\uC5D4\uB4DC \uBC84\uC804 ${backend}, UI \uBC84\uC804 ${"1.8.12"}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.`
+    `\uBC31\uC5D4\uB4DC \uBC84\uC804 ${backend}, UI \uBC84\uC804 ${"1.8.13"}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.`
   );
 }
 function PurgePage() {
@@ -15026,7 +15218,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            "\uD55C\uAD6D\uC5B4\uD310 1.8.12"
+            "\uD55C\uAD6D\uC5B4\uD310 1.8.13"
           ) : null
         )
       )
@@ -16214,7 +16406,7 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.8.12");
+    return h("span", null, "Purge \xB7 1.8.13");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 function PanelOverlays() {

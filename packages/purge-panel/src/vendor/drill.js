@@ -96,6 +96,13 @@ export const __dshPurgeDrill = (() => {
 .rt-card{border:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#444) 75%,transparent);border-radius:8px;padding:10px;margin-bottom:10px;
   background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,#2a2a2a) 48%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .rt-card h4{margin:0 0 6px;font-size:13px}
+.rt-env-head,.rt-env-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-env-head{justify-content:space-between}
+.rt-env-head h4{margin:0}
+.rt-env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:6px 18px;margin:10px 0}
+.rt-env-line{min-width:0;justify-content:space-between;border-bottom:1px solid var(--dsw-alias-border-l1);padding:5px 0}
+.rt-env-line .rt-tag{white-space:normal;overflow-wrap:anywhere;margin:0}
+.rt-env-note{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary);margin:6px 0 0}
 .rt-textarea{width:100%;min-height:260px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);
   color:inherit;border-radius:6px;padding:8px;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;
   line-height:1.6;resize:vertical;outline:none;box-sizing:border-box}
@@ -573,7 +580,12 @@ export const __dshPurgeDrill = (() => {
   const api = (req) =>
     fetch(apiUrl("/redteam/api"), {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(req.op === "ordinaryInstall"
+          ? { "x-purge-action": "ordinaryInstall" }
+          : {}),
+      },
       body: JSON.stringify(req),
     }).then(async (res) => {
       const text = await res.text().catch(() => "");
@@ -6463,12 +6475,12 @@ export const __dshPurgeDrill = (() => {
                 q || kind || verifiedOnly
                   ? "적중 없음: 다른 키워드로 다시 검색하거나 새 항목을 추가해 주세요."
                   : tpl.total
-                    ? "POC/EXP 라이브러리가 아직 비어 있습니다; 이 PC에 nuclei 템플릿이 " +
+                    ? "로컬 인덱스에서 YAML 파일 " +
                       tpl.total +
-                      "개 있지만 이 페이지에는 나오지 않았습니다. 클라이언트를 완전히 종료한 뒤 다시 실행해 주세요."
+                      "개를 집계했습니다. 현재 페이지에는 반환된 항목이 없으며, 전체 파일 수와 이 페이지의 레코드 수는 별도로 집계됩니다."
                     : tpl.dir
                       ? "지식 베이스가 아직 비어 있습니다(이 PC 템플릿 디렉터리는 있지만 yaml이 없습니다. nuclei -update-templates를 실행하세요)."
-                      : "지식 베이스가 아직 비어 있습니다. 이 PC 에도 nuclei 템플릿 라이브러리가 아직 없습니다 — 실습 머신에서 setup.sh 또는 `nuclei -update-templates`를 실행하면 여기에 “이 PC 템플릿 N”이 나타납니다.",
+                      : "지식 베이스가 비어 있으며, 로컬 템플릿 라이브러리를 찾지 못했습니다. 「환경 설정」에서 기존 디렉터리를 확인해 주세요.",
               ),
               h(
                 "div",
@@ -6507,6 +6519,209 @@ export const __dshPurgeDrill = (() => {
           "전역 공유(타깃 간) | 저장 위치: pocs/<code>/ | 범용으로 재사용 가능한 POC/EXP 만 수록하고, 타깃 전용 스크립트는 “공격 파일”로 보냅니다",
         ),
       ),
+    );
+  }
+
+  function EnvironmentCheck() {
+    const [report, setReport] = React.useState(null);
+    const [selected, setSelected] = React.useState([]);
+    const [confirming, setConfirming] = React.useState(false);
+    const [busy, setBusy] = React.useState(false);
+    const [error, setError] = React.useState("");
+    const job = report?.job;
+    const running = !!job?.running;
+    const disabled = busy || running;
+    const chosen =
+      report?.items.filter((item) => selected.includes(item.id)) || [];
+
+    // Do not call EnvTab.load here. Its normal purpose is to replace the draft.
+    const read = async (install = false) => {
+      setBusy(true);
+      setError("");
+      setConfirming(false);
+      try {
+        const r = await api(
+          install
+            ? { op: "ordinaryInstall", confirmed: true, ids: selected }
+            : { op: "ordinaryCheck" },
+        );
+        if (!r?.ok || !Array.isArray(r.items) || !Array.isArray(r.checks))
+          throw Error(
+            r?.error ||
+              "호스트가 자체 점검 결과를 반환하지 않았습니다. 플러그인 버전을 확인해 주세요.",
+          );
+        setReport(r);
+        setSelected(
+          r.items.filter((item) => item.installable).map((item) => item.id),
+        );
+      } catch (e) {
+        setError(
+          (install
+            ? "설치 상태가 확인되지 않았습니다. 자체 점검을 다시 실행해 주세요. "
+            : "자체 점검에 실패했습니다. ") + e.message,
+        );
+        setReport(null);
+      } finally {
+        setBusy(false);
+      }
+    };
+    React.useEffect(() => {
+      if (!running || busy) return;
+      const timer = setTimeout(() => read(), 1800);
+      return () => clearTimeout(timer);
+    }, [running, busy, report]);
+
+    return h(
+      "section",
+      { className: "rt-card", "aria-label": "기본 환경" },
+      h(
+        "div",
+        { className: "rt-env-head" },
+        h(
+          "h4",
+          null,
+          "기본 환경",
+          report ? " · " + platformLabel(platformDisplay(report.platform)) : "",
+        ),
+        h(
+          "button",
+          { className: "rt-btn", disabled, onClick: () => read() },
+          running ? "설치 중…" : busy ? "점검 중…" : "원클릭 환경 자체 점검",
+        ),
+      ),
+      h(
+        "p",
+        { className: "rt-env-note" },
+        "DSH가 설치된 기기의 실행 환경과 저장된 설정을 읽기 전용으로 점검합니다. 양식을 저장하거나 감지된 명령을 실행하거나 프록시를 변경하지 않습니다.",
+      ),
+      error && h("p", { className: "rt-err", role: "alert" }, error),
+      report &&
+        h(
+          React.Fragment,
+          null,
+          h(
+            "div",
+            { className: "rt-env-grid" },
+            [...report.checks, ...report.items].map((item) =>
+              h(
+                "div",
+                { key: item.label, className: "rt-env-line" },
+                item.installable
+                  ? h(
+                      "label",
+                      null,
+                      h("input", {
+                        type: "checkbox",
+                        disabled: disabled || confirming,
+                        checked: selected.includes(item.id),
+                        onChange: (e) =>
+                          setSelected(
+                            e.target.checked
+                              ? [...selected, item.id]
+                              : selected.filter((id) => id !== item.id),
+                          ),
+                      }),
+                      " ",
+                      item.label,
+                    )
+                  : h("span", null, item.label),
+                h(
+                  "span",
+                  {
+                    className:
+                      "rt-tag " +
+                      (item.issue || item.present === false
+                        ? "rt-tag-warn"
+                        : "rt-tag-live"),
+                  },
+                  item.detail,
+                ),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { role: "status" },
+            running &&
+              h(
+                "p",
+                null,
+                job.current +
+                  " 처리 중이며, 완료되면 자동으로 다시 점검합니다.",
+              ),
+            job &&
+              !running &&
+              h("div", { className: "rt-env-note" }, "최근 설치 결과"),
+            job?.results.map((result) =>
+              h(
+                "div",
+                {
+                  key: result.label,
+                  className: result.error ? "rt-err" : "rt-env-note",
+                },
+                result.label,
+                " · ",
+                result.error || result.status,
+              ),
+            ),
+            job?.error && h("div", { className: "rt-err" }, job.error),
+          ),
+          !running &&
+            report.items.some((item) => !item.present) &&
+            h(
+              "p",
+              { className: "rt-env-note" },
+              report.blocked ||
+                "추가 설치가 필요한 일반 의존성만 선택해 주세요. ‘찾지 못함’은 현재 호스트의 자주 쓰이는 디렉터리나 검색 경로에서 해당 명령을 찾지 못했다는 뜻입니다.",
+            ),
+          !running &&
+            report.items.some((item) => item.installable) &&
+            (confirming
+              ? h(
+                  "div",
+                  null,
+                  h(
+                    "p",
+                    null,
+                    report.manager +
+                      " 패키지 관리자를 통해 DSH가 있는 기기에 " +
+                      chosen.map((item) => item.label).join(", ") +
+                      " 항목을 설치합니다. 패키지 관리자가 필요한 의존성을 함께 설치할 수 있습니다. 이미 있는 항목은 건너뛰며, 권한을 자동으로 상승시키지 않습니다.",
+                  ),
+                  h(
+                    "div",
+                    { className: "rt-env-head" },
+                    h(
+                      "button",
+                      {
+                        className: "rt-btn",
+                        disabled,
+                        onClick: () => setConfirming(false),
+                      },
+                      "취소",
+                    ),
+                    h(
+                      "button",
+                      {
+                        className: "rt-btn rt-btn-primary",
+                        disabled: disabled || !chosen.length,
+                        onClick: () => read(true),
+                      },
+                      "설치 확인",
+                    ),
+                  ),
+                )
+              : h(
+                  "button",
+                  {
+                    className: "rt-btn rt-btn-primary",
+                    style: { marginTop: 8 },
+                    disabled: disabled || !chosen.length,
+                    onClick: () => setConfirming(true),
+                  },
+                  "선택한 의존성 설치 (" + chosen.length + ")",
+                )),
+        ),
     );
   }
 
@@ -6724,6 +6939,7 @@ export const __dshPurgeDrill = (() => {
               msg.err || msg.ok,
             )
           : null,
+        h(EnvironmentCheck),
         h(
           "div",
           {

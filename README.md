@@ -1,5 +1,5 @@
 > [!NOTE]
-> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)), which itself forks the original **dsh-purge** by **YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)). Localization is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** invokes **Gemini 4 Neon** via **Antigravity** to perform and maintain the translations.
+> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)), which itself forks the original **dsh-purge** by **YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)). Localization is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** invokes **Gemini 4 Neon (Medium)** via **Antigravity** for small translation batches. Each batch runs in a fresh headless session with a fresh context, and the temporary agy sessions are deleted after the run finishes.
 >
 > This fork follows the licenses of both the original project and the community upstream, preserving the original copyright, MIT license ([LICENSE](LICENSE)), upstream Git history, source attribution, and third-party notices ([NOTICE.md](NOTICE.md)). It is provided free of charge and is not an official release of or endorsed by the upstream authors.
 
@@ -17,9 +17,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.8.12** · **DSH Desktop 0.3.0-rc.3** 대응(0.3.0-rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.8.13** · **DSH Desktop 0.3.0-rc.4** 대응(0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.8.12에서는 Agent 프리셋별로 적용 범위를 선택하는 기능을 추가하고, 프로필별 완전 비활성화와 DSH 0.3.0-rc.3 호환성을 개선했습니다. [릴리스 노트](docs/releases/1.8.12.md)
+1.8.13에서는 DSH Desktop·Web 0.3.0-rc.4를 지원하고, 환경 자체 점검과 확인 후 일반 의존성 설치, 안전한 되돌리기와 데이터 저장 안정성을 개선했습니다. [릴리스 노트](docs/releases/1.8.13.md)
 
 **원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
@@ -31,16 +31,21 @@
 
 ---
 
-## 함께 쓰기: 로컬 이미지 생성 (Qwen Studio)
+## Deepfall — DeepSeek 전용으로 최적화한 오픈소스 macOS Skydive
 
-로컬에서 이미지를 직접 생성하고 싶다면 함께 쓸 수 있는 **Qwen Studio**(`dsh-qwen-studio`) 플러그인으로 Qwen Image 2.1을 DSH에 연동할 수 있습니다.
+**`⌥ Space`를 한 번 누르고 말하거나 몇 글자 입력하면 DeepSeek Flash가 화면을 보며 대신 작업합니다.** Mac의 Chrome, WPS, Finder를 비롯한 여러 데스크톱 앱을 넘나들며 자동으로 조작합니다. 자료 검색과 이미지 저장, 표 작성과 PPT 제작, 파일 정리는 물론 웹 미니게임까지 직접 플레이할 수 있습니다.
 
-- **Apple Silicon Mac**: MLX / MFLUX 로컬 추론 지원 (사용 시에만 모델 로드, 유휴 시 메모리 해제)
-- **Windows / Linux + NVIDIA**: 자체 GPU 게이트웨이(ComfyUI 또는 vLLM-Omni 프로토콜) 연동 및 SSH 온디맨드 실행 지원
-- 참조 이미지 편집(스타일 변환·소재 교체), LoRA, ControlNet, 마스크, 프리셋 묶음, 갤러리, 일괄 작업 지원
-- 설치 후 채팅에서 "그림 그려 줘…" 또는 "수채화로 바꿔 줘"처럼 요청하면 에이전트가 `qwen_generate_image`를 호출해 대화창에 이미지를 바로 표시합니다.
+> “브라우저에서 바닷가 노을 사진을 한 장 찾아 저장한 다음, WPS에서 3페이지짜리 주말 여행 계획을 만들고 그 사진을 표지에 넣어 주세요.”
 
-**저장소**: [kingcharleslzy-ai/dsh-qwen-studio](https://github.com/kingcharleslzy-ai/dsh-qwen-studio) · **다운로드**: [최신 릴리스](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/releases/latest) · **설정 및 하드웨어 점검**: [docs/SETUP.md](https://github.com/kingcharleslzy-ai/dsh-qwen-studio/blob/main/docs/SETUP.md)
+1. **독립된 깨끗한 프로세스, 일상 DSH와 완전 격리**　자체 백그라운드 프로세스와 독립 데이터 디렉터리를 갖추고 있으며, 수신 포트를 전혀 열지 않습니다. 일상 DSH에 어떤 플러그인, 전역 훅, 커스텀 패치(Purge 포함)를 설치했든 일절 불러오지 않으므로 서로 간섭하지 않으며 절대 충돌하지 않습니다.
+2. **연속 음성 입력 + 즉시 양보**　단축키를 누르고 바로 말할 수 있으며, 작은 창을 한 번 클릭하면 타이핑으로 전환됩니다. 작업 중 키보드나 마우스를 건드리면 즉시 멈춰 제어권을 넘겨주고, 3초 동안 입력이 없으면 창을 다시 확인한 뒤 이어서 작업합니다. 마우스를 두고 다투지 않습니다.
+3. **사전 설치 불필요, 무료 오픈소스**　macOS 15.4 이상을 지원하며, Node, Homebrew 또는 일상 DSH를 미리 설치할 필요 없이 터미널에 한 줄만 붙여 넣으면 바로 설치됩니다. 모델은 본인의 DeepSeek 계정이나 API Key를 사용합니다.
+
+```sh
+curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.13.0/install.sh | sh
+```
+
+[Deepfall 저장소에서 실제 화면과 전체 안내 보기 →](https://github.com/kingcharleslzy-ai/deepfall)　현재 0.13.0은 실험 버전이며 인터페이스는 대부분 중국어입니다. 중요한 작업은 확인 전에 멈추도록 요청해 주세요.
 
 ## 주요 기능
 
@@ -112,10 +117,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: DSH 공식 CLI (최초 설치)
 
-`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.12) TGZ를 직접 설치할 수 있습니다.
+`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.13) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.12/dsh-purge-community-1.8.12.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.13/dsh-purge-community-1.8.13.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -248,8 +253,8 @@ macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.8.12 |
-| 검증된 호스트 | DSH Desktop [0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| 플러그인 | `dsh-purge-community` 1.8.13 |
+| 검증된 호스트 | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 참고 | 역사적인 macOS 회귀 검증에서 패치 드리프트가 없었습니다. 해당 버전의 Windows는 프리셋 카드와 시작 진단만 검증했습니다. 내장 되돌리기 버튼은 제거되었습니다 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
 | Node.js | 18 이상 (데스크톱 앱 내장 런타임 사용 가능). 모의해킹 도구는 `node:sqlite` 지원을 위해 22.5 이상 필요 |
