@@ -369,8 +369,10 @@ export const ko = {
   "rules.title": "규칙 세트",
   "rules.none": "없음",
   "rules.reset": "복원",
+  "rules.activate.confirm":
+    "이 규칙을 전역 지시 $DSH_HOME/{target}에 기록하시겠습니까? Purge가 관리하는 규칙 구간만 업데이트하며, 다른 내용은 유지합니다. 규칙을 전환하면 이전 규칙 구간은 제거됩니다.",
   "rules.reset.confirm":
-    "전역 지시 파일을 기본 상태로 복원할까요? 저장된 규칙 목록은 유지됩니다.",
+    "현재 전역 지시에서 Purge 규칙 구간을 제거하시겠습니까? 다른 내용과 개인 규칙 라이브러리는 유지됩니다.",
   "rules.empty": "등록된 규칙이 없습니다.",
   "rules.pick": "규칙 선택",
   "policy.title": "워크스페이스 정책",
@@ -942,8 +944,10 @@ export const en = {
   "rules.title": "Rule sets",
   "rules.none": "None",
   "rules.reset": "Restore",
+  "rules.activate.confirm":
+    "Write this rule to $DSH_HOME/{target} for all sessions? Only the Purge block changes. Switching rules removes the previous block.",
   "rules.reset.confirm":
-    "Restore global instruction files? The rule library is kept.",
+    "Remove the active Purge block from global instructions? Other content and your rule library are kept.",
   "rules.empty": "No rules",
   "rules.pick": "Select a rule",
   "policy.title": "Workspace policy",
