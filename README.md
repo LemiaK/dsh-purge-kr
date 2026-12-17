@@ -1,7 +1,9 @@
 > [!NOTE]
-> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)), which itself forks the original **dsh-purge** by **YuJunZhiXue** ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)). Localization is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** invokes **Gemini 4 Neon (Medium)** via **Antigravity** for small translation batches. Each batch runs in a fresh headless session with a fresh context, and the temporary agy sessions are deleted after the run finishes.
+> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
+> It is maintained through an automated task in DeepSeek Harness (DSH), where **DeepSeek-V4.1-Flash-1214** calls **Gemini 4 Neon** for translation.
 >
-> This fork follows the licenses of both the original project and the community upstream, preserving the original copyright, MIT license ([LICENSE](LICENSE)), upstream Git history, source attribution, and third-party notices ([NOTICE.md](NOTICE.md)). It is provided free of charge and is not an official release of or endorsed by the upstream authors.
+> 이 저장소는 **dsh-purge Community**([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge))의 한국어 번역 포크입니다.
+> DeepSeek Harness(DSH)의 자동화 작업으로 유지보수되며, **DeepSeek-V4.1-Flash-1214**가 **Gemini 4 Neon**을 호출하여 번역을 진행합니다.
 
 <div align="center">
 
