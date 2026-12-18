@@ -11,6 +11,7 @@ on:
       - .github/workflows/contributors.yml
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: contributor-avatars
   cancel-in-progress: false
@@ -35,6 +36,7 @@ jobs:
           npm run check:docs
           git diff --check
       - name: Commit only generated documentation
+        id: commit
         shell: bash
         run: |
           set -euo pipefail
@@ -43,3 +45,16 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: refresh contributor avatars'
           # A concurrent human push must win: never force-push or overwrite it.
           git push origin HEAD:"${{ github.event.repository.default_branch }}"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Dispatch required checks for the bot commit
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # A GITHUB_TOKEN push does not emit push-triggered workflows. This job
+          # already verified the commit, but master still needs the required
+          # checks and release decision recorded against the bot's new HEAD.
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/master | cut -f1)" || exit 0
+          gh workflow run community.yml --repo "$GITHUB_REPOSITORY" --ref master
+          gh workflow run auto-release.yml --repo "$GITHUB_REPOSITORY" --ref master

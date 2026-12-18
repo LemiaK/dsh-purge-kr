@@ -5,6 +5,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Bound transient registry reset recovery during installer verification.
+env:
+  npm_config_fetch_retries: "5"
+  npm_config_fetch_retry_mintimeout: "15000"
+  npm_config_fetch_retry_maxtimeout: "60000"
 concurrency:
   group: community-release-${{ github.ref }}
   cancel-in-progress: false

@@ -6,6 +6,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Registry connections on hosted runners can reset during long builds. Keep
+# bounded npm retries enabled for every job without changing the test matrix.
+env:
+  npm_config_fetch_retries: "5"
+  npm_config_fetch_retry_mintimeout: "15000"
+  npm_config_fetch_retry_maxtimeout: "60000"
 # 같은 ref 에 새 실행이 오면 이전 실행을 명시적으로 취소한다.
 # (취소하지 않으면 macOS 잡이 큐에 쌓인 채 러너를 못 받고, 나중에 cancelled 로 정리되며 실행 전체가 빨간불이 된다.)
 concurrency:

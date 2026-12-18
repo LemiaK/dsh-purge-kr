@@ -6,6 +6,16 @@ function FixtureHash([string]$file) {
     try { return [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($file))).Replace('-', '') }
     finally { $sha.Dispose() }
 }
+# Windows may serialize an inherited DACL in a different ACE order after it is
+# applied to a new file. Compare the protected flag and the complete rule set,
+# independent of order, rather than raw SDDL strings.
+function DaclKey($acl) {
+    $rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | ForEach-Object {
+        '{0}|{1}|{2}|{3}|{4}' -f $_.IdentityReference.Value, $_.FileSystemRights, $_.AccessControlType, $_.InheritanceFlags, $_.PropagationFlags
+    })
+    [Array]::Sort($rules, [StringComparer]::Ordinal)
+    return ('Protected={0};{1}' -f $acl.AreAccessRulesProtected, ($rules -join ';'))
+}
 $root = Join-Path $env:TEMP ('purge-state-reader-' + [guid]::NewGuid())
 $null = New-Item -ItemType Directory -Path (Join-Path $root 'app')
 $asar = Join-Path $root 'app.asar'
@@ -26,6 +36,7 @@ try {
     $acl.SetAccessRuleProtection($true, $true)
     [IO.File]::SetAccessControl($state, $acl)
     $expectedDacl = [IO.File]::GetAccessControl($state).GetSecurityDescriptorSddlForm($section)
+    $expectedKey = DaclKey ([IO.File]::GetAccessControl($state))
     $stateReader = [IO.File]::Open($state, 'Open', 'Read', 'ReadWrite')
     $archiveReader = [IO.File]::Open($asar, 'Open', 'Read', 'ReadWrite')
     $argsText = '-NoProfile -File "' + $Helper + '" -ExePath "' + (Join-Path $root 'fixture.exe') + '" -AsarPath "' + $asar + '" -StatePath "' + $state + '" -Token ' + $token + ' -TimeoutSeconds 20 -PollMilliseconds 40'
@@ -79,8 +90,9 @@ try {
     if ($row.phase -ne 'complete' -or $row.archive_sha256 -ne $hash -or (Test-Path -LiteralPath $asar) -or (FixtureHash $backup) -ne $hash) {
         throw 'Handoff did not preserve the archive'
     }
-    $actualDacl = [IO.File]::GetAccessControl($state).GetSecurityDescriptorSddlForm($section)
-    if ($actualDacl -cne $expectedDacl) { throw "Status DACL changed from $expectedDacl to $actualDacl" }
+    $actualAcl = [IO.File]::GetAccessControl($state)
+    $actualDacl = $actualAcl.GetSecurityDescriptorSddlForm($section)
+    if ((DaclKey $actualAcl) -cne $expectedKey) { throw "Status DACL changed from $expectedDacl to $actualDacl" }
     [IO.File]::Move($backup, $asar)
     if ((FixtureHash $asar) -ne $hash) { throw 'Offline rollback did not restore original archive' }
     @{reads=$reads; lockCycles=$cycles; rollback=$true} | ConvertTo-Json -Compress
