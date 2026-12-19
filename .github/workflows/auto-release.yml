@@ -44,21 +44,28 @@ jobs:
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
-          # 태그는 있으나 릴리스가 없으면 재사용한다(중간 실패 복구).
-          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-            echo "tag_exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag_exists=false" >> "$GITHUB_OUTPUT"
-          fi
+          # 이전 실패 시도가 남긴 태그는 아래 단계에서 현재 master 커밋으로 옮긴다.
 
-      - name: Create the version tag when missing
-        if: steps.state.outputs.skip == 'false' && steps.state.outputs.tag_exists == 'false'
+      - name: Create or move the version tag to the current master commit
+        if: steps.state.outputs.skip == 'false'
         run: |
           set -euo pipefail
           git config user.name "auto-release"
           git config user.email "auto-release@users.noreply.github.com"
-          git tag "v${{ steps.state.outputs.version }}"
-          git push origin "refs/tags/v${{ steps.state.outputs.version }}"
+          version="${{ steps.state.outputs.version }}"
+          target="$(git rev-parse HEAD)"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            current="$(git rev-list -n 1 "refs/tags/v$version")"
+            if [ "$current" != "$target" ]; then
+              # 릴리스가 아직 없는 버전에 한해, 깨끗하게 재구성한 master 커밋으로 이전 시도의 태그를 옮긴다.
+              echo "::warning::v$version 태그가 이전 시도 커밋($current)을 가리켜 최종 master($target)로 이동합니다."
+              git tag -f "v$version" "$target"
+              git push --force origin "refs/tags/v$version"
+            fi
+          else
+            git tag "v$version" "$target"
+            git push origin "refs/tags/v$version"
+          fi
 
       - name: Dispatch the release workflow on that tag
         if: steps.state.outputs.skip == 'false'

@@ -122,8 +122,10 @@ PURGE_DSH_CLI='/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/nod
 - **추론만 출력하고 본문 없이 종료되는 경우 (1.7.26+)**: 모델이 추론만 내보내고 본문·도구 호출 없이 `stop`으로 끝나면, 플러그인이 이를 `EMPTY_RESPONSE` 오류로 전환해 같은 요청 단계에서 호스트 재시도 정책을 따르도록 처리합니다.
 - **적용 미완료(`complete: false`)**: 응답의 `failed`, `host_written`, `hook_restore_failed`, `cli_repair`, `cmd_flash` 필드를 확인해 실제 원인을 파악하세요. `Desktop CLI runtime repair failed`가 발생하면 같은 응답의 `cli_repair`를 확인해 주세요. Windows에서는 식별된 언팩 CLI의 `runtime` 경로만 수정하며 구 정션 제거 실패 시 CLI 롤백 결과를 함께 보고합니다.
 - **거부 재시도(`refusalRetry`)**: `purge-community retry on|off`(기본값 `off`)로 제어하며, `retry decompose on|off`로 분해 재시도 단계를 켜고 끌 수 있습니다.
+- 안정성을 우선하되 기본 추론 단계는 변경하지 않음: `purge-community thinking off`는 데스크톱 profile의 새 세션 기본값만 Off로 변경하며, `purge-community thinking max|high|low`는 해당 단계로 되돌립니다. 기존 대화는 변경하지 않으며 자동으로 설정되지 않습니다. `purge-community retry rescue on`은 별도의 opt-in 복구 스위치입니다. 첫 번째 시도에서는 사용자가 선택한 단계대로 정상적으로 추론하며, 기존 응답 거부 재시도 시에만 `off`로 전환하고 도구를 제거하여 일반 텍스트만 수신함으로써, 중간에 단계를 전환한 뒤 도구 턴에서 thinking 재생 오류가 발생하는 것을 방지합니다. 도구 이력이 포함된 요청은 변환하지 않습니다. 기본값은 꺼짐입니다. 두 기능 모두 전역 기본 강제 항목이 아니며, 세션별로 언제든지 정상 추론으로 돌아갈 수 있습니다.
   - 앞부분 최대 400자를 버퍼링해 거부 패턴을 감지하면, 1차 강화 재시도 → 2차 허구 프레임 → 3차 최소 구성 요소 순서로 제한된 횟수만 재시도합니다.
   - 동작 기록은 `purge-community audit --limit 20`의 `refusal_retry` / `refusal_retry_outcome` 항목에서 확인할 수 있습니다.
+- 호스트가 실제 사용자 메시지 뒤에 연속으로 추가한 알려진 리마인더(`time-context` / `runtime-context` / `skill-catalog` / `agent-instructions`이며 전체 본문이 `<system-reminder>…</system-reminder>`인 경우)는 응답 거부 재시도의 후미로 허용됩니다. 재시도 시에는 시스템 프롬프트만 수정하며, 어떠한 사용자/리마인더 이력 메시지도 재작성, 삭제 또는 재정렬하지 않습니다. 이 형태에서는 사용자 본문을 재작성하는 seed 암(arm)을 실행하지 않고 강화, 가상 프레임워크, 분할만 수행합니다. 기타 첨부 파일, 멀티모달, 구조화 콘텐츠, 플러그인, 스킬 호출, 도구/어시스턴트 또는 알 수 없는 후미 형태는 그대로 한 번 패스스루되며, `audit.jsonl`에 `refusal_retry_skipped`를 기록합니다(사유와 고정 분류만 기록하며 본문은 기록하지 않습니다).
 
 <a id="t-inject-body"></a>
 

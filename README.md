@@ -16,9 +16,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.8.13** · **DSH Desktop 0.3.0-rc.4** 대응(0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.8.16** · **DSH Desktop 0.3.0-rc.4** 대응(0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.8.13에서는 DSH Desktop·Web 0.3.0-rc.4를 지원하고, 환경 자체 점검과 확인 후 일반 의존성 설치, 안전한 되돌리기와 데이터 저장 안정성을 개선했습니다. [릴리스 노트](docs/releases/1.8.13.md)
+1.8.16은 DSH 0.3의 새 세션과 시간 컨텍스트 갱신 후 거부 자동 재시도가 작동하지 않던 문제를 수정했습니다. 실제 사용자 메시지 뒤에 연속으로 붙는 호스트 리마인더만 인식하며, 재시도는 시스템 프롬프트만 바꾸고 이력 메시지는 다시 쓰지 않으며, 리마인더 꼬리에서는 seed 갈래를 건너뜁니다. 또한 Web CLI 귀속 확인, 서브에이전트 설정의 스키마 간 호환, Windows 공식 업데이트 독립 도우미 인계와 실패 진단, 거부 건너뛰기 사유 감사를 반영했습니다. 기본 프롬프트와 tuning 기본값은 그대로입니다. [릴리스 노트](docs/releases/1.8.16.md)
 
 **원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
@@ -30,21 +30,30 @@
 
 ---
 
-## Deepfall — DeepSeek 전용으로 최적화한 오픈소스 macOS Skydive
-
-**`⌥ Space`를 한 번 누르고 말하거나 몇 글자 입력하면 DeepSeek Flash가 화면을 보며 대신 작업합니다.** Mac의 Chrome, WPS, Finder를 비롯한 여러 데스크톱 앱을 넘나들며 자동으로 조작합니다. 자료 검색과 이미지 저장, 표 작성과 PPT 제작, 파일 정리는 물론 웹 미니게임까지 직접 플레이할 수 있습니다.
-
-> “브라우저에서 바닷가 노을 사진을 한 장 찾아 저장한 다음, WPS에서 3페이지짜리 주말 여행 계획을 만들고 그 사진을 표지에 넣어 주세요.”
-
-1. **독립된 깨끗한 프로세스, 일상 DSH와 완전 격리**　자체 백그라운드 프로세스와 독립 데이터 디렉터리를 갖추고 있으며, 수신 포트를 전혀 열지 않습니다. 일상 DSH에 어떤 플러그인, 전역 훅, 커스텀 패치(Purge 포함)를 설치했든 일절 불러오지 않으므로 서로 간섭하지 않으며 절대 충돌하지 않습니다.
-2. **연속 음성 입력 + 즉시 양보**　단축키를 누르고 바로 말할 수 있으며, 작은 창을 한 번 클릭하면 타이핑으로 전환됩니다. 작업 중 키보드나 마우스를 건드리면 즉시 멈춰 제어권을 넘겨주고, 3초 동안 입력이 없으면 창을 다시 확인한 뒤 이어서 작업합니다. 마우스를 두고 다투지 않습니다.
-3. **사전 설치 불필요, 무료 오픈소스**　macOS 15.4 이상을 지원하며, Node, Homebrew 또는 일상 DSH를 미리 설치할 필요 없이 터미널에 한 줄만 붙여 넣으면 바로 설치됩니다. 모델은 본인의 DeepSeek 계정이나 API Key를 사용합니다.
-
+## Deepfall — DeepSeek을 위해 특별히 제작된 Mac용 오픈소스 Skydive
+**평소에는 화면 상단에 얇은 바 형태로 접혀 있다가, `⌥ 스페이스`를 눌러 한마디 말하거나 몇 글자만 입력하면 Mac을 대신 조작해 작업을 처리해 줍니다.**
+<table width="100%">
+<tr>
+<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.16.0/assets/09-hero-workspace.png" width="100%" alt="Deepfall 실제 화면: 화면 상단의 작은 창에 “실행 중”과 빨간색 “중지” 버튼이 표시되어 있고, 아래쪽 브라우저가 자동으로 자료를 검색하고 있습니다"><br><sub>상단에 작게 자리 잡아 대신 작업해 드립니다</sub></td>
+<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.16.0/assets/v014-onboarding-welcome.png" width="100%" alt="처음 실행 시 표시되는 환영 페이지: 파란 고래 아이콘, Deepfall 및 세 가지 핵심 포인트가 있으며 상단에 환영, 연결, 권한, 호출, 시범 실행의 5단계가 표시됩니다"><br><sub>5단계 안내로 바로 사용할 수 있습니다</sub></td>
+<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.16.0/assets/v016-settings-permissions.png" width="100%" alt="설정 창의 “시스템 권한”: 컴퓨터 조작에 필요한 두 가지 권한과 필요 시 사용하는 마이크, 캘린더, 미리 알림이 모두 허용됨으로 표시되며, 데스크탑, 다운로드, 문서는 사용할 때만 묻습니다"><br><sub>네이티브 설정으로 권한을 한눈에 확인할 수 있습니다</sub></td>
+</tr>
+</table>
+- **백그라운드에서 작업하며 마우스를 뺏지 않습니다** 브라우저에서 이미지를 찾아 배경화면을 변경하고, WPS에서 3페이지 분량의 PPT를 만들며, 표를 채워 정산하고, Apple 캘린더와 미리 알림에 기록합니다. 사용자는 다른 프로그램에서 평소처럼 메시지에 답장하거나 웹 서핑을 할 수 있으며, 현재 사용 중인 바로 그 프로그램을 건드릴 때만 즉시 작업을 멈추고 제어권을 넘겨줍니다.
+- **일반 Mac 소프트웨어처럼 설치** 약 2.3 MB 용량으로 Apple 공식 공증을 통과했습니다. '응용 프로그램'으로 드래그해 더블 클릭으로 연 뒤, 5단계 그래픽 안내를 따라 몇 번만 클릭하면 바로 사용할 수 있습니다. 명령어를 입력할 필요도 없고, Node나 DSH를 먼저 설치할 필요도 없습니다.
+- **사용자의 Purge와 일상 DSH를 건드리지 않음** 독립적으로 실행되며, 사용자가 설치한 어떤 플러그인도 로드하지 않습니다. 민감한 앱을 '앱 금지 목록'에 추가해 두면 건드리지 않으며, 사용자의 앱을 임의로 강제 종료하지도 않습니다. 더 이상 사용하지 않을 때는 설정에서 클릭 한 번으로 깔끔하게 제거할 수 있습니다.
+- **무료 오픈 소스, DeepSeek 직접 연결** 본인의 DeepSeek 계정 또는 API Key를 사용하여 음성과 타이핑을 언제든지 전환할 수 있습니다.
+<p align="center">
+<a href="https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.16.0/Deepfall-0.16.0.dmg"><strong>⬇ Deepfall 0.16.0 다운로드(.dmg)</strong></a>  <a href="https://github.com/kingcharleslzy-ai/deepfall"><strong>Deepfall 저장소에서 전체 데모 및 시작 가이드 보기 →</strong></a><br>
+<sub>v0.16.0 · Apple 공식 공증 · Apple Silicon 및 Intel 모두 지원 · macOS 15.4 이상 필요</sub>
+</p>
+<details>
+<summary>터미널이 익숙하신가요? 명령어 한 줄로도 설치할 수 있습니다</summary>
 ```sh
-curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.13.0/install.sh | sh
+curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.16.0/install.sh | sh
 ```
-
-[Deepfall 저장소에서 실제 화면과 전체 안내 보기 →](https://github.com/kingcharleslzy-ai/deepfall)　현재 0.13.0은 실험 버전이며 인터페이스는 대부분 중국어입니다. 중요한 작업은 확인 전에 멈추도록 요청해 주세요.
+</details>
+<sub>처음 사용하실 때는 개인정보가 없는 창에서 먼저 시도해 보시고, 중요한 작업은 확인 전에 멈추도록 하시는 것을 권장합니다. DeepSeek 호출은 본인 계정에 따라 과금됩니다.</sub>
 
 ## 주요 기능
 
@@ -116,10 +125,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: DSH 공식 CLI (최초 설치)
 
-`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.13) TGZ를 직접 설치할 수 있습니다.
+`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.16) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.13/dsh-purge-community-1.8.13.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.16/dsh-purge-community-1.8.16.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -252,7 +261,7 @@ macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.8.13 |
+| 플러그인 | `dsh-purge-community` 1.8.16 |
 | 검증된 호스트 | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 참고 | 역사적인 macOS 회귀 검증에서 패치 드리프트가 없었습니다. 해당 버전의 Windows는 프리셋 카드와 시작 진단만 검증했습니다. 내장 되돌리기 버튼은 제거되었습니다 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
@@ -345,6 +354,7 @@ AI 에이전트용 작업 규칙은 [AGENTS.md](AGENTS.md)를 따릅니다.
     <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
   </tr>
   <tr>
+    <td align="center" width="120"><a href="https://github.com/uettypi"><img src="https://avatars.githubusercontent.com/u/186441686?s=112" width="56" height="56" alt="uettypi" /><br /><sub>uettypi</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/xiaobaifly7"><img src="https://avatars.githubusercontent.com/u/196511160?s=112" width="56" height="56" alt="xiaobaifly7" /><br /><sub>xiaobaifly7</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>

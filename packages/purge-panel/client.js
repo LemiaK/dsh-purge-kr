@@ -14252,14 +14252,21 @@ function useText() {
     return hit && hit !== key ? hit : fallback;
   };
 }
-function StatusExtras() {
+function StatusExtras({ status = null, onStatus = () => {
+} }) {
   const [check, setCheck] = useState(null);
   const [boost, setBoost] = useState(null);
+  const [rescue, setRescue] = useState(null);
+  const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const load = () => Promise.all([
     apiJson("/dsh-purge/selfcheck").then(setCheck).catch(() => setCheck(null)),
-    apiJson("/dsh-purge/boost").then((r) => setBoost(!!r.enabled)).catch(() => setBoost(null))
+    apiJson("/dsh-purge/boost").then((r) => {
+      setBoost(!!r.enabled);
+      setRescue(r.refusalRetryEffort === "off");
+      setThinkingOff(r.thinkingEffort === "off");
+    }).catch(() => setBoost(null))
   ]);
   useEffect(() => {
     load();
@@ -14283,10 +14290,35 @@ function StatusExtras() {
     setBusy(true);
     try {
       setCheck(await apiJson("/dsh-purge/selfcheck"));
+      onStatus(await apiJson("/dsh-purge/status"));
     } catch (e) {
       setNotice(e.message);
     } finally {
       setBusy(false);
+    }
+  }
+  async function switchSetting(field) {
+    try {
+      const r = await apiJson("/dsh-purge/boost", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          [field]: !(field === "rescue" ? rescue : thinkingOff)
+        })
+      });
+      if (field === "rescue") {
+        setRescue(r.refusalRetryEffort === "off");
+        setNotice(
+          r.refusalRetryEffort === "off" ? "\uD65C\uC131\uD654\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uCCAB \uC694\uCCAD\uC740 \uD3C9\uC18C\uB300\uB85C \uCD94\uB860\uD558\uBA70, \uAC70\uBD80 \uD6C4 \uC7AC\uC2DC\uB3C4\uD560 \uB54C\uB9CC Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4." : "Off \uBCF5\uAD6C\uB97C \uBE44\uD65C\uC131\uD654\uD588\uC73C\uBA70, \uB2E4\uB978 \uC7AC\uC2DC\uB3C4 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4."
+        );
+      } else {
+        setThinkingOff(r.thinkingEffort === "off");
+        setNotice(
+          r.thinkingEffort === "off" ? "\uD65C\uC131\uD654\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uC774\uD6C4 \uC0C8 \uC138\uC158\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C Off\uAC00 \uC801\uC6A9\uB418\uBA70, \uAE30\uC874 \uB300\uD654\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4." : "\uBCF5\uC6D0\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uC774\uD6C4 \uC0C8 \uC138\uC158\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C Max\uAC00 \uC801\uC6A9\uB418\uBA70, \uAE30\uC874 \uB300\uD654\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+        );
+      }
+    } catch (e) {
+      setNotice(e.message);
     }
   }
   const layers = check && Array.isArray(check.layers) ? check.layers : [];
@@ -14302,6 +14334,25 @@ function StatusExtras() {
     0
   );
   const total = layers.filter((layer) => layer.applicable !== false).length;
+  const evidence = status?.runtime_evidence;
+  const evidenceRows = evidence ? [
+    [
+      "\uB85C\uB4DC\uB41C \uD50C\uB7EC\uADF8\uC778",
+      `${evidence.loaded?.version || "\uC54C \uC218 \uC5C6\uC74C"} \xB7 PID ${evidence.loaded?.pid || "?"}`
+    ],
+    [
+      "\uC801\uC6A9 \uAE30\uB85D",
+      evidence.applied ? `${evidence.applied.version || "\uC54C \uC218 \uC5C6\uC74C"} \xB7 ${evidence.applied.phase === "boot-verified" ? "\uC2DC\uC791 \uD655\uC778 \uC644\uB8CC" : evidence.applied.phase === "pending-reload" ? "\uC644\uC804 \uC7AC\uC2DC\uC791 \uB300\uAE30" : "\uC774\uC804 \uAE30\uB85D\uC5D0 \uC7AC\uC2DC\uC791 \uC99D\uAC70 \uC5C6\uC74C"}` : "\uC544\uC9C1 \uC5C6\uC74C"
+    ],
+    [
+      "\uD328\uCE58 \uC2E4\uD589 \uC99D\uAC70",
+      evidence.host_patches?.state === "loaded_observed" ? "\uC774\uBC88 \uC2DC\uC791\uC5D0\uC11C \uD655\uC778\uB428" : evidence.host_patches?.state === "pending_reload" ? "\uB514\uC2A4\uD06C\uC5D0 \uAE30\uB85D\uB428, \uC644\uC804 \uC885\uB8CC \uD6C4 \uC7AC\uC2DC\uC791 \uB300\uAE30" : evidence.host_patches?.state === "stale_record" ? "\uC774\uC804 \uD504\uB85C\uC138\uC2A4 \uC2DC\uC791 \uAE30\uB85D, \uC774\uBC88\uC5D0\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC74C" : evidence.host_patches?.state === "version_mismatch" ? "\uBC84\uC804 \uBD88\uC77C\uCE58, \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC74C" : evidence.host_patches?.state === "unconfirmed_after_reload" ? "\uC0C8 \uD504\uB85C\uC138\uC2A4\uAC00 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4" : evidence.host_patches?.state === "legacy_unverified" ? "\uC774\uC804 \uB514\uC2A4\uD06C \uC4F0\uAE30 \uAE30\uB85D\uB9CC \uC788\uC73C\uBA70, \uB2E4\uC2DC \uC5F4\uC5B4 \uC801\uC6A9\uD55C \uD6C4 \uD655\uC778\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4" : "\uC544\uC9C1 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC74C"
+    ],
+    [
+      "\uD504\uB85C\uBE0C \uC5D0\uCF54",
+      evidence.probe?.state === "echoed" ? `\uC5D0\uCF54\uB428 \xB7 ${evidence.probe.echoed_at}` : evidence.probe?.state === "waiting" ? "\uBAA8\uB378 \uC751\uB2F5\uC758 exact nonce \uB300\uAE30 \uC911" : "\uD65C\uC131 \uD504\uB85C\uBE0C \uC5C6\uC74C"
+    ]
+  ] : [];
   return h(
     "section",
     { className: "dshpp-card", "aria-label": "\uD0C8\uC625 \uC0C1\uD0DC" },
@@ -14360,6 +14411,8 @@ function StatusExtras() {
           tiny: true,
           title: "\uC77C\uD68C\uC6A9 \uD504\uB85C\uBE0C\uB97C \uC0DD\uC131\uD574 \uB2E4\uC74C \uD134 \uC751\uB2F5\uC5D0 \uD45C\uC2DD\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uB294\uC9C0 \uD655\uC778\uD569\uB2C8\uB2E4.",
           onClick: async () => {
+            if (busy) return;
+            setBusy(true);
             try {
               const r = await apiJson("/dsh-purge/probe", {
                 method: "POST",
@@ -14367,8 +14420,11 @@ function StatusExtras() {
                 body: "{}"
               });
               setNotice(r.message || "");
+              onStatus(await apiJson("/dsh-purge/status"));
             } catch (e) {
               setNotice(e.message);
+            } finally {
+              setBusy(false);
             }
           }
         },
@@ -14395,7 +14451,78 @@ function StatusExtras() {
         boost ? "\uB044\uAE30" : "\uCF1C\uAE30"
       ),
       notice ? h("span", { className: "dshpp-muted" }, notice) : null
-    )
+    ),
+    h(
+      "div",
+      { className: "dshpp-line" },
+      h(
+        "span",
+        { className: "dshpp-line-main" },
+        "\uAC70\uBD80 Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
+        h(
+          HelpTip,
+          { title: "\uAC70\uBD80 Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C" },
+          "\uC120\uD0DD\uC801 \uD3F4\uBC31 \uAE30\uB2A5\uC774\uBA70 \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uCD5C\uCD08 \uC694\uCCAD\uC740 \uC5EC\uC804\uD788 Max/High\uB85C \uC815\uC0C1 \uCD94\uB860\uD558\uACE0, \uBAA8\uB378\uC774 \uAC70\uBD80\uD55C \uB4A4\uC758 \uC7AC\uC2DC\uB3C4\uC5D0\uC11C\uB9CC Off\uB85C \uC804\uD658\uD558\uACE0 \uB3C4\uAD6C\uB97C \uC81C\uAC70\uD558\uC5EC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF8\uBB38\uB9CC \uBC1B\uC2B5\uB2C8\uB2E4. \uB3C4\uAD6C \uAE30\uB85D\uC774 \uC774\uBBF8 \uC788\uB294 \uC694\uCCAD\uC740 \uCD94\uB860 \uB2E8\uACC4\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+        ),
+        h("b", null, rescue === null ? "\u2026" : rescue ? "\uCF1C\uC9D0" : "\uAEBC\uC9D0")
+      ),
+      h(
+        Btn,
+        {
+          tiny: true,
+          disabled: rescue === null,
+          onClick: () => switchSetting("rescue")
+        },
+        rescue ? "\uB044\uAE30" : "\uCF1C\uAE30"
+      )
+    ),
+    h(
+      "div",
+      { className: "dshpp-line" },
+      h(
+        "span",
+        { className: "dshpp-line-main" },
+        "\uC0C8 \uB300\uD654\uC5D0\uC11C \uAE30\uBCF8\uC801\uC73C\uB85C \uCD94\uB860 \uB044\uAE30",
+        h(
+          HelpTip,
+          { title: "\uC0C8 \uB300\uD654\uC5D0\uC11C \uAE30\uBCF8\uC801\uC73C\uB85C \uCD94\uB860 \uB044\uAE30" },
+          "\uBCC4\uB3C4\uC758 \uC120\uD0DD\uC801 \uD504\uB9AC\uC14B \uC2A4\uC704\uCE58\uC774\uBA70, \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uB370\uC2A4\uD06C\uD1B1 profile\uC5D0\uC11C \uC774\uD6C4 \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uC138\uC158\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB9CC Off\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uC804\uC5ED \uAE30\uBCF8\uAC12\uC740 \uC218\uC815\uD558\uC9C0 \uC54A\uACE0 \uD604\uC7AC \uB300\uD654\uB3C4 \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70, \uC5B8\uC81C\uB4E0\uC9C0 \uAEBC\uC11C Max\uB85C \uBCF5\uC6D0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+        ),
+        h(
+          "b",
+          null,
+          thinkingOff === null ? "\u2026" : thinkingOff ? "\uCF1C\uC9D0(\uC0C8 \uC138\uC158 Off)" : "\uAEBC\uC9D0 (\uC0C8 \uC138\uC158 Max)"
+        )
+      ),
+      h(
+        Btn,
+        {
+          tiny: true,
+          disabled: thinkingOff === null,
+          onClick: () => switchSetting("thinkingOff")
+        },
+        thinkingOff ? "\uB044\uAE30" : "\uCF1C\uAE30"
+      )
+    ),
+    evidence ? h(
+      "div",
+      { className: "dshpp-checks", "aria-label": "\uC2E4\uD589 \uC99D\uAC70" },
+      evidenceRows.map(
+        ([label, value]) => h(
+          "div",
+          { className: "dshpp-check", key: label },
+          h("span", { className: "dshpp-check-name" }, label),
+          h("span", { className: "dshpp-check-val" }, value)
+        )
+      ),
+      h(
+        "div",
+        { className: "dshpp-muted" },
+        evidence.host_patches?.note || "",
+        " ",
+        evidence.probe?.note || ""
+      )
+    ) : null
   );
 }
 function assertMaintenanceResult(result) {
@@ -15257,7 +15384,7 @@ function PurgePage() {
           active: tab === "status",
           onStatus: mergeInfo
         }),
-        info?.ok && !limited && !info?.runtime_only && h(StatusExtras),
+        info?.ok && !limited && !info?.runtime_only && h(StatusExtras, { status: info, onStatus: mergeInfo }),
         info?.ok && !limited && h(CommunityMaintenance, { localVersion: info?.plugin_version || "" })
       ),
       !limited && visited.presets && h(

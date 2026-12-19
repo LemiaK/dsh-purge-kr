@@ -10,7 +10,7 @@ import { logAudit, readAudit } from "../lib/audit.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { installPreset, presetStatus } from "../lib/presets.js";
 import { readBoost, writeBoost } from "../lib/boost.js";
-import { readTuning, writeTuning } from "../lib/tuning.js";
+import { readThinkingEffort, readTuning, writeThinkingEffort, writeTuning } from "../lib/tuning.js";
 import { createProbe, readProbe } from "../lib/probe.js";
 const rawArgs = process.argv.slice(2);
 // 원본 CLI 의 모든 동작(apply/revert/uninstall/edit/status)은 그대로 둔다.
@@ -152,14 +152,37 @@ if (LEGACY[op]) {
       } else {
         result = { ok: true, refusalDecompose: readTuning(home).refusalDecompose !== false, hint: "purge-community retry decompose on|off" };
       }
+    } else if (sub === "rescue") {
+      const mode = (argument2 || "status").toLowerCase();
+      if (mode === "on" || mode === "off") {
+        const next = writeTuning(mode === "on"
+          ? { refusalRetry: true, refusalRetryEffort: "off" }
+          : { refusalRetryEffort: "" }, home);
+        result = { ok: true, refusalRetry: next.refusalRetry === true, refusalRetryEffort: next.refusalRetryEffort || "inherit", restart_required: false, effective: "next-turn" };
+      } else {
+        const t = readTuning(home);
+        result = { ok: true, refusalRetry: t.refusalRetry === true, refusalRetryEffort: t.refusalRetryEffort || "inherit", hint: "purge-community retry rescue on|off(응답 거부 후에만 일반 텍스트로 재시도; 첫 요청 수준은 변경되지 않음)" };
+      }
     } else {
       const tuning = readTuning(home);
       result = {
         ok: true,
         refusalRetry: tuning.refusalRetry === true,
         refusalDecompose: tuning.refusalDecompose !== false,
-        hint: "purge-community retry on|off | retry decompose on|off",
+        refusalRetryEffort: tuning.refusalRetryEffort || "inherit",
+        hint: "purge-community retry on|off | retry decompose on|off | retry rescue on|off",
       };
+    }
+  } else if (op === "thinking") {
+    const mode = (argument || "status").toLowerCase();
+    if (["off", "low", "high", "max"].includes(mode)) {
+      const saved = writeThinkingEffort(mode, home);
+      if (saved.previous !== mode) logAudit("thinking_setting", { key: "reasoningEffort", from: saved.previous || "unknown", to: mode }, home);
+      result = { ok: true, reasoningEffort: mode, scope: "새 세션 기본 수준", effective: "new-conversations", existingConversations: "unchanged", note: "플러그인의 현재 세션은 변경하지 않습니다. DSH가 기본값을 이미 핫 로드했을 수 있으며, 적용되지 않으면 재시작해 주세요" };
+    } else {
+      const current = readThinkingEffort(home);
+      if (!current) throw Error("profile에 agent-default-model.reasoningEffort가 없습니다; 먼저 화면에서 모델을 한 번 선택해 주세요");
+      result = { ok: true, reasoningEffort: current, hint: "purge-community thinking off|low|high|max(새 세션 기본 수준만 변경하며, 현재 대화는 변경하지 않음)" };
     }
   } else if (op === "rewind") {
     const sub = (argument || "status").toLowerCase();
@@ -206,6 +229,40 @@ if (LEGACY[op]) {
   } else if (op === "boost") {
     if (argument === "on" || argument === "off") result = { enabled: writeBoost(argument === "on") };
     else result = { enabled: readBoost(), hint: "purge-community boost on|off" };
+  } else if (op === "doctor") {
+    const { selfCheck } = await import("../lib/selfcheck.js");
+    const report = await selfCheck(aiBase || "", process.env.DSH_HOME || findDshHome());
+    const layers = Array.isArray(report.layers) ? report.layers : [];
+    const pending = layers.filter(x => x.state === "pending").map(x => x.title);
+    const broken = layers.filter(x => x.state === "broken" || x.ok === false).map(x => x.title);
+    const tuning = readTuning(home);
+    const effort = readThinkingEffort(home);
+    const reasons = [], actions = [];
+    if (report.state !== "ok") {
+      reasons.push(report.state === "broken" ? "실행 패치 또는 자가 점검 항목이 손상되었습니다" : "플러그인 파일은 설치되었지만, 패치/프리셋이 아직 완전히 로드되지 않았습니다");
+      if (pending.length) actions.push("Purge 패널에서 「적용」을 누른 뒤, DSH를 완전히 종료하고 다시 열어 주세요");
+      if (broken.length) actions.push("purge-community diagnose를 실행하여 손상된 항목을 확인하세요");
+    }
+    if (tuning.refusalRetry !== true) {
+      reasons.push("자동 거부 재시도가 꺼져 있습니다: 모델이 직접 거부할 때 복구를 시도하지 않습니다");
+      actions.push("Purge 패널에서 「거부 Off 일반 텍스트 복구」를 켜거나 purge-community retry on을 실행하세요");
+    } else if (tuning.refusalRetryEffort !== "off") {
+      reasons.push("자동 재시도는 켜져 있지만, 복구 단계 하향이 꺼져 있습니다. Max에서는 여러 번 재시도해도 결과가 전달되지 않을 수 있습니다");
+      actions.push("purge-community retry rescue on을 시도해 볼 수 있습니다(첫 요청은 기존 추론 단계 그대로입니다)");
+    }
+    if (effort === "off") {
+      reasons.push("새 세션에서 기본적으로 추론를 끕니다: 결과 전달은 더 안정적이지만, 복잡한 작업의 추론 깊이가 낮아집니다");
+      actions.push("추론이 필요할 때는 purge-community thinking max 또는 high를 실행하세요");
+    } else if (!effort) reasons.push("새 세션 기본 추론 단계를 읽지 못했습니다; 설정이 디스크에 저장되지 않았거나 profile이 desktop이 아닐 수 있습니다");
+    result = {
+      ok: report.state === "ok",
+      effective: report.state === "ok",
+      verdict: report.state !== "ok" ? "아직 실제로 적용되지 않음" : (tuning.refusalRetry === true ? "적용됨, 자동 복구 켜짐" : "적용됨, 다만 거부 후 자동 복구 없음"),
+      selfcheck: { state: report.state, pending, broken, applied: report.patch?.applied, total: report.patch?.total },
+      runtimeSettings: { thinkingEffort: effort || "unknown", refusalRetry: tuning.refusalRetry === true, rescueEffort: tuning.refusalRetryEffort || "off(disabled)" },
+      reasons, actions,
+      note: "로컬 설정/로드/거부 복구만 진단합니다. 자체 점검이 정상이고 복구 기능이 켜져 있는데도 결과물이 전혀 없으면 provider, model, 빈 응답 여부 또는 인터페이스 오류를 기록해 주세요. 프롬프트가 적용되지 않은 탓으로 돌려서는 안 됩니다.",
+    };
   } else if (op === "selfcheck" || op === "check-bypass") {
     // The extracted installer runs migrate before runtime dependencies are installed.
     const { selfCheck } = await import("../lib/selfcheck.js");

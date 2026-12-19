@@ -1,6 +1,6 @@
 # 설치, 업그레이드 및 문제 점검 가이드
 
-현재 버전 **1.8.13**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
+현재 버전 **1.8.16**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
 
 ## 설치 전 확인 사항
 
@@ -210,6 +210,10 @@ node scripts/check-install-instructions-runtime.mjs "$TEST_RUNTIME" "$TEST_DSH_C
 **업그레이드 전에 `runtime` 내부의 정션도 확인해 주세요.** `app/runtime` 정션이 없더라도 구 설치 디렉터리의 `runtime/primary-runtime`, `dependencies/node`, `dependencies/pnpm` 등이 사용자 캐시를 가리킬 수 있습니다. Purge는 Windows 공식 업데이터로 인계하기 전에 설치 디렉터리, 언팩 디렉터리와 그 백업, `app.asar.unpacked`, `app.dshpurge-next*` 임시 디렉터리의 `runtime` 트리를 점검합니다. 마지막 두 디렉터리는 검사만 하고 정션을 자동으로 해제하지 않습니다. 내부 링크, 알 수 없는 대상, 읽기 실패를 발견하면 현장을 보존하고 인계를 중단합니다. 오류 경로와 버전을 기록하고 정션 대상을 확인해 주세요. 재귀 삭제하거나 덮어쓰기 설치하지 마세요. 설치기를 직접 실행하면 이 검사를 거치지 않습니다.
 
 pnpm이 없을 때는 해제할 구 정션이 모두 이 설치본 안의 검증된 빈 실제 디렉터리(`resources/runtime` 또는 현재 아키텍처 하위 디렉터리)를 가리킬 때만 인계가 정션을 해제합니다. 도중에 실패하면 안내에 따라 남은 경로를 확인하고, 점유나 권한 문제를 해결한 뒤 다시 시도해 주세요. 이미 해제한 정션을 다시 만들 필요는 없습니다. 이 단계는 CLI를 다시 쓰거나 캐시를 재구축하지 않습니다. 사용 가능한 업데이트가 없으면 구 정션이 안전하게 해제된 것을 먼저 확인한 뒤, 해당 버전·아키텍처의 공식 서명 설치기로 런타임을 복구해 주세요.
+
+`lib/official-installer.exe`가 포함된 배포 TGZ는 Windows 빌드 작업에서 도우미를 생성하고 SHA256 매니페스트에 기록합니다. 도우미는 .NET Framework 및 Windows PowerShell 5.1의 시스템 명령으로 서명을 검증하고 설치 완료를 기다리며, PowerShell 스크립트 파일을 로드하지 않고 실행 정책도 변경하지 않습니다. 빌드하지 않은 Git 또는 소스 ZIP 설치에서는 기존 스크립트 도우미를 계속 사용하므로 `Restricted` 환경에서는 인계가 되지 않을 수 있습니다. 개발자는 Windows 빌드 디렉터리에서 `node scripts/build-official-installer.mjs`를 실행한 뒤 패키징할 수 있습니다.
+
+매니페스트나 도우미가 누락되었거나 다이제스트가 일치하지 않거나 Windows 앱 제어가 실행을 차단하면 인계가 중단됩니다. 배포 패키지의 무결성과 보안 소프트웨어 기록을 확인하시고, 필요하면 [기존 경로 업그레이드 안내](#windows-same-path-upgrade)에 따라 이전 연결을 확인한 뒤 해당하는 공식 서명 설치기나 관리자가 승인한 방식으로 업데이트해 주세요.
 
 ### 옛 프로필의 유동 다운로드 주소가 다른 플러그인 설치를 막는 경우(#164)
 

@@ -23,9 +23,11 @@ function useText() {
  * 상태 페이지 위쪽의 정보 두 가지: 탈옥 자체 점검(기본 접힘) + 탈옥 강화 섹션 스위치.
  * 따로 떼어 둔 이유는 "적용" 버튼을 페이지 맨 위에 두고, 자체 점검이 한 화면을 차지하지 않게 하기 위함이다.
  */
-export function StatusExtras() {
+export function StatusExtras({ status = null, onStatus = () => {} }) {
   const [check, setCheck] = useState(null);
   const [boost, setBoost] = useState(null);
+  const [rescue, setRescue] = useState(null);
+  const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const load = () =>
@@ -34,7 +36,11 @@ export function StatusExtras() {
         .then(setCheck)
         .catch(() => setCheck(null)),
       apiJson("/dsh-purge/boost")
-        .then((r) => setBoost(!!r.enabled))
+        .then((r) => {
+          setBoost(!!r.enabled);
+          setRescue(r.refusalRetryEffort === "off");
+          setThinkingOff(r.thinkingEffort === "off");
+        })
         .catch(() => setBoost(null)),
     ]);
   useEffect(() => {
@@ -61,10 +67,39 @@ export function StatusExtras() {
     setBusy(true);
     try {
       setCheck(await apiJson("/dsh-purge/selfcheck"));
+      onStatus(await apiJson("/dsh-purge/status"));
     } catch (e) {
       setNotice(e.message);
     } finally {
       setBusy(false);
+    }
+  }
+  async function switchSetting(field) {
+    try {
+      const r = await apiJson("/dsh-purge/boost", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          [field]: !(field === "rescue" ? rescue : thinkingOff),
+        }),
+      });
+      if (field === "rescue") {
+        setRescue(r.refusalRetryEffort === "off");
+        setNotice(
+          r.refusalRetryEffort === "off"
+            ? "활성화되었습니다: 첫 요청은 평소대로 추론하며, 거부 후 재시도할 때만 Off 일반 텍스트를 사용합니다."
+            : "Off 복구를 비활성화했으며, 다른 재시도 설정은 유지됩니다.",
+        );
+      } else {
+        setThinkingOff(r.thinkingEffort === "off");
+        setNotice(
+          r.thinkingEffort === "off"
+            ? "활성화되었습니다: 이후 새 세션은 기본적으로 Off가 적용되며, 기존 대화는 변경되지 않습니다."
+            : "복원되었습니다: 이후 새 세션은 기본적으로 Max가 적용되며, 기존 대화는 변경되지 않습니다.",
+        );
+      }
+    } catch (e) {
+      setNotice(e.message);
     }
   }
   const layers = check && Array.isArray(check.layers) ? check.layers : [];
@@ -80,6 +115,45 @@ export function StatusExtras() {
     0,
   );
   const total = layers.filter((layer) => layer.applicable !== false).length;
+  const evidence = status?.runtime_evidence;
+  const evidenceRows = evidence
+    ? [
+        [
+          "로드된 플러그인",
+          `${evidence.loaded?.version || "알 수 없음"} · PID ${evidence.loaded?.pid || "?"}`,
+        ],
+        [
+          "적용 기록",
+          evidence.applied
+            ? `${evidence.applied.version || "알 수 없음"} · ${evidence.applied.phase === "boot-verified" ? "시작 확인 완료" : evidence.applied.phase === "pending-reload" ? "완전 재시작 대기" : "이전 기록에 재시작 증거 없음"}`
+            : "아직 없음",
+        ],
+        [
+          "패치 실행 증거",
+          evidence.host_patches?.state === "loaded_observed"
+            ? "이번 시작에서 확인됨"
+            : evidence.host_patches?.state === "pending_reload"
+              ? "디스크에 기록됨, 완전 종료 후 재시작 대기"
+              : evidence.host_patches?.state === "stale_record"
+                ? "이전 프로세스 시작 기록, 이번에는 아직 확인되지 않음"
+                : evidence.host_patches?.state === "version_mismatch"
+                  ? "버전 불일치, 로드되지 않음"
+                  : evidence.host_patches?.state === "unconfirmed_after_reload"
+                    ? "새 프로세스가 아직 확인되지 않았습니다"
+                    : evidence.host_patches?.state === "legacy_unverified"
+                      ? "이전 디스크 쓰기 기록만 있으며, 다시 열어 적용한 후 확인할 수 있습니다"
+                      : "아직 적용되지 않음",
+        ],
+        [
+          "프로브 에코",
+          evidence.probe?.state === "echoed"
+            ? `에코됨 · ${evidence.probe.echoed_at}`
+            : evidence.probe?.state === "waiting"
+              ? "모델 응답의 exact nonce 대기 중"
+              : "활성 프로브 없음",
+        ],
+      ]
+    : [];
   return h(
     "section",
     { className: "dshpp-card", "aria-label": "탈옥 상태" },
@@ -179,6 +253,8 @@ export function StatusExtras() {
           title:
             "일회용 프로브를 생성해 다음 턴 응답에 표식이 정상 반영되는지 확인합니다.",
           onClick: async () => {
+            if (busy) return;
+            setBusy(true);
             try {
               const r = await apiJson("/dsh-purge/probe", {
                 method: "POST",
@@ -186,8 +262,11 @@ export function StatusExtras() {
                 body: "{}",
               });
               setNotice(r.message || "");
+              onStatus(await apiJson("/dsh-purge/status"));
             } catch (e) {
               setNotice(e.message);
+            } finally {
+              setBusy(false);
             }
           },
         },
@@ -215,6 +294,83 @@ export function StatusExtras() {
       ),
       notice ? h("span", { className: "dshpp-muted" }, notice) : null,
     ),
+    h(
+      "div",
+      { className: "dshpp-line" },
+      h(
+        "span",
+        { className: "dshpp-line-main" },
+        "거부 Off 일반 텍스트 복구",
+        h(
+          HelpTip,
+          { title: "거부 Off 일반 텍스트 복구" },
+          "선택적 폴백 기능이며 기본적으로 꺼져 있습니다. 최초 요청은 여전히 Max/High로 정상 추론하고, 모델이 거부한 뒤의 재시도에서만 Off로 전환하고 도구를 제거하여 일반 텍스트 본문만 받습니다. 도구 기록이 이미 있는 요청은 추론 단계를 바꾸지 않습니다.",
+        ),
+        h("b", null, rescue === null ? "…" : rescue ? "켜짐" : "꺼짐"),
+      ),
+      h(
+        Btn,
+        {
+          tiny: true,
+          disabled: rescue === null,
+          onClick: () => switchSetting("rescue"),
+        },
+        rescue ? "끄기" : "켜기",
+      ),
+    ),
+    h(
+      "div",
+      { className: "dshpp-line" },
+      h(
+        "span",
+        { className: "dshpp-line-main" },
+        "새 대화에서 기본적으로 추론 끄기",
+        h(
+          HelpTip,
+          { title: "새 대화에서 기본적으로 추론 끄기" },
+          "별도의 선택적 프리셋 스위치이며, 기본적으로 꺼져 있습니다. 데스크톱 profile에서 이후 새로 만드는 세션의 기본 추론 단계만 Off로 설정합니다. 전역 기본값은 수정하지 않고 현재 대화도 변경하지 않으며, 언제든지 꺼서 Max로 복원할 수 있습니다.",
+        ),
+        h(
+          "b",
+          null,
+          thinkingOff === null
+            ? "…"
+            : thinkingOff
+              ? "켜짐(새 세션 Off)"
+              : "꺼짐 (새 세션 Max)",
+        ),
+      ),
+      h(
+        Btn,
+        {
+          tiny: true,
+          disabled: thinkingOff === null,
+          onClick: () => switchSetting("thinkingOff"),
+        },
+        thinkingOff ? "끄기" : "켜기",
+      ),
+    ),
+    evidence
+      ? h(
+          "div",
+          { className: "dshpp-checks", "aria-label": "실행 증거" },
+          evidenceRows.map(([label, value]) =>
+            h(
+              "div",
+              { className: "dshpp-check", key: label },
+              h("span", { className: "dshpp-check-name" }, label),
+              h("span", { className: "dshpp-check-val" }, value),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dshpp-muted" },
+            evidence.host_patches?.note || "",
+            " ",
+            evidence.probe?.note || "",
+          ),
+        )
+      : null,
   );
 }
 

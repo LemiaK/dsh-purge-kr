@@ -28,6 +28,7 @@ default-prompt-inject.md
 
 # 로컬 공식 설치 패키지, 언팩 디렉터리, 풀어낸 압축 파일
 /deepseek-harness-*.exe
+/lib/official-installer.exe
 /official-harness-unpacked/
 /official-harness-payload.7z
 *.asar
