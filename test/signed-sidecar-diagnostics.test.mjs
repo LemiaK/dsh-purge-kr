@@ -120,7 +120,7 @@ test("생성 도구는 전체 ASAR 다이제스트를 요구하며, 그 값만�
 test("게시자를 지정해도 서명되지 않은 픽스처에는 등록 코드를 출력하지 않는다", (t) => {
   const { asar } = fixture(t);
   const result = run(asar, "--source-sha256", sha(fs.readFileSync(asar)), "--accept-signer", "Fixture");
-  rejected(result, process.platform === "win32" ? /mod\.node.*서명 검증에 실패/ : /\.app|지원하지 않습니다/);
+  rejected(result, process.platform === "win32" ? /mod\.node.*서명을 검증하지 못했습니다/ : /\.app|지원하지 않습니다/);
 });
 
 test("서명 미확인 JSON 은 후보 값만 주고, 차이가 없어도 JSON 을 반환한다", (t) => {

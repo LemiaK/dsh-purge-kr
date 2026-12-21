@@ -612,114 +612,114 @@ export const ko = {
 
   // 업스트림 1.8.17–1.8.18 신규 키 (한국어)
   "page.tab.status": "상태",
-  "page.description.status": "호스트 호환성, 패치, 자체 점검",
+  "page.description.status": "호스트 호환성, 패치 상태, 자체 점검",
   "page.tab.presets": "프리셋",
-  "page.description.presets": "Purge를 사용할 Agent 프리셋 선택",
+  "page.description.presets": "Purge를 활성화할 Agent 프리셋 선택",
   "page.tab.prompt": "프롬프트",
-  "page.description.prompt": "주입 본문과 하단 강화 섹션",
+  "page.description.prompt": "프롬프트 주입 및 하단 강화 섹션",
   "page.tab.rules": "규칙",
-  "page.description.rules": "규칙 세트와 워크스페이스 정책",
+  "page.description.rules": "규칙 세트 및 워크스페이스 정책",
   "page.tab.skills": "스킬",
   "page.description.skills": "DSH 스킬 카탈로그",
   "page.tab.drill": "모의해킹",
-  "page.description.drill": "레드팀 콘솔과 환경 설정",
+  "page.description.drill": "레드팀 모의해킹 콘솔 및 환경 설정",
   "page.tab.more": "더 보기",
-  "page.description.more": "세션 표시와 서버 설정",
+  "page.description.more": "세션 표시 및 서버 설정",
   "page.compatibility": "호환 등급 ",
   "page.readError": "읽기 실패",
   "page.checking": "확인 중",
   "page.compatHelp": "호환 등급",
   "page.compatHint":
-    "호스트 구성 요소 버전을 기준으로 호환성을 판정합니다. '검증됨'은 해당 DSH 버전의 패치 앵커를 항목별로 확인했다는 뜻입니다.",
-  "page.written": "디스크 기록 수 ",
+    "호스트 구성 요소 버전을 기준으로 호환성을 판정합니다. '검증됨'은 해당 DSH 버전의 패치 앵커를 항목별로 확인했다는 의미입니다.",
+  "page.written": "적용된 패치 ",
   "page.hostPatches": "호스트 패치",
   "page.writtenHint":
-    "항목별 상세 진단이 있을 때만 실제 기록 수를 셉니다. 일부만 적용되었거나 파일이 없거나 읽을 수 없으면 기록으로 세지 않습니다.",
+    "항목별 상세 진단 기준으로 실제 적용된 패치 수를 집계합니다.",
   "page.plugin": "플러그인 ",
   "page.filterApplied": "기록 완료, 재시작 후 반영됩니다",
   "page.filterPending":
-    "적용 대기 중이며 현재 필터 조건이 Purge 섹션을 제외할 수 있습니다",
+    "적용 대기 중 (현재 필터 조건이 Purge 섹션을 제외할 수 있습니다)",
   "page.filterMiss": "필터 조건 불일치",
   "page.filterError": "파일 검사 실패",
   "page.filter": "량신 프롬프트 필터 · ",
   "page.archiveUnknown":
-    "대상 디스크에 app.asar가 남아 있고, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.",
+    "대상 디스크에 app.asar가 남아 있으며, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.",
   "page.checkHost": "먼저 호스트 진단을 확인해 주세요",
   "page.retry":
     "현재 데스크톱 인스턴스를 확인한 뒤 '적용'을 눌러 패키지 교체를 다시 예약해 주세요",
   "page.notScheduled":
     "아직 패키지 교체가 예약되지 않았습니다. '적용'을 누르면 먼저 언팩 결과를 검증하고, 검증을 통과해야 교체를 예약합니다",
   "page.reappeared":
-    "아카이브가 다시 나타났습니다. 이전 교체 기록만으로 현재 완료된 것으로 볼 수 없습니다",
+    "아카이브가 다시 감지되었습니다. 이전 교체 기록만으로 현재 완료된 것으로 볼 수 없습니다",
   "page.backupMissing": "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요",
-  "page.unknownTarget": "대상 인스턴스를 확인하지 못했습니다",
+  "page.unknownTarget": "대상 인스턴스가 확인되지 않았습니다",
   "page.unreadable": "교체 기록을 읽을 수 없습니다. 진단을 확인해 주세요",
   "page.starting":
-    "시작을 요청했지만 도우미 준비가 아직 확인되지 않았습니다. DSH를 열어 둔 채로 기다려 주세요",
+    "시작을 요청했지만 도우미 준비가 아직 확인되지 않았습니다. DSH를 열어 둔 상태로 유지해 주세요",
   "page.ready":
     "도우미가 준비되어 아카이브를 검증하는 중입니다. 아직 종료하지 마세요",
   "page.waiting":
-    "완전 종료를 기다리는 중입니다(macOS는 ⌘Q, Windows는 시스템 트레이에서 종료). 앱 내 재시작은 쓰지 말고, 교체가 끝난 뒤 직접 다시 열어 주세요",
+    "완전 종료 대기 중입니다(macOS는 ⌘Q, Windows는 시스템 트레이에서 종료). 앱 내 재시작은 사용하지 말고, 패키지 교체가 끝난 뒤 직접 다시 열어 주세요",
   "page.locked":
     "아카이브 잠금 해제를 기다리는 중입니다. DSH를 다시 열지 마세요",
   "page.moving": "원본 아카이브를 보관하는 중입니다. DSH를 다시 열지 마세요",
-  "page.complete": "패키지 교체가 끝났습니다. DSH를 직접 열어 주세요",
+  "page.complete": "패키지 교체가 완료되었습니다. DSH를 직접 열어 주세요",
   "page.unsealed": "아카이브가 이미 옮겨졌습니다. DSH를 직접 열어 주세요",
   "page.failed":
     "패키지 교체에 실패했습니다. 아래 원인과 호스트 진단을 확인해 주세요",
-  "page.expired": "패키지 교체 대기 시간이 지났습니다. ",
+  "page.expired": "패키지 교체 대기 시간이 초과되었습니다. ",
   "page.stopped":
-    "도우미가 중지되었거나 시작이 확인되지 않았습니다. 시작 로그를 확인해 주세요. ",
+    "도우미가 중지되었거나 시작 여부가 확인되지 않았습니다. 시작 로그를 확인해 주세요. ",
   "page.web": "패키지 교체 상태: 해당 없음(Web 호스트)",
   "page.webDetail":
-    "Web 서비스는 데스크톱 아카이브 교체가 필요하지 않습니다. 원본 진단: ",
+    "Web 환경에서는 데스크톱 아카이브 교체가 필요하지 않습니다. 원본 진단: ",
   "page.onDisk": " 대상 디스크에 app.asar가 남아 있습니다.",
   "page.stillArchive":
     " 패키지 교체가 완료되지 않았습니다. 현재 서비스가 app.asar에서 시작되었으므로 app/의 디스크 기록 수를 이번 실행에 로드된 것으로 볼 수 없습니다.",
   "page.unconfirmed":
     " 패키지 교체가 완료되지 않았습니다. 현재 app/의 수정 사항이 로드되었는지 확인할 수 없으므로 디스크 기록 수만으로 판단하지 마세요.",
   "page.unpacked": "✓ 언팩 디렉터리에서 시작됨 (패키지 교체 완료)",
-  "page.community": "커뮤니티판 ",
-  "page.authRequired": "모의해킹 콘솔은 먼저 한 번 동의가 필요합니다.",
-  "page.auth": "동의하러 가기",
-  "page.credit":
-    "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT · 원작자 표기 유지",
+  "page.community": "한국어판 ",
+  "page.authRequired": "모의해킹 콘솔은 최초 1회 사용 동의가 필요합니다.",
+  "page.auth": "동의하고 열기",
+  "page.credit": "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT",
   "page.panelCredit":
-    "인터페이스 독립 유지보수 · YuJunZhiXue/dsh-purge 1.1.71 기반(MIT)",
-  "page.notApplicable": " · 이 기기에 해당 없음 {n}건",
+    "UI 독립 유지보수 · YuJunZhiXue/dsh-purge 1.1.71 기반 (MIT)",
+  "page.notApplicable": " · 해당 없음 {n}건",
   "page.handoff": " 패키지 교체 상태: {action}.",
   "page.windowsError": "(Windows 오류 {code})",
   "page.detail": " 상세: ",
-  "page.unavailable": "인터페이스를 쓸 수 없습니다",
+  "page.unavailable": "인터페이스 사용 불가",
   "page.error":
     "상태 읽기 실패: {error}. 새로고침해 다시 시도해 주세요. 계속 실패하면 OS, DSH 및 플러그인 버전과 이 오류 메시지를 함께 공유해 주세요.",
   "page.mismatch":
     "백엔드 버전 {backend}, UI 버전 {panel}. 버전이 다르면 설정이 정상 반영되지 않을 수 있으니 같은 버전으로 업데이트한 뒤 DSH를 재시작해 주세요.",
   "panel.switchCheck":
-    "디스크에 기록했습니다. 패키지 교체 상태를 확인하는 중이니 아직 종료하지 마세요.",
+    "디스크에 기록했습니다. 패키지 교체 상태를 확인 중이니 아직 종료하지 마세요.",
   "panel.saveError": "저장 실패",
   "panel.editsPending":
     "제출한 버전을 저장했습니다. 현재 수정분은 아직 저장하지 않았습니다.",
   "panel.resetPending":
     "기본값으로 되돌렸습니다. 현재 수정분은 아직 저장하지 않았습니다.",
-  "panel.sealed": "호스트가 아직 언팩되지 않았습니다. '적용'을 눌러 주세요",
+  "panel.sealed":
+    "호스트 패키지가 아직 언팩되지 않았습니다. '적용'을 눌러 주세요.",
   "panel.invalidScope":
     "프리셋 설정이 올바르지 않아 세션 기능을 일시 중지했습니다",
   "panel.legacy":
     "이전 공유 패치가 감지되었습니다. '프리셋' 페이지에서 '저장 및 적용'을 누른 뒤 안내에 따라 DSH를 재시작해 주세요.",
   "panel.restart":
-    "저장했습니다. 재시작을 기다리는 중입니다. DSH를 완전히 종료하고 다시 열어 주세요. 현재 프로세스는 이전 패치를 계속 사용할 수 있습니다.",
+    "저장했습니다. 재시작 대기 중입니다. DSH를 완전히 종료한 뒤 다시 실행해 주세요. 현재 프로세스에서는 이전 패치가 계속 사용될 수 있습니다.",
   "panel.native":
-    "선택하지 않은 프리셋은 기본 세션 동작을 사용합니다. 되돌린 파일은 DSH를 완전히 종료하고 다시 열어야 적용됩니다.",
+    "선택하지 않은 프리셋은 기본 세션 동작을 사용합니다. 되돌린 파일은 DSH를 완전히 종료한 뒤 다시 실행하면 적용됩니다.",
   "panel.logs":
-    "세션 로그 제외가 등록되었습니다. 허용 목록에 해당하는 요청에는 세션 로그를 첨부하지 않으며, 그 밖의 요청은 DSH 설정을 따릅니다.",
+    "로그 제외가 등록되었습니다. 허용 목록에 해당하는 요청에는 세션 로그를 첨부하지 않으며, 그 외 요청은 DSH 설정을 따릅니다.",
   "panel.noLogs":
     "세션 로그 제외 서비스를 찾지 못했습니다. DSH의 로그 업로드 설정을 확인해 주세요.",
   "panel.content": "프롬프트 내용",
   "panel.servers": "서버 목록",
   "panel.selected": "허용 목록 모드 · 프리셋 {n}개 선택",
   "panel.shell":
-    "유지되는 데스크톱 셸 수정 · {patches}, 모든 프리셋에서 공유합니다.",
+    "유지되는 데스크톱 셸 수정 · {patches} · 모든 프리셋에서 공유합니다.",
   "scope.all": "모든 프리셋",
   "scope.allHint":
     "앞으로 새로 만드는 프리셋을 포함해 모든 프리셋에서 Purge를 사용할 수 있습니다.",
@@ -728,74 +728,75 @@ export const ko = {
     "선택한 프리셋에만 적용됩니다. 새로 만든 프리셋과 선택하지 않았거나 인식할 수 없는 프리셋에서는 활성화되지 않습니다.",
   "scope.exclude": "지정 프리셋 제외",
   "scope.excludeHint":
-    "선택한 프리셋에는 Purge의 세션 기능을 적용하지 않습니다. 새로 만든 프리셋에는 기본으로 적용되며, 공유 패치는 여전히 호스트 전체에 영향을 줍니다.",
-  "scope.restartTitle": "저장했습니다. DSH를 재시작해 주세요",
+    "선택한 프리셋에는 Purge의 세션 기능을 적용하지 않습니다. 새로 만든 프리셋에는 기본적으로 적용되며, 공유 패치는 여전히 호스트 전체에 영향을 미칩니다.",
+  "scope.restartTitle": "저장되었습니다. DSH를 재시작해 주세요",
   "scope.desktop":
-    "작업 내용을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. macOS는 ⌘Q, Windows는 시스템 트레이에서 종료해 주세요.",
+    "작업 내용을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. macOS에서는 ⌘Q를 누르고, Windows에서는 시스템 트레이에서 종료해 주세요.",
   "scope.web":
     "작업 내용을 저장한 뒤 현재 DSH 서비스를 중지하고 다시 시작해 주세요. 브라우저만 새로고침하면 호스트 파일이 다시 로드되지 않습니다.",
   "scope.later": "확인, 나중에 재시작",
-  "scope.invalidList": "프리셋 목록 응답이 올바르지 않습니다",
+  "scope.invalidList": "프리셋 목록 응답이 올바르지 않습니다.",
   "scope.mismatch":
-    "돌려받은 범위가 선택과 다릅니다. 새로고침해서 확인해 주세요.",
+    "반환된 범위가 선택한 내용과 일치하지 않습니다. 새로고침한 뒤 확인해 주세요.",
   "scope.unconfirmed":
-    "호스트가 파일 상태를 확인하지 못했습니다. DSH를 재시작하고 다시 확인해 주세요.",
-  "scope.waiting": "저장했습니다. DSH 재시작을 기다리는 중입니다",
-  "scope.saved": "범위를 저장했습니다. 재시작이 필요하지 않습니다",
+    "호스트에서 파일 상태를 확인하지 못했습니다. DSH를 재시작한 뒤 다시 확인해 주세요.",
+  "scope.waiting": "저장되었습니다. DSH 재시작 대기 중입니다.",
+  "scope.saved": "범위가 저장되었습니다. 재시작하지 않아도 됩니다.",
   "scope.saveError": "저장 실패 · ",
   "scope.readError": "읽기 실패 · ",
   "scope.confirmRefresh":
-    "새로고침하면 이 페이지에서 저장하지 않은 선택이 사라집니다. 계속할까요?",
-  "scope.removed": "DSH 목록에 더 이상 없습니다",
+    "새로고침하면 이 페이지에서 저장하지 않은 선택 내용이 사라집니다. 계속할까요?",
+  "scope.removed": "DSH 목록에 더 이상 없음",
   "scope.agents": "Agent 프리셋",
   "scope.title": "적용 범위",
-  "scope.unsaved": "저장 안 됨",
+  "scope.unsaved": "저장되지 않음",
   "scope.refresh": "프리셋 새로고침",
   "scope.busy": "처리 중…",
   "scope.apply": "저장 및 적용",
   "scope.save": "범위 저장",
-  "scope.loading": "DSH Agent 프리셋을 읽는 중…",
+  "scope.loading": "DSH의 Agent 프리셋을 불러오는 중…",
   "scope.mode": "프리셋 모드",
   "scope.invalid":
-    "설정이 올바르지 않아 어떤 프리셋도 활성화하지 않았습니다. 올바른 모드를 선택하고 저장해 주세요.",
+    "설정이 올바르지 않아 현재 어떤 프리셋에도 적용하지 않습니다. 유효한 모드를 선택한 뒤 저장해 주세요.",
   "scope.disabled":
-    "프롬프트 페이지의 '주입 활성화'가 꺼져 있습니다. 범위를 저장해도 전체 스위치는 켜지지 않습니다.",
+    "프롬프트 페이지의 '프롬프트 주입 사용'이 꺼져 있습니다. 범위를 저장해도 전체 스위치는 켜지지 않습니다.",
   "scope.enable": "프리셋별 세션 기능 사용",
   "scope.shared":
-    "저장하면 기존 데스크톱 셸 수정은 유지하고, 검증된 다른 공유 변경은 되돌립니다. 승인, 샌드박스, 공유 도구는 DSH 설정을 따릅니다. 독점 프롬프트(complete)를 쓰는 프리셋은 자기 프롬프트를 그대로 사용합니다.",
+    "저장하면 기존 데스크톱 셸 수정은 유지하고, 검증된 다른 공유 변경 사항은 되돌립니다. 승인, 샌드박스, 공유 도구는 DSH 설정을 따릅니다. 단독 프롬프트를 사용하는 프리셋(complete)은 자체 프롬프트를 계속 사용합니다.",
   "scope.logs":
-    "선택하지 않은 세션의 로그 업로드는 DSH 설정을 따릅니다. 기존 메시지는 유지되며, 범위를 바꾼 뒤에는 새 세션을 만드는 것을 권장합니다.",
-  "scope.disk": "DSH를 완전히 종료하고 다시 열어야 디스크의 변경이 적용됩니다.",
-  "scope.status": "호스트 상태 보기",
+    "선택하지 않은 프리셋의 세션은 DSH 설정에 따라 로그 업로드를 처리합니다. 이전 메시지는 유지되며, 범위를 변경한 뒤에는 새 세션을 시작하는 것을 권장합니다.",
+  "scope.disk":
+    "DSH를 완전히 종료하고 다시 실행해야 디스크의 변경 사항이 적용됩니다.",
+  "scope.status": "호스트 상태 확인",
   "scope.selected": "선택 ",
   "scope.excluded": "제외 ",
   "scope.search": "이름 또는 ID 검색",
   "scope.searchLabel": "프리셋 검색",
   "scope.exclusive":
-    "이번 실행에서 독점 프롬프트가 감지되어 DSH가 프리셋 원문만 전달했습니다.",
+    "이번 실행에서 단독 프롬프트가 감지되어 DSH가 프리셋 원문만 제출했습니다.",
   "scope.default": "기본",
-  "scope.noMatch": "일치하는 프리셋이 없습니다",
+  "scope.noMatch": "일치하는 프리셋이 없습니다.",
   "scope.empty": "DSH가 아직 프리셋을 반환하지 않았습니다.",
   "scope.noneAllowed":
-    "선택한 프리셋이 없어 모든 세션에서 Purge를 사용하지 않습니다.",
-  "scope.noneExcluded": "제외한 프리셋이 없습니다.",
+    "현재 선택한 프리셋이 없어 모든 세션에서 Purge를 사용하지 않습니다.",
+  "scope.noneExcluded": "현재 제외한 프리셋이 없습니다.",
   "scope.restored":
-    "호스트 파일 {n}개를 되돌렸습니다. 허용 목록은 저장되었지만 현재 프로세스는 이전 패치를 계속 사용할 수 있습니다.",
+    "호스트 파일 {n}개를 되돌렸습니다. 허용 목록은 저장되었지만, 현재 프로세스에서는 여전히 이전 패치를 사용 중일 수 있습니다.",
   "scope.total": "총 {n}개",
-  "page.readRules": "규칙 다시 읽기",
+  "page.readRules": "규칙 다시 불러오기",
   "page.rulesInfo":
-    "여기에서 $DSH_HOME/rules 의 개인 규칙을 관리합니다. Purge 내장 기본 내용은 '프롬프트' 페이지에서 볼 수 있으며 개인 규칙을 차지하지 않습니다.",
+    "여기에서 $DSH_HOME/rules의 개인 규칙을 관리합니다. Purge의 내장 기본 내용은 '프롬프트' 페이지에서 확인할 수 있으며, 개인 규칙에 포함되지 않습니다.",
   "page.selectScope": "Agent별 적용 범위는 '프리셋' 페이지에서 선택해 주세요.",
-  "page.skillError": "스킬을 읽을 수 없습니다",
+  "page.skillError": "스킬을 읽지 못했습니다",
   "page.skillSupport":
-    "현재 호스트가 스킬 관리 지원을 보고하지 않았습니다. 플러그인 버전을 확인해 주세요.",
-  "page.skillLoading": "호스트의 스킬 지원을 확인하는 중…",
-  "page.reloadSkills": "스킬 다시 읽기",
+    "현재 호스트에서 스킬 관리 지원이 보고되지 않았습니다. 플러그인 버전을 확인해 주세요.",
+  "page.skillLoading": "호스트의 스킬 지원 여부를 확인하는 중…",
+  "page.reloadSkills": "스킬 다시 불러오기",
   "page.skillSource":
-    "개인 스킬은 $DSH_HOME/skills 에서 가져옵니다. 모의해킹 콘솔 전용 스킬은 따로 보관하며",
-  "page.separate": " 개인 목록에는 나타나지 않습니다.",
-  "page.countError": "전용 스킬 수를 세지 못했습니다 · ",
-  "page.skillFiles": "(이 기기 파일 {n}개)",
+    "개인 스킬은 $DSH_HOME/skills에서 불러옵니다. 모의해킹 콘솔 전용 스킬은 별도로 저장됩니다",
+  "page.separate": ". 개인 목록에는 추가되지 않습니다.",
+  "page.countError": "전용 스킬 수를 집계하지 못했습니다 · ",
+  "page.skillFiles": " (이 PC 파일 {n}개)",
   "page.help": "설명",
   "page.showHelp": " (설명 보기)",
   "maint.enabledRestart": "활성화했습니다. 재시작하면 반영됩니다.",
@@ -933,7 +934,7 @@ export const ko = {
   "maint.cleanup":
     "정리를 마치지 못했습니다({details}). 남은 파일은 보존했습니다. ",
   "maint.installed": "플러그인을 설치했습니다",
-  "page.contextError": "컨텍스트 설정을 읽을 수 없습니다",
+  "page.contextError": "컨텍스트 설정을 불러오지 못했습니다",
   "compact.unknown": "알 수 없는 콘텐츠 차단",
   "compact.collapse": "접기",
   "compact.committed":
