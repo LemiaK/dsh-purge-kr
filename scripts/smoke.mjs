@@ -1,4 +1,5 @@
 import { removeTreeNoFollowSync } from "../lib/remove-tree.js";
+import { installerWorker, verifyUpdateHelpers } from "../lib/official-installer.mjs";
 // 릴리스 패키지 smoke test: DSH 실기 없이 "만들어진 tgz 가 최소한 import·파싱은 된다"를 검증한다.
 // CI 는 npm pack 이후에 이 스크립트를 실행한다. 로컬 `npm run smoke` 도 같다.
 import fs from "node:fs";
@@ -25,6 +26,20 @@ try {
   const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
 
   if (pkg.name !== sourceManifest.name || pkg.version !== sourceManifest.version) throw Error("Packed artifact does not match current manifest");
+
+  const lib = path.join(pkgDir, "lib");
+  if (fs.lstatSync(path.join(lib, "official-installer.source"), {throwIfNoEntry:false})) {
+    throw Error("TGZ 에 소스 표식 lib/official-installer.source 가 포함되면 안 됩니다");
+  }
+  // Development smoke also runs before the Windows build. A release must
+  // select a verified EXE from the extracted archive without launching it.
+  if (process.argv.includes("--release")) {
+    verifyUpdateHelpers([path.join(lib, "official-installer.mjs")]);
+    if (installerWorker(lib).command !== path.join(lib, "official-installer.exe")) {
+      throw Error("발행 패키지는 독립 업데이트 도우미 official-installer.exe 를 사용해야 합니다");
+    }
+    ok("발행 패키지에 독립 업데이트 도우미가 있고 SHA256 이 매니페스트와 일치합니다");
+  }
 
   // The standalone bootstrap invokes migrate before npm has installed yaml or peers.
   const bootstrapHome = path.join(tmp,"bootstrap-home"), profile = path.join(bootstrapHome,"profiles/desktop");

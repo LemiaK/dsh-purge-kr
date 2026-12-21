@@ -33,6 +33,7 @@ import {
   PatchApplySteps,
 } from "./patch-status.js";
 import { noticeNode, Btn } from "./primitives.js";
+import { CompactionGuardSection } from "./compaction-guard.js";
 import { HooksDenySection } from "./advanced.js";
 import { RestartAsk, restartDsh, detectHostTheme } from "./restart.js";
 import {
@@ -608,7 +609,7 @@ export function PurgifySection({
                 setNotice({
                   kind: "ok",
                   source: "handoff",
-                  text: "디스크에 기록했습니다. 패키지 교체 상태를 확인 중이니 아직 종료하지 마세요.",
+                  text: t("panel.switchCheck"),
                 });
                 setAskRestart(false);
                 refreshStatus();
@@ -671,7 +672,7 @@ export function PurgifySection({
         rejectNeedPrompt(t);
         return;
       }
-      if (!d || !d.ok) throw new Error((d && d.error) || "저장 실패");
+      if (!d || !d.ok) throw new Error((d && d.error) || t("panel.saveError"));
       const unchanged = readPromptBox() === content;
       if (unchanged && typeof d.content === "string") {
         overrideRef.current = d.content;
@@ -679,9 +680,7 @@ export function PurgifySection({
       }
       setNotice({
         kind: "ok",
-        text: unchanged
-          ? t("saved.override")
-          : "제출한 버전을 저장했습니다. 현재 수정분은 아직 저장하지 않았습니다.",
+        text: unchanged ? t("saved.override") : t("panel.editsPending"),
       });
     } catch (e) {
       if (ticket === actionTicket.current)
@@ -703,7 +702,7 @@ export function PurgifySection({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ content }),
       });
-      if (!d || !d.ok) throw new Error((d && d.error) || "저장 실패");
+      if (!d || !d.ok) throw new Error((d && d.error) || t("panel.saveError"));
       const unchanged = ownRef.current === content;
       if (unchanged && typeof d.content === "string") {
         ownRef.current = d.content;
@@ -712,7 +711,7 @@ export function PurgifySection({
       setNotice({
         kind: "ok",
         text: !unchanged
-          ? "제출한 버전을 저장했습니다. 현재 수정분은 아직 저장하지 않았습니다."
+          ? t("panel.editsPending")
           : d.dropped > 0
             ? t("saved.own.dropped", { n: d.dropped })
             : t("saved.own"),
@@ -754,9 +753,7 @@ export function PurgifySection({
         }
         setNotice({
           kind: "ok",
-          text: unchanged
-            ? tr("saved.restoreInject")
-            : "기본값으로 되돌렸습니다. 현재 수정분은 아직 저장하지 않았습니다.",
+          text: unchanged ? tr("saved.restoreInject") : t("panel.resetPending"),
         });
       })
       .catch((e) => {
@@ -1066,9 +1063,7 @@ export function PurgifySection({
         ? h(
             "p",
             { className: "dshpp-status-note" },
-            sealedReady
-              ? "호스트 패키지가 아직 언팩되지 않았습니다. '적용'을 눌러 주세요."
-              : t("metric.unlocated"),
+            sealedReady ? t("panel.sealed") : t("metric.unlocated"),
           )
         : null,
       limited &&
@@ -1197,33 +1192,33 @@ export function PurgifySection({
             "strong",
             null,
             s.preset_mode === "invalid"
-              ? "프리셋 설정이 올바르지 않아 세션 기능을 일시 중지했습니다"
-              : "허용 목록 모드 · 프리셋 " + s.preset_count + "개 선택",
+              ? t("panel.invalidScope")
+              : t("panel.selected", { n: s.preset_count }),
           ),
           h(
             "p",
             null,
             s.shared_patch_error ||
               (s.shared_patch_detected
-                ? "이전 공유 패치가 감지되었습니다. '프리셋' 페이지에서 '저장 및 적용'을 누른 뒤 안내에 따라 DSH를 재시작해 주세요."
+                ? t("panel.legacy")
                 : s.preset_restart_required
-                  ? "저장했습니다. 재시작 대기 중입니다. DSH를 완전히 종료한 뒤 다시 실행해 주세요. 현재 프로세스에서는 이전 패치가 계속 사용될 수 있습니다."
-                  : "선택하지 않은 프리셋은 기본 세션 동작을 사용합니다. 되돌린 파일은 DSH를 완전히 종료한 뒤 다시 실행하면 적용됩니다."),
+                  ? t("panel.restart")
+                  : t("panel.native")),
           ),
           h(
             "p",
             null,
-            s.session_log_exclusion
-              ? "로그 제외가 등록되었습니다. 허용 목록에 해당하는 요청에는 세션 로그를 첨부하지 않으며, 그 외 요청은 DSH 설정을 따릅니다."
-              : "세션 로그 제외 서비스를 찾지 못했습니다. DSH의 로그 업로드 설정을 확인해 주세요.",
+            s.session_log_exclusion ? t("panel.logs") : t("panel.noLogs"),
           ),
           s.shell_patches?.length > 0 &&
             h(
               "p",
               null,
-              "유지되는 데스크톱 셸 수정 · " +
-                s.shell_patches.map((id) => "#" + id).join(", ") +
-                " · 모든 프리셋에서 공유합니다.",
+              t("panel.shell", {
+                patches: s.shell_patches
+                  .map((id) => "#" + id)
+                  .join(t("panel.shellSeparator")),
+              }),
             ),
         ),
       !limited && !scoped && h(PatchHealth, { state: s }),
@@ -1255,13 +1250,14 @@ export function PurgifySection({
           h(PatchGroups, { state: s }),
         ),
       !limited && !scoped && h(PatchApplySteps, null),
-      readSettings &&
-        !scoped &&
+      page === "status" &&
+        !limited &&
         h(
-          "details",
-          null,
-          h("summary", null, "고급 옵션"),
-          h(HooksDenySection, { onSaved: refreshStatus }),
+          CompactionGuardSection,
+          { active },
+          readSettings &&
+            !scoped &&
+            h(HooksDenySection, { onSaved: refreshStatus }),
         ),
       askUninstall
         ? h(
@@ -1403,7 +1399,7 @@ export function PurgifySection({
       h("textarea", {
         className: "dshpp-area",
         ref: promptAreaRef,
-        "aria-label": "프롬프트 내용",
+        "aria-label": t("panel.content"),
         disabled: !overrideLoaded,
         value: override,
         onChange: (e) => {
@@ -1453,7 +1449,7 @@ export function PurgifySection({
       ),
       h("textarea", {
         className: "dshpp-area",
-        "aria-label": "서버 목록",
+        "aria-label": t("panel.servers"),
         disabled: !ownLoaded,
         value: ownServers,
         onChange: (e) => {

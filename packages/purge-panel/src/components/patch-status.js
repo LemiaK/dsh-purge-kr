@@ -257,7 +257,16 @@ export function PatchHealth({ state }) {
   );
 }
 
-function Switch({ on, busy, label, desc, hintTitle, hint, chip, onToggle }) {
+export function Switch({
+  on,
+  busy,
+  label,
+  desc,
+  hintTitle,
+  hint,
+  chip,
+  onToggle,
+}) {
   const t = useT();
   return h(
     "div",
@@ -305,8 +314,7 @@ export function PatchGroupSwitches({ state, onSaved }) {
     apiJson("/dsh-purge/boost")
       .then((d) => {
         if (!alive) return;
-        if (!d?.ok)
-          throw Error(d?.error || "컨텍스트 설정을 불러오지 못했습니다");
+        if (!d?.ok) throw Error(d?.error || t("page.contextError"));
         setFlags({
           contextManagement: d.contextManagement === true,
         });

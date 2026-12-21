@@ -2,26 +2,16 @@ import { h, useState, useEffect, useRef } from "../shared/react.js";
 import { apiJson } from "../api/client.js";
 import { Btn } from "./primitives.js";
 
-const modes = [
-  [
-    "all",
-    "모든 프리셋",
-    "앞으로 새로 만드는 프리셋을 포함해 모든 프리셋에서 Purge를 사용할 수 있습니다.",
-  ],
-  [
-    "allowlist",
-    "허용 목록",
-    "선택한 프리셋에만 적용됩니다. 새로 만든 프리셋과 선택하지 않았거나 인식할 수 없는 프리셋에서는 활성화되지 않습니다.",
-  ],
-  [
-    "exclude",
-    "지정 프리셋 제외",
-    "선택한 프리셋에는 Purge의 세션 기능을 적용하지 않습니다. 새로 만든 프리셋에는 기본적으로 적용되며, 공유 패치는 여전히 호스트 전체에 영향을 미칩니다.",
-  ],
+import { useT } from "../shared/locale.js";
+const modesFor = (t) => [
+  ["all", t("scope.all"), t("scope.allHint")],
+  ["allowlist", t("scope.allow"), t("scope.allowHint")],
+  ["exclude", t("scope.exclude"), t("scope.excludeHint")],
 ];
 const path = "/dsh-purge/presets";
 
 function ScopeRestart({ result, onClose }) {
+  const t = useT();
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -36,32 +26,24 @@ function ScopeRestart({ result, onClose }) {
       "aria-labelledby": "dshpp-scope-dialog-title",
       onCancel: onClose,
     },
-    h(
-      "h3",
-      { id: "dshpp-scope-dialog-title" },
-      "저장되었습니다. DSH를 재시작해 주세요",
-    ),
+    h("h3", { id: "dshpp-scope-dialog-title" }, t("scope.restartTitle")),
+    h("p", null, t("scope.restored", { n: result.restored })),
     h(
       "p",
       null,
-      `호스트 파일 ${result.restored}개를 되돌렸습니다. 허용 목록은 저장되었지만, 현재 프로세스에서는 여전히 이전 패치를 사용 중일 수 있습니다.`,
-    ),
-    h(
-      "p",
-      null,
-      result.surface === "desktop"
-        ? "작업 내용을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. macOS에서는 ⌘Q를 누르고, Windows에서는 시스템 트레이에서 종료해 주세요."
-        : "작업 내용을 저장한 뒤 현재 DSH 서비스를 중지하고 다시 시작해 주세요. 브라우저만 새로고침하면 호스트 파일이 다시 로드되지 않습니다.",
+      result.surface === "desktop" ? t("scope.desktop") : t("scope.web"),
     ),
     h(
       "div",
       { className: "dshpp-scope-actions" },
-      h(Btn, { kind: "primary", onClick: onClose }, "확인, 나중에 재시작"),
+      h(Btn, { kind: "primary", onClick: onClose }, t("scope.later")),
     ),
   );
 }
 
 export function PresetSettings({ active, onStatus }) {
+  const t = useT();
+  const modes = modesFor(t);
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [restart, setRestart] = useState(null);
@@ -109,16 +91,14 @@ export function PresetSettings({ active, onStatus }) {
         !response.config ||
         typeof response.base !== "string"
       )
-        throw Error(response?.error || "프리셋 목록 응답이 올바르지 않습니다.");
+        throw Error(response?.error || t("scope.invalidList"));
       if (
         submit &&
         (response.config.presetMode !== mode ||
           (showList &&
             JSON.stringify(response.config[key]) !== JSON.stringify(selected)))
       )
-        throw Error(
-          "반환된 범위가 선택한 내용과 일치하지 않습니다. 새로고침한 뒤 확인해 주세요.",
-        );
+        throw Error(t("scope.mismatch"));
       const transition = response.transition;
       if (
         submit &&
@@ -127,9 +107,7 @@ export function PresetSettings({ active, onStatus }) {
           !Number.isInteger(transition.restored) ||
           transition.restored < 0)
       )
-        throw Error(
-          "호스트에서 파일 상태를 확인하지 못했습니다. DSH를 재시작한 뒤 다시 확인해 주세요.",
-        );
+        throw Error(t("scope.unconfirmed"));
       setSaved(response);
       setDraft(response.config);
       setQuery("");
@@ -137,8 +115,8 @@ export function PresetSettings({ active, onStatus }) {
         if (transition?.restored > 0) setRestart(transition);
         setNotice({
           text: response.restart_required
-            ? "저장되었습니다. DSH 재시작 대기 중입니다."
-            : "범위가 저장되었습니다. 재시작하지 않아도 됩니다.",
+            ? t("scope.waiting")
+            : t("scope.saved"),
         });
         window.dispatchEvent(new Event("purge-preset-saved"));
       }
@@ -146,7 +124,8 @@ export function PresetSettings({ active, onStatus }) {
       if (id === ticket.current)
         setNotice({
           error: true,
-          text: (submit ? "저장 실패 · " : "읽기 실패 · ") + e.message,
+          text:
+            (submit ? t("scope.saveError") : t("scope.readError")) + e.message,
         });
     } finally {
       if (id === ticket.current) setBusy(false);
@@ -162,13 +141,7 @@ export function PresetSettings({ active, onStatus }) {
   }, [active]);
 
   function refresh() {
-    if (
-      !dirty ||
-      window.confirm(
-        "새로고침하면 이 페이지에서 저장하지 않은 선택 내용이 사라집니다. 계속할까요?",
-      )
-    )
-      sync();
+    if (!dirty || window.confirm(t("scope.confirmRefresh"))) sync();
   }
   function change(values) {
     setDraft({ ...draft, ...values });
@@ -179,7 +152,7 @@ export function PresetSettings({ active, onStatus }) {
   const available = new Set(roster.map(idOf));
   const missing = (showList ? selected : [])
     .filter((id) => !available.has(id))
-    .map((id) => ({ id, name: id, broken: "DSH 목록에 더 이상 없음" }));
+    .map((id) => ({ id, name: id, broken: t("scope.removed") }));
   const matches = [...roster, ...missing].filter((row) =>
     [row.name, row.id].some((v) =>
       v.toLowerCase().includes(query.trim().toLowerCase()),
@@ -188,16 +161,17 @@ export function PresetSettings({ active, onStatus }) {
   const chosen = modes.find(([value]) => value === mode);
   return h(
     "section",
-    { className: "dshpp-panel dshpp-presets", "aria-label": "Agent 프리셋" },
+    { className: "dshpp-panel dshpp-presets", "aria-label": t("scope.agents") },
     h(
       "div",
       { className: "dshpp-scope-head" },
-      h("h3", { className: "dshpp-status-title" }, "적용 범위"),
+      h("h3", { className: "dshpp-status-title" }, t("scope.title")),
       h(
         "div",
         { className: "dshpp-scope-actions" },
-        dirty && h("span", { className: "dshpp-scope-muted" }, "저장되지 않음"),
-        h(Btn, { disabled: busy, onClick: refresh }, "프리셋 새로고침"),
+        dirty &&
+          h("span", { className: "dshpp-scope-muted" }, t("scope.unsaved")),
+        h(Btn, { disabled: busy, onClick: refresh }, t("scope.refresh")),
         h(
           Btn,
           {
@@ -205,7 +179,11 @@ export function PresetSettings({ active, onStatus }) {
             disabled: busy || (!dirty && !allow),
             onClick: () => sync(true),
           },
-          busy && saved ? "처리 중…" : allow ? "저장 및 적용" : "범위 저장",
+          busy && saved
+            ? t("scope.busy")
+            : allow
+              ? t("scope.apply")
+              : t("scope.save"),
         ),
       ),
     ),
@@ -221,9 +199,7 @@ export function PresetSettings({ active, onStatus }) {
         },
         notice.text,
       ),
-    !saved &&
-      busy &&
-      h("p", { role: "status" }, "DSH의 Agent 프리셋을 불러오는 중…"),
+    !saved && busy && h("p", { role: "status" }, t("scope.loading")),
     saved &&
       h(
         "div",
@@ -232,7 +208,7 @@ export function PresetSettings({ active, onStatus }) {
           "div",
           {
             role: "group",
-            "aria-label": "프리셋 모드",
+            "aria-label": t("scope.mode"),
             className: "dshpp-scope-modes",
           },
           modes.map(([value, label]) =>
@@ -255,60 +231,43 @@ export function PresetSettings({ active, onStatus }) {
         h(
           "p",
           { className: "dshpp-scope-muted" },
-          chosen?.[2] ||
-            "설정이 올바르지 않아 현재 어떤 프리셋에도 적용하지 않습니다. 유효한 모드를 선택한 뒤 저장해 주세요.",
+          chosen?.[2] || t("scope.invalid"),
         ),
         saved.config.enabled === false &&
-          h(
-            "p",
-            { className: "dshpp-warn" },
-            "프롬프트 페이지의 '프롬프트 주입 사용'이 꺼져 있습니다. 범위를 저장해도 전체 스위치는 켜지지 않습니다.",
-          ),
+          h("p", { className: "dshpp-warn" }, t("scope.disabled")),
         allow &&
           h(
             "div",
             { className: "dshpp-scope-info" },
-            h("strong", null, "프리셋별 세션 기능 사용"),
-            h(
-              "p",
-              null,
-              "저장하면 기존 데스크톱 셸 수정은 유지하고, 검증된 다른 공유 변경 사항은 되돌립니다. 승인, 샌드박스, 공유 도구는 DSH 설정을 따릅니다. 단독 프롬프트를 사용하는 프리셋(complete)은 자체 프롬프트를 계속 사용합니다.",
-            ),
-            h(
-              "p",
-              null,
-              "선택하지 않은 프리셋의 세션은 DSH 설정에 따라 로그 업로드를 처리합니다. 이전 메시지는 유지되며, 범위를 변경한 뒤에는 새 세션을 시작하는 것을 권장합니다.",
-            ),
+            h("strong", null, t("scope.enable")),
+            h("p", null, t("scope.shared")),
+            h("p", null, t("scope.logs")),
             saved.restart_required &&
-              h(
-                "p",
-                { role: "status" },
-                "DSH를 완전히 종료하고 다시 실행해야 디스크의 변경 사항이 적용됩니다.",
-              ),
+              h("p", { role: "status" }, t("scope.disk")),
             !dirty &&
-              h(Btn, { tiny: true, onClick: onStatus }, "호스트 상태 확인"),
+              h(Btn, { tiny: true, onClick: onStatus }, t("scope.status")),
           ),
         h(
           "div",
           { className: "dshpp-scope-toolbar" },
-          h("strong", null, "Agent 프리셋"),
+          h("strong", null, t("scope.agents")),
           h(
             "span",
             { className: "dshpp-scope-muted" },
             showList
-              ? (allow ? "선택 " : "제외 ") +
+              ? (allow ? t("scope.selected") : t("scope.excluded")) +
                   roster.filter(
                     (row) => selected.includes(idOf(row)) && !row.broken,
                   ).length +
                   " / " +
                   roster.length
-              : `전체 ${roster.length}개`,
+              : t("scope.total", { n: roster.length }),
           ),
           h("input", {
             type: "search",
             value: query,
-            placeholder: "이름 또는 ID 검색",
-            "aria-label": "프리셋 검색",
+            placeholder: t("scope.search"),
+            "aria-label": t("scope.searchLabel"),
             onChange: (e) => setQuery(e.target.value),
           }),
         ),
@@ -350,10 +309,11 @@ export function PresetSettings({ active, onStatus }) {
                   h(
                     "div",
                     { className: "dshpp-scope-muted" },
-                    "이번 실행에서 단독 프롬프트가 감지되어 DSH가 프리셋 원문만 제출했습니다.",
+                    t("scope.exclusive"),
                   ),
               ),
-              row.isDefault && h("span", { className: "dshpp-chip" }, "기본"),
+              row.isDefault &&
+                h("span", { className: "dshpp-chip" }, t("scope.default")),
               row.broken &&
                 h("span", { className: "dshpp-scope-muted" }, row.broken),
             );
@@ -362,9 +322,7 @@ export function PresetSettings({ active, onStatus }) {
             h(
               "p",
               { className: "dshpp-empty" },
-              query
-                ? "일치하는 프리셋이 없습니다."
-                : "DSH가 아직 프리셋을 반환하지 않았습니다.",
+              query ? t("scope.noMatch") : t("scope.empty"),
             ),
         ),
         showList &&
@@ -372,9 +330,7 @@ export function PresetSettings({ active, onStatus }) {
           h(
             "p",
             { className: "dshpp-scope-muted" },
-            allow
-              ? "현재 선택한 프리셋이 없어 모든 세션에서 Purge를 사용하지 않습니다."
-              : "현재 제외한 프리셋이 없습니다.",
+            allow ? t("scope.noneAllowed") : t("scope.noneExcluded"),
           ),
       ),
   );

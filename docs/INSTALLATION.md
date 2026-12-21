@@ -1,6 +1,6 @@
 # 설치, 업그레이드 및 문제 점검 가이드
 
-현재 버전 **1.8.16**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
+현재 버전 **1.8.18**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
 
 ## 설치 전 확인 사항
 
@@ -211,7 +211,9 @@ node scripts/check-install-instructions-runtime.mjs "$TEST_RUNTIME" "$TEST_DSH_C
 
 pnpm이 없을 때는 해제할 구 정션이 모두 이 설치본 안의 검증된 빈 실제 디렉터리(`resources/runtime` 또는 현재 아키텍처 하위 디렉터리)를 가리킬 때만 인계가 정션을 해제합니다. 도중에 실패하면 안내에 따라 남은 경로를 확인하고, 점유나 권한 문제를 해결한 뒤 다시 시도해 주세요. 이미 해제한 정션을 다시 만들 필요는 없습니다. 이 단계는 CLI를 다시 쓰거나 캐시를 재구축하지 않습니다. 사용 가능한 업데이트가 없으면 구 정션이 안전하게 해제된 것을 먼저 확인한 뒤, 해당 버전·아키텍처의 공식 서명 설치기로 런타임을 복구해 주세요.
 
-`lib/official-installer.exe`가 포함된 배포 TGZ는 Windows 빌드 작업에서 도우미를 생성하고 SHA256 매니페스트에 기록합니다. 도우미는 .NET Framework 및 Windows PowerShell 5.1의 시스템 명령으로 서명을 검증하고 설치 완료를 기다리며, PowerShell 스크립트 파일을 로드하지 않고 실행 정책도 변경하지 않습니다. 빌드하지 않은 Git 또는 소스 ZIP 설치에서는 기존 스크립트 도우미를 계속 사용하므로 `Restricted` 환경에서는 인계가 되지 않을 수 있습니다. 개발자는 Windows 빌드 디렉터리에서 `node scripts/build-official-installer.mjs`를 실행한 뒤 패키징할 수 있습니다.
+발행 TGZ에는 Windows 빌드 작업이 만든 `lib/official-installer.exe`와 그에 맞는 SHA256 매니페스트가 반드시 들어 있어야 합니다. 도우미는 .NET Framework와 Windows PowerShell 5.1의 시스템 명령으로 서명을 검증하고 설치 완료를 기다리며, PowerShell 스크립트 파일을 로드하지 않고 실행 정책도 변경하지 않습니다.
+
+`lib/official-installer.source` 표식이 남아 있는 미빌드 Git 작업 트리나 소스 ZIP에서만, 매니페스트 요약이 `null`이고 EXE가 없을 때 기존 스크립트 도우미를 쓸 수 있습니다. 이 경우 `Restricted` 환경에서는 인계가 되지 않을 수 있습니다. `npm pack`은 이 표식을 제외합니다. 수동으로 발행할 때는 Windows에서 `node scripts/build-official-installer.mjs`를 먼저 실행한 뒤 `npm pack --ignore-scripts`와 `node scripts/smoke.mjs --release`로 최종 TGZ를 검증해 주세요. 개발용 일반 smoke는 미빌드 패키지를 허용하므로 발행 검증을 대신하지 못합니다.
 
 매니페스트나 도우미가 누락되었거나 다이제스트가 일치하지 않거나 Windows 앱 제어가 실행을 차단하면 인계가 중단됩니다. 배포 패키지의 무결성과 보안 소프트웨어 기록을 확인하시고, 필요하면 [기존 경로 업그레이드 안내](#windows-same-path-upgrade)에 따라 이전 연결을 확인한 뒤 해당하는 공식 서명 설치기나 관리자가 승인한 방식으로 업데이트해 주세요.
 

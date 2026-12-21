@@ -34,7 +34,7 @@ export const __dshPurgeDrill = (() => {
 .rt-resize-r{right:-3px;top:0;bottom:14px;width:8px;cursor:ew-resize}
 .rt-resize-b{left:8px;right:14px;bottom:-3px;height:8px;cursor:ns-resize}
 .rt-resize-c{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
-.rt-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.rt-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .rt-title{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .rt-dot{width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-brand-primary)}
 .rt-spacer{flex:1}
@@ -42,8 +42,8 @@ export const __dshPurgeDrill = (() => {
   border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .rt-btn:hover{border-color:var(--dsw-alias-border-l2)}
 /* brand-primary 는 어두운 테마에서 거의 흰색(#f9fafb)이라, 배경색에 #fff 를 쓰면 흰 바탕에 흰 글자가 된다.
-   라벨/배경 반전 토큰을 쓰면 두 테마 모두 대비가 유지된다. */
-.rt-btn-primary{background:var(--dsw-alias-label-primary,#111);border-color:var(--dsw-alias-label-primary,#111);color:var(--dsw-alias-bg-base,#fff)}
+   호스트의 반전 라벨 토큰을 쓰면 두 테마 모두 대비가 유지된다. 배경화면이 bg-base 를 투명으로 만들 수 있으므로 글자색으로 쓸 수 없다. */
+.rt-btn-primary{background:var(--dsw-alias-label-primary,#111);border-color:var(--dsw-alias-label-primary,#111);color:var(--dsw-alias-label-primary-inverted,var(--dsw-alias-bg-layer-1,#fff))}
 .rt-btn-primary:hover{opacity:.9}
 .rt-btn:disabled{opacity:.5;cursor:default}
 .rt-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:6px 12px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}
@@ -401,7 +401,7 @@ export const __dshPurgeDrill = (() => {
 .rt-rep-trace-how{font-size:12px;color:var(--dsw-alias-label-secondary);margin-bottom:6px}
 .rt-rep-step{border-left:2px solid var(--dsw-alias-border-l1);padding:2px 0 6px 9px;margin-bottom:6px}
 .rt-rep-step-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.rt-rep-step-no{width:17px;height:17px;border-radius:50%;background:var(--dsw-alias-label-primary,#111);color:var(--dsw-alias-bg-base,#fff);
+.rt-rep-step-no{width:17px;height:17px;border-radius:50%;background:var(--dsw-alias-label-primary,#111);color:var(--dsw-alias-label-primary-inverted,var(--dsw-alias-bg-layer-1,#fff));
   font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:none}
 .rt-rep-step-title{font-weight:600;font-size:12.5px}
 .rt-rep-step-detail{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:2px}
@@ -582,8 +582,8 @@ export const __dshPurgeDrill = (() => {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        ...(req.op === "ordinaryInstall"
-          ? { "x-purge-action": "ordinaryInstall" }
+        ...(req.op === "ordinaryInstall" || req.op === "manageEngagements"
+          ? { "x-purge-action": req.op }
           : {}),
       },
       body: JSON.stringify(req),
@@ -9809,13 +9809,23 @@ export const __dshPurgeDrill = (() => {
       return () => window.removeEventListener("resize", onResize);
     }, [embedded]);
 
+    const snapshotSeq = React.useRef(0);
+    const listSeq = React.useRef(0);
+    const [manager, setManager] = React.useState(null);
+    const [busy, setBusy] = React.useState(false);
+    const [notice, setNotice] = React.useState("");
+    const [removing, setRemoving] = React.useState(null);
+    const [confirmName, setConfirmName] = React.useState("");
+
     const loadSnapshot = (id) => {
+      const seq = ++snapshotSeq.current;
       if (!id) {
         setSnapshot(null);
         return;
       }
       api({ op: "snapshot", engagement: id }).then(
         (r) => {
+          if (seq !== snapshotSeq.current) return;
           if (!r || r.ok === false) {
             setErr((r && r.error) || "불러오기 실패");
             return;
@@ -9823,43 +9833,193 @@ export const __dshPurgeDrill = (() => {
           setErr(null);
           setSnapshot(r);
         },
-        (e) => setErr(String((e && e.message) || e)),
-      );
-    };
-
-    const refreshList = (selectId) => {
-      api({ op: "bootstrap" }).then(
-        (b) => {
-          setEngagements((b && b.engagements) || []);
-          if (selectId) {
-            setEng(selectId);
-            loadSnapshot(selectId);
-          }
+        (e) => {
+          if (seq === snapshotSeq.current) setErr(String(e.message || e));
         },
-        () => {},
       );
     };
-
+    const syncList = (r, preferred, refresh) => {
+      if (!r || !r.ok)
+        throw Error(r?.error || "자산 라이브러리에 연결할 수 없습니다");
+      const list = r.engagements || [];
+      setEngagements(list);
+      setManager((prev) => prev && { ...prev, engagements: list });
+      const id = list.some((x) => x.id === preferred)
+        ? preferred
+        : r.current || list[0]?.id || null;
+      if (id !== eng) {
+        setErr(null);
+        setSnapshot(null);
+        setDigest(null);
+        setEng(id);
+      }
+      if (refresh || id !== eng) loadSnapshot(id);
+    };
+    const refreshList = async (id) => {
+      const seq = ++listSeq.current;
+      try {
+        const result = await api({ op: "bootstrap" });
+        if (seq === listSeq.current) syncList(result, id, true);
+      } catch (error) {
+        if (seq === listSeq.current) setErr(String(error.message || error));
+      }
+    };
     React.useEffect(() => {
-      api({ op: "bootstrap" }).then(
-        (r) => {
-          if (!r || r.ok === false) {
-            setErr((r && r.error) || "자산 라이브러리에 연결할 수 없습니다");
-            return;
-          }
-          setEngagements(r.engagements || []);
-          const id =
-            r.current ||
-            (r.engagements && r.engagements[0] && r.engagements[0].id) ||
-            null;
-          if (id) {
-            setEng(id);
-            loadSnapshot(id);
-          }
-        },
-        (e) => setErr(String((e && e.message) || e)),
-      );
+      refreshList(null);
     }, []);
+
+    const manage = async (action, row = {}) => {
+      if (busy) return;
+      setBusy(true);
+      setNotice("");
+      setManager((prev) => prev || { archived: [], warnings: [] });
+      try {
+        const r = await api({
+          op: "manageEngagements",
+          action,
+          id: row.id,
+          token: row.token,
+          created_at: row.created_at,
+          confirmName: action === "delete" ? confirmName : undefined,
+        });
+        if (!r?.ok)
+          throw Error(
+            r?.error ||
+              "타깃을 관리하지 못했습니다. 플러그인 버전을 확인해 주세요",
+          );
+        ++listSeq.current;
+        syncList(r, eng, false);
+        setManager(r);
+        setRemoving(null);
+        setConfirmName("");
+        setNotice(
+          {
+            archive: "보관했습니다. 아래에서 복원할 수 있습니다.",
+            restore: "타깃 목록으로 복원했습니다.",
+            delete: "보관 항목을 완전히 삭제했습니다.",
+          }[action] || "",
+        );
+      } catch (error) {
+        setNotice(String(error.message || error));
+      } finally {
+        setBusy(false);
+      }
+    };
+    const actionButton = (label, onClick, danger, disabled) =>
+      h(
+        "button",
+        {
+          type: "button",
+          className: "rt-btn",
+          disabled: busy || !!disabled,
+          onClick,
+          style: danger
+            ? { color: "var(--dsw-alias-error-primary, #d14343)" }
+            : undefined,
+        },
+        label,
+      );
+    const rowStyle = {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 8,
+      alignItems: "center",
+      padding: "5px 0",
+    };
+    const managerView =
+      manager &&
+      h(
+        "section",
+        {
+          "aria-label": "타깃 관리",
+          style: {
+            padding: "8px 14px",
+            maxHeight: "48%",
+            overflowY: "auto",
+            flexShrink: 0,
+            overflowWrap: "anywhere",
+            borderBottom: "1px solid var(--dsw-alias-border-l1)",
+          },
+        },
+        h(
+          "div",
+          { style: rowStyle },
+          h("strong", null, "타깃 관리"),
+          h(
+            "span",
+            { style: { flex: 1 } },
+            "보관해도 모든 파일이 유지됩니다. 먼저 관련 작업을 중지해 주세요.",
+          ),
+          actionButton("목록 새로고침", () => manage("list")),
+        ),
+        h("div", { role: "status" }, busy ? "처리 중…" : notice),
+        manager.warnings.map((w) => h("div", { key: w, role: "alert" }, w)),
+        manager.engagements?.map((item) =>
+          h(
+            "div",
+            { key: item.id, style: rowStyle },
+            h(
+              "span",
+              { style: { flex: 1 } },
+              item.name,
+              item.id === eng ? " · 현재" : "",
+            ),
+            actionButton("보관", () => manage("archive", item)),
+          ),
+        ),
+        h("strong", null, "보관됨 · " + manager.archived.length),
+        manager.archived.map((item) =>
+          h(
+            "div",
+            { key: item.token, style: rowStyle },
+            h(
+              "span",
+              { style: { flex: 1 } },
+              item.name,
+              " · ",
+              new Date(item.archived_at).toLocaleString(),
+            ),
+            actionButton("복원", () => manage("restore", item)),
+            removing !== item.token
+              ? actionButton(
+                  "완전 삭제",
+                  () => {
+                    setConfirmName("");
+                    setRemoving(item.token);
+                  },
+                  true,
+                )
+              : h(
+                  "div",
+                  { style: { width: "100%" } },
+                  h(
+                    "div",
+                    null,
+                    "보관된 데이터베이스, 설정, 실행 기록, 보고서를 영구히 삭제하며 되돌릴 수 없습니다. 공유 자료는 유지됩니다.",
+                  ),
+                  h(
+                    "div",
+                    { style: rowStyle },
+                    h("input", {
+                      className: "rt-input",
+                      "aria-label": "타깃 이름 확인",
+                      placeholder: "전체 이름 입력: " + item.name,
+                      value: confirmName,
+                      onChange: (e) => setConfirmName(e.target.value),
+                      disabled: busy,
+                    }),
+                    actionButton("취소", () => setRemoving(null)),
+                    actionButton(
+                      "영구 삭제 확인",
+                      () => manage("delete", item),
+                      true,
+                      confirmName !== item.name,
+                    ),
+                  ),
+                ),
+          ),
+        ),
+      );
 
     const openEngagement = (nameArg) => {
       const name = String(nameArg || newName).trim();
@@ -9885,15 +10045,7 @@ export const __dshPurgeDrill = (() => {
     /** 새로고침: 명부/스냅샷을 다시 받고, 현재 탭도 데이터를 다시 가져오게 한다. */
     const refreshAll = () => {
       setRefreshKey((k) => k + 1);
-      api({ op: "bootstrap" }).then(
-        (b) => {
-          setEngagements((b && b.engagements) || []);
-          if (eng) loadSnapshot(eng);
-        },
-        () => {
-          if (eng) loadSnapshot(eng);
-        },
-      );
+      refreshList(eng);
     };
 
     const trackPointer = (e, move) => {
@@ -10264,8 +10416,10 @@ export const __dshPurgeDrill = (() => {
               minWidth: embedded ? "160px" : undefined,
               flex: embedded ? "1 1 200px" : undefined,
             },
+            disabled: busy || creating,
             value: eng || "",
             onChange: (e) => {
+              ++listSeq.current;
               setEng(e.target.value);
               loadSnapshot(e.target.value);
               /* “현재 타깃” 동기화: 네이티브 skill 디렉터리가 이 값으로 스킬 루트를 해석한다 */
@@ -10287,6 +10441,19 @@ export const __dshPurgeDrill = (() => {
               x.name || x.id || "이름 없음",
             ),
           ),
+        ),
+        actionButton(
+          manager ? "관리 접기" : "타깃 관리",
+          () => {
+            if (!manager) manage("list");
+            else {
+              setManager(null);
+              setRemoving(null);
+              setConfirmName("");
+            }
+          },
+          false,
+          creating,
         ),
         h("div", { className: "rt-spacer" }),
         embedded ? null : h(VersionBar, null),
@@ -10335,6 +10502,7 @@ export const __dshPurgeDrill = (() => {
               "접기",
             ),
       ),
+      managerView,
       /* 탭 바는 표준 tablist/tab 역할을 쓴다: 스크린 리더가 “몇 번째 탭인지, 선택되었는지”를 읽는다.
             키보드 사용자는 Tab으로 들어와 Enter/Space로 전환한다(clickable이 제공). */
       h(

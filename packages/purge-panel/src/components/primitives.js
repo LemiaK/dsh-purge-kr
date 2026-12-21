@@ -53,6 +53,7 @@ export function Pill({ value, label }) {
  * 여기서는 같은 구조의 경량 구현을 쓴다(react-dom portal 에 의존하지 않으므로 오른쪽 사이드바/전체 페이지 어디서든 쓸 수 있다).
  */
 export function HelpTip({ title, children, label }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return h(
     "span",
@@ -62,7 +63,7 @@ export function HelpTip({ title, children, label }) {
       {
         type: "button",
         className: "dshpp-help-btn",
-        "aria-label": (label || title || "설명") + " (설명 보기)",
+        "aria-label": (label || title || t("page.help")) + t("page.showHelp"),
         "aria-expanded": open ? "true" : "false",
         onMouseEnter: () => setOpen(true),
         onMouseLeave: () => setOpen(false),

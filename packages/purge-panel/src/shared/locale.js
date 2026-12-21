@@ -609,9 +609,746 @@ export const ko = {
   "updch.mirror.ph": "https://mirror.example.com/",
   "updch.mirror.hint":
     "릴리스 조회와 다운로드에만 사용되며 GitHub 토큰은 전송되지 않습니다. 무결성 검증값은 공식 GitHub에서 받아오며, 비워 두면 미러를 사용하지 않습니다.",
+
+  // 업스트림 1.8.17–1.8.18 신규 키 (한국어)
+  "page.tab.status": "상태",
+  "page.description.status": "호스트 호환성, 패치, 자체 점검",
+  "page.tab.presets": "프리셋",
+  "page.description.presets": "Purge를 사용할 Agent 프리셋 선택",
+  "page.tab.prompt": "프롬프트",
+  "page.description.prompt": "주입 본문과 하단 강화 섹션",
+  "page.tab.rules": "규칙",
+  "page.description.rules": "규칙 세트와 워크스페이스 정책",
+  "page.tab.skills": "스킬",
+  "page.description.skills": "DSH 스킬 카탈로그",
+  "page.tab.drill": "모의해킹",
+  "page.description.drill": "레드팀 콘솔과 환경 설정",
+  "page.tab.more": "더 보기",
+  "page.description.more": "세션 표시와 서버 설정",
+  "page.compatibility": "호환 등급 ",
+  "page.readError": "읽기 실패",
+  "page.checking": "확인 중",
+  "page.compatHelp": "호환 등급",
+  "page.compatHint":
+    "호스트 구성 요소 버전을 기준으로 호환성을 판정합니다. '검증됨'은 해당 DSH 버전의 패치 앵커를 항목별로 확인했다는 뜻입니다.",
+  "page.written": "디스크 기록 수 ",
+  "page.hostPatches": "호스트 패치",
+  "page.writtenHint":
+    "항목별 상세 진단이 있을 때만 실제 기록 수를 셉니다. 일부만 적용되었거나 파일이 없거나 읽을 수 없으면 기록으로 세지 않습니다.",
+  "page.plugin": "플러그인 ",
+  "page.filterApplied": "기록 완료, 재시작 후 반영됩니다",
+  "page.filterPending":
+    "적용 대기 중이며 현재 필터 조건이 Purge 섹션을 제외할 수 있습니다",
+  "page.filterMiss": "필터 조건 불일치",
+  "page.filterError": "파일 검사 실패",
+  "page.filter": "량신 프롬프트 필터 · ",
+  "page.archiveUnknown":
+    "대상 디스크에 app.asar가 남아 있고, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.",
+  "page.checkHost": "먼저 호스트 진단을 확인해 주세요",
+  "page.retry":
+    "현재 데스크톱 인스턴스를 확인한 뒤 '적용'을 눌러 패키지 교체를 다시 예약해 주세요",
+  "page.notScheduled":
+    "아직 패키지 교체가 예약되지 않았습니다. '적용'을 누르면 먼저 언팩 결과를 검증하고, 검증을 통과해야 교체를 예약합니다",
+  "page.reappeared":
+    "아카이브가 다시 나타났습니다. 이전 교체 기록만으로 현재 완료된 것으로 볼 수 없습니다",
+  "page.backupMissing": "원본 아카이브 백업이 없습니다. 진단을 확인해 주세요",
+  "page.unknownTarget": "대상 인스턴스를 확인하지 못했습니다",
+  "page.unreadable": "교체 기록을 읽을 수 없습니다. 진단을 확인해 주세요",
+  "page.starting":
+    "시작을 요청했지만 도우미 준비가 아직 확인되지 않았습니다. DSH를 열어 둔 채로 기다려 주세요",
+  "page.ready":
+    "도우미가 준비되어 아카이브를 검증하는 중입니다. 아직 종료하지 마세요",
+  "page.waiting":
+    "완전 종료를 기다리는 중입니다(macOS는 ⌘Q, Windows는 시스템 트레이에서 종료). 앱 내 재시작은 쓰지 말고, 교체가 끝난 뒤 직접 다시 열어 주세요",
+  "page.locked":
+    "아카이브 잠금 해제를 기다리는 중입니다. DSH를 다시 열지 마세요",
+  "page.moving": "원본 아카이브를 보관하는 중입니다. DSH를 다시 열지 마세요",
+  "page.complete": "패키지 교체가 끝났습니다. DSH를 직접 열어 주세요",
+  "page.unsealed": "아카이브가 이미 옮겨졌습니다. DSH를 직접 열어 주세요",
+  "page.failed":
+    "패키지 교체에 실패했습니다. 아래 원인과 호스트 진단을 확인해 주세요",
+  "page.expired": "패키지 교체 대기 시간이 지났습니다. ",
+  "page.stopped":
+    "도우미가 중지되었거나 시작이 확인되지 않았습니다. 시작 로그를 확인해 주세요. ",
+  "page.web": "패키지 교체 상태: 해당 없음(Web 호스트)",
+  "page.webDetail":
+    "Web 서비스는 데스크톱 아카이브 교체가 필요하지 않습니다. 원본 진단: ",
+  "page.onDisk": " 대상 디스크에 app.asar가 남아 있습니다.",
+  "page.stillArchive":
+    " 패키지 교체가 완료되지 않았습니다. 현재 서비스가 app.asar에서 시작되었으므로 app/의 디스크 기록 수를 이번 실행에 로드된 것으로 볼 수 없습니다.",
+  "page.unconfirmed":
+    " 패키지 교체가 완료되지 않았습니다. 현재 app/의 수정 사항이 로드되었는지 확인할 수 없으므로 디스크 기록 수만으로 판단하지 마세요.",
+  "page.unpacked": "✓ 언팩 디렉터리에서 시작됨 (패키지 교체 완료)",
+  "page.community": "커뮤니티판 ",
+  "page.authRequired": "모의해킹 콘솔은 먼저 한 번 동의가 필요합니다.",
+  "page.auth": "동의하러 가기",
+  "page.credit":
+    "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT · 원작자 표기 유지",
+  "page.panelCredit":
+    "인터페이스 독립 유지보수 · YuJunZhiXue/dsh-purge 1.1.71 기반(MIT)",
+  "page.notApplicable": " · 이 기기에 해당 없음 {n}건",
+  "page.handoff": " 패키지 교체 상태: {action}.",
+  "page.windowsError": "(Windows 오류 {code})",
+  "page.detail": " 상세: ",
+  "page.unavailable": "인터페이스를 쓸 수 없습니다",
+  "page.error":
+    "상태 읽기 실패: {error}. 새로고침해 다시 시도해 주세요. 계속 실패하면 OS, DSH 및 플러그인 버전과 이 오류 메시지를 함께 공유해 주세요.",
+  "page.mismatch":
+    "백엔드 버전 {backend}, UI 버전 {panel}. 버전이 다르면 설정이 정상 반영되지 않을 수 있으니 같은 버전으로 업데이트한 뒤 DSH를 재시작해 주세요.",
+  "panel.switchCheck":
+    "디스크에 기록했습니다. 패키지 교체 상태를 확인하는 중이니 아직 종료하지 마세요.",
+  "panel.saveError": "저장 실패",
+  "panel.editsPending":
+    "제출한 버전을 저장했습니다. 현재 수정분은 아직 저장하지 않았습니다.",
+  "panel.resetPending":
+    "기본값으로 되돌렸습니다. 현재 수정분은 아직 저장하지 않았습니다.",
+  "panel.sealed": "호스트가 아직 언팩되지 않았습니다. '적용'을 눌러 주세요",
+  "panel.invalidScope":
+    "프리셋 설정이 올바르지 않아 세션 기능을 일시 중지했습니다",
+  "panel.legacy":
+    "이전 공유 패치가 감지되었습니다. '프리셋' 페이지에서 '저장 및 적용'을 누른 뒤 안내에 따라 DSH를 재시작해 주세요.",
+  "panel.restart":
+    "저장했습니다. 재시작을 기다리는 중입니다. DSH를 완전히 종료하고 다시 열어 주세요. 현재 프로세스는 이전 패치를 계속 사용할 수 있습니다.",
+  "panel.native":
+    "선택하지 않은 프리셋은 기본 세션 동작을 사용합니다. 되돌린 파일은 DSH를 완전히 종료하고 다시 열어야 적용됩니다.",
+  "panel.logs":
+    "세션 로그 제외가 등록되었습니다. 허용 목록에 해당하는 요청에는 세션 로그를 첨부하지 않으며, 그 밖의 요청은 DSH 설정을 따릅니다.",
+  "panel.noLogs":
+    "세션 로그 제외 서비스를 찾지 못했습니다. DSH의 로그 업로드 설정을 확인해 주세요.",
+  "panel.content": "프롬프트 내용",
+  "panel.servers": "서버 목록",
+  "panel.selected": "허용 목록 모드 · 프리셋 {n}개 선택",
+  "panel.shell":
+    "유지되는 데스크톱 셸 수정 · {patches}, 모든 프리셋에서 공유합니다.",
+  "scope.all": "모든 프리셋",
+  "scope.allHint":
+    "앞으로 새로 만드는 프리셋을 포함해 모든 프리셋에서 Purge를 사용할 수 있습니다.",
+  "scope.allow": "허용 목록",
+  "scope.allowHint":
+    "선택한 프리셋에만 적용됩니다. 새로 만든 프리셋과 선택하지 않았거나 인식할 수 없는 프리셋에서는 활성화되지 않습니다.",
+  "scope.exclude": "지정 프리셋 제외",
+  "scope.excludeHint":
+    "선택한 프리셋에는 Purge의 세션 기능을 적용하지 않습니다. 새로 만든 프리셋에는 기본으로 적용되며, 공유 패치는 여전히 호스트 전체에 영향을 줍니다.",
+  "scope.restartTitle": "저장했습니다. DSH를 재시작해 주세요",
+  "scope.desktop":
+    "작업 내용을 저장한 뒤 DSH를 완전히 종료하고 다시 열어 주세요. macOS는 ⌘Q, Windows는 시스템 트레이에서 종료해 주세요.",
+  "scope.web":
+    "작업 내용을 저장한 뒤 현재 DSH 서비스를 중지하고 다시 시작해 주세요. 브라우저만 새로고침하면 호스트 파일이 다시 로드되지 않습니다.",
+  "scope.later": "확인, 나중에 재시작",
+  "scope.invalidList": "프리셋 목록 응답이 올바르지 않습니다",
+  "scope.mismatch":
+    "돌려받은 범위가 선택과 다릅니다. 새로고침해서 확인해 주세요.",
+  "scope.unconfirmed":
+    "호스트가 파일 상태를 확인하지 못했습니다. DSH를 재시작하고 다시 확인해 주세요.",
+  "scope.waiting": "저장했습니다. DSH 재시작을 기다리는 중입니다",
+  "scope.saved": "범위를 저장했습니다. 재시작이 필요하지 않습니다",
+  "scope.saveError": "저장 실패 · ",
+  "scope.readError": "읽기 실패 · ",
+  "scope.confirmRefresh":
+    "새로고침하면 이 페이지에서 저장하지 않은 선택이 사라집니다. 계속할까요?",
+  "scope.removed": "DSH 목록에 더 이상 없습니다",
+  "scope.agents": "Agent 프리셋",
+  "scope.title": "적용 범위",
+  "scope.unsaved": "저장 안 됨",
+  "scope.refresh": "프리셋 새로고침",
+  "scope.busy": "처리 중…",
+  "scope.apply": "저장 및 적용",
+  "scope.save": "범위 저장",
+  "scope.loading": "DSH Agent 프리셋을 읽는 중…",
+  "scope.mode": "프리셋 모드",
+  "scope.invalid":
+    "설정이 올바르지 않아 어떤 프리셋도 활성화하지 않았습니다. 올바른 모드를 선택하고 저장해 주세요.",
+  "scope.disabled":
+    "프롬프트 페이지의 '주입 활성화'가 꺼져 있습니다. 범위를 저장해도 전체 스위치는 켜지지 않습니다.",
+  "scope.enable": "프리셋별 세션 기능 사용",
+  "scope.shared":
+    "저장하면 기존 데스크톱 셸 수정은 유지하고, 검증된 다른 공유 변경은 되돌립니다. 승인, 샌드박스, 공유 도구는 DSH 설정을 따릅니다. 독점 프롬프트(complete)를 쓰는 프리셋은 자기 프롬프트를 그대로 사용합니다.",
+  "scope.logs":
+    "선택하지 않은 세션의 로그 업로드는 DSH 설정을 따릅니다. 기존 메시지는 유지되며, 범위를 바꾼 뒤에는 새 세션을 만드는 것을 권장합니다.",
+  "scope.disk": "DSH를 완전히 종료하고 다시 열어야 디스크의 변경이 적용됩니다.",
+  "scope.status": "호스트 상태 보기",
+  "scope.selected": "선택 ",
+  "scope.excluded": "제외 ",
+  "scope.search": "이름 또는 ID 검색",
+  "scope.searchLabel": "프리셋 검색",
+  "scope.exclusive":
+    "이번 실행에서 독점 프롬프트가 감지되어 DSH가 프리셋 원문만 전달했습니다.",
+  "scope.default": "기본",
+  "scope.noMatch": "일치하는 프리셋이 없습니다",
+  "scope.empty": "DSH가 아직 프리셋을 반환하지 않았습니다.",
+  "scope.noneAllowed":
+    "선택한 프리셋이 없어 모든 세션에서 Purge를 사용하지 않습니다.",
+  "scope.noneExcluded": "제외한 프리셋이 없습니다.",
+  "scope.restored":
+    "호스트 파일 {n}개를 되돌렸습니다. 허용 목록은 저장되었지만 현재 프로세스는 이전 패치를 계속 사용할 수 있습니다.",
+  "scope.total": "총 {n}개",
+  "page.readRules": "규칙 다시 읽기",
+  "page.rulesInfo":
+    "여기에서 $DSH_HOME/rules 의 개인 규칙을 관리합니다. Purge 내장 기본 내용은 '프롬프트' 페이지에서 볼 수 있으며 개인 규칙을 차지하지 않습니다.",
+  "page.selectScope": "Agent별 적용 범위는 '프리셋' 페이지에서 선택해 주세요.",
+  "page.skillError": "스킬을 읽을 수 없습니다",
+  "page.skillSupport":
+    "현재 호스트가 스킬 관리 지원을 보고하지 않았습니다. 플러그인 버전을 확인해 주세요.",
+  "page.skillLoading": "호스트의 스킬 지원을 확인하는 중…",
+  "page.reloadSkills": "스킬 다시 읽기",
+  "page.skillSource":
+    "개인 스킬은 $DSH_HOME/skills 에서 가져옵니다. 모의해킹 콘솔 전용 스킬은 따로 보관하며",
+  "page.separate": " 개인 목록에는 나타나지 않습니다.",
+  "page.countError": "전용 스킬 수를 세지 못했습니다 · ",
+  "page.skillFiles": "(이 기기 파일 {n}개)",
+  "page.help": "설명",
+  "page.showHelp": " (설명 보기)",
+  "maint.enabledRestart": "활성화했습니다. 재시작하면 반영됩니다.",
+  "maint.disabledRestart": "비활성화했습니다. 재시작하면 반영됩니다.",
+  "maint.rescueOn":
+    "활성화되었습니다: 첫 요청은 평소대로 추론하며, 거부 후 재시도할 때만 Off 일반 텍스트를 사용합니다.",
+  "maint.rescueOff":
+    "Off 복구를 비활성화했으며, 다른 재시도 설정은 유지됩니다.",
+  "maint.defaultOff":
+    "활성화되었습니다: 이후 새 세션은 기본적으로 Off가 적용되며, 기존 대화는 변경되지 않습니다.",
+  "maint.defaultMax":
+    "복원되었습니다: 이후 새 세션은 기본적으로 Max가 적용되며, 기존 대화는 변경되지 않습니다.",
+  "maint.loaded": "로드된 플러그인",
+  "maint.unknown": "알 수 없음",
+  "maint.record": "적용 기록",
+  "maint.verified": "시작 확인 완료",
+  "maint.awaitRestart": "완전 재시작 대기",
+  "maint.legacy": "이전 기록에 재시작 증거 없음",
+  "maint.none": "아직 없음",
+  "maint.evidence": "패치 실행 증거",
+  "maint.checked": "이번 시작에서 확인됨",
+  "maint.written": "디스크에 기록됨, 완전 종료 후 재시작 대기",
+  "maint.previous": "이전 프로세스 시작 기록, 이번에는 아직 확인되지 않음",
+  "maint.different": "버전 불일치, 로드되지 않음",
+  "maint.pending": "새 프로세스가 아직 확인되지 않았습니다",
+  "maint.previousWrite":
+    "이전 디스크 쓰기 기록만 있으며, 다시 열어 적용한 후 확인할 수 있습니다",
+  "maint.notApplied": "아직 적용되지 않음",
+  "maint.probeResult": "프로브 에코",
+  "maint.pendingProbe": "모델 응답의 exact nonce 대기 중",
+  "maint.noProbe": "활성 프로브 없음",
+  "maint.layerStatus": "탈옥 상태",
+  "maint.checkTitle": "탈옥 자체 점검",
+  "maint.checking": "확인 중…",
+  "maint.details": "계층별 보기",
+  "maint.na": "해당 없음",
+  "maint.inferred": "호스트 추론",
+  "maint.unverified": "미확인",
+  "maint.recheck": "다시 검사",
+  "maint.probeHelp":
+    "일회용 프로브를 생성해 다음 턴 응답에 표식이 정상 반영되는지 확인합니다.",
+  "maint.probe": "프로브",
+  "maint.reinforce": "탈옥 강화 섹션",
+  "maint.reinforceHint":
+    "시스템 프롬프트에 강화 지침(계층 선언, 거부 방지, 아첨 억제, 다중 턴 유지)을 추가합니다. 기본값은 켜짐입니다.",
+  "maint.enabled": "켜짐",
+  "maint.disabled": "꺼짐",
+  "maint.off": "끄기",
+  "maint.on": "켜기",
+  "maint.plain": "거부 Off 일반 텍스트 복구",
+  "maint.plainHint":
+    "선택적 폴백 기능이며 기본적으로 꺼져 있습니다. 최초 요청은 여전히 Max/High로 정상 추론하고, 모델이 거부한 뒤의 재시도에서만 Off로 전환하고 도구를 제거하여 일반 텍스트 본문만 받습니다. 도구 기록이 이미 있는 요청은 추론 단계를 바꾸지 않습니다.",
+  "maint.default": "새 대화에서 기본적으로 추론 끄기",
+  "maint.defaultHint":
+    "별도의 선택적 프리셋 스위치이며, 기본적으로 꺼져 있습니다. 데스크톱 profile에서 이후 새로 만드는 세션의 기본 추론 단계만 Off로 설정합니다. 전역 기본값은 수정하지 않고 현재 대화도 변경하지 않으며, 언제든지 꺼서 Max로 복원할 수 있습니다.",
+  "maint.newOff": "켜짐(새 세션 Off)",
+  "maint.newMax": "꺼짐 (새 세션 Max)",
+  "maint.runtime": "실행 증거",
+  "maint.invalid": "유지보수 응답 형식이 올바르지 않습니다.",
+  "maint.partial":
+    " · 일부 대상은 이미 업데이트되었습니다. DSH를 재시작해 반영해 주세요.",
+  "maint.error": "유지보수 작업 실패",
+  "maint.missingId":
+    "백업 ID가 반환되지 않았습니다. 목록을 새로고침해 결과를 확인해 주세요.",
+  "maint.rolledBack": "플러그인 롤백을 완료했습니다",
+  "maint.mustRestart": ". DSH 프로세스를 재시작해야 새 백엔드가 로드됩니다.",
+  "maint.noUpdate":
+    "새 버전이 설치되지 않았습니다. 현재 설치 상태가 그대로 유지됩니다.",
+  "maint.checkStatus":
+    "업데이트 요청을 완료했습니다. 상태를 새로고침해 결과를 확인해 주세요.",
+  "maint.done": "유지보수 작업을 완료했습니다.",
+  "maint.preferences": "자동 업데이트 설정",
+  "maint.auto": "자동 업데이트 확인",
+  "maint.autoHint":
+    "시작 30초 후 및 설정한 간격마다 업데이트를 확인합니다. 끄면 자동 설치도 함께 일시 정지됩니다.",
+  "maint.interval": "업데이트 확인 간격",
+  "maint.install": "자동 업데이트 설치",
+  "maint.installHint":
+    "새 정식 버전이 감지되면 백업 및 검증 후 자동으로 설치합니다. 설치가 끝나면 편할 때 DSH를 직접 재시작해 주세요.",
+  "maint.paused": "설치 상태 확인이 필요해 자동 설치가 일시 정지되었습니다.",
+  "maint.pausedCheck": "자동 확인이 꺼져 있어 자동 설치도 일시 정지되었습니다.",
+  "maint.start":
+    "시작 후 자동으로 확인하며, 설치 완료 시 재시작 안내를 표시합니다.",
+  "maint.mirror": "GitHub 미러 (선택)",
+  "maint.mirrorPlaceholder": "https://mirror.example.com/",
+  "maint.mirrorHelp":
+    "릴리스 조회와 다운로드에만 사용되며 GitHub 토큰은 전송되지 않습니다. 무결성 검증값은 공식 GitHub에서 받아오며, 비워 두면 미러를 사용하지 않습니다.",
+  "maint.badList": "백업 목록 응답이 유효하지 않습니다",
+  "maint.confirmRollback":
+    "Purge 플러그인과 진입점만 선택한 백업으로 롤백하며, 현재 프롬프트와 설정은 유지됩니다. 완료 후 DSH 프로세스를 재시작해야 반영됩니다. 계속할까요?",
+  "maint.confirmInstall":
+    "현재 상태를 백업한 뒤 선택한 정식 버전을 설치합니다. 설치 후 DSH 프로세스를 재시작해야 반영됩니다. 계속할까요?",
+  "maint.busy": "처리 중…",
+  "maint.badRelease": "릴리스 목록 응답 형식이 올바르지 않습니다.",
+  "maint.stale": "캐시된 목록을 표시 중입니다. 잠시 후 다시 시도해 주세요.",
+  "maint.fallback": "대체 목록을 불러왔습니다.",
+  "maint.latest": "최신 정식 버전입니다.",
+  "maint.timeout":
+    "요청 시간이 초과되었습니다. 작업이 아직 진행 중일 수 있으니 상태를 새로고침해 확인해 주세요.",
+  "maint.title": "한국어판 유지보수",
+  "maint.heading": "업데이트 및 로컬 백업",
+  "maint.local": "로컬 v",
+  "maint.current": "현재",
+  "maint.check": "업데이트 확인",
+  "maint.noHistory": "기록된 작업이 없습니다.",
+  "maint.history": "최근 동작",
+  "maint.releases": "릴리스 노트",
+  "maint.chooseRelease": "설치할 버전 선택",
+  "maint.installSelected": "선택한 버전 설치",
+  "maint.backups": "로컬 백업",
+  "maint.refresh": "백업 목록 새로고침",
+  "maint.loading": "백업 목록 불러오는 중…",
+  "maint.empty": "저장된 백업이 없습니다.",
+  "maint.backup": "지금 백업",
+  "maint.choose": "롤백할 백업 선택",
+  "maint.select": "백업 선택",
+  "maint.rollback": "플러그인 롤백",
+  "maint.backupHelp":
+    "백업은 로컬에만 저장되며, 롤백 시 현재 프롬프트·규칙·다른 플러그인 설정은 유지됩니다. 설치나 롤백 후에는 DSH를 재시작해야 새 백엔드가 로드됩니다.",
+  "maint.echoed": "에코됨 · {time}",
+  "maint.failedLayers": "{n}개 계층 미적용",
+  "maint.pendingCount": "{n}건 적용 대기",
+  "maint.uncertain": "{n}개 계층 확인 필요",
+  "maint.all": "{n}개 계층 모두 정상",
+  "maint.pendingIds": "적용 대기 #{ids}",
+  "maint.created": "백업을 생성했습니다: {id}",
+  "maint.every": "{n}시간마다",
+  "maint.checkFailed": "업데이트 확인 실패: {error}",
+  "maint.found": "새 버전 {version}을(를) 사용할 수 있습니다.",
+  "maint.listFailed": "백업 목록 불러오기 실패: {error}",
+  "maint.pendingVersion":
+    "설치된 버전 {disk} (실행 중: {running}). DSH를 재시작하면 반영됩니다.",
+  "maint.lastCheck": "마지막 확인: {time}",
+  "maint.available": " · 새 버전 {version} 사용 가능",
+  "maint.cleanup":
+    "정리를 마치지 못했습니다({details}). 남은 파일은 보존했습니다. ",
+  "maint.installed": "플러그인을 설치했습니다",
+  "page.contextError": "컨텍스트 설정을 읽을 수 없습니다",
+  "compact.unknown": "알 수 없는 콘텐츠 차단",
+  "compact.collapse": "접기",
+  "compact.committed":
+    "이번 로컬 요약이 DSH에 의해 원래 세션에 기록되었습니다.",
+  "compact.pending": "로컬 요약을 생성했고 DSH 확인을 기다리는 중입니다.",
+  "compact.empty": "인용할 본문을 찾지 못해 원래 압축 오류를 유지했습니다.",
+  "compact.failed":
+    "DSH가 로컬 요약 기록을 확인하지 않았습니다. 호스트 압축 오류를 확인해 주세요.",
+  "compact.noEstimate":
+    "이 세션에는 아직 사용할 수 있는 컨텍스트 추정치가 없습니다.",
+  "compact.native":
+    "이 프리셋에는 로컬 대체 인터페이스가 없어 기본 압축을 계속 사용합니다.",
+  "compact.unconfirmed":
+    "호스트가 압축 설정을 확인하지 않았습니다. 새로고침해서 확인해 주세요.",
+  "compact.fallback": "자동 대체(로컬)",
+  "compact.context": "컨텍스트 압축",
+  "compact.hint":
+    "DSH가 먼저 정상적으로 압축합니다. 요약이 거부되었거나 컨텍스트 또는 출력 한도에 닿았을 때만 로컬 인용을 시도합니다. 인용은 세부 내용을 잃을 수 있으며, 원래 세션에 저장되어 이후 요청에 사용됩니다.",
+  "compact.detail":
+    "기본 압축이 실패하면 원래 세션에서 계속 진행합니다. 인용 내용은 이후 요청에 쓰이며 세부 사항이 빠질 수 있습니다.",
+  "compact.unavailable":
+    "이 호스트에는 사용할 수 있는 대체 인터페이스가 없어 기본 압축을 사용합니다.",
+  "compact.default":
+    "기본적으로 DSH가 컨텍스트를 압축합니다. 켜면 요약이 거부되거나 한도를 넘었을 때 로컬 인용을 시도하며, 추가 모델 호출은 하지 않습니다.",
+  "compact.on": "켜짐",
+  "compact.recording": "대체 꺼짐 · 진단 켜짐",
+  "compact.off": "꺼짐",
+  "compact.refresh": "새로고침",
+  "compact.advanced": "고급 옵션",
+  "compact.observe": " 압축 실패만 기록",
+  "compact.privacy":
+    "요약이 거부된 이유, 횟수, 소요 시간, 메시지 수만 기록하고 본문은 저장하지 않습니다. 자동 대체와 함께 쓸 수 없습니다.",
+  "compact.refreshLog": "기록 새로고침",
+  "compact.emptyLog": "요약이 거부된 기록이 없습니다.",
+  "compact.clear": "이 기록 지우기",
+  "compact.duration": "{minutes}분 {seconds}초",
+  "compact.structure":
+    "구조: 단계 {steps} · 메시지 user {user} / assistant {assistant} / tool {tool} · 도구 완료 {completed} / 대기 {pending}",
+  "compact.estimate":
+    "최근 컨텍스트 추정치가 {percent}% 사용되었고 약 {left} / {limit} 토큰이 남았습니다.",
+  "compact.failures": " · 실패 {n}회 · ",
+  "maint.installedVersion": "플러그인을 설치했습니다: {version}",
+  "panel.shellSeparator": ", ",
+  "maint.partialList": " · ",
+  "maint.cleanupSeparator": ", ",
+  "inject.routes": "공급자 또는 모델별로 주입 끄기",
+  "inject.routesHint":
+    "DSH의 전체 ID를 대소문자 그대로 입력하고 쉼표나 줄바꿈으로 구분하세요. 포커스를 옮기면 저장되며, 비워 두면 제한하지 않습니다. 하나라도 일치하거나 설정한 ID를 식별할 수 없으면 기본 프롬프트를 유지합니다. 라우팅 그룹은 그룹 전체의 모델 ID를 입력해야 하며 숨겨진 구성원은 따로 식별할 수 없습니다. 기존 메시지와 전역 호스트 패치는 변경되지 않습니다.",
+  "inject.excludeProviders": "공급자 ID",
+  "inject.excludeModels": "모델 또는 라우팅 그룹 ID",
 };
 
 export const en = {
+  "page.tab.status": "Status",
+  "page.description.status": "Host compatibility, patches and self-checks",
+  "page.tab.presets": "Presets",
+  "page.description.presets": "Choose which Agent presets use Purge",
+  "page.tab.prompt": "Prompts",
+  "page.description.prompt": "Prompt content and reinforcement",
+  "page.tab.rules": "Rules",
+  "page.description.rules": "Rule sets and workspace policies",
+  "page.tab.skills": "Skills",
+  "page.description.skills": "DSH skill library",
+  "page.tab.drill": "Lab",
+  "page.description.drill": "Red team lab and environment",
+  "page.tab.more": "More",
+  "page.description.more": "Chat appearance and server settings",
+  "page.compatibility": "Compatibility ",
+  "page.readError": "Read failed",
+  "page.checking": "Checking…",
+  "page.compatHelp": "Compatibility",
+  "page.compatHint":
+    "Based on the installed host components. Regression verified means the patch targets were checked for this DSH version.",
+  "page.written": "Written to disk ",
+  "page.hostPatches": "Host patches",
+  "page.writtenHint":
+    "Only verified writes count. Partial changes and missing or unreadable files are excluded.",
+  "page.plugin": "Plugin ",
+  "page.filterApplied": "Written to disk. Restart to use it.",
+  "page.filterPending":
+    "Pending. The current filter may discard Purge content.",
+  "page.filterMiss": "Filter mismatch",
+  "page.filterError": "File check failed",
+  "page.filter": "Liangshen prompt filter · ",
+  "page.archiveUnknown":
+    "The target still contains app.asar. The current process source is unknown.",
+  "page.checkHost": "Check host diagnostics first",
+  "page.retry":
+    "Verify the desktop installation, then select Apply to try again",
+  "page.notScheduled":
+    "Select Apply to verify the extracted files and schedule the archive switch",
+  "page.reappeared":
+    "The archive is back. The previous switch no longer confirms the current state",
+  "page.backupMissing":
+    "The original archive backup is missing. Check diagnostics",
+  "page.unknownTarget": "The target installation is unknown",
+  "page.unreadable": "Cannot read the switch record. Check diagnostics",
+  "page.starting": "Waiting for the helper to start. Keep DSH open",
+  "page.ready": "The helper is checking the archive. Keep DSH open",
+  "page.waiting":
+    "Quit DSH completely (⌘Q on macOS or exit from the system tray on Windows). Avoid in-app restart. Reopen DSH manually once the switch finishes",
+  "page.locked": "Waiting for the archive to unlock. Keep DSH closed",
+  "page.moving": "Backing up the original archive. Keep DSH closed",
+  "page.complete": "Archive switch complete. Open DSH manually",
+  "page.unsealed": "Archive already moved. Open DSH manually",
+  "page.failed": "Switch failed. Check the details below and host diagnostics",
+  "page.expired": "The switch expired. ",
+  "page.stopped":
+    "The helper stopped or did not confirm startup. Check the startup log. ",
+  "page.web": "Archive switch does not apply to Web hosts",
+  "page.webDetail":
+    "Web hosts do not switch desktop archives. Diagnostic codes ",
+  "page.onDisk": " The target still contains app.asar.",
+  "page.stillArchive":
+    " Switch incomplete. DSH started from app.asar. Writes to app/ do not confirm that the changes are loaded.",
+  "page.unconfirmed":
+    " Switch incomplete. Disk writes cannot confirm that changes in app/ are loaded.",
+  "page.unpacked": "✓ Started from the unpacked directory",
+  "page.community": "Community ",
+  "page.authRequired": "Authorize the lab before first use.",
+  "page.auth": "Review authorization",
+  "page.credit":
+    "Independently maintained. Based on YuJunZhiXue/dsh-purge 1.1.71 under MIT, with original attribution.",
+  "page.panelCredit":
+    "Independently maintained UI based on YuJunZhiXue/dsh-purge 1.1.71 (MIT)",
+  "page.notApplicable": " · {n} not applicable here",
+  "page.handoff": " Archive switch · {action}. ",
+  "page.windowsError": " (Windows error {code})",
+  "page.detail": " Details · ",
+  "page.unavailable": "Service unavailable",
+  "page.error":
+    "Could not read status. {error}. Host and patch status are unknown. Select Refresh to retry. If this persists, include your OS, DSH and plugin versions and this error in your report.",
+  "page.mismatch":
+    "Backend {backend} and panel {panel} differ. Settings may not take effect. Update both to the same version and restart DSH.",
+  "panel.switchCheck":
+    "Files written. Checking the archive switch. Keep DSH open.",
+  "panel.saveError": "Save failed",
+  "panel.editsPending":
+    "Saved the submitted version. More recent edits are unsaved.",
+  "panel.resetPending": "Defaults restored. Current edits are unsaved.",
+  "panel.sealed": "Host still packed. Select Apply.",
+  "panel.invalidScope": "Invalid preset settings. Session features paused.",
+  "panel.legacy":
+    "Shared patches detected. Select Save and apply on the Presets tab, then follow the restart instructions.",
+  "panel.restart":
+    "Saved. Quit and reopen DSH. The current process may still use previous patches.",
+  "panel.native":
+    "Unselected presets use native DSH session behavior. Quit and reopen DSH for restored files to take effect.",
+  "panel.logs":
+    "Session logs are excluded for requests on the allowlist. Other requests follow DSH settings.",
+  "panel.noLogs":
+    "The session log exclusion service was not found. Check DSH log upload settings.",
+  "panel.content": "Prompt text",
+  "panel.servers": "Server list",
+  "panel.selected": "Allowlist · Presets selected {n}",
+  "panel.shell": "Desktop fixes shared by all presets · {patches}",
+  "scope.all": "All presets",
+  "scope.allHint": "Use Purge for all presets, including new ones.",
+  "scope.allow": "Allowlist",
+  "scope.allowHint":
+    "Only selected presets use Purge. New, unselected and unidentified presets stay off.",
+  "scope.exclude": "Exclude selected",
+  "scope.excludeHint":
+    "Turn off Purge session features for selected presets. New presets are on by default. Shared patches still affect the whole host.",
+  "scope.restartTitle": "Saved. Restart DSH.",
+  "scope.desktop":
+    "Save your work, quit DSH completely and reopen it. Use ⌘Q on macOS or exit from the system tray on Windows.",
+  "scope.web":
+    "Save your work, then stop and restart this DSH service. Refreshing the browser does not reload host files.",
+  "scope.later": "Restart later",
+  "scope.invalidList": "Invalid preset list",
+  "scope.mismatch":
+    "The returned scope differs from your selection. Refresh to verify.",
+  "scope.unconfirmed":
+    "DSH did not confirm the files. Restart DSH and check again.",
+  "scope.waiting": "Saved. Waiting for DSH to restart.",
+  "scope.saved": "Scope saved. No restart needed.",
+  "scope.saveError": "Could not save · ",
+  "scope.readError": "Could not read · ",
+  "scope.confirmRefresh":
+    "Refreshing will discard unsaved selections. Continue?",
+  "scope.removed": "No longer listed by DSH",
+  "scope.agents": "Agent presets",
+  "scope.title": "Preset scope",
+  "scope.unsaved": "Unsaved",
+  "scope.refresh": "Refresh presets",
+  "scope.busy": "Working…",
+  "scope.apply": "Save and apply",
+  "scope.save": "Save scope",
+  "scope.loading": "Loading Agent presets from DSH…",
+  "scope.mode": "Preset mode",
+  "scope.invalid":
+    "Invalid settings. All presets are off. Select a valid mode and save.",
+  "scope.disabled":
+    "Injection is off on the Prompts tab. Saving the scope leaves it off.",
+  "scope.enable": "Enable session features by preset",
+  "scope.shared":
+    "Saving keeps existing desktop fixes and restores other verified shared changes. DSH controls approvals, sandboxing and shared tools. Presets with exclusive prompts (complete) keep their own prompts.",
+  "scope.logs":
+    "Log uploads for unselected sessions follow DSH settings. Existing messages are preserved. Start a new session after changing scope.",
+  "scope.disk": "Quit and reopen DSH for changes on disk to take effect.",
+  "scope.status": "View host status",
+  "scope.selected": "Selected ",
+  "scope.excluded": "Excluded ",
+  "scope.search": "Search by name or ID",
+  "scope.searchLabel": "Search presets",
+  "scope.exclusive":
+    "This run used an exclusive prompt. DSH sent only the preset text.",
+  "scope.default": "Default",
+  "scope.noMatch": "No matching presets",
+  "scope.empty": "DSH has not returned any presets.",
+  "scope.noneAllowed": "No presets selected. Purge is off for all sessions.",
+  "scope.noneExcluded": "No presets excluded.",
+  "scope.restored":
+    "Host files restored · {n}. Allowlist saved. The current process may still use previous patches.",
+  "scope.total": "Total {n}",
+  "page.readRules": "Reload rules",
+  "page.rulesInfo":
+    "Manage personal rules in $DSH_HOME/rules here. Purge defaults are on the Prompts tab and do not take up personal rule entries.",
+  "page.selectScope": "Choose the active Agent presets on the Presets tab.",
+  "page.skillError": "Cannot read skills",
+  "page.skillSupport":
+    "This host did not report skill management support. Check the plugin version.",
+  "page.skillLoading": "Checking host support for skills…",
+  "page.reloadSkills": "Reload skills",
+  "page.skillSource":
+    "Personal skills come from $DSH_HOME/skills. Lab skills are stored separately",
+  "page.separate": " and do not appear in your personal list.",
+  "page.countError": "Cannot count lab skills ·",
+  "page.skillFiles": " ({n} files on this device)",
+  "page.help": "Help",
+  "page.showHelp": " (show help)",
+  "maint.enabledRestart": "Enabled. Restart DSH to apply.",
+  "maint.disabledRestart": "Disabled. Restart DSH to apply.",
+  "maint.rescueOn":
+    "Initial requests keep their reasoning setting. Only retries after a refusal use plain text with thinking off.",
+  "maint.rescueOff":
+    "Plain text fallback is off. Other retry settings are unchanged.",
+  "maint.defaultOff":
+    "New sessions default to Off. Existing sessions are unchanged.",
+  "maint.defaultMax":
+    "New sessions default to Max. Existing sessions are unchanged.",
+  "maint.loaded": "Loaded plugin",
+  "maint.unknown": "Unknown",
+  "maint.record": "Last applied",
+  "maint.verified": "Verified at startup",
+  "maint.awaitRestart": "Restart required",
+  "maint.legacy": "No restart evidence in the old record",
+  "maint.none": "None",
+  "maint.evidence": "Patch verification",
+  "maint.checked": "Verified during this startup",
+  "maint.written": "Written to disk. Quit and reopen DSH.",
+  "maint.previous": "Verified in a previous process only",
+  "maint.different": "Version mismatch. Not loaded.",
+  "maint.pending": "Not verified in this process",
+  "maint.previousWrite":
+    "Only a previous write was recorded. Restart and apply to verify.",
+  "maint.notApplied": "Not yet applied",
+  "maint.probeResult": "Probe response",
+  "maint.pendingProbe": "Waiting for the exact probe text in the response",
+  "maint.noProbe": "No active probe",
+  "maint.layerStatus": "Purge status",
+  "maint.checkTitle": "Purge self-check",
+  "maint.checking": "Checking…",
+  "maint.details": "Show details by layer",
+  "maint.na": "Not applicable",
+  "maint.inferred": "Inferred from host",
+  "maint.unverified": "Unconfirmed",
+  "maint.recheck": "Check again",
+  "maint.probeHelp":
+    "Generate a one-time marker and check whether the next response repeats it exactly",
+  "maint.probe": "Probe",
+  "maint.reinforce": "Prompt reinforcement",
+  "maint.reinforceHint":
+    "Adds a reinforcement section at the end of the system prompt. Enabled by default.",
+  "maint.enabled": "Enabled",
+  "maint.disabled": "Disabled",
+  "maint.off": "Turn off",
+  "maint.on": "Turn on",
+  "maint.plain": "Plain text fallback after refusal",
+  "maint.plainHint":
+    "Optional and off by default. Initial requests retain their reasoning level. Only retries after refusal use plain text without tools or thinking. Requests with existing tool history keep their settings.",
+  "maint.default": "Disable thinking for new sessions",
+  "maint.defaultHint":
+    "Optional and off by default. Only new desktop sessions start with thinking off. Global settings and current conversations stay unchanged. Turn this off to restore Max.",
+  "maint.newOff": "Enabled (new sessions use Off)",
+  "maint.newMax": "Disabled (new sessions use Max)",
+  "maint.runtime": "Runtime evidence",
+  "maint.invalid": "Invalid maintenance response",
+  "maint.partial":
+    ". Some targets were updated. Restart the affected DSH processes.",
+  "maint.error": "Maintenance failed",
+  "maint.missingId": "Backup ID missing. Refresh the list to check the result.",
+  "maint.rolledBack": "Plugin rolled back",
+  "maint.mustRestart":
+    ". Restart the DSH process. Refreshing the browser does not load the new backend.",
+  "maint.noUpdate":
+    "No new version installed. The current installation is unchanged.",
+  "maint.checkStatus":
+    "Update request completed. Refresh the status to check the installation.",
+  "maint.done": "Maintenance completed",
+  "maint.preferences": "Automatic updates",
+  "maint.auto": "Check for updates automatically",
+  "maint.autoHint":
+    "Checks 30 seconds after startup, then at the selected interval. Turning this off pauses automatic installation and keeps its saved preference.",
+  "maint.interval": "Update check interval",
+  "maint.install": "Install updates automatically",
+  "maint.installHint":
+    "Requires automatic checks and an unpinned stable update. Backs up and verifies the package before installation. Keeps the selected source on failure. Restart DSH manually after installation.",
+  "maint.paused":
+    "Installation status unverified. Automatic installation paused.",
+  "maint.pausedCheck":
+    "Automatic checks are off. Automatic installation paused.",
+  "maint.start":
+    "Checks after startup. Restart DSH manually after installation.",
+  "maint.mirror": "GitHub mirror (optional)",
+  "maint.mirrorPlaceholder": "https://mirror.example.com/",
+  "maint.mirrorHelp":
+    "For checks and downloads. The mirror never receives your GitHub token. Installation still requires an official checksum from GitHub, optionally via the update proxy. Leave blank to disable.",
+  "maint.badList": "Invalid backup list",
+  "maint.confirmRollback":
+    "Roll back only Purge and its entry points? Current prompts and settings are preserved. Restart DSH afterward. Refreshing the browser is insufficient.",
+  "maint.confirmInstall":
+    "Back up and install the selected community release? Host patches will stay unchanged. Restart DSH afterward. Refreshing the browser is insufficient.",
+  "maint.busy": "Working…",
+  "maint.badRelease": "Invalid release list",
+  "maint.stale": "Showing cached releases. Try again later.",
+  "maint.fallback": "Showing the fallback list",
+  "maint.latest": "You have the latest stable release",
+  "maint.timeout":
+    "The request timed out and could still be running. Refresh the status before trying again.",
+  "maint.title": "Community maintenance",
+  "maint.heading": "Updates and local backups",
+  "maint.local": "Local v",
+  "maint.current": "Current",
+  "maint.check": "Check for community updates",
+  "maint.noHistory": "No recent activity",
+  "maint.history": "Recent activity",
+  "maint.releases": "Release notes",
+  "maint.chooseRelease": "Choose a community release",
+  "maint.installSelected": "Install selected version",
+  "maint.backups": "Local backups",
+  "maint.refresh": "Refresh backups",
+  "maint.loading": "Loading backups…",
+  "maint.empty": "No backups yet",
+  "maint.backup": "Back up now",
+  "maint.choose": "Choose a backup to restore",
+  "maint.select": "Select backup",
+  "maint.rollback": "Roll back plugin",
+  "maint.backupHelp":
+    "Backups stay on this device. Rolling back preserves current prompts, rules and other plugin settings. Restart DSH after installing or rolling back. Refreshing the browser alone does not reload the backend.",
+  "maint.echoed": "Echoed · {time}",
+  "maint.failedLayers": "Layers not active · {n}",
+  "maint.pendingCount": "Pending patches · {n}",
+  "maint.uncertain": "Layers to verify · {n}",
+  "maint.all": "All {n} layers in place",
+  "maint.pendingIds": "Pending #{ids}",
+  "maint.created": "Backup created · {id}",
+  "maint.every": "Interval in hours · {n}",
+  "maint.checkFailed": "Update check failed · {error}",
+  "maint.found": "New version available · {version}",
+  "maint.listFailed": "Could not read backups · {error}",
+  "maint.pendingVersion":
+    "On disk {disk}, running {running}. Restart DSH manually.",
+  "maint.lastCheck": "Last checked · {time}",
+  "maint.available": " · Available {version}",
+  "maint.cleanup":
+    "Cleanup incomplete ({details}). Leftover files were retained. ",
+  "maint.installed": "Plugin installed",
+  "page.contextError": "Could not read context settings",
+  "compact.unknown": "Unknown content filter",
+  "compact.collapse": "Collapse",
+  "compact.committed": "DSH saved the local summary in this session.",
+  "compact.pending": "Local summary generated. Waiting for DSH to confirm.",
+  "compact.empty":
+    "No suitable text to include. The original compaction error is preserved.",
+  "compact.failed":
+    "DSH did not confirm the summary was saved. Check the host compaction error.",
+  "compact.noEstimate":
+    "No context estimate is available for this session yet.",
+  "compact.native":
+    "This preset has no local fallback. DSH will continue using native compaction.",
+  "compact.unconfirmed":
+    "DSH did not confirm compaction settings. Refresh to verify.",
+  "compact.fallback": "Automatic local fallback",
+  "compact.context": "Context compaction",
+  "compact.hint":
+    "DSH tries its normal compaction first. Local extraction runs only if summarization is refused or a context or output limit is reached. Extracts may omit details. They are saved to this session and used in later requests.",
+  "compact.detail":
+    "Try to continue in this session if native compaction fails. Later requests use the extract, which may omit details.",
+  "compact.unavailable":
+    "This host has no fallback interface. DSH will use native compaction.",
+  "compact.default":
+    "DSH handles compaction by default. Enable local extraction when a summary is refused or exceeds a limit. No extra model request is made.",
+  "compact.on": "Enabled",
+  "compact.recording": "Fallback off · Diagnostics on",
+  "compact.off": "Disabled",
+  "compact.refresh": "Refresh",
+  "compact.advanced": "Advanced",
+  "compact.observe": " Log compaction failures only",
+  "compact.privacy":
+    "Records only the reason, count, duration and message count for refused summaries. No message text is saved. Cannot be combined with automatic fallback.",
+  "compact.refreshLog": "Refresh log",
+  "compact.emptyLog": "No refused summaries recorded.",
+  "compact.clear": "Clear this entry",
+  "compact.duration": "{minutes} min {seconds} s",
+  "compact.structure":
+    "Steps {steps} · Messages by role · user {user} / assistant {assistant} / tool {tool} · Tool calls completed {completed} / pending {pending}",
+  "compact.estimate":
+    "Latest estimate · {percent}% used, about {left} / {limit} tokens available.",
+  "compact.failures": " · Failures {n} · ",
+  "maint.installedVersion": "Plugin installed · {version}",
+  "panel.shellSeparator": ", ",
+  "maint.partialList": " · ",
+  "maint.cleanupSeparator": ", ",
   nav: "Rules",
   "dock.clean": "Clean",
   "dock.drill": "Drill",
@@ -758,6 +1495,11 @@ export const en = {
   "inject.sessionsHint":
     "Session IDs, comma separated. Empty means no exclusion.",
   "inject.sessionsPlaceholder": "session id",
+  "inject.routes": "Disable injection by provider or model",
+  "inject.routesHint":
+    "Enter exact, case-sensitive DSH IDs separated by commas or newlines. Leaving the field saves it. An empty list adds no restriction. A match or an unavailable configured ID keeps the native prompt. For routing groups use the group model ID, since individual members are hidden. History and global host patches stay unchanged.",
+  "inject.excludeProviders": "Provider IDs",
+  "inject.excludeModels": "Model or routing group IDs",
   "inject.saved": "Saved",
   "inject.loading": "Loading injection settings…",
   "inject.readError": "Could not read injection settings: {error}",
