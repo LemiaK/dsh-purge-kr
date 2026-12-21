@@ -146,7 +146,7 @@ export function RulesSection() {
       style: { height: 80, margin: 12 },
     });
   } else if (!st.ok) {
-    list = h(Btn, { onClick: loadStatus }, "규칙 다시 불러오기");
+    list = h(Btn, { onClick: loadStatus }, t("page.readRules"));
   } else if (!st.rules || st.rules.length === 0) {
     list = h("p", { className: "dshpp-empty" }, t("rules.empty"));
   } else {
@@ -266,11 +266,7 @@ export function RulesSection() {
         ),
       ),
     ),
-    h(
-      "p",
-      { className: "dshpp-hint" },
-      "여기에서 $DSH_HOME/rules의 개인 규칙을 관리합니다. Purge의 내장 기본 내용은 '프롬프트' 페이지에서 확인할 수 있으며, 개인 규칙에 포함되지 않습니다.",
-    ),
+    h("p", { className: "dshpp-hint" }, t("page.rulesInfo")),
     h(
       "div",
       { className: "dshpp-block" },

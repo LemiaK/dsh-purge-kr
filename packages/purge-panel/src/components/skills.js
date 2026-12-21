@@ -70,16 +70,12 @@ export function SkillsSection() {
       .then((d) => {
         if (!d?.ok || d.skills_error)
           return fail(
-            Error(d?.skills_error || d?.error || "스킬을 읽지 못했습니다"),
+            Error(d?.skills_error || d?.error || t("page.skillError")),
           );
         const allowed = skillUiAllowed(d);
         setOnBeta(allowed);
         if (!allowed) {
-          fail(
-            Error(
-              "현재 호스트에서 스킬 관리 지원이 보고되지 않았습니다. 플러그인 버전을 확인해 주세요.",
-            ),
-          );
+          fail(Error(t("page.skillSupport")));
           return;
         }
         if (d.skills) {
@@ -252,11 +248,7 @@ export function SkillsSection() {
   };
 
   if (!onBeta && st?.ok !== false)
-    return h(
-      "p",
-      { className: "dshpp-hint" },
-      "호스트의 스킬 지원 여부를 확인하는 중…",
-    );
+    return h("p", { className: "dshpp-hint" }, t("page.skillLoading"));
 
   let list;
   if (!st) {
@@ -265,7 +257,7 @@ export function SkillsSection() {
       style: { height: 80, margin: 12 },
     });
   } else if (!st.ok) {
-    list = h(Btn, { onClick: loadStatus }, "스킬 다시 불러오기");
+    list = h(Btn, { onClick: loadStatus }, t("page.reloadSkills"));
   } else if (!st.skills || st.skills.length === 0) {
     list = h("p", { className: "dshpp-empty" }, t("skills.empty"));
   } else {
@@ -355,16 +347,16 @@ export function SkillsSection() {
         className: "dshpp-hint",
         style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 },
       },
-      "개인 스킬은 $DSH_HOME/skills에서 불러옵니다. 모의해킹 콘솔 전용 스킬은 별도로 저장됩니다" +
+      t("page.skillSource") +
         (Number.isInteger(st?.dedicated_skill_count)
-          ? " (이 PC 파일 " + st.dedicated_skill_count + "개)"
+          ? t("page.skillFiles", { n: st.dedicated_skill_count })
           : "") +
-        ". 개인 목록에는 추가되지 않습니다.",
+        t("page.separate"),
       st?.dedicated_skills_error &&
         h(
           "span",
           { role: "alert" },
-          "전용 스킬 수를 집계하지 못했습니다 · " + st.dedicated_skills_error,
+          t("page.countError") + st.dedicated_skills_error,
         ),
       h("br"),
       hostText(t, "skills.hint", hostSurfaceOf()),
