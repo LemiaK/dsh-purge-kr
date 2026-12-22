@@ -1,4 +1,4 @@
-﻿---
+---
 name: dsh-purge-upstream-sync
 description: Selective zero-behind upstream sync and localization maintenance workflow for the Korean fork wnduddld0513/dsh-purge-kr (avoids naive merges, prevents re-translation churn, preserves English prompts/skills and polite Korean UI/docs)
 whenToUse: When syncing new commits/releases from upstream (kingcharleslzy-ai/dsh-purge) into wnduddld0513/dsh-purge-kr, or when localizing/releasing fork updates without creating behind commits or regression churn
@@ -16,7 +16,7 @@ Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge
 3. **NEVER leave `behind commits` on GitHub.** Always use the `-s ours` merge-parent anchor pattern below so `git rev-list --left-right --count upstream/master...master` prints `0 <ahead>` after merging to `master`.
 4. **NEVER overwrite fork-owned files or generated bundles from upstream.** Keep `wnduddld0513/dsh-purge-kr` URLs, Korean refusal detection in `lib/refusal-retry.js`, Korean-adapted `lib/asset-table.js`, and regenerate `client.js` / `packages/purge-panel/client.js` via build scripts.
 5. **NEVER use pre-release version suffixes like `v1.7.26-1`.** Always use strict 3-part SemVer (`vX.Y.Z`).
-6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`), push it, and merge into `master` with `--no-ff`.
+6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`) and push it. For an upstream sync, fast-forward `master` onto the sync commit (`git merge --ff-only`). Do **not** add a separate `--no-ff` merge commit: the `-s ours` sync commit already has `upstream/master` as its second parent, so a merge commit on top of it has an identical tree, adds no content, and only doubles the commit count shown in the upstream compare.
 7. **Always pass `-R wnduddld0513/dsh-purge-kr` to `gh` CLI commands** so nothing targets `upstream`.
 8. **Treat the reviewed Korean translations in current `master` as the baseline.** Do not retranslate existing Korean copy, imports, error messages, or docs. Only localize new upstream hunks; for new Korean wording, call `agy --model gemini-helium-medium` in headless mode (`-p`) on small word/sentence/table-row batches, then apply the reviewed result. Every batch must use a brand-new process, session, and context: never pass prior batch output or full repository context, never use `--continue`/`--conversation`/`--resume`/`--prompt-interactive`, and run from an empty temporary directory outside the repository. Snapshot `agy conversations list --limit 0 --sort age` before the first call, record only conversation IDs created by this run, and after saving the reviewed results delete only those IDs with `agy conversations clean --yes <id...>` after a `--dry-run` check; never blanket-clean existing user conversations. Preserve the established UI terms (프리셋, 허용 목록, 저장 및 적용, 완전 비활성화, 되돌리기, 적용) and update tests only for an intentional wording change.
 9. **Release only through GitHub Actions.** To replace an already published release after a translation-only refresh, use `refresh-release.yml`; never run local tag/release mutation commands.
@@ -77,7 +77,7 @@ npm --prefix packages/purge-panel run check:build
 npm --prefix packages/purge-panel run format:check
 ```
 
-Verify zero Han/Korean drift in `skills/redteam/*.md` (23/23 English) and `DEFAULT_PROMPTS` (6/6 English), then commit and merge:
+Verify zero Han/Korean drift in `skills/redteam/*.md` (23/23 English) and `DEFAULT_PROMPTS` (6/6 English), then commit and fast-forward `master`:
 
 ```bash
 git add -A
@@ -85,7 +85,7 @@ git commit -m "chore(upstream): sync upstream vX.Y.Z preserving Korean localizat
 git push -u origin sync/upstream-vX.Y.Z
 
 git checkout master
-git merge --no-ff sync/upstream-vX.Y.Z -m "Merge branch 'sync/upstream-vX.Y.Z'"
+git merge --ff-only sync/upstream-vX.Y.Z
 git push origin master
 
 # Confirm 0 behind upstream/master

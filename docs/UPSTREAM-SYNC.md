@@ -1,4 +1,4 @@
-﻿# 업스트림 동기화 및 포크 유지보수 가이드
+# 업스트림 동기화 및 포크 유지보수 가이드
 
 이 문서는 한국어 포크(`wnduddld0513/dsh-purge-kr`)가 원본 저장소(`kingcharleslzy-ai/dsh-purge`)의 변경 사항을 반영할 때 **기존 한글화·영문화 정비를 날리지 않고, 불필요한 커밋과 재번역 없이, GitHub에 `behind commits`도 남기지 않는** 표준 절차입니다.
 
@@ -91,20 +91,23 @@ npm --prefix packages/purge-panel run format:check
 - `skills/redteam/*.md` 23개 및 `DEFAULT_PROMPTS` 6개 역할: 한글/한자 0건 확인
 - UI/런타임 문자열(`packages/purge-panel/src/**`, `lib/**` 코드 본문): 의도된 `lib/refusal-retry.js` 중국어 거부 정규식 외 잔여 한자 0건 확인
 
-### 5단계: 단일 병합 커밋 확정 및 `master` 반영
+### 5단계: 단일 동기화 커밋 확정 및 `master` 반영
 ```bash
 git add -A
 git commit -m "chore(upstream): sync upstream vX.Y.Z preserving Korean localization"
 git push -u origin sync/upstream-vX.Y.Z
 
+# master 는 동기화 커밋으로 fast-forward 한다. 별도 --no-ff 병합 커밋을 만들지 않는다.
 git checkout master
-git merge --no-ff sync/upstream-vX.Y.Z -m "Merge branch 'sync/upstream-vX.Y.Z'"
+git merge --ff-only sync/upstream-vX.Y.Z
 git push origin master
 
 # GitHub behind = 0 확인 (왼쪽 숫자가 반드시 0이어야 함)
 git rev-list --left-right --count upstream/master...master
 ```
 
+> **`--no-ff` 병합 커밋을 따로 만들지 않는다.** 2단계의 `-s ours` 로 만든 동기화 커밋이 이미 `upstream/master` 를 두 번째 부모로 갖고 있으므로, 그 위에 `--no-ff` 병합 커밋을 얹으면 **트리가 완전히 같고 내용이 없는 커밋**이 하나 더 생깁니다. `behind 0` 은 동기화 커밋만으로 이미 성립하므로, 병합 커밋은 업스트림 비교 화면의 커밋 수만 두 배로 늘립니다.
+>
 > 다음 동기화 때는 `git merge-base master upstream/master`가 자동으로 방금 반영한 `upstream/master` 커밋을 가리키므로, **별도 상태 파일 없이도** 다음 업스트림 차분만 정확히 추출됩니다.
 
 ---
