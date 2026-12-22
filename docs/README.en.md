@@ -16,9 +16,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.8.19** · Supports **DSH Desktop 0.3.0-rc.4** (0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
+Current version **1.8.20** · Supports **DSH Desktop 0.3.0-rc.4** (0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 also compatible) · [한국어](../README.md)
 
-1.8.18 fixes update checks that missed newer releases, primary-button text that was unreadable over transparent themes, and plugins that could not read system command output. The lab gains Manage targets, which archives and restores an engagement and permanently deletes an archived one only after the full name is typed. Context compaction now stays with DSH by default, with the local fallback and failure-only diagnostics behind Status → Advanced options. Default prompt and tuning defaults are unchanged. [Release notes](releases/1.8.18.md).
+1.8.20 syncs upstream v1.8.19 and v1.8.20. It fixes a Windows installer script that occasionally could not read the result of an already-exited process, and a desktop package switch that was cancelled on DataElement DSH Desktop 0.16.0 Windows x64 because 31 signed files changed length. Injected prompt bodies that an older rule wrongly dropped are preserved again. This fork also removes its remaining region-gate leftovers, so nothing trims the prompt body any more. Default prompt and tuning defaults are unchanged. [Release notes](releases/1.8.20.md).
 
 **Original project and upstream**: Independently maintained Korean community fork based on [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) and the original [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Original copyright and MIT license are retained; see [NOTICE.md](../NOTICE.md) and [LICENSE](../LICENSE).
 
@@ -28,33 +28,33 @@ Current version **1.8.19** · Supports **DSH Desktop 0.3.0-rc.4** (0.3.0-rc.3 / 
 
 ---
 
-## Deepfall — Open-Source macOS Skydive, Built for DeepSeek
+## Deepfall — A DSH-based desktop AI assistant for Mac and Windows, built for DeepSeek
 
-**A slim bar at the top of your screen. Press `⌥ Space`, say or type what you need, and it works your Mac for you.**
+**Press `⌥ Space` (`Alt + Space` on Windows), say or type what you need, and it reads your screen and works across your apps for you. It brings its own DSH background service and stays out of Purge's way.**
 
 <table width="100%">
 <tr>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.16.0/assets/09-hero-workspace.png" width="100%" alt="Deepfall at work: the bar at the top of the screen shows it running with a red Stop button while the browser below searches on its own"><br><sub>Sits up top, gets work done</sub></td>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.16.0/assets/v014-onboarding-welcome.png" width="100%" alt="First-launch welcome screen: the whale icon, the Deepfall name and three key points, with the five setup steps along the top"><br><sub>Five-step guided setup</sub></td>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.16.0/assets/v016-settings-permissions.png" width="100%" alt="Settings, System Permissions: the two grants needed for computer control and the optional microphone, Calendar and Reminders all show as allowed; Desktop, Downloads and Documents are asked for only when needed"><br><sub>Native settings, clear permissions</sub></td>
+<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/09-hero-workspace.png" width="100%" alt="Deepfall at work: the bar at the top of the screen shows it running with a red Stop button while the browser below searches on its own"><br><sub>Does the work, stops on command</sub></td>
+<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/v019-bluebell-light.png" width="100%" alt="Bluebell, the original desktop pet: a blue-haired character in a maid outfit with a fish tail sitting on the desktop, with a white frosted input bar above her reading What can I do for you?"><br><sub>Bluebell, the original desktop pet</sub></td>
+<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/01-panel-idle-standby.png" width="100%" alt="Minimal capsule idle state: the whale icon, the Deepfall name, click to type, and a microphone on the right"><br><sub>Or a minimal capsule</sub></td>
 </tr>
 </table>
 
-- **Works in the background, never fights you for the mouse**　Find a picture and set it as your wallpaper, build a three-slide deck in WPS, fill in a sheet, add events to Apple Calendar and Reminders. Keep chatting and browsing in other apps; it only stops, and hands control back, when you touch the app it is using.
-- **Installs like any Mac app**　About 2.3 MB and notarized by Apple. Drag it into Applications, open it and click through a five-step guided setup. No Terminal, and no Node or DSH needed first.
-- **Stays out of your Purge setup**　It runs on its own and loads none of your plugins. Put private apps on the block list and it leaves them alone; it never force-quits your apps, and one click in Settings removes it completely.
-- **Free, open source, straight to DeepSeek**　Use your own DeepSeek account or API key, and switch between voice and typing any time.
-
+- **Mac and Windows, small installers**　The Mac build is about 9.2 MB and notarized by Apple, universal for Apple silicon and Intel; the Windows 10/11 installer is about 20 MB, with a roughly 12 MB portable build as well. Click through the first-run guide and you are set — no Terminal, and no Node or DSH needed first.
+- **Installs without a proxy in China**　While preparing its background service it picks the faster of the official source and a public mirror, switches automatically when a download stalls, and verifies every file against a pinned list.
+- **Works in the background, never fights you for the mouse**　Find pictures in the browser, build a deck in WPS, fill in a sheet. The title bar shows what the current step is doing and "step N · Xs elapsed" live; say something else and it changes course, say stop and it stops. It only steps aside when you touch the app it is using.
+- **Direct document editing, desktop pet, or capsule**　One click in Settings installs the office document editing extension (Word / Excel / PPT) without bloating the main installer; Bluebell, the original desktop pet, lives on your desktop by default and a right click switches to the minimal capsule.
+- **Stays out of your Purge setup**　It runs on its own, loads none of your plugins and opens no listening port. Put private apps on the block list and it leaves them alone; one click in Settings removes it completely. Free and open source, using your own DeepSeek account or API key.
 <p align="center">
-<a href="https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.16.0/Deepfall-0.16.0.dmg"><strong>⬇ Download Deepfall 0.16.0 (.dmg)</strong></a>　　<a href="https://github.com/kingcharleslzy-ai/deepfall"><strong>See the full demo and setup guide →</strong></a><br>
-<sub>v0.16.0 · notarized by Apple · Apple silicon and Intel · macOS 15.4 or later</sub>
+<a href="https://github.com/kingcharleslzy-ai/deepfall/releases/latest"><strong>⬇ Download the latest Deepfall (Mac .dmg / Windows .exe)</strong></a>　　<a href="https://github.com/kingcharleslzy-ai/deepfall"><strong>See the full demo and setup guide →</strong></a><br>
+<sub>v0.21.0 · notarized by Apple on macOS, requires macOS 15.4 or later · Windows 10/11 x64; if the first run shows “Windows protected your PC”, choose More info → Run anyway</sub>
 </p>
 
 <details>
-<summary>Prefer Terminal? One line installs it too</summary>
+<summary>Prefer Terminal on macOS? One line installs it too</summary>
 
 ```sh
-curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/download/v0.16.0/install.sh | sh
+curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/latest/download/install.sh | sh
 ```
 
 </details>
@@ -132,7 +132,7 @@ Catalog maintainers can synchronize versioned install targets using the [market 
 For CLI/Web users who have `dsh` installed and use the `web` profile:
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.19/dsh-purge-community-1.8.19.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.20/dsh-purge-community-1.8.20.tgz"
 ```
 
 Match `<profile>` to the profile you actually start. Because this project distributes via GitHub Releases, use the TGZ URL above instead of bare npm package names (`add dsh-purge` / `add dsh-purge-community`). Choose Method 4 if you want Release SHA256 verification and migration snapshots.
@@ -263,7 +263,7 @@ Configure **auto-check** and **auto-install** independently under **Status → U
 
 | Component | Support |
 | --- | --- |
-| Plugin | `dsh-purge-community` 1.8.19 |
+| Plugin | `dsh-purge-community` 1.8.20 |
 | Verified hosts | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 |
 | 0.2.2-rc.2 notes | Historical macOS regressions found no patch drift; Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired. |
 | Other hosts | Installation allowed (self-check reports "unverified" — run `diagnose` first) |
