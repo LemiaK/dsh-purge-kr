@@ -16,9 +16,9 @@
 [![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
 [![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-현재 버전 **1.8.20** · **DSH Desktop 0.3.0-rc.4** 대응(0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
+현재 버전 **1.8.21** · **DSH Desktop 0.3.0-rc.4** 대응(0.3.0-rc.3 / rc.2 / rc.1 / 0.2.2-rc.3 / rc.2 / rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 호환) · [English](docs/README.en.md)
 
-1.8.20은 업스트림 v1.8.19와 v1.8.20을 반영했습니다. Windows에서 설치 스크립트가 이미 끝난 프로세스의 결과를 간혹 읽지 못하던 문제와, DataElement DSH Desktop 0.16.0 Windows x64에서 서명 파일 31개의 길이가 달라 패키지 교체가 취소되던 문제를 고쳤습니다. 세션을 조립할 때 옛 규칙이 잘못 지우던 주입 본문도 그대로 보존합니다. 아울러 이 포크에 남아 있던 지역 게이트 잔재를 정리해, 프롬프트 본문을 자르던 필터를 없앴습니다. 기본 프롬프트와 tuning 기본값은 그대로입니다. [릴리스 노트](docs/releases/1.8.20.md)
+1.8.21은 Windows 데스크톱 패키지 교체를 독립 도우미가 처리하도록 바꿨습니다. 짧은 경로를 쓰는 설치에서 DSH가 종료되기 전에 원본 패키지가 옮겨질 수 있던 문제를 고쳤고, 도우미는 같은 설치의 긴 경로와 Windows 짧은 경로를 함께 인식해 모든 프로세스가 끝날 때까지 기다립니다. [릴리스 노트](docs/releases/1.8.21.md)
 
 **원본 프로젝트**: 원작자 [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)와 커뮤니티 업스트림 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)를 기반으로 독립 유지보수하는 한국어 커뮤니티 포크입니다. 원작자의 저작권과 MIT 라이선스를 그대로 유지하며, 자세한 출처는 [NOTICE.md](NOTICE.md)와 [LICENSE](LICENSE)에서 확인할 수 있습니다.
 
@@ -126,10 +126,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: DSH 공식 CLI (최초 설치)
 
-`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.20) TGZ를 직접 설치할 수 있습니다.
+`dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.21) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.20/dsh-purge-community-1.8.20.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.21/dsh-purge-community-1.8.21.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -262,7 +262,7 @@ macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.8.20 |
+| 플러그인 | `dsh-purge-community` 1.8.21 |
 | 검증된 호스트 | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 참고 | 역사적인 macOS 회귀 검증에서 패치 드리프트가 없었습니다. 해당 버전의 Windows는 프리셋 카드와 시작 진단만 검증했습니다. 내장 되돌리기 버튼은 제거되었습니다 |
 | 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
