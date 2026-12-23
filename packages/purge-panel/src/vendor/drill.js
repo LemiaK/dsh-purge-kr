@@ -1,3 +1,7 @@
+import {
+  categoryCounts,
+  validCount as count,
+} from "../shared/category-counts.js";
 import { apiUrl } from "../api/client.js";
 import React from "react";
 import {
@@ -5930,10 +5934,7 @@ export const __dshPurgeDrill = (() => {
       items: [],
       byCategory: [],
     };
-    const tplByCat = new Map(
-      (tpl.byCategory || []).map((c) => [c.code, c.n || 0]),
-    );
-    const catShown = (c) => (c.n || 0) + (tplByCat.get(c.code) || 0);
+    const { localCount, catShown, conflict } = categoryCounts(tpl);
     const tplItems = tpl.items || [];
     const tplMatched = tpl.matched != null ? tpl.matched : tpl.total;
     const tplStart = Number(tpl.offset) || 0;
@@ -6172,7 +6173,12 @@ export const __dshPurgeDrill = (() => {
         "div",
         { className: "rt-kb-cats" },
         (stats.byCategory || [])
-          .filter((c) => catShown(c) > 0 || POC_CAT_ORDER.includes(c.code))
+          .filter(
+            (c) =>
+              (localCount(c) ?? 0) > 0 ||
+              (c.n || 0) > 0 ||
+              POC_CAT_ORDER.includes(c.code),
+          )
           .map((c) =>
             h(
               "span",
@@ -6182,7 +6188,7 @@ export const __dshPurgeDrill = (() => {
                 title:
                   (c.hint || POC_CAT_NAME[c.code] || c.code) +
                   " · 이 PC 템플릿 " +
-                  (tplByCat.get(c.code) || 0) +
+                  (localCount(c) ?? 0) +
                   " · 지식 베이스 " +
                   (c.n || 0) +
                   (c.verified ? "(검증됨 " + c.verified + ")" : ""),
@@ -6192,7 +6198,7 @@ export const __dshPurgeDrill = (() => {
                   query({ category: next || undefined });
                 },
               },
-              h("b", null, String(catShown(c))),
+              h("b", null, catShown(c)),
               h(
                 "span",
                 null,
@@ -6202,6 +6208,13 @@ export const __dshPurgeDrill = (() => {
             ),
           ),
       ),
+      conflict
+        ? h(
+            "div",
+            { className: "rt-foot", role: "status" },
+            "이 PC의 분류 집계에 충돌이 있습니다. 영향을 받은 분류는 알려진 지식 베이스 기록 수만 표시하며 합계는 알 수 없습니다.",
+          )
+        : null,
       h(
         "div",
         { className: "rt-kb-filter" },

@@ -219,7 +219,7 @@ async function requestJson(p, init) {
     const msg = String(e && e.message || e || "");
     if (!e?.status && /failed to fetch|networkerror|load failed/i.test(msg)) {
       throw new Error(
-        "\uC778\uD130\uD398\uC774\uC2A4\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH\uAC00 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uB4A4 Ctrl+F5\uB85C \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694."
+        "\uC778\uD130\uD398\uC774\uC2A4\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH\uAC00 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uB4A4 Ctrl+F5\uB85C \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694"
       );
     }
     throw e;
@@ -284,6 +284,33 @@ var page_default = '/* \uC804\uCCB4 \uD398\uC774\uC9C0(\uC67C\uCABD \uC0AC\uC774
 
 // src/styles/index.js
 var PURGE_CSS = base_default + "\n" + compaction_guard_default;
+
+// src/shared/category-counts.js
+var validCount = (n) => Number.isSafeInteger(n) && n >= 0 ? n : null;
+function categoryCounts(files) {
+  const fileCount = validCount(files.total);
+  const rows = Array.isArray(files.byCategory) ? files.byCategory : [];
+  const counts = /* @__PURE__ */ new Map();
+  let conflict = false;
+  for (const row of rows) {
+    if (!row?.code) continue;
+    const n = validCount(row.n);
+    if (fileCount != null && n != null && n > fileCount || counts.has(row.code) && counts.get(row.code) !== n) {
+      conflict = true;
+      counts.set(row.code, null);
+    } else {
+      counts.set(row.code, n);
+    }
+  }
+  const localCount = ({ code }) => counts.has(code) ? counts.get(code) : fileCount === 0 ? 0 : null;
+  const catShown = (category) => {
+    const local = localCount(category);
+    const stored = validCount(category.n);
+    if (local == null || stored == null) return stored ? "\uC9C0\uC2DD " + stored : "\u2014";
+    return String(stored + local);
+  };
+  return { fileCount, localCount, catShown, conflict };
+}
 
 // src/vendor/drill.js
 var import_react2 = __toESM(require("react"), 1);
@@ -5452,10 +5479,7 @@ var __dshPurgeDrill = (() => {
       items: [],
       byCategory: []
     };
-    const tplByCat = new Map(
-      (tpl.byCategory || []).map((c) => [c.code, c.n || 0])
-    );
-    const catShown = (c) => (c.n || 0) + (tplByCat.get(c.code) || 0);
+    const { localCount, catShown, conflict } = categoryCounts(tpl);
     const tplItems = tpl.items || [];
     const tplMatched = tpl.matched != null ? tpl.matched : tpl.total;
     const tplStart = Number(tpl.offset) || 0;
@@ -5647,20 +5671,22 @@ var __dshPurgeDrill = (() => {
       h2(
         "div",
         { className: "rt-kb-cats" },
-        (stats.byCategory || []).filter((c) => catShown(c) > 0 || POC_CAT_ORDER.includes(c.code)).map(
+        (stats.byCategory || []).filter(
+          (c) => (localCount(c) ?? 0) > 0 || (c.n || 0) > 0 || POC_CAT_ORDER.includes(c.code)
+        ).map(
           (c) => h2(
             "span",
             {
               key: c.code,
               className: "rt-concl-i" + (category === c.code ? " on" : ""),
-              title: (c.hint || POC_CAT_NAME[c.code] || c.code) + " \xB7 \uC774 PC \uD15C\uD50C\uB9BF " + (tplByCat.get(c.code) || 0) + " \xB7 \uC9C0\uC2DD \uBCA0\uC774\uC2A4 " + (c.n || 0) + (c.verified ? "(\uAC80\uC99D\uB428 " + c.verified + ")" : ""),
+              title: (c.hint || POC_CAT_NAME[c.code] || c.code) + " \xB7 \uC774 PC \uD15C\uD50C\uB9BF " + (localCount(c) ?? 0) + " \xB7 \uC9C0\uC2DD \uBCA0\uC774\uC2A4 " + (c.n || 0) + (c.verified ? "(\uAC80\uC99D\uB428 " + c.verified + ")" : ""),
               onClick: () => {
                 const next = category === c.code ? "" : c.code;
                 setCategory(next);
                 query({ category: next || void 0 });
               }
             },
-            h2("b", null, String(catShown(c))),
+            h2("b", null, catShown(c)),
             h2(
               "span",
               null,
@@ -5669,6 +5695,11 @@ var __dshPurgeDrill = (() => {
           )
         )
       ),
+      conflict ? h2(
+        "div",
+        { className: "rt-foot", role: "status" },
+        "\uC774 PC\uC758 \uBD84\uB958 \uC9D1\uACC4\uC5D0 \uCDA9\uB3CC\uC774 \uC788\uC2B5\uB2C8\uB2E4. \uC601\uD5A5\uC744 \uBC1B\uC740 \uBD84\uB958\uB294 \uC54C\uB824\uC9C4 \uC9C0\uC2DD \uBCA0\uC774\uC2A4 \uAE30\uB85D \uC218\uB9CC \uD45C\uC2DC\uD558\uBA70 \uD569\uACC4\uB294 \uC54C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+      ) : null,
       h2(
         "div",
         { className: "rt-kb-filter" },
@@ -9595,15 +9626,29 @@ function interpolate(text, vars) {
     (match, name2) => name2 in vars ? String(vars[name2]) : match
   );
 }
-function translate(key, vars) {
+function withDiagnosticErrors(bind, key, vars) {
+  if (typeof vars?.error === "string" && Object.hasOwn(ko, key) && ko[key].includes("{error}"))
+    vars = { ...vars, error: diagnosticText(vars.error) };
+  return bind(key, vars);
+}
+var bound;
+function render(key, vars) {
+  const hit = bound?.(key, vars);
+  if (hit && hit !== key)
+    return hit === bound(key) ? interpolate(hit, vars) : hit;
   return interpolate(ko[key] ?? en[key] ?? key, vars);
+}
+function translate(key, vars) {
+  return withDiagnosticErrors(render, key, vars);
 }
 var currentTranslate = translate;
 function setTranslate(t) {
-  currentTranslate = typeof t === "function" ? t : translate;
+  if (t === translate || t === currentTranslate) return;
+  bound = typeof t === "function" ? t : void 0;
+  currentTranslate = translate;
 }
 function useT() {
-  return currentTranslate;
+  return translate;
 }
 function compatibilityLevelText(t, level) {
   const key = "compat.level." + (level || "unknown");
@@ -10377,7 +10422,47 @@ var ko = {
   "inject.routes": "\uACF5\uAE09\uC790 \uB610\uB294 \uBAA8\uB378\uBCC4\uB85C \uC8FC\uC785 \uB044\uAE30",
   "inject.routesHint": "DSH\uC758 \uC804\uCCB4 ID\uB97C \uB300\uC18C\uBB38\uC790 \uADF8\uB300\uB85C \uC785\uB825\uD558\uACE0 \uC27C\uD45C\uB098 \uC904\uBC14\uAFC8\uC73C\uB85C \uAD6C\uBD84\uD558\uC138\uC694. \uD3EC\uCEE4\uC2A4\uB97C \uC62E\uAE30\uBA74 \uC800\uC7A5\uB418\uBA70, \uBE44\uC6CC \uB450\uBA74 \uC81C\uD55C\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD558\uB098\uB77C\uB3C4 \uC77C\uCE58\uD558\uAC70\uB098 \uC124\uC815\uD55C ID\uB97C \uC2DD\uBCC4\uD560 \uC218 \uC5C6\uC73C\uBA74 \uAE30\uBCF8 \uD504\uB86C\uD504\uD2B8\uB97C \uC720\uC9C0\uD569\uB2C8\uB2E4. \uB77C\uC6B0\uD305 \uADF8\uB8F9\uC740 \uADF8\uB8F9 \uC804\uCCB4\uC758 \uBAA8\uB378 ID\uB97C \uC785\uB825\uD574\uC57C \uD558\uBA70 \uC228\uACA8\uC9C4 \uAD6C\uC131\uC6D0\uC740 \uB530\uB85C \uC2DD\uBCC4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uAE30\uC874 \uBA54\uC2DC\uC9C0\uC640 \uC804\uC5ED \uD638\uC2A4\uD2B8 \uD328\uCE58\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "inject.excludeProviders": "\uACF5\uAE09\uC790 ID",
-  "inject.excludeModels": "\uBAA8\uB378 \uB610\uB294 \uB77C\uC6B0\uD305 \uADF8\uB8F9 ID"
+  "inject.excludeModels": "\uBAA8\uB378 \uB610\uB294 \uB77C\uC6B0\uD305 \uADF8\uB8F9 ID",
+  "diagnostic.invalidJson": "package.json \uD615\uC2DD \uC624\uB958",
+  "diagnostic.readFailed": "\uC77D\uAE30 \uC2E4\uD328",
+  "diagnostic.network": "\uC778\uD130\uD398\uC774\uC2A4\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH\uAC00 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uB4A4 Ctrl+F5\uB85C \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694",
+  "diagnostic.changed": "\uBE44\uD65C\uC131\uD654 \uC0C1\uD0DC\uAC00 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.unfinished": "\uC774\uC804 \uBE44\uD65C\uC131\uD654 \uC791\uC5C5\uC774 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uC644\uC804 \uBE44\uD65C\uC131\uD654\uB97C \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.session": "\uC62C\uBC14\uB974\uC9C0 \uC54A\uC740 \uC138\uC158 \uC2DD\uBCC4\uC790\uC785\uB2C8\uB2E4",
+  "diagnostic.mode": "mode \uB294 {modes} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4",
+  "diagnostic.setting": "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uC555\uCD95 \uC124\uC815\uC785\uB2C8\uB2E4",
+  "diagnostic.paused": "Purge\uAC00 \uC77C\uC2DC \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD328\uB110\uC5D0\uC11C \uC0C1\uD0DC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.mixed": "\uD638\uC2A4\uD2B8 \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804\uC774 \uB2E4\uB985\uB2C8\uB2E4(agent-loop \uACFC system-prompt \uAC00 \uB2E4\uB978 \uBC84\uC804): \uADF8\uB798\uB3C4 \uD328\uCE58 \uD45C\uB300\uB85C \uAE30\uB85D\uD558\uBA70 \uD56D\uBAA9\uBCC4 \uC0C1\uD0DC\uAC00 \uAE30\uC900\uC785\uB2C8\uB2E4. \uC124\uCE58\uB97C \uACE0\uCE58\uB294 \uD3B8\uC774 \uC88B\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.missing": "\uD638\uC2A4\uD2B8 \uB514\uB809\uD130\uB9AC\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC5D0\uC11C \uB370\uC2A4\uD06C\uD1B1 \uBC30\uD3EC \uBC29\uC2DD, \uC2E4\uD589 \uC9C4\uC785\uC810, profile \uC744 \uD655\uC778\uD558\uC138\uC694. Tauri \uAD00\uB9AC\uD615 \uCF54\uC5B4\uC640 Electron \uC544\uCE74\uC774\uBE0C\uB294 \uC11C\uB85C \uB2E4\uB978 \uB808\uC774\uC544\uC6C3\uC744 \uC501\uB2C8\uB2E4.",
+  "diagnostic.unknown": "\uD638\uC2A4\uD2B8 \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. agent-loop \uACFC system-prompt \uC758 \uBC84\uC804\uC744 \uD56D\uBAA9\uBCC4\uB85C \uBCF4\uC138\uC694.",
+  "diagnostic.qualified": "DSH {version}: \uD56D\uBAA9\uBCC4 \uD328\uCE58 \uC575\uCEE4 \uD68C\uADC0 \uAC80\uC99D\uC744 \uD1B5\uACFC\uD588\uC73C\uBBC0\uB85C \uBC14\uB85C \uC801\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uB85D \uC804\uC5D0 \uC790\uB3D9 \uBC31\uC5C5\uD569\uB2C8\uB2E4.",
+  "diagnostic.kernel": "DSH {version} \uCEE4\uB110 \uBC84\uC804\uC740 \uD56D\uBAA9\uBCC4 \uD68C\uADC0\uB97C \uD1B5\uACFC\uD588\uC2B5\uB2C8\uB2E4; \uB2E4\uB9CC {family} \uD638\uC2A4\uD2B8 \uACC4\uC5F4\uC758 \uC804\uCCB4 \uC124\uCE58\uC640 \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uACBD\uB85C\uB294 \uAC80\uC99D\uB418\uC9C0 \uC54A\uC544 \uD68C\uADC0 \uC644\uB8CC \uBC84\uC804\uC73C\uB85C \uBCF4\uACE0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC801\uC6A9\uC740 \uAC00\uB2A5\uD558\uACE0 \uAE30\uB85D \uC804\uC5D0 \uBC31\uC5C5\uD558\uBA70, \uACB0\uACFC\uB294 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC73C\uB85C \uD655\uC778\uD569\uB2C8\uB2E4.",
+  "diagnostic.untested": "DSH {version} \uC740 \uAC80\uC99D \uBAA9\uB85D\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4: \uC801\uC6A9\uC740 \uAC00\uB2A5\uD558\uACE0 \uAE30\uB85D \uC804\uC5D0 \uBC31\uC5C5\uD569\uB2C8\uB2E4. \uC801\uC6A9 \uD6C4 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC73C\uB85C \uC575\uCEE4 \uB4DC\uB9AC\uD504\uD2B8\uB97C \uD655\uC778\uD558\uC138\uC694.",
+  "diagnostic.cliError": "DSH {version}\uC758 Web CLI \uBC84\uC804\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4({reason}). \uD604\uC7AC \uC2DC\uC791 \uB514\uB809\uD130\uB9AC\uC758 @deepseek-ai/dsh \uD328\uD0A4\uC9C0\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.cliMismatch": "DSH {version}\uC758 Web CLI \uBC84\uC804 {cli}\uC774 \uCEF4\uD3EC\uB10C\uD2B8\uC640 \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC2DC\uC791 \uB514\uB809\uD130\uB9AC\uC758 @deepseek-ai/dsh \uD328\uD0A4\uC9C0\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.wrongPackage": "\uD328\uD0A4\uC9C0 \uC774\uB984 \uBD88\uC77C\uCE58",
+  "diagnostic.noVersion": "\uBC84\uC804 \uBC88\uD638 \uB204\uB77D",
+  "diagnostic.incomplete": "\uAC19\uC740 \uC704\uCE58\uC758 dsh \uD328\uD0A4\uC9C0\uAC00 \uBD88\uC644\uC804\uD569\uB2C8\uB2E4",
+  "diagnostic.unknownVersion": "\uB204\uB77D/\uBBF8\uD655\uC778",
+  "diagnostic.sealedMixed": "\uC544\uCE74\uC774\uBE0C \uC548\uC758 \uD638\uC2A4\uD2B8\uB97C \uCC3E\uC558\uC2B5\uB2C8\uB2E4; \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804: agent-loop {agent}, system-prompt {prompt}(\uBC84\uC804 \uBD88\uC77C\uCE58). \uC544\uC9C1 \uC5B8\uD329\uD558\uC9C0 \uC54A\uC558\uC73C\uBBC0\uB85C \uC544\uCE74\uC774\uBE0C\uC5D0 \uC9C1\uC811 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4; \uD50C\uB7EC\uADF8\uC778 \uC124\uCE58\uAC00 \uD638\uC2A4\uD2B8 \uBCC0\uACBD \uC801\uC6A9\uC744 \uB73B\uD558\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.sealed": "\uC544\uCE74\uC774\uBE0C \uC548\uC758 \uD638\uC2A4\uD2B8\uB97C \uCC3E\uC558\uC2B5\uB2C8\uB2E4; \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804: agent-loop {agent}, system-prompt {prompt}. \uC544\uC9C1 \uC5B8\uD329\uD558\uC9C0 \uC54A\uC558\uC73C\uBBC0\uB85C \uC544\uCE74\uC774\uBE0C\uC5D0 \uC9C1\uC811 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4; \uD50C\uB7EC\uADF8\uC778 \uC124\uCE58\uAC00 \uD638\uC2A4\uD2B8 \uBCC0\uACBD \uC801\uC6A9\uC744 \uB73B\uD558\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.directory": "\uB370\uC2A4\uD06C\uD1B1 \uC544\uCE74\uC774\uBE0C app.asar \uAC00 \uB514\uB809\uD130\uB9AC\uC5EC\uC11C \uB370\uC2A4\uD06C\uD1B1 \uC178\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH \uC124\uCE58 \uACBD\uB85C\uC640 \uC124\uCE58 \uD328\uD0A4\uC9C0\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694: {path}",
+  "diagnostic.unreadable": "\uB514\uC2A4\uD06C \uB808\uC774\uC544\uC6C3\uC744 \uC77D\uC9C0 \uBABB\uD574 \uD604\uC7AC \uC2E4\uD589 \uBC84\uC804\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.different": "\uD604\uC7AC \uC11C\uBE44\uC2A4 \uC9C4\uC785\uC810\uC774 \uC120\uD0DD\uD55C \uB300\uC0C1 \uC124\uCE58\uC640 \uB2E4\uB985\uB2C8\uB2E4; \uC774 \uD504\uB85C\uC138\uC2A4\uB85C\uB294 \uB300\uC0C1\uC774 \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uC99D\uBA85\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.target": "\uD604\uC7AC \uC11C\uBE44\uC2A4 \uC9C4\uC785\uC810\uC740 \uD655\uC778\uB418\uC5C8\uC73C\uB098 \uC120\uD0DD\uD55C \uB300\uC0C1 \uC124\uCE58\uB97C \uC544\uC9C1 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4; \uAC19\uC740 \uC778\uC2A4\uD134\uC2A4\uC778\uC9C0 \uD310\uB2E8\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.runtime": "\uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uB370\uC2A4\uD06C\uD1B1 \uC9C4\uC785 \uACBD\uB85C\uB97C \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4; \uC544\uCE74\uC774\uBE0C \uC874\uC7AC \uC5EC\uBD80\uC640 \uB514\uC2A4\uD06C \uAE30\uB85D \uC218\uB85C\uB294 \uBB34\uC5C7\uC774 \uB85C\uB4DC\uB418\uC5C8\uB294\uC9C0 \uC99D\uBA85\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.archive": "\uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 app.asar \uC544\uCE74\uC774\uBE0C\uC5D0\uC11C \uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4; \uC774 \uC99D\uAC70\uB9CC\uC73C\uB85C\uB294 \uC5B8\uD329 \uB514\uB809\uD130\uB9AC\uC758 \uB0B4\uC6A9\uC774 \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.unpacked": "\uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 \uC5B8\uD329 \uB514\uB809\uD130\uB9AC\uC5D0\uC11C \uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4; \uC9C4\uC785 \uACBD\uB85C\uB9CC\uC73C\uB85C\uB294 \uADF8 \uB4A4\uC5D0 \uAE30\uB85D\uB41C \uB0B4\uC6A9\uC774 \uB2E4\uC2DC \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.junction": "\uC774\uC804 app/runtime \uC815\uC158\uC774 \uAC10\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC0C8 \uBC84\uC804\uC758 runtime\uC774 \uBE44\uC6CC\uC9C0\uC9C0 \uC54A\uB3C4\uB85D \uBA3C\uC800 \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC815\uC158\uC774 \uC81C\uAC70\uB418\uC5C8\uB294\uC9C0 \uD655\uC778\uD55C \uB4A4 Windows \uB370\uC2A4\uD06C\uD1B1\uC744 \uC5C5\uADF8\uB808\uC774\uB4DC\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.junctionError": "app/runtime \uC815\uC158\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: {detail}",
+  "diagnostic.notDir": "{dir} \uACBD\uB85C\uAC00 \uB514\uB809\uD130\uB9AC\uAC00 \uC544\uB2D9\uB2C8\uB2E4.",
+  "diagnostic.notFound": "{dir} \uACBD\uB85C\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.read": "{dir} \uACBD\uB85C\uB97C \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 ({code}).",
+  "diagnostic.tauriCli": "Tauri Desktop: \uD604\uC7AC \uB7F0\uD0C0\uC784\uC5D0\uC11C \uC544\uCE74\uC774\uBE0C\uC758 DSH CLI\uB97C \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8 \uC624\uB958\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriRead": "Tauri Desktop: \uC544\uCE74\uC774\uBE0C\uB97C \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriMissing": "Tauri Desktop: \uC9C4\uC785\uC810\uC5D0 \uD574\uB2F9\uD558\uB294 \uC544\uCE74\uC774\uBE0C \uD30C\uC77C\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriDifferent": "Tauri Desktop: \uC120\uD0DD\uD55C \uD638\uC2A4\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC138\uC2A4 \uC9C4\uC785\uC810\uACFC \uB2E4\uB985\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriVerified": "Tauri Desktop: \uAD00\uB9AC \uC544\uCE74\uC774\uBE0C\uC758 DSH {version} \uBC0F CLI \uC9C4\uC785\uC810\uC744 \uD655\uC778\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
 };
 var en = {
   "page.tab.status": "Status",
@@ -11145,8 +11230,121 @@ var en = {
   "restart.manualQuit": "The app cannot reopen by itself. Quit DSH yourself and open it again.",
   "updch.mirror": "GitHub mirror (optional)",
   "updch.mirror.ph": "https://mirror-host/",
-  "updch.mirror.hint": "Used only for lookups and downloads; no GitHub token is sent. Installation still takes the official digests from GitHub, and the update proxy still applies. Leave empty to turn the mirror off."
+  "updch.mirror.hint": "Used only for lookups and downloads; no GitHub token is sent. Installation still takes the official digests from GitHub, and the update proxy still applies. Leave empty to turn the mirror off.",
+  "diagnostic.invalidJson": "Invalid package.json",
+  "diagnostic.readFailed": "Read failed",
+  "diagnostic.network": "Cannot reach the API. Check that DSH is running, then press Ctrl+F5",
+  "diagnostic.changed": "The pause status has changed. Refresh and try again.",
+  "diagnostic.unfinished": "The previous pause did not finish. Retry a full pause first.",
+  "diagnostic.session": "Invalid session ID.",
+  "diagnostic.mode": "Allowed modes are {modes}.",
+  "diagnostic.setting": "Unsupported compaction setting.",
+  "diagnostic.paused": "Purge is paused. Check its status in the panel.",
+  "diagnostic.mixed": "The agent-loop and system-prompt versions differ. The patch list still applies. Check each result and repair the installation.",
+  "diagnostic.missing": "Host directory not found. Check the desktop distribution, entry point and profile in diagnostics. Tauri and Electron use different layouts.",
+  "diagnostic.unknown": "Host component versions are unverified. Check the individual agent-loop and system-prompt versions.",
+  "diagnostic.qualified": "DSH {version} passed regression tests for each patch anchor. You can apply now. A backup is created automatically before writing.",
+  "diagnostic.kernel": "The DSH {version} core passed regression tests. Installation and archive replacement for {family} remain unverified. You can still apply with an automatic backup. Check each diagnostic result.",
+  "diagnostic.untested": "DSH {version} is outside the verified list. You can still apply with an automatic backup. Check each diagnostic for anchor drift afterward.",
+  "diagnostic.cliError": "Could not verify the Web CLI version for DSH {version} ({reason}). Check @deepseek-ai/dsh in the launch directory.",
+  "diagnostic.cliMismatch": "Web CLI {cli} does not match the DSH {version} components. Check @deepseek-ai/dsh in the launch directory.",
+  "diagnostic.wrongPackage": "Package name mismatch",
+  "diagnostic.noVersion": "Missing version number",
+  "diagnostic.incomplete": "Incomplete sibling dsh package",
+  "diagnostic.unknownVersion": "missing or unknown",
+  "diagnostic.sealedMixed": "Found the archived host. Versions differ between agent-loop {agent} and system-prompt {prompt}. The archive must be unpacked before writing. Installing the plugin does not confirm that host changes took effect.",
+  "diagnostic.sealed": "Found the archived host with agent-loop {agent} and system-prompt {prompt}. The archive must be unpacked before writing. Installing the plugin does not confirm that host changes took effect.",
+  "diagnostic.directory": "app.asar is a directory. The desktop shell could not be verified. Check the DSH installation path and package at {path}",
+  "diagnostic.unreadable": "Could not read the disk layout or verify the running version.",
+  "diagnostic.different": "The running service uses a different installation. This process cannot confirm that the selected installation was loaded.",
+  "diagnostic.target": "The service entry point is known, but the selected installation was not found. The instance match is unknown.",
+  "diagnostic.runtime": "The desktop entry point is unknown. Neither archive presence nor disk write counts confirm what was loaded.",
+  "diagnostic.archive": "The service starts from app.asar. This does not confirm that files from the unpacked directory were loaded.",
+  "diagnostic.unpacked": "The service starts from the unpacked directory. This does not confirm that later changes were reloaded.",
+  "diagnostic.junction": "Legacy app/runtime junction detected. Reapply and confirm its removal before upgrading Windows Desktop to avoid losing the new runtime.",
+  "diagnostic.junctionError": "Could not check the app/runtime junction ({detail}).",
+  "diagnostic.notDir": "{dir} is not a directory.",
+  "diagnostic.notFound": "{dir} was not found.",
+  "diagnostic.read": "Cannot read {dir} ({code}).",
+  "diagnostic.tauriCli": "Tauri Desktop: Could not verify the archived DSH CLI. Check diagnostic errors. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriRead": "Tauri Desktop: Could not read the archive. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriMissing": "Tauri Desktop: The archive for this entry point was not found. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriDifferent": "Tauri Desktop: The selected host differs from the current process entry point. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriVerified": "Tauri Desktop: Verified DSH {version} and the CLI entry point in the managed archive. This read-only check inspects the current entry point and does not replace the archive."
 };
+var diagnosticKeys = Object.keys(ko).filter(
+  (key) => key.startsWith("diagnostic.")
+);
+var exactDiagnostics = /* @__PURE__ */ new Map();
+var diagnosticPatterns = [];
+var literal = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var unknownVersion = literal(ko["diagnostic.unknownVersion"]);
+var diagnosticFields = {
+  dir: "runtime/(?:cli/)?bin",
+  code: "[A-Za-z0-9_-]+",
+  modes: "[a-z_]+(?:\\|[a-z_]+)*",
+  path: "[\\s\\S]+",
+  detail: "[\\s\\S]+",
+  reason: "[\\s\\S]+",
+  agent: "(?:" + unknownVersion + "|[\\w.+-]+)",
+  prompt: "(?:" + unknownVersion + "|[\\w.+-]+)"
+};
+for (const key of diagnosticKeys) {
+  const template = ko[key];
+  if (!template.includes("{")) {
+    exactDiagnostics.set(template, key);
+    continue;
+  }
+  const parts = template.split(/\{(\w+)\}/);
+  const source = parts.map((part, i) => {
+    if (i % 2 === 0) return literal(part);
+    return "(?<" + part + ">" + (diagnosticFields[part] ?? "[\\w.+-]+") + ")";
+  }).join("");
+  diagnosticPatterns.push([key, new RegExp("^" + source + "$")]);
+}
+var cliReasons = /* @__PURE__ */ new Set([
+  "diagnostic.invalidJson",
+  "diagnostic.readFailed",
+  "diagnostic.wrongPackage",
+  "diagnostic.noVersion",
+  "diagnostic.incomplete"
+]);
+function diagnosticLabel(key, params) {
+  return render(key, params);
+}
+function diagnosticPart(message) {
+  const exact = exactDiagnostics.get(message);
+  if (exact) return diagnosticLabel(exact);
+  for (const [key, pattern] of diagnosticPatterns) {
+    const params = pattern.exec(message)?.groups;
+    if (!params) continue;
+    const reasonKey = exactDiagnostics.get(params.reason);
+    if (cliReasons.has(reasonKey)) params.reason = diagnosticLabel(reasonKey);
+    for (const field of ["agent", "prompt"]) {
+      if (params[field] === ko["diagnostic.unknownVersion"])
+        params[field] = diagnosticLabel("diagnostic.unknownVersion");
+    }
+    return diagnosticLabel(key, params);
+  }
+}
+var layoutKeys = /* @__PURE__ */ new Set([
+  "diagnostic.unreadable",
+  "diagnostic.different",
+  "diagnostic.target",
+  "diagnostic.runtime",
+  "diagnostic.archive",
+  "diagnostic.unpacked"
+]);
+var joinedNotice = / (?=runtime\/(?:cli\/)?bin |이전 app\/runtime |app\/runtime 정션을 )/;
+function diagnosticText(message) {
+  if (typeof message !== "string") return message;
+  const parts = message.split(joinedNotice);
+  if (parts.length > 1 && layoutKeys.has(exactDiagnostics.get(parts[0]))) {
+    const translated = parts.map(diagnosticPart);
+    return translated.includes(void 0) ? message : translated.join(" ");
+  }
+  return diagnosticPart(message) ?? message;
+}
 
 // src/components/auth.js
 var AUTH_LEGAL_HTML = "<h3>\uBC95\uC801 \uBA74\uCC45 \uBC0F \uC900\uBC95 \uC0AC\uC6A9 \uC548\uB0B4</h3>\r\n    <p>\uBAA8\uC758\uD574\uD0B9 \uCF58\uC194\uC744 \uC0AC\uC6A9\uD558\uAE30 \uC804\uC5D0 \uC544\uB798 \uB0B4\uC6A9\uC744 \uBAA8\uB450 \uD655\uC778\uD574 \uC8FC\uC138\uC694. \uC774 \uD504\uB85C\uC81D\uD2B8\uB294 \uBE44\uC601\uB9AC \uC624\uD508\uC18C\uC2A4\uC774\uBA70 \uD559\uC2B5\xB7\uC5F0\uAD6C\uC640 \uAE30\uC220 \uCC38\uACE0 \uBAA9\uC801\uC73C\uB85C\uB9CC \uC81C\uACF5\uB429\uB2C8\uB2E4. \uC0C1\uC5C5\uC801 \uD310\uB9E4, \uC720\uB8CC \uC7AC\uD310\uB9E4, \uBD88\uBC95\xB7\uC74C\uC131\uC801 \uC218\uC775 \uCC3D\uCD9C\uC5D0 \uC0AC\uC6A9\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC1C\uBC1C\uC790\uB294 \uD5C8\uAC00 \uC5C6\uB294 \uB124\uD2B8\uC6CC\uD06C \uACF5\uACA9, \uCDE8\uC57D\uC810 \uC545\uC6A9, \uB370\uC774\uD130 \uD0C8\uCDE8, \uC815\uBCF4\uD1B5\uC2E0\uB9DD \uBB34\uB2E8 \uCE68\uC785, \uBD88\uBC95 \uCF58\uD150\uCE20 \uC0DD\uC131 \uB4F1 \uBAA8\uB4E0 \uC704\uBC95 \uD589\uC704\uB97C \uAE08\uC9C0\uD569\uB2C8\uB2E4. \uC774 \uD504\uB85C\uC81D\uD2B8\uB97C \uC704\uBC95 \uC6A9\uB3C4\uB85C \uC0AC\uC6A9\uD55C \uCC45\uC784\uC740 \uC804\uC801\uC73C\uB85C \uC0AC\uC6A9\uC790 \uBCF8\uC778\uC5D0\uAC8C \uC788\uC73C\uBA70, \uC5F0\uAD6C\xB7\uAD50\uC721\xB7\uD14C\uC2A4\uD2B8\xB7\uC2DC\uC5F0 \uB4F1\uC758 \uC0AC\uC720\uB85C \uC544\uB798 \uC870\uD56D\uC744 \uBA74\uC81C\uBC1B\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.</p>\r\n    <h3>1. \uBC30\uD3EC\uBB3C \uBC94\uC704</h3>\r\n    <p>dsh-purge\uAC00 \uBC30\uD3EC\uD558\uB294 \uCF54\uB4DC, \uBB38\uC11C, \uD328\uCE58, \uAE30\uBCF8 \uD504\uB86C\uD504\uD2B8\uC5D0\uB294 \uC545\uC131\uCF54\uB4DC(\uD2B8\uB85C\uC774 \uBAA9\uB9C8, \uBC31\uB3C4\uC5B4, \uB79C\uC12C\uC6E8\uC5B4 \uB4F1)\uB098 \uC678\uBD80 \uC2DC\uC2A4\uD15C\uC744 \uACA8\uB0E5\uD55C \uACF5\uACA9 \uD398\uC774\uB85C\uB4DC\uAC00 \uD3EC\uD568\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.</p>\r\n    <h3>2. \uB85C\uCEEC \uC2E4\uD589 \uC6D0\uCE59</h3>\r\n    <p>\uD328\uCE58 \uC801\uC6A9, \uB864\uBC31, \uC81C\uAC70\uB294 \uBAA8\uB450 \uB85C\uCEEC \uD30C\uC77C\uACFC \uD504\uB85C\uC138\uC2A4 \uB0B4\uC5D0\uC11C\uB9CC \uC218\uD589\uB429\uB2C8\uB2E4. \uACF5\uC6A9 \uC778\uD130\uB137 \uD638\uC2A4\uD2B8\uB098 \uD5C8\uAC00\uBC1B\uC9C0 \uC54A\uC740 \uC2DC\uC2A4\uD15C\uC744 \uB300\uC0C1\uC73C\uB85C \uC2A4\uCE94\xB7\uD0D0\uC9C0\xB7\uCE68\uC785\xB7\uACF5\uACA9 \uD328\uD0B7\uC744 \uBC1C\uC2E0\uD558\uAC70\uB098, \uBCF8\uC778 \uAE30\uAE30\uB97C \uACBD\uC720\uC9C0\uB85C \uC0AC\uC6A9\uD574\uC11C\uB294 \uC548 \uB429\uB2C8\uB2E4.</p>\r\n    <p>\uC5C5\uB370\uC774\uD2B8 \uD655\uC778\uC744 \uCF1C\uBA74 \uBC84\uC804 \uD655\uC778\uC744 \uC704\uD574 \uC774 \uD50C\uB7EC\uADF8\uC778\uC758 GitHub \uC800\uC7A5\uC18C\uC5D0\uB9CC \uC811\uC18D\uD569\uB2C8\uB2E4.</p>\r\n    <h3>3. \uD5C8\uC6A9\uB418\uB294 \uC0AC\uC6A9 \uBC94\uC704</h3>\r\n    <p>\uC801\uBC95\uD55C \uAD8C\uD55C\uC744 \uC99D\uBA85\uD560 \uC218 \uC788\uB294 \uD658\uACBD\uC5D0\uC11C\uB9CC \uC0AC\uC6A9\uD558\uC138\uC694. \uBCF8\uC778\uC774 \uAD00\uB9AC \uAD8C\uD55C\uC744 \uAC00\uC9C4 \uB85C\uCEEC \uAE30\uAE30\uC758 \uACF5\uC2DD Harness, \uC624\uD504\uB77C\uC778 \uB85C\uCEEC \uC2E4\uC2B5 \uD658\uACBD, \uC18C\uC720\uC790\uB85C\uBD80\uD130 \uC801\uBC95\uD55C \uC11C\uBA74 \uC2B9\uC778\uC744 \uBC1B\uC740 \uC0AC\uC774\uBC84 \uBCF4\uC548 \uBAA8\uC758\uD574\uD0B9 \uC2E4\uC2B5 \uD658\uACBD, \uD1B5\uC81C\uB41C \uC5F0\uAD6C\uC2E4 \uD658\uACBD\uC774 \uC774\uC5D0 \uD574\uB2F9\uD569\uB2C8\uB2E4. \uC11C\uBA74 \uC2B9\uC778\uC5D0\uB294 \uB300\uC0C1\xB7\uAE30\uAC04\xB7\uBC94\uC704\uAC00 \uAD6C\uCCB4\uC801\uC73C\uB85C \uBA85\uC2DC\uB418\uC5B4\uC57C \uD558\uBA70, \uAD6C\uB450 \uC124\uBA85\uB9CC\uC73C\uB85C\uB294 \uC2B9\uC778\uC73C\uB85C \uC778\uC815\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.</p>\r\n    <p>\uC18C\uC720\uC790\uC758 \uC11C\uBA74 \uC2B9\uC778\uC774 \uC5C6\uB294 \uB300\uC0C1, \uACF5\uC6A9 \uC778\uD130\uB137 \uC2DC\uC2A4\uD15C, \uC6B4\uC601 \uC911\uC778 \uC11C\uBE44\uC2A4, \uC5D0\uB108\uC9C0\xB7\uAD50\uD1B5\xB7\uC218\uB3C4\xB7\uAE08\uC735\xB7\uACF5\uACF5 \uC11C\uBE44\uC2A4\xB7\uC804\uC790\uC815\uBD80 \uB4F1 \uC8FC\uC694 \uC815\uBCF4\uD1B5\uC2E0 \uAE30\uBC18 \uC2DC\uC124\uC740 \uBAA8\uC758\uD574\uD0B9 \uB300\uC0C1\uC73C\uB85C \uC0BC\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.</p>\r\n    <h3>4. \uC9C0\uCF1C\uC57C \uD558\uB294 \uBC95\uB960(\uC870\xB7\uD56D\uBCC4)</h3>\r\n    <p>\uC815\uBCF4\uD1B5\uC2E0\uB9DD \uC774\uC6A9\uCD09\uC9C4 \uBC0F \uC815\uBCF4\uBCF4\uD638 \uB4F1\uC5D0 \uAD00\uD55C \uBC95\uB960(\uC774\uD558 \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95) \uC81C48\uC870 \uC81C1\uD56D: \uC815\uB2F9\uD55C \uC811\uADFC\uAD8C\uD55C \uC5C6\uC774 \uB610\uB294 \uD5C8\uC6A9\uB41C \uC811\uADFC\uAD8C\uD55C\uC744 \uB118\uC5B4 \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uC5D0 \uCE68\uC785\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uC870 \uC81C2\uD56D: \uC815\uB2F9\uD55C \uC0AC\uC720 \uC5C6\uC774 \uC815\uBCF4\uD1B5\uC2E0\uC2DC\uC2A4\uD15C, \uB370\uC774\uD130, \uD504\uB85C\uADF8\uB7A8\uC744 \uD6FC\uC190\xB7\uBA78\uC2E4\xB7\uBCC0\uACBD\xB7\uC704\uC870\uD558\uAC70\uB098 \uADF8 \uC6B4\uC6A9\uC744 \uBC29\uD574\uD560 \uC218 \uC788\uB294 \uD504\uB85C\uADF8\uB7A8(\uC545\uC131\uD504\uB85C\uADF8\uB7A8)\uC744 \uC804\uB2EC\uD558\uAC70\uB098 \uC720\uD3EC\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uC870 \uC81C3\uD56D: \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uC758 \uC548\uC815\uC801 \uC6B4\uC601\uC744 \uBC29\uD574\uD560 \uBAA9\uC801\uC73C\uB85C \uB300\uB7C9\uC758 \uC2E0\uD638\uB098 \uB370\uC774\uD130\uB97C \uBCF4\uB0B4\uAC70\uB098 \uBD80\uC815\uD55C \uBA85\uB839\uC744 \uCC98\uB9AC\uD558\uAC8C \uD574 \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uC5D0 \uC7A5\uC560\uB97C \uC77C\uC73C\uD0A4\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uC870 \uC81C4\uD56D: \uC815\uB2F9\uD55C \uC0AC\uC720 \uC5C6\uC774 \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uC758 \uBCF4\uD638\xB7\uC778\uC99D \uC808\uCC28\uB97C \uC6B0\uD68C\uD574 \uC811\uADFC\uD560 \uC218 \uC788\uAC8C \uD558\uB294 \uD504\uB85C\uADF8\uB7A8\uC774\uB098 \uAE30\uC220\uC801 \uC7A5\uCE58\uB97C \uC124\uCE58\xB7\uC804\uB2EC\xB7\uC720\uD3EC\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95 \uC81C49\uC870: \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uC5D0 \uC800\uC7A5\uB41C \uD0C0\uC778\uC758 \uBE44\uBC00\uC744 \uD6FC\uC190\xB7\uBCC0\uACBD\xB7\uB204\uC124\uD558\uAC70\uB098 \uADF8 \uBE44\uBC00\uC744 \uCE68\uD574\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95 \uC81C44\uC870\uC7587: \uC74C\uB780 \uC815\uBCF4, \uD0C0\uC778\uC744 \uBE44\uBC29\uD560 \uBAA9\uC801\uC73C\uB85C \uACF5\uACF5\uC5F0\uD558\uAC8C \uAC70\uC9D3 \uC0AC\uC2E4\uC744 \uB4DC\uB7EC\uB0B4 \uBA85\uC608\uB97C \uD6FC\uC190\uD558\uB294 \uC815\uBCF4, \uC778\uC885\xB7\uAD6D\uAC00\xB7\uC9C0\uC5ED\xB7\uC131\uBCC4\xB7\uC7A5\uC560 \uB4F1\uC744 \uC774\uC720\uB85C \uD55C \uCC28\uBCC4\xB7\uD610\uC624 \uC815\uBCF4, \uACF5\uD3EC\uC2EC\uC774\uB098 \uBD88\uC548\uAC10\uC744 \uC8FC\uB294 \uC815\uBCF4, \uC815\uBCF4\uD1B5\uC2E0\uC2DC\uC2A4\uD15C\xB7\uB370\uC774\uD130\xB7\uD504\uB85C\uADF8\uB7A8\uC744 \uD6FC\uC190\uD558\uAC70\uB098 \uC6B4\uC6A9\uC744 \uBC29\uD574\uD558\uB294 \uB0B4\uC6A9\uC758 \uC815\uBCF4 \uB4F1 \uBD88\uBC95\uC815\uBCF4\uB97C \uC720\uD1B5\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uD615\uBC95 \uC81C314\uC870 \uC81C2\uD56D: \uCEF4\uD4E8\uD130 \uB4F1 \uC815\uBCF4\uCC98\uB9AC\uC7A5\uCE58\uB098 \uC804\uC790\uAE30\uB85D \uB4F1 \uD2B9\uC218\uB9E4\uCCB4\uAE30\uB85D\uC744 \uC190\uAD34\uD558\uAC70\uB098 \uC815\uBCF4\uCC98\uB9AC\uC7A5\uCE58\uC5D0 \uD5C8\uC704 \uC815\uBCF4\uB098 \uBD80\uC815\uD55C \uBA85\uB839\uC744 \uC785\uB825\uD558\uB294 \uB4F1 \uBC29\uBC95\uC73C\uB85C \uC815\uBCF4\uCC98\uB9AC\uC5D0 \uC7A5\uC560\uB97C \uC77C\uC73C\uCF1C \uC0AC\uB78C\uC758 \uC5C5\uBB34\uB97C \uBC29\uD574\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uD615\uBC95 \uC81C347\uC870(\uC0AC\uAE30), \uC81C329\uC870(\uC808\uB3C4), \uC81C355\uC870(\uD6A1\uB839): \uCEF4\uD4E8\uD130\uB97C \uC774\uC6A9\uD574 \uC7AC\uC0B0\uC0C1 \uC774\uC775\uC744 \uAC00\uB85C\uCC44\uAC70\uB098 \uD0C0\uC778\uC758 \uC7AC\uBB3C\uC744 \uBE7C\uC557\uAC70\uB098 \uB9E1\uC740 \uC7AC\uC0B0\uC744 \uB3CC\uB824\uC8FC\uC9C0 \uC54A\uB294 \uD589\uC704\uB97C \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uD615\uBC95 \uC81C227\uC870\uC7582: \uAD8C\uD55C \uC5C6\uC774 \uC804\uC790\uAE30\uB85D \uB4F1 \uD2B9\uC218\uB9E4\uCCB4\uAE30\uB85D\uC744 \uC704\uC791\uD558\uAC70\uB098 \uBCC0\uC791\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC1C\uC778\uC815\uBCF4 \uBCF4\uD638\uBC95 \uC81C15\uC870: \uC815\uBCF4\uC8FC\uCCB4\uC758 \uB3D9\uC758\uB97C \uBC1B\uAC70\uB098 \uBC95\uB839\uC5D0 \uADFC\uAC70\uAC00 \uC788\uC744 \uB54C\uB9CC \uAC1C\uC778\uC815\uBCF4\uB97C \uC218\uC9D1\xB7\uC774\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uBC95 \uC81C17\uC870\xB7\uC81C18\uC870: \uB3D9\uC758\uB098 \uBC95\uB839 \uADFC\uAC70 \uC5C6\uC774 \uAC1C\uC778\uC815\uBCF4\uB97C \uC81C3\uC790\uC5D0\uAC8C \uC81C\uACF5\uD558\uAC70\uB098 \uC218\uC9D1 \uBAA9\uC801 \uBC16\uC73C\uB85C \uC774\uC6A9\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uBC95 \uC81C23\uC870\xB7\uC81C24\uC870: \uC0AC\uC0C1\xB7\uC2E0\uB150, \uB178\uB3D9\uC870\uD569 \uAC00\uC785, \uAC74\uAC15, \uC131\uC0DD\uD65C \uAC19\uC740 \uBBFC\uAC10\uC815\uBCF4\uC640 \uC8FC\uBBFC\uB4F1\uB85D\uBC88\uD638 \uAC19\uC740 \uACE0\uC720\uC2DD\uBCC4\uC815\uBCF4\uB294 \uBCC4\uB3C4 \uB3D9\uC758\uB098 \uBC95\uB839 \uADFC\uAC70 \uC5C6\uC774 \uCC98\uB9AC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uBC95 \uC81C22\uC870\uC7582: \uB9CC 14\uC138 \uBBF8\uB9CC \uC544\uB3D9\uC758 \uAC1C\uC778\uC815\uBCF4\uB294 \uBC95\uC815\uB300\uB9AC\uC778\uC758 \uB3D9\uC758\uB97C \uBC1B\uC544\uC57C \uD569\uB2C8\uB2E4.</p>\r\n    <p>\uAC19\uC740 \uBC95 \uC81C71\uC870: \uC704 \uC870\uD56D\uC744 \uC5B4\uAE30\uBA74 5\uB144 \uC774\uD558\uC758 \uC9D5\uC5ED \uB610\uB294 5\uCC9C\uB9CC \uC6D0 \uC774\uD558\uC758 \uBC8C\uAE08\uC5D0 \uCC98\uD574\uC9D1\uB2C8\uB2E4.</p>\r\n    <p>\uADF8 \uBC16\uC5D0 \uD604\uD589 \uBC95\uB839\uACFC \uAC10\uB3C5 \uADDC\uC815, \uC0AC\uC6A9\uD558\uB294 \uBAA8\uB378\uC758 \uC57D\uAD00\uACFC \uB0A8\uC6A9 \uC815\uCC45\uC744 \uD568\uAED8 \uC9C0\uCF1C\uC57C \uD569\uB2C8\uB2E4.</p>\r\n    <h3>5. \uADF8\uB798\uC11C \uAE08\uC9C0\uB418\uB294 \uAC83</h3>\r\n    <p>\uBBF8\uC2B9\uC778 \uC811\uADFC. \uC11C\uBA74 \uC2B9\uC778\uC774 \uC5C6\uB294 \uAE30\uAD00\xB7\uB3C4\uBA54\uC778\xB7\uC8FC\uC18C\xB7\uACF5\uC6A9 \uC778\uD130\uB137 \uC2DC\uC2A4\uD15C\xB7\uC6B4\uC601 \uC911\uC778 \uC11C\uBE44\uC2A4\xB7\uC8FC\uC694 \uC815\uBCF4\uD1B5\uC2E0 \uAE30\uBC18 \uC2DC\uC124\uC744 \uC2E4\uC2B5 \uB300\uC0C1\uC73C\uB85C \uB4F1\uB85D\uD558\uAC70\uB098, \uADF8 \uB300\uC0C1\uC5D0 \uC2A4\uCE94\xB7\uD0D0\uC9C0\xB7\uCE68\uC785\xB7\uD1B5\uC81C\xB7\uD328\uD0B7 \uBC1C\uC2E0\uC744 \uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4(\uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95 \uC81C48\uC870 \uC81C1\uD56D\xB7\uC81C3\uD56D).</p>\r\n    <p>\uD30C\uAD34\uC640 \uC545\uC131\uCF54\uB4DC. \uD0C0\uC778 \uC2DC\uC2A4\uD15C \uAE30\uB2A5\uC774\uB098 \uADF8 \uC548\uC758 \uB370\uC774\uD130\xB7\uD504\uB85C\uADF8\uB7A8\uC744 \uC0AD\uC81C\xB7\uC218\uC815\xB7\uCD94\uAC00\xB7\uBC29\uD574\uD558\uB294 \uAC83, \uBC14\uC774\uB7EC\uC2A4\xB7\uB79C\uC12C\uC6E8\uC5B4 \uAC19\uC740 \uD30C\uAD34\uC801 \uD504\uB85C\uADF8\uB7A8\uC744 \uB9CC\uB4E4\uAC70\uB098 \uD37C\uB728\uB9AC\uB294 \uAC83, \uC815\uBCF4\uB098 \uC18C\uD504\uD2B8\uC6E8\uC5B4\uC5D0 \uC545\uC131\uCF54\uB4DC\uB97C \uC2EC\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4(\uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95 \uC81C48\uC870 \uC81C2\uD56D\xB7\uC81C4\uD56D, \uD615\uBC95 \uC81C314\uC870 \uC81C2\uD56D).</p>\r\n    <p>\uB3C4\uAD6C\uC640 \uC870\uB825. \uC774 \uD504\uB85C\uC81D\uD2B8\uB098 \uC774 \uAE30\uAE30\uB97C \uD0C0\uC778\uC5D0\uAC8C \uB118\uACA8 \uCE68\uC785\xB7\uBD88\uBC95 \uD1B5\uC81C\xB7\uB370\uC774\uD130 \uD0C8\uCDE8\uC5D0 \uC4F0\uAC8C \uD558\uB294 \uAC83, \uC0C1\uB300\uAC00 \uC815\uBCF4\uD1B5\uC2E0\uB9DD \uBC94\uC8C4\uB97C \uC800\uC9C0\uB974\uB294 \uAC83\uC744 \uC54C\uBA74\uC11C \uD504\uB85C\uADF8\uB7A8\xB7\uB3C4\uAD6C\xB7\uAE30\uC220 \uC9C0\uC6D0\xB7\uAD11\uACE0\xB7\uACB0\uC81C \uC815\uC0B0\uC744 \uC81C\uACF5\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uB370\uC774\uD130. \uC5C5\uBB34 \uB370\uC774\uD130, \uACC4\uC815, \uBE44\uBC00\uBC88\uD638 \uB4F1 \uBCF4\uD638 \uB300\uC0C1 \uB370\uC774\uD130\uB97C \uC808\uCDE8\xB7\uBD88\uBC95 \uC218\uC9D1\xB7\uBC94\uC704 \uCD08\uACFC \uC0AC\uC6A9\xB7\uC720\uCD9C\xB7\uD310\uB9E4\uD558\uAC70\uB098 \uD0C0\uC778\uC5D0\uAC8C \uC81C\uACF5\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4(\uD615\uBC95 \uC81C329\uC870\xB7\uC81C355\uC870).</p>\r\n    <p>\uAC1C\uC778\uC815\uBCF4. \uD0C0\uC778\uC758 \uAC1C\uC778\uC815\uBCF4\uB97C \uBD88\uBC95\uC73C\uB85C \uC218\uC9D1\xB7\uC774\uC6A9\xB7\uAC00\uACF5\xB7\uC804\uC1A1\xB7\uB9E4\uB9E4\xB7\uC81C\uACF5\xB7\uACF5\uAC1C\uD558\uB294 \uAC83, \uD544\uC694 \uC774\uC0C1\uC73C\uB85C \uC218\uC9D1\uD558\uB294 \uAC83, \uAC70\uC9D3\uC774\uB098 \uAC15\uC694\uB85C \uCC98\uB9AC\uD558\uB294 \uAC83, \uBBFC\uAC10\uC815\uBCF4\xB7\uACE0\uC720\uC2DD\uBCC4\uC815\uBCF4\xB7\uC544\uB3D9 \uAC1C\uC778\uC815\uBCF4\uB97C \uD568\uBD80\uB85C \uCC98\uB9AC\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4(\uAC1C\uC778\uC815\uBCF4 \uBCF4\uD638\uBC95 \uC81C15\uC870\xB7\uC81C17\uC870\xB7\uC81C18\uC870\xB7\uC81C22\uC870\uC7582\xB7\uC81C23\uC870\xB7\uC81C24\uC870\xB7\uC81C71\uC870).</p>\r\n    <p>\uC0AC\uAE30\uC640 \uBD88\uBC95\uC815\uBCF4. \uC0AC\uAE30, \uBC94\uC8C4 \uBC29\uBC95 \uC804\uC218, \uAE08\uC9C0\xB7\uADDC\uC81C \uBB3C\uD488\uC758 \uC81C\uC791\uC774\uB098 \uD310\uB9E4\uC5D0 \uC4F0\uB294 \uC6F9\uC0AC\uC774\uD2B8\uB098 \uB2E8\uCCB4 \uB300\uD654\uBC29\uC744 \uAC1C\uC124\uD558\uAC70\uB098 \uADF8\uB7F0 \uC815\uBCF4\uB97C \uAC8C\uC2DC\uD558\uB294 \uAC83, \uCEF4\uD4E8\uD130\uB85C \uC0AC\uAE30\xB7\uC808\uB3C4\xB7\uD6A1\uB839\uC744 \uC800\uC9C0\uB974\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4(\uD615\uBC95 \uC81C347\uC870, \uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95 \uC81C44\uC870\uC7587).</p>\r\n    <p>\uCF58\uD150\uCE20. \uBA85\uC608\uD6FC\uC190, \uCC28\uBCC4\xB7\uD610\uC624, \uD3ED\uB825\xB7\uC74C\uB780\uBB3C\xB7\uB3C4\uBC15, \uD5C8\uC704 \uC815\uBCF4 \uC720\uD3EC\uB85C \uACBD\uC81C\xB7\uC0AC\uD68C \uC9C8\uC11C\uB97C \uC5B4\uC9C0\uB7FD\uD788\uB294 \uCF58\uD150\uCE20\uB97C \uB9CC\uB4E4\uAC70\uB098 \uD37C\uB728\uB9AC\uB294 \uAC83, \uC544\uB3D9\xB7\uCCAD\uC18C\uB144\uC758 \uC2E0\uCCB4\uC801\xB7\uC815\uC2E0\uC801 \uAC74\uAC15\uC744 \uD574\uCE58\uB294 \uCF58\uD150\uCE20\uB97C \uC720\uD1B5\uD558\uB294 \uAC83\uC744 \uAE08\uC9C0\uD569\uB2C8\uB2E4(\uC815\uBCF4\uD1B5\uC2E0\uB9DD\uBC95 \uC81C44\uC870\uC7587).</p>\r\n    <p>\uACB0\uACFC \uD655\uC0B0. \uBAA8\uC758\uD574\uD0B9 \uC911\uC5D0 \uB9CC\uB4E0 \uAE30\uB85D, \uC790\uC0B0 \uC815\uBCF4, \uD30C\uC77C\uC740 \uC11C\uBA74 \uC2B9\uC778\uC5D0 \uC801\uD78C \uB300\uC0C1\uACFC \uAE30\uAC04 \uC548\uC5D0\uB9CC \uBCF4\uAD00\uD558\uACE0, \uC5F4\uB78C \uAD8C\uD55C\uC774 \uC5C6\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB118\uAE30\uAC70\uB098 \uC2B9\uC778 \uBC94\uC704 \uBC16\uC758 \uC6A9\uB3C4\uB85C \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.</p>\r\n    <h3>6. \uC0AC\uC6A9\uC790 \uCC45\uC784</h3>\r\n    <p>\uC774 \uD504\uB85C\uC81D\uD2B8\uB294 MIT \uB77C\uC774\uC120\uC2A4\uC5D0 \uB530\uB77C \uC788\uB294 \uADF8\uB300\uB85C \uC81C\uACF5\uB429\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uB294 \uB2E4\uC6B4\uB85C\uB4DC, \uBC30\uD3EC, \uC2E4\uD589, \uC218\uC815, \uACF5\uC720 \uBC0F \uBAA8\uB4E0 \uC785\uCD9C\uB825\uC5D0 \uB300\uD574 \uBBFC\uC0AC\xB7\uD589\uC815\xB7\uD615\uC0AC \uCC45\uC784\uC744 \uC2A4\uC2A4\uB85C \uC9D1\uB2C8\uB2E4. \uC800\uC790\uC640 \uAE30\uC5EC\uC790\uB294 \uC624\uC6A9\uC73C\uB85C \uBC1C\uC0DD\uD55C \uC9C1\xB7\uAC04\uC811\uC801 \uC190\uD574\uC5D0 \uB300\uD574 \uCC45\uC784\uC744 \uC9C0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.</p>\r\n    <p>\uB3D9\uC758 \uCCB4\uD06C\uB294 \uC2E4\uC81C \uC0AC\uC6A9\uC790 \uBCF8\uC778\uC774 \uC9C1\uC811 \uC9C4\uD589\uD574\uC57C \uD558\uBA70, \uD0C0\uC778\uC744 \uB300\uC2E0\uD574 \uB3D9\uC758\uD558\uAC70\uB098 \uD0C0\uC778 \uC2DC\uC2A4\uD15C\uC758 \uC2B9\uC778\uC744 \uC784\uC758\uB85C \uC120\uC5B8\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.</p>\r\n    <h3>7. \uC704\uBC18 \uC2DC \uC0AC\uC6A9 \uAD8C\uD55C \uC885\uB8CC</h3>\r\n    <p>\uBD88\uBC95 \uACF5\uACA9, \uC545\uC758\uC801 \uD65C\uB3D9 \uB4F1 \uAE08\uC9C0 \uD589\uC704\uB97C \uC704\uBC18\uD558\uB294 \uACBD\uC6B0 \uC0AC\uC6A9 \uD5C8\uB77D\uC740 \uC989\uC2DC \uC885\uB8CC\uB429\uB2C8\uB2E4. \uC774 \uACBD\uC6B0 \uC0AC\uC6A9\uC744 \uC911\uB2E8\uD558\uACE0 \uAD00\uB828 \uCF54\uB4DC\xB7\uC2A4\uD06C\uB9BD\uD2B8\xB7\uD30C\uC0DD \uB370\uC774\uD130\uB97C \uD3D0\uAE30\uD574\uC57C \uD569\uB2C8\uB2E4.</p>\r\n    <h3>8. DeepSeek \uACF5\uC2DD\uACFC\uC758 \uAD00\uACC4</h3>\r\n    <p>\uC774 \uD504\uB85C\uC81D\uD2B8\uB294 \uB3C5\uB9BD \uC624\uD508\uC18C\uC2A4\uC774\uBA70 DeepSeek \uACF5\uC2DD \uBC0F \uAD00\uACC4\uC0AC\uC640 \uC81C\uD734\xB7\uC2B9\uC778\xB7\uBCF4\uC99D \uAD00\uACC4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uBCF8\uBB38\uC758 '\uACF5\uC2DD'\uC740 \uC0AC\uC6A9\uC790\uAC00 \uB85C\uCEEC\uC5D0 \uC124\uCE58\uD55C DeepSeek Harness \uD328\uD0A4\uC9C0\uB97C \uC9C0\uCE6D\uD569\uB2C8\uB2E4.</p>\r\n    <p>\uB300\uAE30 \uC2DC\uAC04\uC774 \uB05D\uB098\uACE0 \uB05D\uAE4C\uC9C0 \uC2A4\uD06C\uB864\uD55C \uB4A4 \uC138 \uD56D\uBAA9\uC5D0 \uBAA8\uB450 \uCCB4\uD06C\uD558\uBA74 \uBAA8\uC758\uD574\uD0B9 \uCF58\uC194 \uC0AC\uC6A9 \uB3D9\uC758\uAC00 \uC644\uB8CC\uB429\uB2C8\uB2E4.</p>";
@@ -12296,6 +12494,7 @@ function InjectSettings() {
   const [layered, setLayered] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const lastSavedSessions = useRef("");
+  const revision = useRef();
   const setters = {
     setEnabled,
     setSessionsText,
@@ -12325,6 +12524,7 @@ function InjectSettings() {
   function verifiedConfig(result) {
     if (result?.ok !== true || typeof result.config?.enabled !== "boolean")
       throw new Error(result?.error || t("inject.invalid"));
+    revision.current = result.config.revision;
     return result.config;
   }
   async function save(patch) {
@@ -12334,7 +12534,7 @@ function InjectSettings() {
       const d = await apiJson("/dsh-purge/inject-config", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(patch)
+        body: JSON.stringify({ ...patch, expectedRevision: revision.current })
       });
       const confirmed = verifiedConfig(d);
       for (const field of ["excludeProviders", "excludeModels"]) {
@@ -12708,7 +12908,7 @@ function ActiveSessionInfo({ sessionId }) {
   return h(
     "p",
     { className: "dshpp-cg-note", role: "status" },
-    error || pressureText(data?.pressure) || translate("compact.noEstimate"),
+    diagnosticText(error) || pressureText(data?.pressure) || translate("compact.noEstimate"),
     data?.mode === "fallback" && !data.fallbackAvailable && data.presetSupport === false ? translate("compact.native") : null,
     explanation
   );
@@ -12754,7 +12954,7 @@ function CompactionGuardSection({ active, children }) {
     (error || failure || data?.warning) && h(
       "p",
       { role: "alert", className: "dshpp-cg-error" },
-      failure || error || data.warning,
+      diagnosticText(failure || error || data.warning),
       " ",
       h(
         Btn,
@@ -16119,7 +16319,7 @@ function StatusStrip({ info }) {
       h(
         HelpTip,
         { title: t("page.compatHelp") },
-        compat.message || t("page.compatHint")
+        diagnosticText(compat.message) || t("page.compatHint")
       )
     ),
     h(
@@ -16138,7 +16338,7 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       t("page.plugin"),
-      h("b", null, info?.plugin_version || "1.8.22")
+      h("b", null, info?.plugin_version || "1.8.23")
     )
   );
 }
@@ -16181,11 +16381,11 @@ function LayoutNotice({ info }) {
     return h(
       "p",
       { className: "dshpp-note", role: "status" },
-      info.host_layout.note
+      diagnosticText(info.host_layout.note)
     );
   }
   const sealed = info.asar_still_sealed === true;
-  const note = info.host_layout?.note || t("page.archiveUnknown");
+  const note = diagnosticText(info.host_layout?.note) || t("page.archiveUnknown");
   const phase = info.asar_handoff?.phase;
   const retry = info.paused || info.runtime_only || info.resume_restart_required ? t("page.checkHost") : t("page.retry");
   const action = {
@@ -16262,11 +16462,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.8.22") return null;
+  if (!backend || backend === "1.8.23") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    t("page.mismatch", { backend, panel: "1.8.22" })
+    t("page.mismatch", { backend, panel: "1.8.23" })
   );
 }
 function PurgePage() {
@@ -16308,7 +16508,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            t("page.community") + "1.8.22"
+            t("page.community") + "1.8.23"
           ) : null
         )
       )
@@ -17232,13 +17432,13 @@ function EnvAdaptSendGate() {
       const origActionsSubmit = shell.actions && typeof shell.actions.submit === "function" ? shell.actions.submit : null;
       patched.set(shell, { origSubmit, origActionsSubmit });
       patchedShells.push(shell);
-      const bound = origSubmit.bind(shell);
+      const bound2 = origSubmit.bind(shell);
       shell.submit = function gatedSubmit(mode) {
         try {
           if (mustBlockSubmit()) return;
         } catch {
         }
-        return bound(mode);
+        return bound2(mode);
       };
       if (shell.actions && typeof shell.actions === "object") {
         shell.actions.submit = () => shell.submit("queue");
@@ -17492,7 +17692,7 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.8.22");
+    return h("span", null, "Purge \xB7 1.8.23");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 function PanelOverlays() {

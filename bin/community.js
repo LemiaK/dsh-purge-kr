@@ -127,7 +127,9 @@ if (LEGACY[op]) {
       const next = sub === "enable"
         ? [...new Set([...current, ...ids])].sort((a, b) => a - b)
         : current.filter((id) => !ids.includes(id));
-      const saved = writeTuning({ extraPatches: next }, home);
+      // A panel-only enable has no legacy IDs to remove from the list.
+      const disableGroup = sub === "disable" && ids.includes(18) && ids.includes(19);
+      const saved = writeTuning({ extraPatches: next, ...(disableGroup && {contextManagement: false}) }, home);
       logAudit("patches_setting", { action: sub, ids: ids.join(","), effective: saved.extraPatches.join(",") }, home);
       result = { ok: true, extraPatches: saved.extraPatches, restart_required: false, hint: sub === "enable" ? "“적용”을 한 번 눌러 호스트에 기록한 뒤 종료하고 다시 여세요" : "끄기는 이후 “적용”에만 영향을 줍니다. 호스트에서 실제로 제거하려면 “되돌리기”를 한 번 누르세요" };
     } else {
@@ -135,7 +137,7 @@ if (LEGACY[op]) {
         ok: true,
         optIn,
         extraPatches: current,
-        hint: "purge-community patches enable 18,19 | disable 18",
+        hint: "purge-community patches enable 18,19 | disable 18,19",
         note: "기본 비활성: 켜면 중복 호출 알림과 도구 결과 트리밍이 해제되어 긴 세션의 컨텍스트가 커집니다",
       };
     }

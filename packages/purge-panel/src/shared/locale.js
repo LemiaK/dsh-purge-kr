@@ -14,18 +14,43 @@ function interpolate(text, vars) {
   );
 }
 
-export function translate(key, vars) {
+// 안내 문구를 만들 때 알려진 서버 오류만 먼저 현지화한다. 알 수 없는 원문 오류는 그대로 둔다.
+function withDiagnosticErrors(bind, key, vars) {
+  if (
+    typeof vars?.error === "string" &&
+    Object.hasOwn(ko, key) &&
+    ko[key].includes("{error}")
+  )
+    vars = { ...vars, error: diagnosticText(vars.error) };
+  return bind(key, vars);
+}
+
+// 호스트가 넘긴 번역이 없거나 키를 그대로 돌려주면 패널 사전으로 돌아간다.
+let bound;
+
+function render(key, vars) {
+  const hit = bound?.(key, vars);
+  if (hit && hit !== key)
+    // 호스트가 이미 값을 채워 돌려줬으면 두 번 펼치지 않는다.
+    return hit === bound(key) ? interpolate(hit, vars) : hit;
   return interpolate(ko[key] ?? en[key] ?? key, vars);
+}
+
+export function translate(key, vars) {
+  return withDiagnosticErrors(render, key, vars);
 }
 
 export let currentTranslate = translate;
 
 export function setTranslate(t) {
-  currentTranslate = typeof t === "function" ? t : translate;
+  // 우리 기본 번역기를 다시 넘기는 호출은 이미 걸린 호스트 바인딩을 지우지 않는다.
+  if (t === translate || t === currentTranslate) return;
+  bound = typeof t === "function" ? t : undefined;
+  currentTranslate = translate;
 }
 
 export function useT() {
-  return currentTranslate;
+  return translate;
 }
 
 export function compatibilityLevelText(t, level) {
@@ -985,6 +1010,73 @@ export const ko = {
     "DSH의 전체 ID를 대소문자 그대로 입력하고 쉼표나 줄바꿈으로 구분하세요. 포커스를 옮기면 저장되며, 비워 두면 제한하지 않습니다. 하나라도 일치하거나 설정한 ID를 식별할 수 없으면 기본 프롬프트를 유지합니다. 라우팅 그룹은 그룹 전체의 모델 ID를 입력해야 하며 숨겨진 구성원은 따로 식별할 수 없습니다. 기존 메시지와 전역 호스트 패치는 변경되지 않습니다.",
   "inject.excludeProviders": "공급자 ID",
   "inject.excludeModels": "모델 또는 라우팅 그룹 ID",
+  "diagnostic.invalidJson": "package.json 형식 오류",
+  "diagnostic.readFailed": "읽기 실패",
+  "diagnostic.network":
+    "인터페이스에 연결할 수 없습니다. DSH가 실행 중인지 확인한 뒤 Ctrl+F5로 새로고침해 주세요",
+  "diagnostic.changed":
+    "비활성화 상태가 변경되었습니다. 새로고침한 뒤 다시 시도해 주세요.",
+  "diagnostic.unfinished":
+    "이전 비활성화 작업이 완료되지 않았습니다. 먼저 완전 비활성화를 다시 시도해 주세요.",
+  "diagnostic.session": "올바르지 않은 세션 식별자입니다",
+  "diagnostic.mode": "mode 는 {modes} 중 하나여야 합니다",
+  "diagnostic.setting": "지원하지 않는 압축 설정입니다",
+  "diagnostic.paused":
+    "Purge가 일시 중지되었습니다. 패널에서 상태를 확인해 주세요.",
+  "diagnostic.mixed":
+    "호스트 컴포넌트 버전이 다릅니다(agent-loop 과 system-prompt 가 다른 버전): 그래도 패치 표대로 기록하며 항목별 상태가 기준입니다. 설치를 고치는 편이 좋습니다.",
+  "diagnostic.missing":
+    "호스트 디렉터리를 찾지 못했습니다. 진단에서 데스크톱 배포 방식, 실행 진입점, profile 을 확인하세요. Tauri 관리형 코어와 Electron 아카이브는 서로 다른 레이아웃을 씁니다.",
+  "diagnostic.unknown":
+    "호스트 컴포넌트 버전을 확인하지 못했습니다. agent-loop 과 system-prompt 의 버전을 항목별로 보세요.",
+  "diagnostic.qualified":
+    "DSH {version}: 항목별 패치 앵커 회귀 검증을 통과했으므로 바로 적용할 수 있습니다. 기록 전에 자동 백업합니다.",
+  "diagnostic.kernel":
+    "DSH {version} 커널 버전은 항목별 회귀를 통과했습니다; 다만 {family} 호스트 계열의 전체 설치와 패키지 교체 경로는 검증되지 않아 회귀 완료 버전으로 보고하지 않습니다. 적용은 가능하고 기록 전에 백업하며, 결과는 항목별 진단으로 확인합니다.",
+  "diagnostic.untested":
+    "DSH {version} 은 검증 목록에 없습니다: 적용은 가능하고 기록 전에 백업합니다. 적용 후 항목별 진단으로 앵커 드리프트를 확인하세요.",
+  "diagnostic.cliError":
+    "DSH {version}의 Web CLI 버전을 확인하지 못했습니다({reason}). 현재 시작 디렉터리의 @deepseek-ai/dsh 패키지를 확인해 주세요.",
+  "diagnostic.cliMismatch":
+    "DSH {version}의 Web CLI 버전 {cli}이 컴포넌트와 일치하지 않습니다. 현재 시작 디렉터리의 @deepseek-ai/dsh 패키지를 확인해 주세요.",
+  "diagnostic.wrongPackage": "패키지 이름 불일치",
+  "diagnostic.noVersion": "버전 번호 누락",
+  "diagnostic.incomplete": "같은 위치의 dsh 패키지가 불완전합니다",
+  "diagnostic.unknownVersion": "누락/미확인",
+  "diagnostic.sealedMixed":
+    "아카이브 안의 호스트를 찾았습니다; 컴포넌트 버전: agent-loop {agent}, system-prompt {prompt}(버전 불일치). 아직 언팩하지 않았으므로 아카이브에 직접 쓸 수 없습니다; 플러그인 설치가 호스트 변경 적용을 뜻하지는 않습니다.",
+  "diagnostic.sealed":
+    "아카이브 안의 호스트를 찾았습니다; 컴포넌트 버전: agent-loop {agent}, system-prompt {prompt}. 아직 언팩하지 않았으므로 아카이브에 직접 쓸 수 없습니다; 플러그인 설치가 호스트 변경 적용을 뜻하지는 않습니다.",
+  "diagnostic.directory":
+    "데스크톱 아카이브 app.asar 가 디렉터리여서 데스크톱 셸을 확인할 수 없습니다. DSH 설치 경로와 설치 패키지를 확인해 주세요: {path}",
+  "diagnostic.unreadable":
+    "디스크 레이아웃을 읽지 못해 현재 실행 버전을 확인할 수 없습니다.",
+  "diagnostic.different":
+    "현재 서비스 진입점이 선택한 대상 설치와 다릅니다; 이 프로세스로는 대상이 로드되었다고 증명할 수 없습니다.",
+  "diagnostic.target":
+    "현재 서비스 진입점은 확인되었으나 선택한 대상 설치를 아직 찾지 못했습니다; 같은 인스턴스인지 판단할 수 없습니다.",
+  "diagnostic.runtime":
+    "현재 프로세스의 데스크톱 진입 경로를 확인할 수 없습니다; 아카이브 존재 여부와 디스크 기록 수로는 무엇이 로드되었는지 증명할 수 없습니다.",
+  "diagnostic.archive":
+    "현재 서비스가 app.asar 아카이브에서 실행 중입니다; 이 증거만으로는 언팩 디렉터리의 내용이 로드되었다고 볼 수 없습니다.",
+  "diagnostic.unpacked":
+    "현재 서비스가 언팩 디렉터리에서 실행 중입니다; 진입 경로만으로는 그 뒤에 기록된 내용이 다시 로드되었다고 볼 수 없습니다.",
+  "diagnostic.junction":
+    "이전 app/runtime 정션이 감지되었습니다. 새 버전의 runtime이 비워지지 않도록 먼저 다시 적용해 정션이 제거되었는지 확인한 뒤 Windows 데스크톱을 업그레이드해 주세요.",
+  "diagnostic.junctionError": "app/runtime 정션을 확인할 수 없습니다: {detail}",
+  "diagnostic.notDir": "{dir} 경로가 디렉터리가 아닙니다.",
+  "diagnostic.notFound": "{dir} 경로를 찾을 수 없습니다.",
+  "diagnostic.read": "{dir} 경로를 읽을 수 없습니다 ({code}).",
+  "diagnostic.tauriCli":
+    "Tauri Desktop: 현재 런타임에서 아카이브의 DSH CLI를 확인하지 못했습니다. 진단 오류를 확인해 주세요. 이 진단은 현재 진입점만 읽고 패키지를 교체하지 않습니다.",
+  "diagnostic.tauriRead":
+    "Tauri Desktop: 아카이브를 읽지 못했습니다. 이 진단은 현재 진입점만 읽고 패키지를 교체하지 않습니다.",
+  "diagnostic.tauriMissing":
+    "Tauri Desktop: 진입점에 해당하는 아카이브 파일을 찾지 못했습니다. 이 진단은 현재 진입점만 읽고 패키지를 교체하지 않습니다.",
+  "diagnostic.tauriDifferent":
+    "Tauri Desktop: 선택한 호스트가 현재 프로세스 진입점과 다릅니다. 이 진단은 현재 진입점만 읽고 패키지를 교체하지 않습니다.",
+  "diagnostic.tauriVerified":
+    "Tauri Desktop: 관리 아카이브의 DSH {version} 및 CLI 진입점을 확인했습니다. 이 진단은 현재 진입점만 읽고 패키지를 교체하지 않습니다.",
 };
 
 export const en = {
@@ -1926,4 +2018,157 @@ export const en = {
   "updch.mirror.ph": "https://mirror-host/",
   "updch.mirror.hint":
     "Used only for lookups and downloads; no GitHub token is sent. Installation still takes the official digests from GitHub, and the update proxy still applies. Leave empty to turn the mirror off.",
+  "diagnostic.invalidJson": "Invalid package.json",
+  "diagnostic.readFailed": "Read failed",
+  "diagnostic.network":
+    "Cannot reach the API. Check that DSH is running, then press Ctrl+F5",
+  "diagnostic.changed": "The pause status has changed. Refresh and try again.",
+  "diagnostic.unfinished":
+    "The previous pause did not finish. Retry a full pause first.",
+  "diagnostic.session": "Invalid session ID.",
+  "diagnostic.mode": "Allowed modes are {modes}.",
+  "diagnostic.setting": "Unsupported compaction setting.",
+  "diagnostic.paused": "Purge is paused. Check its status in the panel.",
+  "diagnostic.mixed":
+    "The agent-loop and system-prompt versions differ. The patch list still applies. Check each result and repair the installation.",
+  "diagnostic.missing":
+    "Host directory not found. Check the desktop distribution, entry point and profile in diagnostics. Tauri and Electron use different layouts.",
+  "diagnostic.unknown":
+    "Host component versions are unverified. Check the individual agent-loop and system-prompt versions.",
+  "diagnostic.qualified":
+    "DSH {version} passed regression tests for each patch anchor. You can apply now. A backup is created automatically before writing.",
+  "diagnostic.kernel":
+    "The DSH {version} core passed regression tests. Installation and archive replacement for {family} remain unverified. You can still apply with an automatic backup. Check each diagnostic result.",
+  "diagnostic.untested":
+    "DSH {version} is outside the verified list. You can still apply with an automatic backup. Check each diagnostic for anchor drift afterward.",
+  "diagnostic.cliError":
+    "Could not verify the Web CLI version for DSH {version} ({reason}). Check @deepseek-ai/dsh in the launch directory.",
+  "diagnostic.cliMismatch":
+    "Web CLI {cli} does not match the DSH {version} components. Check @deepseek-ai/dsh in the launch directory.",
+  "diagnostic.wrongPackage": "Package name mismatch",
+  "diagnostic.noVersion": "Missing version number",
+  "diagnostic.incomplete": "Incomplete sibling dsh package",
+  "diagnostic.unknownVersion": "missing or unknown",
+  "diagnostic.sealedMixed":
+    "Found the archived host. Versions differ between agent-loop {agent} and system-prompt {prompt}. The archive must be unpacked before writing. Installing the plugin does not confirm that host changes took effect.",
+  "diagnostic.sealed":
+    "Found the archived host with agent-loop {agent} and system-prompt {prompt}. The archive must be unpacked before writing. Installing the plugin does not confirm that host changes took effect.",
+  "diagnostic.directory":
+    "app.asar is a directory. The desktop shell could not be verified. Check the DSH installation path and package at {path}",
+  "diagnostic.unreadable":
+    "Could not read the disk layout or verify the running version.",
+  "diagnostic.different":
+    "The running service uses a different installation. This process cannot confirm that the selected installation was loaded.",
+  "diagnostic.target":
+    "The service entry point is known, but the selected installation was not found. The instance match is unknown.",
+  "diagnostic.runtime":
+    "The desktop entry point is unknown. Neither archive presence nor disk write counts confirm what was loaded.",
+  "diagnostic.archive":
+    "The service starts from app.asar. This does not confirm that files from the unpacked directory were loaded.",
+  "diagnostic.unpacked":
+    "The service starts from the unpacked directory. This does not confirm that later changes were reloaded.",
+  "diagnostic.junction":
+    "Legacy app/runtime junction detected. Reapply and confirm its removal before upgrading Windows Desktop to avoid losing the new runtime.",
+  "diagnostic.junctionError":
+    "Could not check the app/runtime junction ({detail}).",
+  "diagnostic.notDir": "{dir} is not a directory.",
+  "diagnostic.notFound": "{dir} was not found.",
+  "diagnostic.read": "Cannot read {dir} ({code}).",
+  "diagnostic.tauriCli":
+    "Tauri Desktop: Could not verify the archived DSH CLI. Check diagnostic errors. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriRead":
+    "Tauri Desktop: Could not read the archive. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriMissing":
+    "Tauri Desktop: The archive for this entry point was not found. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriDifferent":
+    "Tauri Desktop: The selected host differs from the current process entry point. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriVerified":
+    "Tauri Desktop: Verified DSH {version} and the CLI entry point in the managed archive. This read-only check inspects the current entry point and does not replace the archive.",
 };
+
+// 알려진 서버 메시지만 맞춘다. 경로·오류 상세·새 진단 문구는 그대로 둔다.
+const diagnosticKeys = Object.keys(ko).filter((key) =>
+  key.startsWith("diagnostic."),
+);
+const exactDiagnostics = new Map();
+const diagnosticPatterns = [];
+// 임의 텍스트가 들어갈 수 있는 자리는 불투명 경로와 오류 상세뿐이다.
+const literal = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const unknownVersion = literal(ko["diagnostic.unknownVersion"]);
+const diagnosticFields = {
+  dir: "runtime/(?:cli/)?bin",
+  code: "[A-Za-z0-9_-]+",
+  modes: "[a-z_]+(?:\\|[a-z_]+)*",
+  path: "[\\s\\S]+",
+  detail: "[\\s\\S]+",
+  reason: "[\\s\\S]+",
+  agent: "(?:" + unknownVersion + "|[\\w.+-]+)",
+  prompt: "(?:" + unknownVersion + "|[\\w.+-]+)",
+};
+for (const key of diagnosticKeys) {
+  const template = ko[key];
+  if (!template.includes("{")) {
+    exactDiagnostics.set(template, key);
+    continue;
+  }
+  const parts = template.split(/\{(\w+)\}/);
+  const source = parts
+    .map((part, i) => {
+      if (i % 2 === 0) return literal(part);
+      return "(?<" + part + ">" + (diagnosticFields[part] ?? "[\\w.+-]+") + ")";
+    })
+    .join("");
+  diagnosticPatterns.push([key, new RegExp("^" + source + "$")]);
+}
+
+const cliReasons = new Set([
+  "diagnostic.invalidJson",
+  "diagnostic.readFailed",
+  "diagnostic.wrongPackage",
+  "diagnostic.noVersion",
+  "diagnostic.incomplete",
+]);
+
+// 호스트가 언어를 바꿔도 같은 문구를 다시 만들 수 있어야 한다. 번역이 없으면 원문 규약으로 돌아간다.
+function diagnosticLabel(key, params) {
+  return render(key, params);
+}
+
+function diagnosticPart(message) {
+  const exact = exactDiagnostics.get(message);
+  if (exact) return diagnosticLabel(exact);
+  for (const [key, pattern] of diagnosticPatterns) {
+    const params = pattern.exec(message)?.groups;
+    if (!params) continue;
+    const reasonKey = exactDiagnostics.get(params.reason);
+    if (cliReasons.has(reasonKey)) params.reason = diagnosticLabel(reasonKey);
+    for (const field of ["agent", "prompt"]) {
+      if (params[field] === ko["diagnostic.unknownVersion"])
+        params[field] = diagnosticLabel("diagnostic.unknownVersion");
+    }
+    return diagnosticLabel(key, params);
+  }
+}
+
+const layoutKeys = new Set([
+  "diagnostic.unreadable",
+  "diagnostic.different",
+  "diagnostic.target",
+  "diagnostic.runtime",
+  "diagnostic.archive",
+  "diagnostic.unpacked",
+]);
+
+// host-layout 은 진입점 안내와 선택적 런타임 경고를 공백으로 이어 붙인다.
+const joinedNotice =
+  / (?=runtime\/(?:cli\/)?bin |이전 app\/runtime |app\/runtime 정션을 )/;
+
+export function diagnosticText(message) {
+  if (typeof message !== "string") return message;
+  const parts = message.split(joinedNotice);
+  if (parts.length > 1 && layoutKeys.has(exactDiagnostics.get(parts[0]))) {
+    const translated = parts.map(diagnosticPart);
+    return translated.includes(undefined) ? message : translated.join(" ");
+  }
+  return diagnosticPart(message) ?? message;
+}
