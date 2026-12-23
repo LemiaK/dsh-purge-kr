@@ -234,16 +234,33 @@ if (LEGACY[op]) {
     const report = await selfCheck(aiBase || "", process.env.DSH_HOME || findDshHome());
     const layers = Array.isArray(report.layers) ? report.layers : [];
     const pending = layers.filter(x => x.state === "pending").map(x => x.title);
-    const broken = layers.filter(x => x.state === "broken" || x.ok === false).map(x => x.title);
-    const tuning = readTuning(home);
+    const broken = layers.filter(x => x.state === "broken").map(x => x.title);
+    const uncertain = layers.filter(x => ["unknown", "inferred"].includes(x.state)).map(x => x.title);
+    let tuning, tuningError;
+    try {
+      tuning = readTuning(home);
+    } catch (error) {
+      if (error.code !== "TUNING_UNREADABLE") throw error;
+      tuningError = error.message;
+      process.exitCode = 1;
+    }
     const effort = readThinkingEffort(home);
     const reasons = [], actions = [];
-    if (report.state !== "ok") {
-      reasons.push(report.state === "broken" ? "실행 패치 또는 자가 점검 항목이 손상되었습니다" : "플러그인 파일은 설치되었지만, 패치/프리셋이 아직 완전히 로드되지 않았습니다");
-      if (pending.length) actions.push("Purge 패널에서 「적용」을 누른 뒤, DSH를 완전히 종료하고 다시 열어 주세요");
-      if (broken.length) actions.push("purge-community diagnose를 실행하여 손상된 항목을 확인하세요");
+    if (broken.length) {
+      reasons.push("실행 패치 또는 자체 점검 항목이 손상되었습니다");
+      actions.push("purge-community diagnose를 실행하여 손상된 항목을 확인하세요");
     }
-    if (tuning.refusalRetry !== true) {
+    if (pending.length) {
+      reasons.push("플러그인 파일은 설치되었지만, 패치/프리셋이 아직 완전히 로드되지 않았습니다");
+      if (report.needsApply) actions.push("Purge 패널에서 「적용」을 누른 뒤, DSH를 완전히 종료하고 다시 열어 주세요");
+    }
+    if (uncertain.length || report.support_note) {
+      reasons.push(report.support_note || "일부 자체 점검 항목에 직접적인 증거가 부족합니다. 자세한 내용은 계층별 자체 점검을 참고하세요.");
+      actions.push(report.host ? "미확인 항목을 확인하려면 purge-community selfcheck를 실행해 주세요" : "대상 호스트 안에서 자체 점검을 실행하거나, DSH_BASE로 해당 @deepseek-ai 디렉터리를 지정해 주세요");
+    }
+    if (tuningError) {
+      reasons.push(tuningError);
+    } else if (tuning.refusalRetry !== true) {
       reasons.push("자동 거부 재시도가 꺼져 있습니다: 모델이 직접 거부할 때 복구를 시도하지 않습니다");
       actions.push("Purge 패널에서 「거부 Off 일반 텍스트 복구」를 켜거나 purge-community retry on을 실행하세요");
     } else if (tuning.refusalRetryEffort !== "off") {
@@ -254,12 +271,22 @@ if (LEGACY[op]) {
       reasons.push("새 세션에서 기본적으로 추론를 끕니다: 결과 전달은 더 안정적이지만, 복잡한 작업의 추론 깊이가 낮아집니다");
       actions.push("추론이 필요할 때는 purge-community thinking max 또는 high를 실행하세요");
     } else if (!effort) reasons.push("새 세션 기본 추론 단계를 읽지 못했습니다; 설정이 디스크에 저장되지 않았거나 profile이 desktop이 아닐 수 있습니다");
+    let verdict = "아직 실제로 적용되지 않음";
+    if (["unknown", "inferred"].includes(report.state)) verdict = "증거가 부족하여 적용 여부를 아직 확인할 수 없습니다";
+    if (report.state === "ok") {
+      verdict = tuningError ? "자체 점검은 통과했지만 런타임 설정을 읽지 못했습니다" : (tuning.refusalRetry === true ? "적용됨, 자동 복구 켜짐" : "적용됨, 다만 거부 후 자동 복구 없음");
+    }
     result = {
-      ok: report.state === "ok",
+      ok: report.state === "ok" && !tuningError,
       effective: report.state === "ok",
-      verdict: report.state !== "ok" ? "아직 실제로 적용되지 않음" : (tuning.refusalRetry === true ? "적용됨, 자동 복구 켜짐" : "적용됨, 다만 거부 후 자동 복구 없음"),
-      selfcheck: { state: report.state, pending, broken, applied: report.patch?.applied, total: report.patch?.total },
-      runtimeSettings: { thinkingEffort: effort || "unknown", refusalRetry: tuning.refusalRetry === true, rescueEffort: tuning.refusalRetryEffort || "off(disabled)" },
+      verdict,
+      selfcheck: { state: report.state, pending, broken, uncertain, applied: report.patch?.applied, total: report.patch?.total },
+      runtimeSettings: {
+        thinkingEffort: effort || "unknown",
+        refusalRetry: tuningError ? null : tuning.refusalRetry === true,
+        rescueEffort: tuningError ? null : tuning.refusalRetryEffort || "off(disabled)",
+        ...(tuningError ? { error: tuningError } : {}),
+      },
       reasons, actions,
       note: "로컬 설정/로드/거부 복구만 진단합니다. 자체 점검이 정상이고 복구 기능이 켜져 있는데도 결과물이 전혀 없으면 provider, model, 빈 응답 여부 또는 인터페이스 오류를 기록해 주세요. 프롬프트가 적용되지 않은 탓으로 돌려서는 안 됩니다.",
     };

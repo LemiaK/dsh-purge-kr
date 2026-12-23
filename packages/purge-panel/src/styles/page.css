@@ -1165,21 +1165,12 @@
   color: var(--dshpp-mute);
 }
 
-/* 버튼: 시안의 9px 모서리 / 13px 글자 / 기본 버튼은 반전 색 */
+/* 기본 버튼은 위의 단색 배색을 그대로 사용합니다. 호스트 페이지 배경이 투명할 수 있습니다. */
 .dshpp-page .dshpp-btn {
   font-size: 13px;
   padding: 7px 13px;
   border-radius: 9px;
   line-height: 1.2;
-}
-.dshpp-page .dshpp-btn.dshpp-btn-apply {
-  background: var(--dshpp-fg);
-  border-color: var(--dshpp-fg);
-  color: var(--dshpp-bg, #fff);
-  font-weight: 560;
-}
-.dshpp-page .dshpp-btn.dshpp-btn-apply:not(:disabled):hover {
-  opacity: 0.88;
 }
 
 /* 상태 요약: 대표 숫자와 네 칸 */
