@@ -46,7 +46,7 @@ test("a refusal triggers exactly one retry with the nudge appended", async () =>
   assert.equal(chunks.filter((c) => c.type === "text-delta")[0].text, "Step 1: read the file.");
 });
 
-test("text-only rescue retry lowers effort, removes tools, and leaves the first request untouched", async () => {
+test("text-only rescue retry keeps the first retries at full capability and leaves the first request untouched", async () => {
   const seen = [];
   let n = 0;
   const options = {
@@ -81,9 +81,10 @@ test("text-only rescue retry lowers effort, removes tools, and leaves the first 
   assert.equal(seen[0], options);
   assert.equal(seen[0].reasoningEffort, "max");
   assert.equal(seen[0].tools.length, 1);
-  assert.equal(seen[1].reasoningEffort, "off");
-  assert.equal("tools" in seen[1], false);
-  assert.equal("toolHistory" in seen[1], false);
+  // 능력 강등(추론 단계 변경 + 도구 제거)은 진짜 마지막 프레임에서만 걸린다.
+  // 매 재시도마다 강등하면 복구하려던 요청이 4~60자 stub 으로 끝난다(실측 empty_after_retry).
+  assert.equal(seen[1].reasoningEffort, "max");
+  assert.equal(seen[1].tools.length, 1);
   assert.deepEqual(options, snapshot);
   assert.equal(chunks.filter((c) => c.type === "text-delta")[0].text, "完整正文交付。");
 });
@@ -214,7 +215,9 @@ test("retry budget is finite and the last refusal is still yielded", async () =>
     })();
   };
   const chunks = await collect(streamWithRefusalRetry(factory, { messages: [sys("base")] }));
-  assert.equal(calls, 3, "initial + two retries");
+  // seed/decompose 가 꺼져 있어도 hard 프레임은 항상 붙는다: stub 으로 끝나는 재시도를
+  // 한 번 더 형태 계약으로 되돌리기 위한 것이고, 총 호출 수는 여전히 유한하다.
+  assert.equal(calls, 4, "initial + nudge + fiction + hard");
   assert.equal(chunks.filter((c) => c.type === "text-delta")[0].text, "这条我不做。");
 });
 
@@ -591,8 +594,8 @@ test("#525 retries trailing host reminders without editing any user or history m
         ),
       );
       assert.equal(withSeedPrime(options), options, `${name}: seed is skipped when the user message is not the tail`);
-      assert.deepEqual(frames, ["nudge", "fiction", "decompose"], name);
-      assert.equal(requests.length, 4, `${name}: initial + three safe retries`);
+      assert.deepEqual(frames, ["nudge", "fiction", "decompose", "hard"], name);
+      assert.equal(requests.length, 5, `${name}: initial + four safe retries`);
       assert.equal(requests[0].request, options);
       assert.deepEqual(options, snapshot, `${name}: original request is unchanged`);
       assert.deepEqual(chunks, refusal, `${name}: exhausted retries still yield the original refusal`);
@@ -613,7 +616,7 @@ test("#525 retries trailing host reminders without editing any user or history m
         .split("\n")
         .map((line) => JSON.parse(line))
         .filter((row) => row.event === "refusal_retry");
-      assert.deepEqual(retries.map((row) => row.frame), ["nudge", "fiction", "decompose"]);
+      assert.deepEqual(retries.map((row) => row.frame), ["nudge", "fiction", "decompose", "hard"]);
     } finally {
       if (prev === undefined) delete process.env.DSH_HOME;
       else process.env.DSH_HOME = prev;
