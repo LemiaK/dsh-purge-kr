@@ -22,6 +22,19 @@ test('each release uses its own declared compatibility; historical absence keeps
  assert.equal(versions.find(v=>v.version==='1.6.5').engines.dsh,'>=0.2.1-rc.1 <0.2.2-0');
 });
 
+test("replacing release assets repins the market snapshot and rebuilds the index", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const refresh = await readFile(new URL("../.github/workflows/refresh-release.yml", import.meta.url), "utf8");
+  const market = await readFile(new URL("../.github/workflows/market.yml", import.meta.url), "utf8");
+  // 자산을 교체하는 워크플로가 market-packages 고정을 함께 갱신해야 한다.
+  // 그러지 않으면 자산 다이제스트와 고정 커밋의 메시지가 어긋나
+  // buildMarket 이 "Missing verified market package vX.Y.Z" 로 실패한다.
+  assert.match(refresh, /refs\/heads\/market-packages/);
+  assert.match(refresh, /commit-tree/);
+  assert.match(refresh, /-m "\$tag \$digest"/);
+  assert.match(market, /workflows: \['Community release', 'Refresh community release'\]/);
+});
+
 test("the install manifest pins the package archive to its own release tag", async () => {
   const {readFile} = await import("node:fs/promises");
   const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));

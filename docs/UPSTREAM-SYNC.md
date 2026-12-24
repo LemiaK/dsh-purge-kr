@@ -176,3 +176,5 @@ gh workflow run refresh-release.yml -R wnduddld0513/dsh-purge-kr --ref master -f
 ```
 
 이 워크플로는 기존 릴리스가 `github-actions[bot]` 소유이고 draft/prerelease가 아닌지 확인한 뒤 전체 검증과 패키지 빌드를 수행합니다. 이어 Actions 안에서 같은 태그를 검증된 `master` 커밋으로 옮기고 `gh release upload --clobber`·`gh release edit`로 TGZ·SHA256SUMS.txt·본문을 교체한 다음, 자산 두 개·체크섬·패키지 신원·발행인을 다시 확인합니다. 로컬에서 태그를 만들거나 `gh release create/upload/edit/delete`를 직접 실행하지 않습니다.
+
+자산을 다시 만들면 TGZ 다이제스트가 바뀝니다. 마켓 인덱스는 릴리스 자산 다이제스트로 고정 커밋을 찾으므로, 같은 실행에서 교체한 자산을 풀어 `market-packages` 스냅숏을 그 다이제스트로 다시 고정합니다. 이미 같은 다이제스트를 고정하고 있으면 새 커밋을 만들지 않습니다. 이 단계가 없으면 `Publish plugin market`이 `Missing verified market package vX.Y.Z`로 실패하고 게시된 `index.json`이 이전 버전에 머뭅니다. 고정이 끝나면 `Publish plugin market`이 `Refresh community release` 완료를 받아 인덱스를 다시 게시합니다.

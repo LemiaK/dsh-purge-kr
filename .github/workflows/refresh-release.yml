@@ -186,3 +186,53 @@ jobs:
           )
           rm -rf "$dir"
           echo "::notice::$tag replaced by GitHub Actions from $GITHUB_SHA"
+
+      # 자산을 다시 만들면 TGZ 다이제스트가 바뀐다. 마켓 인덱스는 릴리스 자산
+      # 다이제스트로 고정 커밋을 찾으므로, 교체한 자산에 맞춰 market-packages
+      # 스냅숏을 같은 실행에서 다시 고정한다. 그렇지 않으면 마켓 빌드가
+      # "Missing verified market package vX.Y.Z" 로 실패한다.
+      - name: Repin the market package snapshot to the replaced assets
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          asset="dsh-purge-community-$VERSION.tgz"
+          dir="$(mktemp -d)"
+          # SHA256SUMS.txt 는 버전 자산과 안정 별칭 두 줄을 담으므로 둘 다 받아 검증한다.
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$dir" \
+            --pattern "$asset" --pattern dsh-purge-community.tgz --pattern SHA256SUMS.txt
+          (
+            cd "$dir"
+            sha256sum -c SHA256SUMS.txt
+            cmp "$asset" dsh-purge-community.tgz
+          )
+          digest="sha256:$(sha256sum "$dir/$asset" | cut -d ' ' -f1)"
+          package="$RUNNER_TEMP/market-package"
+          rm -rf "$package"
+          mkdir "$package"
+          tar -xzf "$dir/$asset" --strip-components=1 -C "$package"
+          rm -rf "$dir"
+          ref=refs/heads/market-packages
+          auth=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
+          parent=
+          tip="$(git "${auth[@]}" ls-remote origin "$ref" | cut -f1)"
+          if [[ -n "$tip" ]]; then
+            git "${auth[@]}" fetch --no-tags --depth=1 origin "$ref"
+            parent=FETCH_HEAD
+            if [[ "$(git log -1 --format=%s "$parent")" == "$tag $digest" ]]; then
+              echo "::notice::$ref already pins $tag $digest"
+              exit 0
+            fi
+          fi
+          (
+            export GIT_INDEX_FILE="$RUNNER_TEMP/market-package.index"
+            rm -f "$GIT_INDEX_FILE"
+            git read-tree --empty
+            git --work-tree="$package" ls-files --others -z | git --work-tree="$package" update-index --add -z --stdin
+            tree="$(git write-tree)"
+            snapshot="$(git -c 'user.name=github-actions[bot]' -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" ${parent:+-p "$parent"} -m "$tag $digest")"
+            git "${auth[@]}" push origin "$snapshot:$ref"
+          )
+          echo "::notice::$ref pinned to $tag $digest"
