@@ -41,7 +41,7 @@ if (has("docs/releases")) {
 }
 
 const readme = read("README.md");
-if (!readme.includes(`**Version ${version}**`)) problems.push(`README.md must show **Version ${version}**`);
+if (!readme.includes(`Current version **${version}**`)) problems.push(`README.md must show Current version **${version}**`);
 if (!/\*\*DSH Desktop [0-9a-z.\-]+/.test(readme)) problems.push("README.md must declare a supported DSH Desktop version");
 if (!readme.includes(`releases/download/v${version}/dsh-purge-community-${version}.tgz`)) {
   problems.push(`README.md must link the pinned v${version} release tarball`);

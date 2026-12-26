@@ -34,32 +34,6 @@
 
 ---
 
-## Deepfall — DSH 기반 Mac·Windows 데스크톱 AI 도우미, DeepSeek 전용
-**`⌥ 스페이스`(Windows는 `Alt + 스페이스`)를 누르고 한마디 말하거나 몇 글자만 입력하면, 화면을 보면서 앱을 넘나들며 대신 작업해 줍니다. 독립된 DSH 백그라운드를 함께 띄우며 Purge와 서로 간섭하지 않습니다.**
-<table width="100%">
-<tr>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/09-hero-workspace.png" width="100%" alt="Deepfall 실제 화면: 화면 상단의 작은 창에 “실행 중”과 빨간색 “중지” 버튼이 표시되어 있고, 아래쪽 브라우저가 자동으로 자료를 검색하고 있습니다"><br><sub>대신 일하고, 언제든 멈출 수 있습니다</sub></td>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/v019-bluebell-light.png" width="100%" alt="바탕화면에 앉아 있는 파란 머리 메이드 복장의 꼬리 달린 데스크톱 펫 ‘란링’, 머리 위로 흰색 반투명 입력 바가 떠 있고 “무엇을 도와드릴까요?”라고 적혀 있습니다"><br><sub>오리지널 데스크톱 펫 란링</sub></td>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/01-panel-idle-standby.png" width="100%" alt="미니멀 캡슐 대기 화면: 파란 고래 아이콘, Deepfall, 클릭해서 입력하기, 오른쪽에 마이크"><br><sub>또는 미니멀 캡슐 하나로</sub></td>
-</tr>
-</table>
-- **Mac과 Windows 모두, 설치 파일은 가볍게** Mac 버전은 약 9.2 MB로 Apple 공식 공증을 통과했고 Apple 칩과 Intel을 모두 지원합니다. Windows 10/11 설치 파일은 약 20 MB이며 약 12 MB짜리 무설치 포터블 버전도 있습니다. 안내를 따라 몇 번만 클릭하면 바로 쓸 수 있고, 명령어를 입력하거나 Node나 DSH를 먼저 설치할 필요가 없습니다.
-- **중국 내에서 프록시 없이도 설치** 처음 백그라운드를 준비할 때 공식 소스와 국내 공용 미러 중 빠른 쪽을 자동으로 고르고, 다운로드가 막히면 자동으로 바꾸며, 각 파일을 고정된 목록으로 검증합니다.
-- **백그라운드에서 작업하며 마우스를 뺏지 않습니다** 브라우저에서 이미지를 찾고, WPS에서 PPT를 만들고, 표를 채워 정산합니다. 제목 표시줄에 지금 이 단계가 무엇을 하는지와 'N번째 단계 · X초 경과'가 실시간으로 표시되며, 한마디 더 하면 방향을 바꾸고 '멈춰'라고 하면 멈춥니다. 사용자가 그 프로그램을 직접 건드릴 때만 즉시 양보합니다.
-- **문서 직편집, 데스크톱 펫, 캡슐 중 선택** 설정에서 '오피스 문서 직편집(Word / Excel / PPT)' 확장을 한 번에 설치할 수 있고 메인 설치 파일에는 포함되지 않습니다. 바탕화면에는 오리지널 데스크톱 펫 란링이 기본으로 살며, 오른쪽 클릭 한 번으로 미니멀 캡슐로 바꿀 수 있습니다.
-- **사용자의 Purge와 일상 DSH를 건드리지 않음** 따로 실행되며 사용자가 설치한 어떤 플러그인도 로드하지 않고 대기 포트도 열지 않습니다. 민감한 앱을 '앱 금지 목록'에 넣어 두면 건드리지 않고, 쓰지 않을 때는 설정에서 한 번에 지울 수 있습니다. 무료 오픈소스이며 본인의 DeepSeek 계정 또는 API Key를 사용합니다.
-<p align="center">
-<a href="https://github.com/kingcharleslzy-ai/deepfall/releases/latest"><strong>⬇ 최신 Deepfall 다운로드(Mac .dmg / Windows .exe)</strong></a>  <a href="https://github.com/kingcharleslzy-ai/deepfall"><strong>Deepfall 저장소에서 전체 데모 및 시작 가이드 보기 →</strong></a><br>
-<sub>v0.21.0 · Mac은 Apple 공식 공증, macOS 15.4 이상 필요 · Windows 10/11 x64, 첫 실행 시 “Windows에서 PC를 보호했습니다”가 뜨면 「추가 정보 → 실행」을 눌러 주세요</sub>
-</p>
-<details>
-<summary>Mac에서 터미널이 익숙하신가요? 명령어 한 줄로도 설치할 수 있습니다</summary>
-```sh
-curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/latest/download/install.sh | sh
-```
-</details>
-<sub>처음 사용하실 때는 개인정보가 없는 창에서 먼저 시도해 보시고, 중요한 작업은 확인 전에 멈추도록 하시는 것을 권장합니다. DeepSeek 호출은 본인 계정에 따라 과금됩니다.</sub>
-
 ## 주요 기능
 
 dsh-purge Community는 로컬에서 실행되는 DeepSeek Harness 플러그인으로, 일상적인 작업 흐름에서 반복되는 제약을 줄이고 설정을 한곳에서 관리할 수 있게 해 줍니다.

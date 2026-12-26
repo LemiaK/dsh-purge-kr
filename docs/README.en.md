@@ -1,21 +1,19 @@
 > [!NOTE]
-> This repository is **dsh-purge Global**, a multilingual global edition based on the community fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).<br />
-> 이 저장소는 **dsh-purge Community**의 한국어 번역 포크입니다.
+> This repository is a multilingual translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)). It publishes the global, multilingual edition **dsh-purge Global**, with README translations and a nine-language UI.
 
 <div align="center">
 
-# dsh-purge Community
+# dsh-purge Global
 
 **Helping your AI assistant stay focused on your learning and hands-on work.**
 
 A self-hosted add-on for DeepSeek Harness: prompt and configuration management · 73 host patches · layered status checks
 
-[![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
+[![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/wnduddld0513/dsh-purge-global/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Stars)](https://github.com/kingcharleslzy-ai/dsh-purge/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Forks)](https://github.com/kingcharleslzy-ai/dsh-purge/forks)
-[![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version **1.9.1** · supports **DSH Desktop 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibility](compatibility.md)
+Current version **1.9.8** · supports **DSH Desktop 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibility](compatibility.md)
 
 ## Major update · Purge Community now supports dsh-go
 
@@ -23,7 +21,7 @@ Current version **1.9.1** · supports **DSH Desktop 0.4.0-alpha.1 / 0.3.0-rc.5**
 
 [Set up dsh-go](#dsh-go) · [Tested versions and limits](compatibility.md#dsh-go)
 
-**New in 1.9.1** · The redesigned panel separates disk writes, running code and preset scope. It shows failed steps, checks uncertain results without repeating writes and lets you copy a redacted diagnostic summary. [Release notes](releases/1.9.1.md) · [Downloads](https://github.com/kingcharleslzy-ai/dsh-purge/releases/latest)
+**New in 1.9.8** · dsh-purge Global adds nine UI languages, a first-run language selector, language-neutral refusal recovery, and the v138 default prompt. [Release notes](releases/1.9.8.md) · [Downloads](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
@@ -34,40 +32,6 @@ Current version **1.9.1** · supports **DSH Desktop 0.4.0-alpha.1 / 0.3.0-rc.5**
 </div>
 
 ---
-
-## Deepfall — A DSH-based desktop AI assistant for Mac and Windows, built for DeepSeek
-
-**Press `⌥ Space` (`Alt + Space` on Windows), say or type what you need, and it reads your screen and works across your apps for you. It brings its own DSH background service and stays out of Purge's way.**
-
-<table width="100%">
-<tr>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/09-hero-workspace.png" width="100%" alt="Deepfall at work: the bar at the top of the screen shows it running with a red Stop button while the browser below searches on its own"><br><sub>Gets work done, stops when you say</sub></td>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/v019-bluebell-light.png" width="100%" alt="Bluebell, a small blue-haired desktop pet in a maid dress with a fish tail, with a frosted white input bar above her"><br><sub>Bluebell, an original desktop pet</sub></td>
-<td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/kingcharleslzy-ai/deepfall/v0.21.0/assets/01-panel-idle-standby.png" width="100%" alt="The minimal capsule at rest: whale icon, Deepfall, a click-to-type field and a microphone"><br><sub>Or a minimal capsule</sub></td>
-</tr>
-</table>
-
-- **Mac and Windows, small downloads**　The Mac build is about 9.2 MB, notarized by Apple, universal for Apple silicon and Intel. The Windows 10/11 installer is about 20 MB, with a portable build of about 12 MB. Click through the guided setup: no Terminal, and no Node or DSH needed first.
-- **Installs in mainland China without a proxy**　On first setup it picks the faster of the official registry and a public mirror in China, switches over if one stalls, and checks every file against a locked manifest.
-- **Works in the background, never fights you for the mouse**　Find pictures in the browser, build slides in WPS, fill in sheets. The title bar shows live what each step is doing with “step N · X s”; say one more sentence to change course, or say stop. It only hands control back when you touch the app it is using.
-- **Office editing, pet or capsule: your choice**　One click in Settings adds the optional “office documents in place (Word / Excel / PowerPoint)” extension, kept out of the main installer. Bluebell lives on your desktop by default; right-click to switch to the minimal capsule.
-- **Stays out of your Purge setup**　It runs on its own, loads none of your plugins and opens no listening ports. Put private apps on the block list and it leaves them alone; one click in Settings removes it completely. Free and open source, using your own DeepSeek account or API key.
-
-<p align="center">
-<a href="https://github.com/kingcharleslzy-ai/deepfall/releases/latest"><strong>⬇ Download the latest Deepfall (Mac .dmg / Windows .exe)</strong></a>　　<a href="https://github.com/kingcharleslzy-ai/deepfall"><strong>See the full demo and setup guide →</strong></a><br>
-<sub>v0.21.0 · Mac notarized by Apple, macOS 15.4 or later · Windows 10/11 x64; if the first run shows “Windows protected your PC”, click More info → Run anyway</sub>
-</p>
-
-<details>
-<summary>Prefer Terminal on a Mac? One line installs it too</summary>
-
-```sh
-curl -fsSL https://github.com/kingcharleslzy-ai/deepfall/releases/latest/download/install.sh | sh
-```
-
-</details>
-
-<sub>The interface is mostly Chinese; instructions in English are understood. Start in windows that hold nothing private and let it stop before important actions. DeepSeek usage is billed to your own account.</sub>
 
 ## What it is
 
@@ -99,23 +63,23 @@ Local learning, personal projects, automation experiments and maintenance work. 
 
 **Ask your agent** by copying this request:
 
-> Install the latest stable release of https://github.com/kingcharleslzy-ai/dsh-purge into the DSH instance I use. Read the installation section in AGENTS.md first. If an older Purge is installed, migrate it in place and keep my settings. Report the installed version and profile. Leave the restart to me.
+> Install the latest stable release of https://github.com/wnduddld0513/dsh-purge-global into the DSH instance I use. Read the installation section in AGENTS.md first. If an older Purge is installed, migrate it in place and keep my settings. Report the installed version and profile. Leave the restart to me.
 
 **Install by hand in DSH Desktop**
 
 1. Open Plugins → Discover → Add index source. If Discover is missing, enable Custom plugin market under Plugins → Experimental plugins → More.
-2. Paste `https://kingcharleslzy-ai.github.io/dsh-purge/index.json`, save, and select **dsh-purge Community**.
-3. Verify the repository is `kingcharleslzy-ai/dsh-purge`, click Install, then check the version in the installed plugins list.
+2. Paste `https://wnduddld0513.github.io/dsh-purge-global/index.json`, save, and select **dsh-purge Global**.
+3. Verify the repository is `wnduddld0513/dsh-purge-global`, click Install, then check the version in the installed plugins list.
 
-Catalog maintainers can synchronize versioned install targets from the [community index](https://kingcharleslzy-ai.github.io/dsh-purge/index.json). Match the package name and repository, and keep the version and commit from the same entry.
+Catalog maintainers can synchronize versioned install targets from the [dsh-purge Global index](https://wnduddld0513.github.io/dsh-purge-global/index.json). Match the package name and repository, and keep the version and commit from the same entry.
 
-Leave the npm registry at its working value. If pnpm requests `github.com/…/yaml` and gets a 404, open Add plugin, paste the versioned TGZ link from the [latest stable release](https://github.com/kingcharleslzy-ai/dsh-purge/releases/latest) into the package field, select the official npm registry (or your working private registry), and retry.
+Leave the npm registry at its working value. If pnpm requests `github.com/…/yaml` and gets a 404, open Add plugin, paste the versioned TGZ link from the [latest stable release](https://github.com/wnduddld0513/dsh-purge-global/releases/latest) into the package field, select the official npm registry (or your working private registry), and retry.
 
 - Existing legacy Purge or standalone panel installations: use the community installer below for an in-place migration that preserves settings.
 - CLI/Web users who already have `dsh` on PATH and use the `web` profile can use the official command below. Desktop users should not download another npx host to install into their existing desktop profile.
 
 ```sh
-dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.9.1/dsh-purge-community-1.9.1.tgz"
+dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz"
 ```
 
 Use the actual instance's profile and `DSH_HOME`. This project distributes via GitHub; do not substitute bare npm package names. The official command does not run our extra Release SHA256 check, migration snapshot or rollback wrapper.
@@ -142,7 +106,7 @@ Restart the affected DSH process after each action. A partial restore reports th
 
 ### Using dsh-go on Android
 
-- **This phone.** Wait for the local engine to show Running. Download the versioned `dsh-purge-community-*.tgz` file from [Releases](https://github.com/kingcharleslzy-ai/dsh-purge/releases/latest). Choose **Chats → All features → Plugins → Import from local file**, confirm the installation, then open **All features → Purge**. After applying, updating or rolling back, save your work, wait for the operation to finish and choose **Chats → Local engine → Restart**. Reopen Purge and check the loaded version.
+- **This phone.** Wait for the local engine to show Running. Download the versioned `dsh-purge-community-*.tgz` file from [Releases](https://github.com/wnduddld0513/dsh-purge-global/releases/latest). Choose **Chats → All features → Plugins → Import from local file**, confirm the installation, then open **All features → Purge**. After applying, updating or rolling back, save your work, wait for the operation to finish and choose **Chats → Local engine → Restart**. Reopen Purge and check the loaded version.
 - **SSH.** [Install Purge](#install) in the profile used by the remote DSH Web service. Connect, select **Chats → All features → Web** (formerly **Switch to Web**) and open **Chats and workspaces → Global panels → Purge**. Restart the remote DSH service when required. Each host has its own settings.
 - **Updating.** Use **Status → Updates and backups → Check for community updates**. Older versions show maintenance controls farther down the page. [Local import in dsh-go 2.3.3](https://github.com/ccch1mneyyy/dsh-Go/blob/v2.3.3/app/lib/state/plugins/plugin_install_queue.dart#L317-L336) rejects a second copy. Keep your data by avoiding Uninstall. If the panel returns to Chats during an update or rollback, wait for it to finish and restart the correct engine before checking the version. Avoid repeating the operation.
 
@@ -156,7 +120,7 @@ Purge Community maintains this integration. Testing used [dsh-go 2.3.3](https://
 
 On the development branch, the Purge composer undo button, setting, and slash command are retired. Legacy HTTP calls, draft restoration and existing conversation history remain supported. Use the undo entry supplied by your host or a separate plugin when available.
 
-If the plugin version changed but the host files are already up to date, use Apply once to refresh the version record. A pending restart stays visible until the host restarts. [Release notes](releases/1.9.1.md).
+If the plugin version changed but the host files are already up to date, use Apply once to refresh the version record. A pending restart stays visible until the host restarts. [Release notes](releases/1.9.8.md).
 
 Two separate preferences (check / install), default check-only every six hours. Installing never restarts the app — you decide when to reopen it.
 
@@ -164,7 +128,7 @@ Two separate preferences (check / install), default check-only every six hours. 
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-community` 1.9.1 · verified on DSH Desktop [0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-community` 1.9.8 · verified on DSH Desktop [0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 

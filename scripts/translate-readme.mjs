@@ -11,7 +11,7 @@ const targets = {
 };
 const langs = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(targets);
 for (const lang of langs) {
-  const prompt = `Translate this README into ${targets[lang]}. Keep the Markdown structure, links, product names, code identifiers, paths, and language names intact. Keep it concise. Return only the translated Markdown, no code fence or commentary.\n\n${source}`;
+  const prompt = `Translate this complete README into ${targets[lang]} for a global open-source audience. Translate all prose, headings, notes, tables and list items. Preserve the full original length and detail; do not summarize or omit sections. Keep the Markdown and HTML structure, links, image URLs, badges, product names, code blocks, inline code identifiers, paths, version numbers and language names intact. Return only the translated Markdown, no code fence around the whole answer and no commentary.\n\n${source}`;
   console.error(`[readme] ${lang} ${targets[lang]} ...`);
   const r = spawnSync('agy', ['--model', 'gemini-helium-medium', '--disable-slash-commands', '--print', prompt], { encoding: 'utf8', cwd: process.env.TEMP, timeout: 300000, maxBuffer: 20 * 1024 * 1024 });
   if (r.error) { console.error(`[readme] ${lang} spawn error ${r.error.message}`); continue; }
