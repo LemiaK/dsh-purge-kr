@@ -1,6 +1,6 @@
 # 유지보수, 마이그레이션 및 복구 가이드
 
-현재 버전 **1.8.28**입니다. 패키지 이름은 `dsh-purge-community`이며, 출처는 이 저장소의 공식 GitHub Releases뿐입니다. 내부 Cordis ID `dsh-purge`, HTTP `/dsh-purge/*` 및 사용자 데이터 디렉터리는 그대로 유지됩니다. 주요 설치 절차와 미러 장애 해결 결정 트리는 모두 [설치 가이드](INSTALLATION.md)를 참고해 주세요. [AGENTS.md](../AGENTS.md)는 Agent 작업 설명서입니다.
+현재 버전 **1.9.0**입니다. 패키지 이름은 `dsh-purge-community`이며, 출처는 이 저장소의 공식 GitHub Releases뿐입니다. 내부 Cordis ID `dsh-purge`, HTTP `/dsh-purge/*` 및 사용자 데이터 디렉터리는 그대로 유지됩니다. 주요 설치 절차와 미러 장애 해결 결정 트리는 모두 [설치 가이드](INSTALLATION.md)를 참고해 주세요. [AGENTS.md](../AGENTS.md)는 Agent 작업 설명서입니다.
 
 ## 운영 원칙
 
