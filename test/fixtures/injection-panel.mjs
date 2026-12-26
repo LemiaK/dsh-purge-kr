@@ -75,7 +75,7 @@ try {
   browser=await chromium.launch({channel:'chrome'});
   const page=await browser.newPage({locale:'ko-KR',viewport:{width:1310,height:834}});
   page.setDefaultTimeout(15000);
-  await page.addInitScript(()=>localStorage.setItem('dsh-purge-user-notice-v1','1'));
+  await page.addInitScript(()=>{localStorage.setItem('dsh-purge-user-notice-v1','1');localStorage.setItem('dsh-purge-language','ko');});
   const failures=[];
   page.on('response',r=>{
     const route = new URL(r.url()).pathname;

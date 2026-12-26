@@ -130,7 +130,12 @@ function LanguageSelectNotice() {
   react.useEffect(() => {
     let alive = true;
     apiJson("/dsh-purge/language").then((r) => {
-      if (!alive || !r?.ok) return;
+      if (!alive || !r?.ok || !PANEL_LANGUAGES.includes(r.language)) return;
+      if (r.language !== getLanguage()) {
+        setLanguage(r.language);
+        window.location.reload();
+        return;
+      }
       setLanguage(r.language);
       setState(r.needsSelection ? { ...r, language: r.suggested || r.language } : r);
     }).catch(() => {});

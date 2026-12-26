@@ -45,7 +45,7 @@ const guardState = {
 
 const WELCOME_KEY = "dsh-purge-user-notice-v1";
 const storage = {
-  getItem: (key) => (key === WELCOME_KEY ? "1" : null),
+  getItem: (key) => key === "dsh-purge-language" ? "ko" : (key === WELCOME_KEY ? "1" : null),
   setItem: () => {},
   removeItem: () => {},
 };
@@ -117,6 +117,7 @@ const sandbox = {
   window: win,
   document: doc,
   localStorage: storage,
+  __PURGE_LANGUAGE_OVERRIDE__: "ko",
   navigator,
   console,
   AbortController,

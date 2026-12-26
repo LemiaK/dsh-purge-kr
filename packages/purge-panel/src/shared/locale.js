@@ -17,10 +17,16 @@ export const PANEL_LANGUAGE_NAMES = {
   ko: "한국어", zh: "中文", ja: "日本語", en: "English", es: "Español",
   fr: "Français", de: "Deutsch", ru: "Русский", pt: "Português",
 };
-const forcedLanguage = globalThis.__PURGE_LANGUAGE_OVERRIDE__;
-let panelLanguage = PANEL_LANGUAGES.includes(forcedLanguage) ? forcedLanguage : "en";
+const forcedLanguage = globalThis.__PURGE_LANGUAGE_OVERRIDE__ ?? globalThis.window?.__PURGE_LANGUAGE_OVERRIDE__;
+let storedLanguage = null;
+const languageStore = globalThis.window?.localStorage ?? globalThis.localStorage;
+try { storedLanguage = languageStore?.getItem("dsh-purge-language"); } catch {}
+let panelLanguage = PANEL_LANGUAGES.includes(forcedLanguage)
+  ? forcedLanguage
+  : PANEL_LANGUAGES.includes(storedLanguage) ? storedLanguage : "en";
 export function setLanguage(language) {
   panelLanguage = PANEL_LANGUAGES.includes(language) ? language : "en";
+  try { languageStore?.setItem("dsh-purge-language", panelLanguage); } catch {}
 }
 export function getLanguage() {
   return panelLanguage;

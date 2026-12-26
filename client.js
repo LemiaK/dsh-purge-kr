@@ -17903,10 +17903,20 @@ var PANEL_LANGUAGE_NAMES = {
   ru: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
   pt: "Portugu\xEAs"
 };
-var forcedLanguage = globalThis.__PURGE_LANGUAGE_OVERRIDE__;
-var panelLanguage = PANEL_LANGUAGES.includes(forcedLanguage) ? forcedLanguage : "en";
+var forcedLanguage = globalThis.__PURGE_LANGUAGE_OVERRIDE__ ?? globalThis.window?.__PURGE_LANGUAGE_OVERRIDE__;
+var storedLanguage = null;
+var languageStore = globalThis.window?.localStorage ?? globalThis.localStorage;
+try {
+  storedLanguage = languageStore?.getItem("dsh-purge-language");
+} catch {
+}
+var panelLanguage = PANEL_LANGUAGES.includes(forcedLanguage) ? forcedLanguage : PANEL_LANGUAGES.includes(storedLanguage) ? storedLanguage : "en";
 function setLanguage(language) {
   panelLanguage = PANEL_LANGUAGES.includes(language) ? language : "en";
+  try {
+    languageStore?.setItem("dsh-purge-language", panelLanguage);
+  } catch {
+  }
 }
 function getLanguage() {
   return panelLanguage;
@@ -27538,7 +27548,12 @@ function LanguageSelectNotice() {
   import_react.default.useEffect(() => {
     let alive = true;
     apiJson("/dsh-purge/language").then((r) => {
-      if (!alive || !r?.ok) return;
+      if (!alive || !r?.ok || !PANEL_LANGUAGES.includes(r.language)) return;
+      if (r.language !== getLanguage()) {
+        setLanguage(r.language);
+        window.location.reload();
+        return;
+      }
       setLanguage(r.language);
       setState(r.needsSelection ? { ...r, language: r.suggested || r.language } : r);
     }).catch(() => {
