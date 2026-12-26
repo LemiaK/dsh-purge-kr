@@ -4,7 +4,14 @@ import { h, react } from "./shared/react.js";
 import { PURGE_CSS } from "./styles/index.js";
 import { useDock, startGrantSync } from "./state/dock.js";
 import { AuthGate } from "./components/auth.js";
-import { setTranslate, translate, setLanguage, getLanguage, PANEL_LANGUAGES, PANEL_LANGUAGE_NAMES } from "./shared/locale.js";
+import {
+  setTranslate,
+  translate,
+  setLanguage,
+  getLanguage,
+  PANEL_LANGUAGES,
+  PANEL_LANGUAGE_NAMES,
+} from "./shared/locale.js";
 import { PurgePage } from "./components/page.js";
 // Sidebar rows are single-colour icons that follow the label colour, so the row
 // gets the package artwork's outline as a mask over currentColor: same shield and
@@ -94,7 +101,12 @@ function NoticePage() {
 function DetailSettings({ view } = {}) {
   if (view === "summary")
     return h("span", null, "Purge · " + __PANEL_VERSION__);
-  return h("div", { className: "dshpp-detail-settings" }, h(LanguageSettings), h(NoticePage));
+  return h(
+    "div",
+    { className: "dshpp-detail-settings" },
+    h(LanguageSettings),
+    h(NoticePage),
+  );
 }
 
 function LanguageSettings() {
@@ -109,17 +121,33 @@ function LanguageSettings() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ language: next }),
       });
-    } catch { /* keep the selected UI language for this session */ }
+    } catch {
+      /* keep the selected UI language for this session */
+    }
     window.location.reload();
   };
   return h(
     "div",
-    { style: { display: "flex", gap: "8px", alignItems: "center", padding: "8px 12px", borderBottom: "1px solid rgba(127,127,127,.25)" } },
+    {
+      style: {
+        display: "flex",
+        gap: "8px",
+        alignItems: "center",
+        padding: "8px 12px",
+        borderBottom: "1px solid rgba(127,127,127,.25)",
+      },
+    },
     h("label", { htmlFor: "dshpp-language" }, translate("language.settings")),
     h(
       "select",
       { id: "dshpp-language", value: language, onChange: change },
-      PANEL_LANGUAGES.map((code) => h("option", { key: code, value: code }, PANEL_LANGUAGE_NAMES[code] || code)),
+      PANEL_LANGUAGES.map((code) =>
+        h(
+          "option",
+          { key: code, value: code },
+          PANEL_LANGUAGE_NAMES[code] || code,
+        ),
+      ),
     ),
   );
 }
@@ -129,17 +157,23 @@ function LanguageSelectNotice() {
   const [busy, setBusy] = react.useState(false);
   react.useEffect(() => {
     let alive = true;
-    apiJson("/dsh-purge/language").then((r) => {
-      if (!alive || !r?.ok || !PANEL_LANGUAGES.includes(r.language)) return;
-      if (r.language !== getLanguage()) {
+    apiJson("/dsh-purge/language")
+      .then((r) => {
+        if (!alive || !r?.ok || !PANEL_LANGUAGES.includes(r.language)) return;
+        if (r.language !== getLanguage()) {
+          setLanguage(r.language);
+          window.location.reload();
+          return;
+        }
         setLanguage(r.language);
-        window.location.reload();
-        return;
-      }
-      setLanguage(r.language);
-      setState(r.needsSelection ? { ...r, language: r.suggested || r.language } : r);
-    }).catch(() => {});
-    return () => { alive = false; };
+        setState(
+          r.needsSelection ? { ...r, language: r.suggested || r.language } : r,
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, []);
   if (!state?.needsSelection) return null;
   const save = async () => {
@@ -162,18 +196,67 @@ function LanguageSelectNotice() {
   };
   return h(
     "div",
-    { style: { position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,.45)", display: "flex", alignItems: "center", justifyContent: "center" } },
+    {
+      style: {
+        position: "fixed",
+        inset: 0,
+        zIndex: 10000,
+        background: "rgba(0,0,0,.45)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+    },
     h(
       "div",
-      { role: "dialog", "aria-modal": "true", style: { background: "var(--dsh-bg, #1f1f1f)", color: "var(--dsh-fg, #eee)", padding: "24px", borderRadius: "12px", maxWidth: "420px", width: "calc(100% - 32px)", boxShadow: "0 12px 40px rgba(0,0,0,.4)" } },
-      h("h2", { style: { margin: "0 0 8px" } }, translate("language.popupTitle")),
-      h("p", { style: { margin: "0 0 16px", opacity: 0.8 } }, translate("language.popupText")),
+      {
+        role: "dialog",
+        "aria-modal": "true",
+        style: {
+          background: "var(--dsh-bg, #1f1f1f)",
+          color: "var(--dsh-fg, #eee)",
+          padding: "24px",
+          borderRadius: "12px",
+          maxWidth: "420px",
+          width: "calc(100% - 32px)",
+          boxShadow: "0 12px 40px rgba(0,0,0,.4)",
+        },
+      },
+      h(
+        "h2",
+        { style: { margin: "0 0 8px" } },
+        translate("language.popupTitle"),
+      ),
+      h(
+        "p",
+        { style: { margin: "0 0 16px", opacity: 0.8 } },
+        translate("language.popupText"),
+      ),
       h(
         "select",
-        { value: state.language, onChange: (e) => setState({ ...state, language: e.target.value }), style: { width: "100%", padding: "8px", marginBottom: "16px" } },
-        PANEL_LANGUAGES.map((code) => h("option", { key: code, value: code }, PANEL_LANGUAGE_NAMES[code] || code)),
+        {
+          value: state.language,
+          onChange: (e) => setState({ ...state, language: e.target.value }),
+          style: { width: "100%", padding: "8px", marginBottom: "16px" },
+        },
+        PANEL_LANGUAGES.map((code) =>
+          h(
+            "option",
+            { key: code, value: code },
+            PANEL_LANGUAGE_NAMES[code] || code,
+          ),
+        ),
       ),
-      h("button", { type: "button", onClick: save, disabled: busy, style: { padding: "8px 16px" } }, translate("language.save")),
+      h(
+        "button",
+        {
+          type: "button",
+          onClick: save,
+          disabled: busy,
+          style: { padding: "8px 16px" },
+        },
+        translate("language.save"),
+      ),
     ),
   );
 }

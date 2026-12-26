@@ -12,21 +12,47 @@ import zh from "./locales/zh.json";
 export const NS = "settings.dsh-purge-panel";
 
 // Selector order requested for the multilingual fork.
-export const PANEL_LANGUAGES = ["ko", "zh", "ja", "en", "es", "fr", "de", "ru", "pt"];
+export const PANEL_LANGUAGES = [
+  "ko",
+  "zh",
+  "ja",
+  "en",
+  "es",
+  "fr",
+  "de",
+  "ru",
+  "pt",
+];
 export const PANEL_LANGUAGE_NAMES = {
-  ko: "한국어", zh: "中文", ja: "日本語", en: "English", es: "Español",
-  fr: "Français", de: "Deutsch", ru: "Русский", pt: "Português",
+  ko: "한국어",
+  zh: "中文",
+  ja: "日本語",
+  en: "English",
+  es: "Español",
+  fr: "Français",
+  de: "Deutsch",
+  ru: "Русский",
+  pt: "Português",
 };
-const forcedLanguage = globalThis.__PURGE_LANGUAGE_OVERRIDE__ ?? globalThis.window?.__PURGE_LANGUAGE_OVERRIDE__;
+const forcedLanguage =
+  globalThis.__PURGE_LANGUAGE_OVERRIDE__ ??
+  globalThis.window?.__PURGE_LANGUAGE_OVERRIDE__;
 let storedLanguage = null;
-const languageStore = globalThis.window?.localStorage ?? globalThis.localStorage;
-try { storedLanguage = languageStore?.getItem("dsh-purge-language"); } catch {}
+const languageStore =
+  globalThis.window?.localStorage ?? globalThis.localStorage;
+try {
+  storedLanguage = languageStore?.getItem("dsh-purge-language");
+} catch {}
 let panelLanguage = PANEL_LANGUAGES.includes(forcedLanguage)
   ? forcedLanguage
-  : PANEL_LANGUAGES.includes(storedLanguage) ? storedLanguage : "en";
+  : PANEL_LANGUAGES.includes(storedLanguage)
+    ? storedLanguage
+    : "en";
 export function setLanguage(language) {
   panelLanguage = PANEL_LANGUAGES.includes(language) ? language : "en";
-  try { languageStore?.setItem("dsh-purge-language", panelLanguage); } catch {}
+  try {
+    languageStore?.setItem("dsh-purge-language", panelLanguage);
+  } catch {}
 }
 export function getLanguage() {
   return panelLanguage;
@@ -64,7 +90,10 @@ function render(key, vars) {
     // 호스트가 이미 값을 채워 돌려줬으면 두 번 펼치지 않는다.
     return hit === bound(key) ? interpolate(hit, vars) : hit;
   const dict = panelLocales[panelLanguage] || panelLocales.en;
-  return interpolate(dict[key] ?? panelLocales.en[key] ?? ko[key] ?? en[key] ?? key, vars);
+  return interpolate(
+    dict[key] ?? panelLocales.en[key] ?? ko[key] ?? en[key] ?? key,
+    vars,
+  );
 }
 
 export function translate(key, vars) {
@@ -88,7 +117,9 @@ export function compatibilityLevelText(t, level) {
   const key = "compat.level." + (level || "unknown");
   const hit = t(key);
   const dict = panelLocales[panelLanguage] || panelLocales.en;
-  return hit && hit !== key ? hit : dict[key] || panelLocales.en[key] || ko[key] || level || t("unknown");
+  return hit && hit !== key
+    ? hit
+    : dict[key] || panelLocales.en[key] || ko[key] || level || t("unknown");
 }
 
 const panelKo = {
@@ -682,8 +713,7 @@ export const ko = {
   "envGate.skipNo": "돌아가기",
   "envGate.skipYes": "도구 없이 계속",
   "envGate.go": "환경 설정 열기",
-  "compat.host":
-    "dsh-purge Global {version} · DSH {host} · 호환 등급: {level}",
+  "compat.host": "dsh-purge Global {version} · DSH {host} · 호환 등급: {level}",
   "compat.loading": "호스트 버전 확인 중…",
   "compat.unavailable": "호스트 호환 정보를 불러오지 못했습니다: {error}",
   "compat.level.qualified": "검증됨",

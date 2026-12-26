@@ -84,10 +84,7 @@ test("older hosts returning templates still expand error notices exactly once", 
 test("unbound hosts fall back to the bundled default language without partial rewrites", () => {
   for (const host of [undefined, (k) => k, () => undefined, () => ""]) {
     setTranslate(host);
-    assert.equal(
-      display(archive),
-      fill(en["diagnostic.directory"], { path }),
-    );
+    assert.equal(display(archive), fill(en["diagnostic.directory"], { path }));
     assert.equal(
       translate("err.action", { error: changed }),
       fill(en["err.action"], { error: en["diagnostic.changed"] }),

@@ -39,8 +39,9 @@ try{
   result=await m.rollback(saved.id);assert.deepEqual(result.cleanup_warnings,[]);await verifyInstalledPackage(profile,a);check('rollback');
   await m.install(candidate);check('re-upgrade');
   const manifest=fs.readFileSync(path.join(profile,'package.json')),lock=fs.readFileSync(path.join(profile,'pnpm-lock.yaml'));
+  const retrySaved=await m.backup('linked-runtime-retry');
   m.verifier=async()=>{throw Error('injected verification failure')};
-  for(const [stage,op] of [['failed install',()=>m.install(baseline)],['failed rollback',()=>m.rollback(saved.id)]]){
+  for(const [stage,op] of [['failed install',()=>m.install(baseline)],['failed rollback',()=>m.rollback(retrySaved.id)]]){ 
    await assert.rejects(op,/복원/);check(stage);
    assert.deepEqual(fs.readFileSync(path.join(profile,'package.json')),manifest);assert.deepEqual(fs.readFileSync(path.join(profile,'pnpm-lock.yaml')),lock);await verifyInstalledPackage(profile,b);
   }

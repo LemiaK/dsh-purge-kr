@@ -17891,7 +17891,17 @@ var zh_default = {
 };
 
 // src/shared/locale.js
-var PANEL_LANGUAGES = ["ko", "zh", "ja", "en", "es", "fr", "de", "ru", "pt"];
+var PANEL_LANGUAGES = [
+  "ko",
+  "zh",
+  "ja",
+  "en",
+  "es",
+  "fr",
+  "de",
+  "ru",
+  "pt"
+];
 var PANEL_LANGUAGE_NAMES = {
   ko: "\uD55C\uAD6D\uC5B4",
   zh: "\u4E2D\u6587",
@@ -17939,7 +17949,10 @@ function render(key, vars) {
   if (hit && hit !== key)
     return hit === bound(key) ? interpolate(hit, vars) : hit;
   const dict = panelLocales[panelLanguage] || panelLocales.en;
-  return interpolate(dict[key] ?? panelLocales.en[key] ?? ko[key] ?? en[key] ?? key, vars);
+  return interpolate(
+    dict[key] ?? panelLocales.en[key] ?? ko[key] ?? en[key] ?? key,
+    vars
+  );
 }
 function translate(key, vars) {
   return withDiagnosticErrors(render, key, vars);
@@ -27513,7 +27526,12 @@ function NoticePage() {
 function DetailSettings({ view } = {}) {
   if (view === "summary")
     return h("span", null, "Purge \xB7 1.9.8");
-  return h("div", { className: "dshpp-detail-settings" }, h(LanguageSettings), h(NoticePage));
+  return h(
+    "div",
+    { className: "dshpp-detail-settings" },
+    h(LanguageSettings),
+    h(NoticePage)
+  );
 }
 function LanguageSettings() {
   const [language, setLocal] = import_react.default.useState(() => getLanguage());
@@ -27533,12 +27551,26 @@ function LanguageSettings() {
   };
   return h(
     "div",
-    { style: { display: "flex", gap: "8px", alignItems: "center", padding: "8px 12px", borderBottom: "1px solid rgba(127,127,127,.25)" } },
+    {
+      style: {
+        display: "flex",
+        gap: "8px",
+        alignItems: "center",
+        padding: "8px 12px",
+        borderBottom: "1px solid rgba(127,127,127,.25)"
+      }
+    },
     h("label", { htmlFor: "dshpp-language" }, translate("language.settings")),
     h(
       "select",
       { id: "dshpp-language", value: language, onChange: change },
-      PANEL_LANGUAGES.map((code) => h("option", { key: code, value: code }, PANEL_LANGUAGE_NAMES[code] || code))
+      PANEL_LANGUAGES.map(
+        (code) => h(
+          "option",
+          { key: code, value: code },
+          PANEL_LANGUAGE_NAMES[code] || code
+        )
+      )
     )
   );
 }
@@ -27555,7 +27587,9 @@ function LanguageSelectNotice() {
         return;
       }
       setLanguage(r.language);
-      setState(r.needsSelection ? { ...r, language: r.suggested || r.language } : r);
+      setState(
+        r.needsSelection ? { ...r, language: r.suggested || r.language } : r
+      );
     }).catch(() => {
     });
     return () => {
@@ -27583,18 +27617,67 @@ function LanguageSelectNotice() {
   };
   return h(
     "div",
-    { style: { position: "fixed", inset: 0, zIndex: 1e4, background: "rgba(0,0,0,.45)", display: "flex", alignItems: "center", justifyContent: "center" } },
+    {
+      style: {
+        position: "fixed",
+        inset: 0,
+        zIndex: 1e4,
+        background: "rgba(0,0,0,.45)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center"
+      }
+    },
     h(
       "div",
-      { role: "dialog", "aria-modal": "true", style: { background: "var(--dsh-bg, #1f1f1f)", color: "var(--dsh-fg, #eee)", padding: "24px", borderRadius: "12px", maxWidth: "420px", width: "calc(100% - 32px)", boxShadow: "0 12px 40px rgba(0,0,0,.4)" } },
-      h("h2", { style: { margin: "0 0 8px" } }, translate("language.popupTitle")),
-      h("p", { style: { margin: "0 0 16px", opacity: 0.8 } }, translate("language.popupText")),
+      {
+        role: "dialog",
+        "aria-modal": "true",
+        style: {
+          background: "var(--dsh-bg, #1f1f1f)",
+          color: "var(--dsh-fg, #eee)",
+          padding: "24px",
+          borderRadius: "12px",
+          maxWidth: "420px",
+          width: "calc(100% - 32px)",
+          boxShadow: "0 12px 40px rgba(0,0,0,.4)"
+        }
+      },
+      h(
+        "h2",
+        { style: { margin: "0 0 8px" } },
+        translate("language.popupTitle")
+      ),
+      h(
+        "p",
+        { style: { margin: "0 0 16px", opacity: 0.8 } },
+        translate("language.popupText")
+      ),
       h(
         "select",
-        { value: state.language, onChange: (e) => setState({ ...state, language: e.target.value }), style: { width: "100%", padding: "8px", marginBottom: "16px" } },
-        PANEL_LANGUAGES.map((code) => h("option", { key: code, value: code }, PANEL_LANGUAGE_NAMES[code] || code))
+        {
+          value: state.language,
+          onChange: (e) => setState({ ...state, language: e.target.value }),
+          style: { width: "100%", padding: "8px", marginBottom: "16px" }
+        },
+        PANEL_LANGUAGES.map(
+          (code) => h(
+            "option",
+            { key: code, value: code },
+            PANEL_LANGUAGE_NAMES[code] || code
+          )
+        )
       ),
-      h("button", { type: "button", onClick: save, disabled: busy, style: { padding: "8px 16px" } }, translate("language.save"))
+      h(
+        "button",
+        {
+          type: "button",
+          onClick: save,
+          disabled: busy,
+          style: { padding: "8px 16px" }
+        },
+        translate("language.save")
+      )
     )
   );
 }
