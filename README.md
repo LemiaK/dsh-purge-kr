@@ -27,7 +27,7 @@ Current version **1.9.8** · supports **DSH Desktop 0.4.0-alpha.3 / 0.4.0-alpha.
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
-[Install with an agent or by hand](#install)
+[Install with an agent or by hand](#installation)
 
 [HTTP panel authentication and compatibility](docs/http-owner-admission.md)
 
@@ -61,36 +61,49 @@ It lowers interaction friction so the agent can keep working. It does not change
 
 Local learning, personal projects, automation experiments and maintenance work. Use it on machines you own or are authorized to work on; get permission before touching anyone else's systems.
 
-## Install
+## Installation
 
-**Ask your agent** by copying this request:
+### Method 1: Install directly from the latest release TGZ (recommended)
 
-> Install the latest stable release of https://github.com/wnduddld0513/dsh-purge-global into the DSH instance I use. Read the installation section in AGENTS.md first. If an older Purge is installed, migrate it in place and keep my settings. Report the installed version and profile. Leave the restart to me.
+In DSH Desktop, open **Plugins → Add plugin → Package name or address** and enter:
 
-**Install by hand in DSH Desktop**
-
-1. Open Plugins → Discover → Add index source. If Discover is missing, enable Custom plugin market under Plugins → Experimental plugins → More.
-2. Paste `https://wnduddld0513.github.io/dsh-purge-global/index.json`, save, and select **dsh-purge Global**.
-3. Verify the repository is `wnduddld0513/dsh-purge-global`, click Install, then check the version in the installed plugins list.
-
-Catalog maintainers can synchronize versioned install targets from the [dsh-purge Global index](https://wnduddld0513.github.io/dsh-purge-global/index.json). Match the package name and repository, and keep the version and commit from the same entry.
-
-Leave the npm registry at its working value. If pnpm requests `github.com/…/yaml` and gets a 404, open Add plugin, paste the versioned TGZ link from the [latest stable release](https://github.com/wnduddld0513/dsh-purge-global/releases/latest) into the package field, select the official npm registry (or your working private registry), and retry.
-
-- Existing legacy Purge or standalone panel installations: use the community installer below for an in-place migration that preserves settings.
-- CLI/Web users who already have `dsh` on PATH and use the `web` profile can use the official command below. Desktop users should not download another npx host to install into their existing desktop profile.
-
-```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz"
+```text
+https://github.com/wnduddld0513/dsh-purge-global/releases/latest/download/dsh-purge-community.tgz
 ```
 
-Use the actual instance's profile and `DSH_HOME`. This project distributes via GitHub; do not substitute bare npm package names. The official command does not run our extra Release SHA256 check, migration snapshot or rollback wrapper.
+With the DSH CLI, pass the same URL to `add`:
 
-[Copyable macOS, Windows and Linux installer commands](docs/INSTALLATION.md) start with downloading the script; no source checkout is assumed. macOS defaults to `/Applications/DeepSeek Harness.app`; Windows requires a uniquely identified exe (otherwise pass `-DshExe`). Open DSH once first to initialize its profile. Paths, custom home/profile and recovery commands are explained in the [installation guide](docs/INSTALLATION.md).
+```sh
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/latest/download/dsh-purge-community.tgz
+```
 
-Dry-run verifies prerequisites, download and SHA256, **not** dependency installation or application startup. Scripts/bootstrap come from this repository's master branch; the archive checksum is not an independent signature for those scripts. A real installation snapshots and invokes the selected official CLI. For unpacked desktops it may repair `app/runtime`; on read-only Linux hosts it may prepare a user-owned host copy and switch a user launcher after success. It never applies host patches or restarts DSH automatically, and does not change the proxy or global npm registry.
+Replace `<profile>` with `desktop` for the desktop app or `web` for CLI/Web (installing through the Desktop UI installs directly into your active profile).
 
-Record the exit code, installed version and backup ID. The running app can keep the old version until the user manually reopens it. `purge-community` is a profile-local command, not necessarily on global PATH; see [CLI recovery](docs/INSTALLATION.md#cli-rollback). Official references: [bundle installation](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md) and [plugin markets](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md).
+This URL points to the fork's latest release asset rather than the GitHub repository source. The release package includes Windows `official-installer.exe` and a SHA-256 manifest, so required helpers are not missing. After installing, fully restart DSH, open the Purge panel and press **Apply**, then restart DSH once more.
+
+> **Note:** To pin a specific version, use Method 3 below. Do not install the Git repository URL (`https://github.com/wnduddld0513/dsh-purge-global.git` or `github:wnduddld0513/dsh-purge-global`) directly for normal installs, because helpers and source markers may be missing and official update handoff or `app.asar` replacement may fail.
+
+> **Note:** If an old `dsh-purge` or standalone panel is already installed, do not remove it first. Migrate in place with the community installer (see docs/INSTALLATION.md) later if needed to preserve your settings.
+
+### Method 2: DSH official UI (first install)
+
+1. Launch DSH once to initialize it.
+2. Open **Plugins → Experimental plugins → More** and enable **Custom plugin market**.
+3. Go to **Browse → Add index source** and add:
+   `https://wnduddld0513.github.io/dsh-purge-kr/index.json`
+4. Select `dsh-purge-community` (source: `wnduddld0513/dsh-purge-global`) and install.
+
+> **Note:** Keep the npm registry at its default setting. If `GET https://github.com/.../yaml` returns a 404 error, choose the official npm registry or your private registry under **Plugins → Add plugin → Install source** and retry. See [install address examples](docs/INSTALLATION.md#install-addresses) for details.
+
+### Method 3: Pin a specific version TGZ (DSH official CLI)
+
+To pin a specific release version with the DSH CLI (for example, `v1.9.8`), run `dsh plugin --profile <profile> add` with the version-pinned release URL:
+
+```sh
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz
+```
+
+Set `<profile>` to match the profile you use (`desktop` for the desktop app or `web` for CLI/Web). Because this project is distributed as a GitHub release, use the TGZ URL rather than bare package names such as `dsh-purge` or `dsh-purge-community`. For SHA256 verification, automatic backup, and migration, use the community installer (see docs/INSTALLATION.md).
 
 ## Panel
 
@@ -109,7 +122,7 @@ Restart the affected DSH process after each action. A partial restore reports th
 ### Using dsh-go on Android
 
 - **This phone.** Wait for the local engine to show Running. Download the versioned `dsh-purge-community-*.tgz` file from [Releases](https://github.com/wnduddld0513/dsh-purge-global/releases/latest). Choose **Chats → All features → Plugins → Import from local file**, confirm the installation, then open **All features → Purge**. After applying, updating or rolling back, save your work, wait for the operation to finish and choose **Chats → Local engine → Restart**. Reopen Purge and check the loaded version.
-- **SSH.** [Install Purge](#install) in the profile used by the remote DSH Web service. Connect, select **Chats → All features → Web** (formerly **Switch to Web**) and open **Chats and workspaces → Global panels → Purge**. Restart the remote DSH service when required. Each host has its own settings.
+- **SSH.** [Install Purge](#installation) in the profile used by the remote DSH Web service. Connect, select **Chats → All features → Web** (formerly **Switch to Web**) and open **Chats and workspaces → Global panels → Purge**. Restart the remote DSH service when required. Each host has its own settings.
 - **Updating.** Use **Status → Updates and backups → Check for community updates**. Older versions show maintenance controls farther down the page. [Local import in dsh-go 2.3.3](https://github.com/ccch1mneyyy/dsh-Go/blob/v2.3.3/app/lib/state/plugins/plugin_install_queue.dart#L317-L336) rejects a second copy. Keep your data by avoiding Uninstall. If the panel returns to Chats during an update or rollback, wait for it to finish and restart the correct engine before checking the version. Avoid repeating the operation.
 
 Purge Community maintains this integration. Testing used [dsh-go 2.3.3](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v2.3.3) on Android 15 ARM64 emulators, the bundled DSH 0.3.0-rc.2 and a separate DSH Web 0.3.0-rc.5 over SSH. Physical phones and other engines remain unverified.

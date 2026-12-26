@@ -32,7 +32,7 @@ const client = await fs.readFile(
   new URL("../../../client.js", import.meta.url),
 );
 const html =
-  '<!doctype html><meta charset=utf-8><main></main><script src="/fixture.js"></script><script src="/client.js"></script><script>testEntries().then(()=>report("ok"),e=>report(String(e))); function report(result){fetch("/result",{method:"POST",body:result});}</script>';
+  '<!doctype html><meta charset=utf-8><main></main><script>window.__PURGE_LANGUAGE_OVERRIDE__="ko";</script><script src="/fixture.js"></script><script src="/client.js"></script><script>testEntries().then(()=>report("ok"),e=>report(String(e))); function report(result){fetch("/result",{method:"POST",body:result});}</script>';
 let done;
 const result = new Promise((resolve) => {
   done = resolve;

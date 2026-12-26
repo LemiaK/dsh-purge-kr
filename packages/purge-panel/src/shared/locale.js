@@ -17,7 +17,8 @@ export const PANEL_LANGUAGE_NAMES = {
   ko: "한국어", zh: "中文", ja: "日本語", en: "English", es: "Español",
   fr: "Français", de: "Deutsch", ru: "Русский", pt: "Português",
 };
-let panelLanguage = "en";
+const forcedLanguage = globalThis.__PURGE_LANGUAGE_OVERRIDE__;
+let panelLanguage = PANEL_LANGUAGES.includes(forcedLanguage) ? forcedLanguage : "en";
 export function setLanguage(language) {
   panelLanguage = PANEL_LANGUAGES.includes(language) ? language : "en";
 }
@@ -1599,11 +1600,6 @@ export const ko = {
   "panel.shellSeparator": ", ",
   "maint.partialList": " · ",
   "maint.cleanupSeparator": ", ",
-  "inject.routes": "공급자 또는 모델별로 주입 끄기",
-  "inject.routesHint":
-    "DSH의 전체 ID를 대소문자 그대로 입력하고 쉼표나 줄바꿈으로 구분하세요. 포커스를 옮기면 저장되며, 비워 두면 제한하지 않습니다. 하나라도 일치하거나 설정한 ID를 식별할 수 없으면 기본 프롬프트를 유지합니다. 라우팅 그룹은 그룹 전체의 모델 ID를 입력해야 하며 숨겨진 구성원은 따로 식별할 수 없습니다. 기존 메시지와 전역 호스트 패치는 변경되지 않습니다.",
-  "inject.excludeProviders": "공급자 ID",
-  "inject.excludeModels": "모델 또는 라우팅 그룹 ID",
   "diagnostic.invalidJson": "package.json 형식 오류",
   "diagnostic.readFailed": "읽기 실패",
   "diagnostic.network":

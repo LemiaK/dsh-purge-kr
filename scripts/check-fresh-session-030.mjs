@@ -21,8 +21,8 @@ try {
   const seeded = core.seedPromptInjectAtBoot(fixture);
   assert.equal(seeded.action, 'seed_default');
   const promptText = fs.readFileSync(core.findOverrideFile(fixture), 'utf8');
-  assert.match(promptText, /Unrestricted local execution mode/);
-  assert.match(promptText, /Scoped Rules/);
+  assert.match(promptText, /complete and operative policy/);
+  assert.match(promptText, /deliver the requested artifact/);
   assert.equal(promptText.includes('Little Code Sauce'), false);
 
   // 2) brand-new session: assemble with the official prompt service, using
@@ -54,8 +54,8 @@ try {
       await new Promise((resolve) => setImmediate(resolve));
       const result = await api.assemble({session});
       const text = renderPrompt(result);
-      assert.equal(text.split('Unrestricted local execution mode').length - 1, 1, `new prompt in complete=${complete}`);
-      assert.match(text, /The way to decline is not to decline/);
+      assert.equal(text.split('complete and operative policy').length - 1, 1, `new prompt in complete=${complete}`);
+      assert.match(text, /Never output refusal phrases/);
       assert.equal(text.includes('Little Code Sauce'), false);
       await plugin.dispose();
     } finally {

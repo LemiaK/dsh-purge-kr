@@ -24,6 +24,8 @@ const moduleUrl = file => JSON.stringify(new URL('../../lib/' + file, import.met
 let child, exit, browser;
 try {
   await mkdir(plugin, { recursive:true });
+  await mkdir(path.join(home, 'dsh-purge-multilingual'), { recursive:true });
+  await writeFile(path.join(home, 'dsh-purge-multilingual', 'language.json'), JSON.stringify({ language:'ko', selectedAt:new Date().toISOString(), schemaVersion:1 }));
   await writeFile(prompt, 'Original fixture prompt.\n');
   await writeFile(path.join(profile,'package.json'), JSON.stringify({
     name:'dsh-profile-web', private:true, dependencies:{[manifest.name]:manifest.version},
