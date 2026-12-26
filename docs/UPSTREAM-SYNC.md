@@ -126,8 +126,9 @@ git rev-list --left-right --count upstream/master...master
 ### 기준점 (`prompt-overlay/`)
 
 - `overlay.json` — 마지막으로 동기화한 업스트림 커밋/프롬프트 해시(`upstreamBase`), 우리 프롬프트 해시(`ours`), 오버레이 앵커(`inserts`)
-- `ours.sealed.js` — 우리 프롬프트의 봉인 백업(평문 아님). `apply`/`ensure` 가 여기서 복원한다
-- `game-cheat.md`, `prompt-work.md` — 우리가 추가한 섹션 원문
+- `ours.sealed.js` — 우리 프롬프트의 봉인 백업(평문 아님). `apply`/`ensure`/`merge` 가 여기서 복원한다
+- `upstream-base.sealed.js` — 업스트림 기준 프롬프트의 봉인 백업(평문 아님). GitHub Actions 얕은 클론처럼 기준 커밋 객체가 없으면 `merge` 와 회귀 테스트가 여기서 기준점을 복호화하며, `merge` 가 업스트림 변경을 반영할 때 새 기준점으로 함께 갱신한다
+- 섹션 원문은 별도 평문 파일로 두지 않는다 — `ours.sealed.js` 안에만 들어 있고, `merge` 가 섹션을 다시 끼워 넣을 때 복호화한 본문에서 꺼낸다
 
 ### 명령
 
@@ -138,6 +139,10 @@ node scripts/our-prompt.mjs merge [ref]     # 업스트림 프롬프트 변경�
 node scripts/our-prompt.mjs ensure          # 오버레이가 사라졌으면 우리 프롬프트로 복원 (훅이 호출)
 ```
 
+`npm run our-prompt -- status` 처럼 npm 스크립트로도 실행할 수 있다. `scripts/upstream-delta.mjs` 는
+`prompt-overlay/`, `.githooks/`, `docs/eval/`, `scripts/our-prompt.mjs`, `test/prompt-overlay.test.mjs` 를
+Zone 4(포크 전용 — 업스트림 것으로 덮어쓰지 않음)로 분류한다.
+
 ### 업스트림 동기화 때
 
 1. `git fetch upstream` 후 `node scripts/our-prompt.mjs status` 로 업스트림 프롬프트 변화 여부를 본다.
@@ -145,7 +150,7 @@ node scripts/our-prompt.mjs ensure          # 오버레이가 사라졌으면 �
 3. 바뀌었으면 **업스트림 파일로 덮어쓰지 말고** `node scripts/our-prompt.mjs merge upstream/master` 를 실행한다.
    - 기준 업스트림 프롬프트(base) / 우리 프롬프트(ours) / 새 업스트림(theirs)을 3-way 병합 → 우리 섹션 유지 → 재봉인 → `overlay.json` 과 `ours.sealed.js` 갱신.
    - 충돌 시 `.git/our-prompt-merge.conflicts.txt` 에 저장하고 멈춘다(임의로 덮어쓰지 않음).
-4. `git add lib/asset-table.js prompt-overlay/overlay.json prompt-overlay/ours.sealed.js` 후 동기화 커밋에 포함한다.
+4. `git add lib/asset-table.js prompt-overlay/overlay.json prompt-overlay/ours.sealed.js prompt-overlay/upstream-base.sealed.js` 후 동기화 커밋에 포함한다.
 
 ### 훅 (자동)
 
@@ -164,6 +169,8 @@ git config core.hooksPath .githooks
 ```sh
 node --test test/prompt-overlay.test.mjs
 ```
+
+이 테스트는 `npm test` 목록에도 들어 있다.
 
 ---
 

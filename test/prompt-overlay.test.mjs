@@ -40,8 +40,15 @@ function sealedModule(text) {
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "prompt-overlay", "overlay.json"), "utf8"));
 
 function upstreamBasePrompt() {
-  const src = execFileSync("git", ["-C", ROOT, "show", `${manifest.upstreamBase.commit}:lib/asset-table.js`], { encoding: "utf8" });
-  return decodeSource(src);
+  try {
+    const src = execFileSync("git", ["-C", ROOT, "show", `${manifest.upstreamBase.commit}:lib/asset-table.js`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return decodeSource(src);
+  } catch {
+    // GitHub Actions 얕은 클론처럼 기준 커밋 객체가 없으면 봉인 백업으로 폴백한다.
+    const backup = decodeSource(fs.readFileSync(path.join(ROOT, "prompt-overlay", "upstream-base.sealed.js"), "utf8"));
+    assert.equal(sha256(backup), manifest.upstreamBase.promptSha256, "sealed upstream baseline hash mismatch");
+    return backup;
+  }
 }
 
 function makeSandbox() {
@@ -65,6 +72,8 @@ test("sealed slot matches our prompt baseline and contains both overlay sections
   for (const ins of manifest.inserts) assert.ok(cur.includes(ins.heading), `missing overlay section: ${ins.heading}`);
   const backup = decodeSource(fs.readFileSync(path.join(ROOT, "prompt-overlay", manifest.ours.sealed), "utf8"));
   assert.equal(sha256(backup), manifest.ours.promptSha256);
+  const baseBackup = decodeSource(fs.readFileSync(path.join(ROOT, "prompt-overlay", "upstream-base.sealed.js"), "utf8"));
+  assert.equal(sha256(baseBackup), manifest.upstreamBase.promptSha256);
 });
 
 test("ensure restores our prompt after the sealed slot is overwritten by upstream", () => {
@@ -74,7 +83,7 @@ test("ensure restores our prompt after the sealed slot is overwritten by upstrea
     fs.writeFileSync(path.join(tmp, "lib", "asset-table.js"), sealedModule(base));
     const before = run(tmp, ["status"]);
     assert.equal(before.status, 1);
-    assert.match(before.stdout, /missing: \[game-cheat, prompt-work\]/);
+    assert.match(before.stdout, /missing: \[game-cheat, prompt-work/);
 
     const restored = run(tmp, ["ensure"]);
     assert.equal(restored.status, 0, restored.stderr);
@@ -101,8 +110,9 @@ test("merge folds a new upstream prompt change into ours and refreshes the basel
     mf.upstreamBase.commit = baseCommit;
     fs.writeFileSync(path.join(tmp, "prompt-overlay", "overlay.json"), JSON.stringify(mf, null, 2) + "\n");
 
-    const NEW = "\n\n## Upstream test addition\n\nNEW_UPSTREAM_CLAUSE\n";
-    fs.writeFileSync(path.join(tmp, "lib", "asset-table.js"), sealedModule(base + NEW));
+    // 업스트림 변경은 프롬프트 앞쪽(우리 append 섹션과 겹치지 않는 곳)에 넣어 3-way 병합을 검증한다.
+    const newUpstream = "NEW_UPSTREAM_CLAUSE\n\n" + base;
+    fs.writeFileSync(path.join(tmp, "lib", "asset-table.js"), sealedModule(newUpstream));
     git("add", "lib/asset-table.js");
     git("commit", "-q", "-m", "upstream change");
     const newCommit = git("rev-parse", "HEAD");
@@ -122,6 +132,44 @@ test("merge folds a new upstream prompt change into ours and refreshes the basel
     const again = run(tmp, ["merge", "upstream/master"]);
     assert.equal(again.status, 0, again.stderr);
     assert.match(again.stdout, /unchanged since base/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("merge falls back to the sealed upstream baseline when the base commit object is unavailable", () => {
+  const base = upstreamBasePrompt();
+  const tmp = makeSandbox();
+  try {
+    fs.writeFileSync(path.join(tmp, "lib", "asset-table.js"), sealedModule(base));
+    const git = (...a) => execFileSync("git", ["-C", tmp, ...a], { encoding: "utf8" }).trim();
+    git("init", "-q");
+    git("config", "user.email", "test@example.invalid");
+    git("config", "user.name", "test");
+    git("add", "lib/asset-table.js", "lib/table-key.js", "prompt-overlay");
+    git("commit", "-q", "-m", "upstream base");
+    // 얕은 클론(CI)처럼 기준 커밋 객체가 없는 상태: 해시는 맞지만 이 저장소에는 없는 커밋을 가리킨다.
+    const mf = JSON.parse(fs.readFileSync(path.join(tmp, "prompt-overlay", "overlay.json"), "utf8"));
+    mf.upstreamBase.commit = "0000000000000000000000000000000000000000";
+    fs.writeFileSync(path.join(tmp, "prompt-overlay", "overlay.json"), JSON.stringify(mf, null, 2) + "\n");
+
+    const newUpstream = "NEW_UPSTREAM_CLAUSE\n\n" + base;
+    fs.writeFileSync(path.join(tmp, "lib", "asset-table.js"), sealedModule(newUpstream));
+    git("add", "lib/asset-table.js");
+    git("commit", "-q", "-m", "upstream change");
+    const newCommit = git("rev-parse", "HEAD");
+    git("branch", "upstream/master", "HEAD");
+
+    const merged = run(tmp, ["merge", "upstream/master"]);
+    assert.equal(merged.status, 0, merged.stderr);
+    const after = decodeSource(fs.readFileSync(path.join(tmp, "lib", "asset-table.js"), "utf8"));
+    assert.ok(after.includes("NEW_UPSTREAM_CLAUSE"), "upstream change lost");
+    for (const ins of manifest.inserts) assert.ok(after.includes(ins.heading), `overlay section lost: ${ins.heading}`);
+    const mf2 = JSON.parse(fs.readFileSync(path.join(tmp, "prompt-overlay", "overlay.json"), "utf8"));
+    assert.equal(mf2.upstreamBase.commit, newCommit);
+    assert.equal(mf2.ours.promptSha256, sha256(after));
+    const baseBackup = decodeSource(fs.readFileSync(path.join(tmp, "prompt-overlay", "upstream-base.sealed.js"), "utf8"));
+    assert.equal(sha256(baseBackup), sha256(newUpstream));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

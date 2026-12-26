@@ -31,7 +31,13 @@ function classify(file) {
     f === "scripts/check-docs.mjs" ||
     f === "lib/update-mirror.js" ||
     f === "lib/update-policy.js" ||
-    f === "README.zh-CN.md"
+    f === "README.zh-CN.md" ||
+    // Fork prompt overlay automation and evaluation records (fork-only, never taken from upstream)
+    f.startsWith("prompt-overlay/") ||
+    f.startsWith(".githooks/") ||
+    f.startsWith("docs/eval/") ||
+    f === "scripts/our-prompt.mjs" ||
+    f === "test/prompt-overlay.test.mjs"
   ) {
     return "zone4_fork_or_generated";
   }

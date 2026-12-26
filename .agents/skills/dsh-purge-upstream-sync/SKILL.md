@@ -14,7 +14,7 @@ Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge
 1. **NEVER run a plain `git merge upstream/master` directly on `master`.** It triggers massive localization conflicts and causes accidental full-file re-translations.
 2. **NEVER re-translate untouched files or untouched paragraphs.** Only port the actual delta in `$(git merge-base master upstream/master)..upstream/master`.
 3. **NEVER leave `behind commits` on GitHub.** Always use the `-s ours` merge-parent anchor pattern below so `git rev-list --left-right --count upstream/master...master` prints `0 <ahead>` after merging to `master`.
-4. **NEVER overwrite fork-owned files or generated bundles from upstream.** Keep `wnduddld0513/dsh-purge-kr` URLs, Korean refusal detection in `lib/refusal-retry.js`, Korean-adapted `lib/asset-table.js`, and regenerate `client.js` / `packages/purge-panel/client.js` via build scripts.
+4. **NEVER overwrite fork-owned files or generated bundles from upstream.** Keep `wnduddld0513/dsh-purge-kr` URLs, Korean refusal detection in `lib/refusal-retry.js`, Korean-adapted `lib/asset-table.js` (our fork adds two overlay sections on top of the localized prompt — never take upstream `lib/asset-table.js` as-is; use `node scripts/our-prompt.mjs merge upstream/master`), and regenerate `client.js` / `packages/purge-panel/client.js` via build scripts.
 5. **NEVER use pre-release version suffixes like `v1.7.26-1`.** Always use strict 3-part SemVer (`vX.Y.Z`).
 6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`) and push it. For an upstream sync, fast-forward `master` onto the sync commit (`git merge --ff-only`). Do **not** add a separate `--no-ff` merge commit: the `-s ours` sync commit already has `upstream/master` as its second parent, so a merge commit on top of it has an identical tree, adds no content, and only doubles the commit count shown in the upstream compare.
 7. **Always pass `-R wnduddld0513/dsh-purge-kr` to `gh` CLI commands** so nothing targets `upstream`.
@@ -33,15 +33,16 @@ Run `node scripts/upstream-delta.mjs` first — it computes `BASE = git merge-ba
   - Keep fundamentally in **English** with selective Korean output directives / refusal keywords.
   - Translate upstream Chinese hunks **directly from Chinese (`git diff "$BASE..upstream/master"`) into English** — never relay-translate through Korean.
   - Preserve `skills/redteam/unauth-exploit.md` first `sh`/`powershell` `NONCE` blocks, `static marker` phrasing, and zero `<?php`/`<?=` occurrences.
-  - Preserve every mandatory clause currently present in `test/fixtures/inject-clauses.json` (25 at the 1.8.12 baseline) when updating `lib/asset-table.js` (decode `$BASE` vs `upstream/master` to inspect delta, apply to our decoded fork text, re-seal via `sealSlot`).
+  - Preserve every mandatory clause currently present in `test/fixtures/inject-clauses.json` when updating `lib/asset-table.js`. Our fork's default prompt is the Korean-localized baseline plus overlay sections (`prompt-overlay/`, baseline recorded in `prompt-overlay/overlay.json`). If upstream `lib/asset-table.js` changed, run `node scripts/our-prompt.mjs merge upstream/master`: it 3-way merges the upstream prompt delta into our prompt, re-seals via `sealSlot`, and refreshes `prompt-overlay/overlay.json` + `prompt-overlay/ours.sealed.js`. Never overwrite `lib/asset-table.js` with upstream's file.
   - Preserve Korean patterns, Korean prefix stripping, Korean meta-refusal detection, and polite `지금 실행할까요?` in `lib/refusal-retry.js`.
 - **Zone 3 — Pure Logic, Internal Comments & Tests** (remaining `lib/**`, `bin/**`, `scripts/**`, `test/**`):
   - Port cleanly via `git diff "$BASE..upstream/master" -- <file> | git apply --3way` (resolve conflicts manually if any).
   - **Leave internal code comments and test comments in their original language** — do not waste commits translating comments.
   - Do not break patch anchors in `lib/patches/**` or fingerprints in `test/bypass-contract.test.mjs`.
-- **Zone 4 — Fork-Owned & Generated Artifacts** (`package.json` repo metadata, `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`):
+- **Zone 4 — Fork-Owned & Generated Artifacts** (`package.json` repo metadata, `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`, `prompt-overlay/**`, `.githooks/**`, `scripts/our-prompt.mjs`, `test/prompt-overlay.test.mjs`, `docs/eval/**`):
   - Keep fork repository identity (`wnduddld0513/dsh-purge-kr`).
   - Never hand-merge `client.js` or `packages/purge-panel/client.js`; always regenerate with `npm run build:client` and `npm --prefix packages/purge-panel run build`.
+  - Never overwrite `prompt-overlay/` from upstream. The fork prompt overlay is maintained by `scripts/our-prompt.mjs` (see `docs/UPSTREAM-SYNC.md`, "포크 프롬프트 오버레이 자동 유지").
 
 ## Step-by-Step Execution
 
@@ -58,10 +59,13 @@ git merge --no-commit --no-ff -s ours upstream/master
 # 3. Port delta by Zone (BASE = git merge-base master upstream/master)
 #    - Zone 3: git diff "$BASE..upstream/master" -- <file> | git apply --3way
 #    - Zone 1/2: read git diff "$BASE..upstream/master" -- <file> and edit only changed hunks
-#    - Zone 4: rebuild client bundles & re-seal asset-table.js if changed
+#    - Zone 4: rebuild client bundles; if upstream lib/asset-table.js changed, run:
+#        node scripts/our-prompt.mjs merge upstream/master
 npm run build:client
 npm --prefix packages/purge-panel run build
 ```
+
+`.githooks/post-merge` and `.githooks/post-rewrite` run `node scripts/our-prompt.mjs ensure --stage` after merges, rebases and fast-forward pulls: if our overlay sections disappeared from `lib/asset-table.js`, they are restored from `prompt-overlay/ours.sealed.js` and staged. One-time setup per clone: `git config core.hooksPath .githooks`. After any upstream sync run `node scripts/our-prompt.mjs status` (exit 0 = our prompt intact and upstream prompt unchanged; exit 1 = overlay missing or upstream prompt changed → `merge`).
 
 ## Mandatory Verification Before Commit
 
@@ -69,6 +73,8 @@ Normalize CRLF/LF on modified files to match `HEAD`, then run:
 
 ```powershell
 $env:PSExecutionPolicyPreference='Bypass'; npm test
+node --test test/prompt-overlay.test.mjs
+node scripts/our-prompt.mjs status
 npm --prefix packages/purge-panel test
 npm run test:ui
 npm run check:docs
