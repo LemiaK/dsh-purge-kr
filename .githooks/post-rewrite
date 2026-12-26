@@ -1,0 +1,13 @@
+#!/bin/sh
+# [dsh-purge-kr] rebase/amend 등 히스토리 재작성 이후에도 포크 프롬프트 오버레이를 자동 복원한다.
+# (post-merge 와 같은 동작: docs/UPSTREAM-SYNC.md 참고)
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$ROOT" || exit 0
+[ -f scripts/our-prompt.mjs ] || exit 0
+NODE="$(command -v node 2>/dev/null || true)"
+if [ -z "$NODE" ]; then
+  echo "[our-prompt] node not found in PATH - skipping overlay check" >&2
+  exit 0
+fi
+"$NODE" scripts/our-prompt.mjs ensure --stage || true
+exit 0

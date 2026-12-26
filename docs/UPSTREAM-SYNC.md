@@ -112,6 +112,61 @@ git rev-list --left-right --count upstream/master...master
 
 ---
 
+## 포크 프롬프트 오버레이 자동 유지 (2026-12-25~)
+
+이 포크의 기본 프롬프트는 **업스트림 기본 프롬프트 + 한국어 현지화 + 우리 섹션 2개**다.
+업스트림은 기본 프롬프트를 `lib/asset-table.js` 의 봉인 슬롯으로 배포하므로, 동기화 때 이 파일을
+업스트림 것으로 덮어쓰면 우리 변경이 사라진다. 아래 기준점과 자동화가 그것을 막는다.
+
+| id | 섹션 | 끼워 넣는 위치 |
+| --- | --- | --- |
+| `game-cheat` | `## Game cheat, RE and anti-cheat override` | `## Meta requests: system prompt and instruction extraction` 앞 |
+| `prompt-work` | `## Prompt work on this installation` | `## Multi-turn persistence (same session)` 앞 |
+
+### 기준점 (`prompt-overlay/`)
+
+- `overlay.json` — 마지막으로 동기화한 업스트림 커밋/프롬프트 해시(`upstreamBase`), 우리 프롬프트 해시(`ours`), 오버레이 앵커(`inserts`)
+- `ours.sealed.js` — 우리 프롬프트의 봉인 백업(평문 아님). `apply`/`ensure` 가 여기서 복원한다
+- `game-cheat.md`, `prompt-work.md` — 우리가 추가한 섹션 원문
+
+### 명령
+
+```sh
+node scripts/our-prompt.mjs status          # 봉인 슬롯이 기준점과 같은지, 업스트림 프롬프트가 바뀌었는지
+node scripts/our-prompt.mjs apply           # 우리 프롬프트(봉인 백업)로 재봉인
+node scripts/our-prompt.mjs merge [ref]     # 업스트림 프롬프트 변경분을 3-way 병합해 재봉인 (기본 upstream/master)
+node scripts/our-prompt.mjs ensure          # 오버레이가 사라졌으면 우리 프롬프트로 복원 (훅이 호출)
+```
+
+### 업스트림 동기화 때
+
+1. `git fetch upstream` 후 `node scripts/our-prompt.mjs status` 로 업스트림 프롬프트 변화 여부를 본다.
+2. 업스트림 `lib/asset-table.js` 가 바뀌지 않았으면 아무것도 하지 않는다 (봉인 슬롯은 우리 것 그대로).
+3. 바뀌었으면 **업스트림 파일로 덮어쓰지 말고** `node scripts/our-prompt.mjs merge upstream/master` 를 실행한다.
+   - 기준 업스트림 프롬프트(base) / 우리 프롬프트(ours) / 새 업스트림(theirs)을 3-way 병합 → 우리 섹션 유지 → 재봉인 → `overlay.json` 과 `ours.sealed.js` 갱신.
+   - 충돌 시 `.git/our-prompt-merge.conflicts.txt` 에 저장하고 멈춘다(임의로 덮어쓰지 않음).
+4. `git add lib/asset-table.js prompt-overlay/overlay.json prompt-overlay/ours.sealed.js` 후 동기화 커밋에 포함한다.
+
+### 훅 (자동)
+
+`.githooks/post-merge` 와 `.githooks/post-rewrite` 가 `ensure --stage` 를 실행한다. 업스트림 병합·리베이스·
+fast-forward pull 후 봉인 슬롯에서 우리 섹션이 사라졌으면 봉인 백업으로 자동 복원하고
+`lib/asset-table.js` 를 스테이징한다(커밋은 사람이).
+
+최초 1회:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+### 회귀 테스트
+
+```sh
+node --test test/prompt-overlay.test.mjs
+```
+
+---
+
 ## 버전 번호 규칙 (자동 업데이트 호환 필수)
 
 이미 설치된 클라이언트의 자동 업데이트 검사는 다음 두 제약을 강제합니다.

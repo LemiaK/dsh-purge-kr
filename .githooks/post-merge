@@ -1,0 +1,14 @@
+#!/bin/sh
+# [dsh-purge-kr] 업스트림 병합/풀 이후 포크 프롬프트 오버레이 자동 복원.
+# 봉인 슬롯(lib/asset-table.js)에서 우리 섹션이 사라졌으면 봉인 백업에서 되돌리고 스테이징한다.
+# 자세한 내용: docs/UPSTREAM-SYNC.md "포크 프롬프트 오버레이 자동 유지"
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$ROOT" || exit 0
+[ -f scripts/our-prompt.mjs ] || exit 0
+NODE="$(command -v node 2>/dev/null || true)"
+if [ -z "$NODE" ]; then
+  echo "[our-prompt] node not found in PATH - skipping overlay check" >&2
+  exit 0
+fi
+"$NODE" scripts/our-prompt.mjs ensure --stage || true
+exit 0
