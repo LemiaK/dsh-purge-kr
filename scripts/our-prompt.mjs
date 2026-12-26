@@ -189,6 +189,7 @@ if (cmd === 'status') {
   console.log('manifest ours   : %d chars  sha256=%s', m.ours.promptChars, m.ours.promptSha256);
   console.log('overlay present : [%s]  missing: [%s]', present.join(', '), missing.join(', '));
   console.log('matches baseline: %s', sha256(cur) === m.ours.promptSha256);
+  if (sha256(cur) !== m.ours.promptSha256) bad = true;
   try {
     const backup = oursFromBackup(m);
     console.log('sealed backup   : OK (%d chars)', backup.length);
@@ -278,10 +279,11 @@ if (cmd === 'status') {
   const m = readManifest();
   const cur = decodeAsset();
   const missing = m.inserts.filter((i) => !cur.includes(i.heading));
-  if (!missing.length) {
+  const drifted = sha256(cur) !== m.ours.promptSha256;
+  if (!missing.length && !drifted) {
     console.log('[our-prompt] overlay present (%d chars)', cur.length);
   } else {
-    console.log('[our-prompt] overlay missing [%s] — restoring our prompt from %s', missing.map((i) => i.id).join(', '), m.ours.sealed);
+    console.log('[our-prompt] %s — restoring our prompt from %s', missing.length ? `overlay missing [${missing.map((i) => i.id).join(', ')}]` : 'sealed slot hash differs from baseline', m.ours.sealed);
     const ours = oursFromBackup(m);
     writeAsset(ours);
     console.log('[our-prompt] restored sealed slot: %d -> %d chars sha256=%s', cur.length, ours.length, sha256(ours).slice(0, 16));

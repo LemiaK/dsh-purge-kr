@@ -155,8 +155,9 @@ Zone 4(포크 전용 — 업스트림 것으로 덮어쓰지 않음)로 분류�
 ### 훅 (자동)
 
 `.githooks/post-merge` 와 `.githooks/post-rewrite` 가 `ensure --stage` 를 실행한다. 업스트림 병합·리베이스·
-fast-forward pull 후 봉인 슬롯에서 우리 섹션이 사라졌으면 봉인 백업으로 자동 복원하고
-`lib/asset-table.js` 를 스테이징한다(커밋은 사람이).
+fast-forward pull 후 봉인 슬롯에서 우리 섹션이 사라졌거나, **해시가 기준점(`ours.promptSha256`)과 다르면**
+(2·3·4차처럼 뒤에 append한 조항만 잘린 경우 포함) 봉인 백업으로 자동 복원하고
+`lib/asset-table.js` 를 스테이징한다(커밋은 사람이). `status` 도 해시 불일치를 실패(exit 1)로 본다.
 
 최초 1회:
 
