@@ -91,8 +91,8 @@ function clientGuessSurface() {
     if (typeof location !== "undefined") {
       const port = String(location.port || "");
       if (port === "43120") return "desktop";
-      const host3 = String(location.hostname || "");
-      if (host3 && host3 !== "127.0.0.1" && host3 !== "localhost" && /dsh desktop/i.test(String(location.href || "")))
+      const host = String(location.hostname || "");
+      if (host && host !== "127.0.0.1" && host !== "localhost" && /dsh desktop/i.test(String(location.href || "")))
         return "desktop";
     }
   } catch {
@@ -103,7 +103,7 @@ function hostSurfaceOf(s) {
   return s && s.surface || clientGuessSurface() || "web";
 }
 function hostText(t, key, surface) {
-  if (surface && surface !== "web") {
+  if (surface) {
     const specific = key + "." + surface;
     const hit = t(specific);
     if (hit && hit !== specific) return hit;
@@ -145,6 +145,7 @@ function apiTimeoutMs(p, init) {
     return method === "POST" ? 6e5 : 2e4;
   if (path2.indexOf("/dsh-purge/update") !== -1)
     return method === "POST" ? 18e4 : 45e3;
+  if (path2.includes("/dsh-purge/liangshen") && method === "POST") return 21e4;
   if (path2.indexOf("/dsh-purge/uninstall") !== -1) return 9e4;
   if (path2.indexOf("/dsh-purge/skill") !== -1)
     return method === "POST" ? 12e4 : 2e4;
@@ -168,11 +169,12 @@ function apiJson(p, init) {
   const method = String(init?.method || "GET").toUpperCase();
   if (method !== "GET") pendingStatus = null;
   if (p !== "/dsh-purge/status" || init) return requestJson(p, init);
-  if (pendingStatus) return pendingStatus;
+  const url = apiUrl(p);
+  if (pendingStatus?.url === url) return pendingStatus.request;
   const request = requestJson(p, init);
-  pendingStatus = request;
+  pendingStatus = { url, request };
   const clear = () => {
-    if (pendingStatus === request) pendingStatus = null;
+    if (pendingStatus?.request === request) pendingStatus = null;
   };
   request.then(clear, clear);
   return request;
@@ -183,9 +185,9 @@ function unavailableStatus(error) {
     error: String(error?.message || error || "bad response")
   };
 }
-async function requestJson(p, init) {
+async function requestJson(p, init, timeout = apiTimeoutMs(p, init)) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), apiTimeoutMs(p, init));
+  const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
     const r = await fetch(
       apiUrl(p),
@@ -208,6 +210,7 @@ async function requestJson(p, init) {
         apiError([message, ...runtimeDetails].join("\n"), r.status),
         {
           runtimeDetails,
+          explicitFailure: data?.ok === false,
           needPrompt: responseNeedsPrompt(data),
           hostBusy: data?.code === "host_busy"
         }
@@ -215,16 +218,75 @@ async function requestJson(p, init) {
     }
     return data;
   } catch (e) {
-    if (isAbortError(e)) throw new Error("timeout");
+    if (!e?.status && (ctrl.signal.aborted || isAbortError(e)))
+      throw Object.assign(new Error("timeout"), { disconnected: true });
     const msg = String(e && e.message || e || "");
     if (!e?.status && /failed to fetch|networkerror|load failed/i.test(msg)) {
-      throw new Error(
-        "\uC778\uD130\uD398\uC774\uC2A4\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH\uAC00 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uB4A4 Ctrl+F5\uB85C \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694"
+      throw Object.assign(
+        new Error(
+          "\uC778\uD130\uD398\uC774\uC2A4\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH\uAC00 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uB4A4 Ctrl+F5\uB85C \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694"
+        ),
+        { disconnected: true }
       );
     }
     throw e;
   } finally {
     clearTimeout(timer);
+  }
+}
+async function hostAction(action, body, state, current, checking) {
+  const path2 = "/dsh-purge/" + action;
+  const headers = { "content-type": "application/json" };
+  const instance = state?.draft_namespace;
+  let id;
+  if (state?.action_receipts && instance && globalThis.crypto?.getRandomValues) {
+    id = Array.from(
+      crypto.getRandomValues(new Uint8Array(16)),
+      (b) => b.toString(16).padStart(2, "0")
+    ).join("");
+    headers["x-purge-action-id"] = id;
+    headers["x-purge-instance"] = instance;
+  }
+  try {
+    return await apiJson(path2, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body)
+    });
+  } catch (error) {
+    if (error.explicitFailure || !error.disconnected && ![408, 502, 504].includes(error.status))
+      throw error;
+    if (id && current()) {
+      checking();
+      const deadline = Date.now() + 15e3;
+      for (const wait of [0, 600, 1200, 2400, 3600]) {
+        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+        if (!current() || Date.now() >= deadline) break;
+        const result = await requestJson(
+          "/dsh-purge/lifecycle",
+          { headers },
+          Math.min(3e3, deadline - Date.now())
+        ).catch(() => null);
+        if (!current()) break;
+        if (!result) continue;
+        const receipt = result.receipt;
+        if (result.ok !== true || result.draft_namespace !== instance || receipt?.id !== id || receipt.path !== path2)
+          break;
+        if (receipt.state === "done")
+          return {
+            ok: true,
+            complete: true,
+            resumed: receipt.resumed,
+            manualQuit: receipt.manualQuit,
+            fullApp: receipt.fullApp,
+            needs_full_quit: receipt.needs_full_quit
+          };
+        if (receipt.state === "failed")
+          throw Object.assign(error, { confirmedFailure: true });
+        if (receipt.state !== "running") break;
+      }
+    }
+    throw Object.assign(error, { unconfirmed: true });
   }
 }
 function promptBoxEmpty(text) {
@@ -280,7 +342,7 @@ var compaction_guard_default = "/* Compaction guard notice (global shell overlay
 var native_default = '.dshpp-native.dshpp-root {\n  --dshpp-display: inherit;\n  --dshpp-sans: inherit;\n  --dshpp-paper: var(--dsw-alias-bg-base, transparent);\n  --dshpp-bg: transparent;\n  --dshpp-line: var(--dsw-alias-border-l1, #ddd);\n  --dshpp-ink: var(--dsw-alias-label-primary, #171717);\n  --dshpp-mute: var(--dsw-alias-label-secondary, #777);\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4775ed);\n  --dshpp-fill: var(--dsw-alias-interactive-bg-hover, #f3f3f3);\n  container: purge-settings / inline-size;\n  font: inherit;\n  font-size: var(--dsh-content-font-size, 14px);\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  max-width: none;\n  padding: 0;\n  gap: 0;\n  border-radius: 0;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.dshpp-native * {\n  box-sizing: border-box;\n}\n.dshpp-native [hidden] {\n  display: none !important;\n}\n.dshpp-native-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 20px 20px 12px;\n  gap: 12px;\n  flex: none;\n}\n.dshpp-native-head h2 {\n  font: inherit;\n  font-size: 1.3em;\n  font-weight: 600;\n  margin: 0;\n}\n.dshpp-native-head p {\n  margin: 4px 0 0;\n  font-size: 0.85em;\n  color: var(--dshpp-mute);\n}\n.dshpp-native-badge {\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n.dshpp-native-nav {\n  display: flex;\n  gap: 4px;\n  padding: 0 16px;\n  border-bottom: 1px solid var(--dshpp-line);\n  flex: none;\n  overflow-x: auto;\n}\n.dshpp-native-nav button {\n  font: inherit;\n  font-size: 0.92em;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: none;\n  color: var(--dshpp-mute);\n  padding: 10px 8px;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.dshpp-native-nav button[aria-pressed="true"] {\n  color: var(--dshpp-ink);\n  border-bottom-color: var(--dshpp-accent);\n}\n.dshpp-native-content {\n  min-height: 0;\n  flex: 1;\n  overflow: auto;\n  padding: 16px 20px;\n  scrollbar-gutter: stable;\n  overscroll-behavior: contain;\n}\n.dshpp-native .dshpp-panel {\n  border: 0;\n  border-radius: 0;\n  padding: 0;\n  background: transparent;\n  min-width: 0;\n}\n.dshpp-native\n  :is(\n    h3,\n    h4,\n    .dshpp-title,\n    .dshpp-group-h strong,\n    .dshpp-metric b,\n    .dshpp-now-ver,\n    .dshpp-edition-name\n  ) {\n  font-family: inherit;\n  font-size: 1em;\n  letter-spacing: normal;\n  font-weight: 550;\n}\n.dshpp-native .dshpp-metric b {\n  font-size: 1.12em;\n}\n.dshpp-native .dshpp-head {\n  margin-bottom: 12px;\n}\n.dshpp-native .dshpp-sub {\n  margin-top: 0;\n  flex-wrap: wrap;\n}\n.dshpp-native :is(button, input, select, textarea) {\n  font-family: inherit;\n  box-shadow: none;\n  background-image: none;\n  max-width: 100%;\n}\n.dshpp-native .dshpp-btn {\n  font-size: 0.9em;\n  min-height: 32px;\n  border-radius: 7px;\n  padding: 6px 10px;\n  transform: none;\n  box-shadow: none;\n}\n.dshpp-native .dshpp-btn:hover:not(:disabled) {\n  background: var(--dshpp-fill);\n  box-shadow: none;\n  transform: none;\n}\n.dshpp-native .dshpp-btn-primary {\n  background: var(--dsw-alias-label-primary, #171717);\n  color: var(\n    --dsw-alias-label-primary-inverted,\n    var(--dsw-alias-bg-layer-1, #fff)\n  );\n  border-color: transparent;\n}\n.dshpp-native .dshpp-btn-primary:hover:not(:disabled) {\n  opacity: 0.85;\n  background: var(--dsw-alias-label-primary, #171717);\n}\n.dshpp-native :is(button, input, select, textarea):focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 2px;\n  box-shadow: none;\n}\n.dshpp-native .dshpp-area {\n  font-family: inherit;\n  font-size: 0.92em;\n  line-height: 1.6;\n  min-height: 260px;\n  width: 100%;\n  border-radius: 8px;\n  background: transparent;\n  color: inherit;\n}\n.dshpp-native .dshpp-field {\n  font-size: 0.92em;\n  background: transparent;\n  color: inherit;\n}\n.dshpp-native .dshpp-metrics {\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.dshpp-native .dshpp-metric:nth-child(2) {\n  display: none;\n}\n.dshpp-native .dshpp-metric {\n  min-height: 60px;\n  padding: 12px;\n  background: var(--dshpp-fill);\n  border: 0;\n}\n.dshpp-native .dshpp-metric span {\n  font-size: 0.85em;\n}\n.dshpp-native .dshpp-editions {\n  margin: 10px 0;\n  border: 0;\n}\n.dshpp-native summary {\n  cursor: pointer;\n  color: var(--dshpp-mute);\n  padding: 8px 0;\n  font-size: 0.9em;\n}\n.dshpp-native .dshpp-edition {\n  grid-template-columns: 1fr auto;\n  gap: 8px;\n}\n.dshpp-native .dshpp-edition-name {\n  grid-column: 1/-1;\n}\n.dshpp-native .dshpp-edition .dshpp-btn {\n  min-width: 0;\n}\n.dshpp-native .dshpp-table {\n  table-layout: fixed;\n  font-size: 0.83em;\n}\n.dshpp-native .dshpp-table td {\n  word-break: break-word;\n  padding: 8px;\n}\n.dshpp-native .dshpp-table th {\n  padding: 8px;\n}\n.dshpp-native .dshpp-group-h {\n  flex-wrap: wrap;\n  gap: 6px;\n}\n.dshpp-native .dshpp-group-h em {\n  font-size: 0.85em;\n}\n.dshpp-native .dshpp-row {\n  gap: 8px;\n}\n.dshpp-native .dshpp-hint {\n  font-size: 0.85em !important;\n  line-height: 1.6;\n  color: var(--dshpp-mute);\n}\n.dshpp-native .dshpp-more {\n  border-top: 1px solid var(--dshpp-line);\n  padding-top: 20px;\n  margin-top: 24px;\n}\n.dshpp-native .dshpp-more p {\n  font-size: 0.9em;\n  line-height: 1.6;\n  color: var(--dshpp-mute);\n}\n.dshpp-native .dshpp-attribution {\n  margin-top: 32px;\n  font-size: 0.78em !important;\n}\n\n/* \uB4DC\uB9B4 \uCF58\uC194: \uC61B \uBC84\uC804\uC740 \uB4DC\uB798\uADF8 \uAC00\uB2A5\uD55C \uD50C\uB85C\uD305 \uCC3D\uC5D0\uC11C \uB3CC\uC558\uC9C0\uB9CC, \uC9C0\uAE08\uC740 \uC624\uB978\uCABD \uC0AC\uC774\uB4DC\uBC14\uC5D0 \uB0B4\uC7A5\uB418\uBBC0\uB85C \uC2A4\uC2A4\uB85C \uB192\uC774\uB97C \uC7A1\uACE0 \uC2A4\uD06C\uB864\uC744 \uD5C8\uC6A9\uD574\uC57C \uD55C\uB2E4 */\n.dshpp-native-drill {\n  width: 100%;\n  min-width: 0;\n  min-height: 72vh;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding-bottom: 24px;\n  box-sizing: border-box;\n}\n.dshpp-native-drill > .rt-dock.rt-embedded {\n  flex: 1 1 auto;\n  min-height: 0;\n  min-width: 0;\n  width: 100%;\n  height: auto;\n  overflow: visible;\n}\n/* \uC624\uB978\uCABD \uC0AC\uC774\uB4DC\uBC14\uB294 \uC544\uC8FC \uC881\uB2E4: \uC548\uCABD\uC758 \uBAA8\uB4E0 flex \uD589\uC774 \uC904\uBC14\uAFC8\uB420 \uC218 \uC788\uC5B4\uC57C \uD558\uACE0, \uC785\uB825\uCC3D\uC774 \uD615\uC81C \uC694\uC18C\uB97C 1ch \uD3ED\uC73C\uB85C \uBC00\uC5B4\uB0B4\uBA74 \uC548 \uB41C\uB2E4 */\n.dshpp-native-drill .rt-dock,\n.dshpp-native-drill .rt-dock * {\n  box-sizing: border-box;\n  min-width: 0;\n  word-break: normal;\n  overflow-wrap: anywhere;\n}\n.dshpp-native-drill .rt-dock input,\n.dshpp-native-drill .rt-dock textarea,\n.dshpp-native-drill .rt-dock select {\n  width: 100%;\n  max-width: 100%;\n}\n\n/* "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110"\uACFC "\uC790\uB3D9 \uD655\uC778 / N\uC2DC\uAC04\uB9C8\uB2E4"\uB97C \uD55C \uC904\uC5D0 \uB098\uB780\uD788: \uB192\uC774, \uBAA8\uC11C\uB9AC \uBC18\uACBD, \uAE00\uC790 \uD06C\uAE30\uB97C select \uC5D0 \uB9DE\uCD98\uB2E4.\n   \uAC19\uC740 \uCEF4\uD3EC\uB10C\uD2B8\uAC00 \uD50C\uB7EC\uADF8\uC778 \uC124\uC815 \uD398\uC774\uC9C0(.dshpp-native)\uC640 \uC67C\uCABD Purge \uC804\uCCB4 \uD398\uC774\uC9C0(.dshpp-page)\uC5D0 \uB3D9\uC2DC\uC5D0 \uBD99\uACE0,\n   \uB450 \uACF3\uC758 \uB8E8\uD2B8 class \uAC00 \uB2EC\uB77C \uC120\uD0DD\uC790\uAC00 \uC591\uCABD\uC744 \uBAA8\uB450 \uB36E\uC5B4\uC57C \uD55C\uB2E4. */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-open {\n  min-height: 32px;\n  padding: 4px 12px;\n  border-radius: 7px;\n  font-size: 0.9em;\n  white-space: nowrap;\n}\n/* \uC61B \uBC84\uC804\uC758 \uC81C\uBAA9 \uD589 \uC624\uB978\uCABD \uC815\uB82C \uB808\uC774\uC544\uC6C3\uC740 \uC678\uBD80 \uD638\uCD9C \uAC00\uB2A5\uC131\uC744 \uC704\uD574 \uB0A8\uACA8 \uB450\uC9C0\uB9CC, \uC8FC \uC9C4\uC785\uC810\uC740 \uC774\uBBF8 \uC124\uC815 \uD589\uC73C\uB85C \uC62E\uACBC\uB2E4. */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-head h3 {\n  margin: 0;\n}\n/* \uC5C5\uB370\uC774\uD2B8 \uCC44\uB110 \uB300\uD654\uC0C1\uC790: \uD328\uB110\uC5D0\uB294 \uBBFF\uC744 \uB9CC\uD55C react-dom portal \uC774 \uC5C6\uC5B4 \uACE0\uC815 \uC704\uCE58 + \uC624\uBC84\uB808\uC774\uB85C \uC9C1\uC811 \uAD6C\uD604\uD55C\uB2E4 */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 12050;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgba(0, 0, 0, 0.55);\n  pointer-events: auto;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-card {\n  width: min(440px, 100%);\n  max-height: min(88vh, 720px);\n  overflow: auto;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 18px;\n  border-radius: 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-layer-1, #fffcf7);\n  color: var(--dshpp-ink);\n  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-title {\n  margin: 0 0 2px;\n  font-family: inherit;\n  font-size: 1em;\n  font-weight: 600;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-label {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 0.88em;\n  color: var(--dshpp-mute);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-field {\n  width: 100%;\n  min-width: 0;\n  font-size: 0.92em;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.88em;\n  color: var(--dshpp-mute);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-ops {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n:is(.dshpp-native, .dshpp-page) .dshpp-composer-settings {\n  padding-block: 2px 8px;\n  margin-bottom: 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-composer-settings h3 {\n  margin: 0;\n  font: inherit;\n  font-weight: 600;\n}\n.dshpp-setting-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 44px;\n  cursor: pointer;\n}\n.dshpp-setting-row input[role="switch"] {\n  appearance: none;\n  flex: none;\n  box-sizing: border-box;\n  width: 32px;\n  height: 20px;\n  margin: 0 2px;\n  padding: 2px;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.23));\n  cursor: pointer;\n}\n.dshpp-setting-row input::before {\n  content: "";\n  display: block;\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: var(--dsw-alias-label-secondary, #777);\n}\n.dshpp-setting-row input:checked {\n  background: var(--dshpp-accent);\n  border-color: var(--dshpp-accent);\n}\n.dshpp-setting-row input:checked::before {\n  transform: translateX(12px);\n  background: white;\n}\n.dshpp-setting-row input:focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 3px;\n}\n.dshpp-setting-row input:disabled {\n  opacity: 0.6;\n}\n@media (forced-colors: active) {\n  .dshpp-setting-row input[role="switch"] {\n    appearance: auto;\n  }\n  .dshpp-setting-row input::before {\n    content: none;\n  }\n}\n@container purge-settings (max-width: 520px) {\n  .dshpp-native-head {\n    padding: 14px 12px 8px;\n  }\n  .dshpp-native-nav {\n    padding-inline: 8px;\n    gap: 0;\n  }\n  .dshpp-native-nav button {\n    flex: 1 0 auto;\n    min-height: 44px;\n  }\n  .dshpp-native-content {\n    padding: 12px;\n    scrollbar-gutter: auto;\n  }\n}\n';
 
 // src/styles/page.css
-var page_default = '/* \uC804\uCCB4 \uD398\uC774\uC9C0(\uC67C\uCABD \uC0AC\uC774\uB4DC\uBC14 \uC9C4\uC785\uC810) \uC2A4\uD0C0\uC77C: DSH \uC790\uCCB4\uC758 \uD3F0\uD2B8, \uAC04\uACA9, \uD14C\uB9C8 \uBCC0\uC218\uB97C \uADF8\uB300\uB85C \uC4F0\uACE0 \uBCC4\uB3C4 \uD3F0\uD2B8\uB97C \uB4E4\uC774\uC9C0 \uC54A\uB294\uB2E4. */\n.dshpp-page {\n  --dshpp-line: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.22));\n  --dshpp-line-strong: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.4));\n  --dshpp-fg: var(--dsw-alias-label-primary, currentColor);\n  --dshpp-mute: var(\n    --dsw-alias-label-secondary,\n    color-mix(in srgb, currentColor 62%, transparent)\n  );\n  --dshpp-bg: var(--dsw-alias-bg-layer-1, transparent);\n  --dshpp-bg-2: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.06));\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4d6bfe);\n  --dshpp-ok: var(--dsw-alias-state-success-primary, #1f9d55);\n  --dshpp-warn: var(--dsw-alias-state-warn-primary, #b7791f);\n  --dshpp-bad: var(--dsw-alias-state-error-primary, #d14343);\n  box-sizing: border-box;\n  container: purge-page / inline-size;\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  padding: 20px clamp(12px, 3%, 32px) 32px;\n  color: var(--dshpp-fg);\n  font: inherit;\n  font-size: var(--dsh-content-font-size, 14px);\n  line-height: 1.55;\n  -webkit-font-smoothing: antialiased;\n}\n.dshpp-page *,\n.dshpp-page *::before,\n.dshpp-page *::after {\n  box-sizing: border-box;\n}\n\n.dshpp-page-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n.dshpp-page-glyph {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  border-radius: 10px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-accent);\n  flex: none;\n}\n.dshpp-page-title {\n  min-width: 0;\n}\n.dshpp-page-title h1 {\n  margin: 0;\n  font-size: 1.3em;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n}\n.dshpp-page-title p {\n  margin: 2px 0 0;\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-page-ver {\n  padding: 1px 6px;\n  border-radius: 999px;\n  border: 1px solid var(--dshpp-line);\n  font-size: 0.92em;\n}\n\n/* \uC0C1\uB2E8 \uD55C \uC904 \uC0C1\uD0DC \uC694\uC57D: \uCE74\uB4DC \uB300\uC2E0 DSH \uC758 subtitle \uD589\uACFC \uB9DE\uCD98\uB2E4 */\n.dshpp-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 18px;\n  margin: 0;\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n}\n.dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 0;\n}\n.dshpp-strip-item b {\n  color: var(--dshpp-fg);\n  font-weight: 600;\n}\n.dshpp-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--dshpp-mute);\n  flex: none;\n}\n.dshpp-dot.is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-dot.is-warn {\n  background: var(--dshpp-warn);\n}\n.dshpp-dot.is-bad {\n  background: var(--dshpp-bad);\n}\n\n/* \uD0ED: \uBC11\uC904\uD615\uC774\uB77C DSH \uC124\uC815 \uD398\uC774\uC9C0\uC758 tab \uACFC \uAC19\uC740 \uBAA8\uC591\uC774\uB2E4 */\n.dshpp-page-tabs {\n  display: flex;\n  gap: 2px;\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--dshpp-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.dshpp-page-tabs::-webkit-scrollbar {\n  display: none;\n}\n.dshpp-page-tabs button {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 1em;\n  padding: 10px 12px;\n  border-bottom: 2px solid transparent;\n  margin-bottom: -1px;\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page-tabs button:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-page-tabs button[aria-selected="true"] {\n  color: var(--dshpp-fg);\n  border-bottom-color: var(--dshpp-accent);\n  font-weight: 600;\n}\n\n.dshpp-page-body {\n  padding-top: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec[hidden] {\n  display: none;\n}\n\n/* \uCE74\uB4DC: DSH \uC758 layer-1 \uD328\uB110 */\n.dshpp-page .dshpp-card,\n.dshpp-page section.dshpp-panel {\n  border: 1px solid var(--dshpp-line);\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  margin: 0;\n  min-width: 0;\n}\n.dshpp-page .dshpp-card > h3:first-child,\n.dshpp-page section.dshpp-panel > h3:first-child {\n  margin: 0 0 12px;\n  font-size: 1em;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n\n/* \uD544\uB4DC \uD589: \uC67C\uCABD \uC81C\uBAA9, \uC624\uB978\uCABD \uCEE8\uD2B8\uB864. \uC881\uC740 \uD654\uBA74\uC5D0\uC11C\uB294 \uC790\uB3D9\uC73C\uB85C \uC904\uBC14\uAFC8\uD55C\uB2E4 */\n.dshpp-page .dshpp-field {\n  display: grid;\n  grid-template-columns: minmax(120px, 190px) 1fr;\n  gap: 8px 14px;\n  align-items: center;\n}\n.dshpp-page .dshpp-field > .dshpp-field-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n}\n.dshpp-page .dshpp-field > .dshpp-field-body {\n  min-width: 0;\n}\n@container purge-page (max-width: 640px) {\n  .dshpp-page .dshpp-field {\n    grid-template-columns: 1fr;\n  }\n}\n\n.dshpp-page .dshpp-muted,\n.dshpp-page .dshpp-hint {\n  color: var(--dshpp-mute) !important;\n  font-size: 0.86em !important;\n  line-height: 1.6;\n  margin: 0;\n}\n\n.dshpp-page .dshpp-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  align-items: center;\n  min-width: 0;\n}\n.dshpp-page input,\n.dshpp-page select,\n.dshpp-page textarea {\n  font: inherit;\n  color: var(--dshpp-fg);\n  background: var(--dshpp-bg-2);\n  border: 1px solid var(--dshpp-line);\n  border-radius: 8px;\n  padding: 7px 10px;\n  max-width: 100%;\n}\n.dshpp-page input:focus-visible,\n.dshpp-page select:focus-visible,\n.dshpp-page textarea:focus-visible {\n  outline: 2px solid color-mix(in srgb, var(--dshpp-accent) 55%, transparent);\n  outline-offset: 1px;\n}\n.dshpp-page textarea {\n  width: 100%;\n  min-height: 320px;\n  resize: vertical;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 0.86em;\n  line-height: 1.6;\n}\n\n.dshpp-page .dshpp-btn {\n  font: inherit;\n  font-size: 0.9em;\n  border-radius: 8px;\n  padding: 6px 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-fg);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--dshpp-line-strong);\n}\n.dshpp-page .dshpp-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n/* \uC8FC \uBC84\uD2BC: brand-primary \uB97C \uBC30\uACBD\uC73C\uB85C \uC4F0\uC9C0 \uC54A\uB294\uB2E4. \uB2E4\uD06C \uBAA8\uB4DC\uC5D0\uC11C \uADF8 \uD1A0\uD070\uC740 \uAC15\uC870 \uAE00\uC790\uC0C9\uC774\uB77C\n   \uADF8\uB300\uB85C \uBC30\uACBD\uC73C\uB85C \uAE54\uBA74 "\uD770 \uBC14\uD0D5\uC5D0 \uD770 \uAE00\uC790" \uC0AC\uAC01\uD615\uC774 \uB41C\uB2E4. \uC5EC\uAE30\uC11C\uB294 \uACE0\uC815\uB41C \uC2E4\uC0C9 \uB179\uC0C9 + \uD770 \uAE00\uC790\uB97C \uC4F4\uB2E4. */\n.dshpp-page {\n  --dshpp-solid: #2f6b4f;\n  --dshpp-solid-hover: #3a8260;\n  --dshpp-solid-danger: #a63b3b;\n  --dshpp-solid-danger-hover: #bd4747;\n}\n.dshpp-page .dshpp-btn-primary {\n  background: var(--dshpp-solid);\n  border-color: var(--dshpp-solid);\n  color: #fff;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-btn-primary:hover:not(:disabled) {\n  background: var(--dshpp-solid-hover);\n  border-color: var(--dshpp-solid-hover);\n}\n.dshpp-page .dshpp-btn-solid-danger {\n  background: var(--dshpp-solid-danger);\n  border-color: var(--dshpp-solid-danger);\n  color: #fff;\n}\n.dshpp-page .dshpp-btn-solid-danger:hover:not(:disabled) {\n  background: var(--dshpp-solid-danger-hover);\n  border-color: var(--dshpp-solid-danger-hover);\n}\n.dshpp-page .dshpp-btn-danger {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n.dshpp-page .dshpp-btn-tiny {\n  padding: 3px 8px;\n  font-size: 0.82em;\n}\n\n.dshpp-page .dshpp-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-size: 0.8em;\n  border: 1px solid var(--dshpp-line);\n  color: var(--dshpp-mute);\n}\n.dshpp-page .dshpp-pill.is-ok {\n  color: var(--dshpp-ok);\n  border-color: color-mix(in srgb, var(--dshpp-ok) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-wait {\n  color: var(--dshpp-warn);\n  border-color: color-mix(in srgb, var(--dshpp-warn) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-bad {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n\n.dshpp-page .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-table th,\n.dshpp-page .dshpp-table td {\n  text-align: left;\n  padding: 7px 10px;\n  border-bottom: 1px solid var(--dshpp-line);\n  vertical-align: top;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-table th {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 0.95em;\n}\n.dshpp-page .dshpp-group-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  padding: 8px 0;\n  cursor: pointer;\n}\n.dshpp-page .dshpp-count {\n  color: var(--dshpp-mute);\n  font-size: 0.85em;\n}\n\n/* \uB4DC\uB9B4 \uCF58\uC194\uC774 \uB0A8\uC740 \uB192\uC774\uB97C \uC804\uBD80 \uCC28\uC9C0\uD55C\uB2E4 */\n.dshpp-page-drill {\n  min-height: 60vh;\n}\n.dshpp-page-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n\n.dshpp-page-foot {\n  margin-top: 28px;\n  padding-top: 14px;\n  border-top: 1px solid var(--dshpp-line);\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n\n/* \uC774\uB984 \uC124\uBA85: \uC81C\uBAA9 \uB4A4\uC758 \uC791\uC740 \uBB3C\uC74C\uD45C */\n.dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.dshpp-help-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 0.85em;\n  line-height: 1;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  border: 1px solid var(--dshpp-line);\n  cursor: help;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n}\n.dshpp-help-btn:hover,\n.dshpp-help-btn[aria-expanded="true"] {\n  color: var(--dshpp-fg);\n  border-color: var(--dshpp-line-strong);\n  background: var(--dshpp-bg-2);\n}\n.dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  width: max-content;\n  max-width: min(340px, 70vw);\n  padding: 9px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-overlay, canvas);\n  color: var(--dshpp-fg);\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);\n  font-size: 0.82em;\n  line-height: 1.6;\n  white-space: normal;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.dshpp-tip b {\n  font-weight: 600;\n}\n\n.dshpp-page .dshpp-warn {\n  margin: 10px 0 0;\n  padding: 8px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-warn) 45%, transparent);\n  color: var(--dshpp-warn);\n  background: color-mix(in srgb, var(--dshpp-warn) 10%, transparent);\n  font-size: 0.86em;\n}\n\n/* \uC561\uC158 \uBC14: \uAC00\uC7A5 \uC790\uC8FC \uC4F0\uB294 "\uC801\uC6A9"\uC744 \uCF58\uD150\uCE20 \uC601\uC5ED \uB9E8 \uC704\uC5D0 \uACE0\uC815\uD55C\uB2E4 */\n.dshpp-page .dshpp-actions {\n  position: sticky;\n  top: 0;\n  z-index: 5;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 0 12px;\n  margin: -4px 0 6px;\n  background: linear-gradient(\n    var(--dsw-alias-bg-base, canvas) 78%,\n    transparent\n  );\n  backdrop-filter: blur(2px);\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-actions .dshpp-pill {\n  margin-left: auto;\n}\n\n/* \uC9C0\uD45C: \uC138 \uC5F4\uB85C \uCD18\uCD18\uD558\uAC8C */\n.dshpp-page .dshpp-metrics {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));\n  gap: 10px;\n  margin: 4px 0 2px;\n}\n.dshpp-page .dshpp-metric {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  padding: 10px 12px;\n  background: var(--dshpp-bg-2);\n  min-width: 0;\n}\n.dshpp-page .dshpp-metric b {\n  display: block;\n  font-size: 1.05em;\n  font-weight: 600;\n  margin-bottom: 2px;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-metric span {\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n\n/* \uC811\uC774\uC2DD \uBE14\uB85D: \uD328\uCE58 \uC0C1\uC138 / \uC720\uC9C0\uBCF4\uC218 / \uC790\uCCB4 \uC810\uAC80 */\n.dshpp-page .dshpp-fold,\n.dshpp-page .dshpp-fold-inline {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  background: var(--dshpp-bg);\n  padding: 0 12px;\n}\n.dshpp-page .dshpp-fold > summary,\n.dshpp-page .dshpp-fold-inline > summary {\n  cursor: pointer;\n  padding: 10px 0;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n  list-style: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-fold > summary::-webkit-details-marker,\n.dshpp-page .dshpp-fold-inline > summary::-webkit-details-marker {\n  display: none;\n}\n.dshpp-page .dshpp-fold > summary::before,\n.dshpp-page .dshpp-fold-inline > summary::before {\n  content: "\u25B8";\n  color: var(--dshpp-mute);\n  font-size: 0.9em;\n  transition: transform 0.12s ease;\n}\n.dshpp-page .dshpp-fold[open] > summary::before,\n.dshpp-page .dshpp-fold-inline[open] > summary::before {\n  transform: rotate(90deg);\n}\n.dshpp-page .dshpp-fold > summary b,\n.dshpp-page .dshpp-fold-inline > summary b {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  margin-left: auto;\n}\n\n/* \uC0C1\uD0DC \uD589(\uC790\uCCB4 \uC810\uAC80 / \uAC15\uD654 \uC139\uC158) */\n.dshpp-page .dshpp-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  padding: 6px 0;\n}\n.dshpp-page .dshpp-line + .dshpp-line {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-line-main {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.92em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-line-main b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-fold-inline {\n  border: 0;\n  padding: 0;\n  background: transparent;\n}\n.dshpp-page .dshpp-fold-inline > summary {\n  padding: 2px 0;\n  color: var(--dshpp-mute);\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-fold-inline[open] {\n  flex-basis: 100%;\n}\n\n/* \uACC4\uCE35\uBCC4 \uC790\uCCB4 \uC810\uAC80: 2\uC5F4/\uB2E4\uC5F4 \uADF8\uB9AC\uB4DC\uB85C \uBC14\uAFD4 \uB354 \uC774\uC0C1 \uD55C \uC904\uC5D0 \uD558\uB098\uC529 \uB450\uC9C0 \uC54A\uB294\uB2E4 */\n.dshpp-page .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n  gap: 2px 14px;\n  padding: 6px 0 10px;\n}\n.dshpp-page .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.84em;\n  min-width: 0;\n  padding: 2px 0;\n}\n.dshpp-page .dshpp-check.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-page .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.dshpp-page .dshpp-check-val {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-variant-numeric: tabular-nums;\n}\n\n/* \uC0C1\uD0DC \uD398\uC774\uC9C0 hero: "\uC9C0\uAE08 \uC5B4\uB5A4 \uC0C1\uD0DC\uC774\uACE0 \uB2E4\uC74C\uC5D0 \uC5B4\uB514\uB97C \uB204\uB974\uB294\uC9C0"\uB97C \uD55C\uB208\uC5D0 \uBCF4\uC5EC\uC900\uB2E4 */\n.dshpp-page .dshpp-hero {\n  border: 1px solid var(--dshpp-line);\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.dshpp-page .dshpp-hero-state {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 1.02em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-hero-state b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-hero-sub {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n.dshpp-page .dshpp-hero-actions {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-btn-lead {\n  padding: 9px 20px;\n  font-size: 0.98em;\n  font-weight: 600;\n  border-radius: 10px;\n}\n.dshpp-page .dshpp-hero-hint {\n  margin: 0;\n  color: var(--dshpp-mute);\n  font-size: 0.84em;\n  line-height: 1.6;\n}\n.dshpp-check.is-warn {\n  color: var(--dshpp-warn);\n}\n\n.dshpp-page .dshpp-probe-msg {\n  margin: 6px 0 0;\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px dashed var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  font-size: 0.82em;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n@container purge-page (max-width: 520px) {\n  .dshpp-page-head {\n    gap: 8px;\n  }\n  .dshpp-page-tabs {\n    gap: 0;\n  }\n  .dshpp-page-tabs button {\n    flex: 1 0 auto;\n    padding-inline: 6px;\n    min-height: 44px;\n  }\n  .dshpp-page-body {\n    padding-top: 12px;\n  }\n  .dshpp-sec {\n    gap: 12px;\n  }\n  .dshpp-page :is(.dshpp-card, section.dshpp-panel, .dshpp-hero) {\n    padding: 12px;\n  }\n  .dshpp-strip {\n    column-gap: 12px;\n  }\n  .dshpp-page :is(.dshpp-row, .dshpp-sub, .dshpp-hero-state) {\n    flex-wrap: wrap;\n  }\n  .dshpp-page :is(input, select, textarea) {\n    max-width: 100%;\n    min-width: 0;\n  }\n  .dshpp-page .dshpp-table {\n    table-layout: fixed;\n    overflow-wrap: anywhere;\n  }\n}\n\n/* The detail route owns scrolling; the sidebar owns its own viewport. */\n.dshpp-detail-settings .dshpp-page {\n  height: auto;\n  overflow: visible;\n  padding-inline: 0;\n}\n\n/* \u2500\u2500 \uC0C1\uD0DC \uD398\uC774\uC9C0 \uC7AC\uBC30\uCE58(1.7.18): \uC0C1\uD0DC \uC694\uC57D / \uD56D\uBAA9 \uADF8\uB8F9 \uC2A4\uC704\uCE58 / \uD544\uD130 / \uAE30\uB85D \uC808\uCC28 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n\n.dshpp-scan {\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 12px;\n  padding: 6px 2px;\n  cursor: pointer;\n  text-decoration: underline;\n  text-underline-offset: 2px;\n  white-space: nowrap;\n}\n.dshpp-scan:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-scan:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n\n.dshpp-health {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 14px 16px;\n  margin-top: 12px;\n  background: var(--dshpp-bg);\n  min-width: 0;\n}\n.dshpp-health-top {\n  display: flex;\n  align-items: baseline;\n  gap: 10px;\n  flex-wrap: wrap;\n}\n.dshpp-health-big {\n  font-size: 26px;\n  font-weight: 660;\n  letter-spacing: -0.3px;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-health-big small {\n  font-size: 13px;\n  font-weight: 500;\n  color: var(--dshpp-mute);\n  letter-spacing: 0;\n}\n.dshpp-health-verdict {\n  font-size: 12.5px;\n  color: var(--dshpp-mute);\n  min-width: 0;\n}\n.dshpp-bar {\n  display: flex;\n  height: 7px;\n  border-radius: 99px;\n  overflow: hidden;\n  background: var(--dshpp-bg-2);\n  margin: 10px 0 12px;\n}\n.dshpp-bar i {\n  display: block;\n  height: 100%;\n}\n.dshpp-bar .is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-bar .is-wait {\n  background: var(--dshpp-warn);\n}\n.dshpp-bar .is-off {\n  background: var(--dshpp-mute);\n  opacity: 0.45;\n}\n.dshpp-tiles {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 10px;\n}\n.dshpp-tile {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  padding: 8px 11px;\n  background: var(--dshpp-bg-2);\n  min-width: 0;\n}\n.dshpp-tile.is-na {\n  border-style: dashed;\n}\n.dshpp-tile-k {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n  white-space: nowrap;\n}\n.dshpp-tile-v {\n  margin-top: 2px;\n  font-size: 18px;\n  font-weight: 640;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-tile.is-ok .dshpp-tile-v {\n  color: var(--dshpp-ok);\n}\n.dshpp-tile.is-wait .dshpp-tile-v {\n  color: var(--dshpp-warn);\n}\n.dshpp-tile.is-off .dshpp-tile-v,\n.dshpp-tile.is-na .dshpp-tile-v {\n  color: var(--dshpp-mute);\n}\n\n.dshpp-switches {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  margin-top: 12px;\n}\n.dshpp-sw {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 12px 14px;\n  background: var(--dshpp-bg);\n  min-width: 0;\n}\n.dshpp-sw.is-on {\n  box-shadow: inset 3px 0 0 var(--dshpp-accent);\n}\n.dshpp-sw-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n.dshpp-sw-t {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-weight: 600;\n  min-width: 0;\n}\n.dshpp-sw-d {\n  margin: 6px 0 8px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  color: var(--dshpp-mute);\n}\n.dshpp-sw-f {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n.dshpp-chip {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  padding: 2px 8px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-chip.is-on {\n  color: var(--dshpp-accent);\n  border-color: currentColor;\n}\n.dshpp-track {\n  position: relative;\n  width: 42px;\n  height: 24px;\n  flex: none;\n  padding: 0;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  background: var(--dshpp-bg-2);\n  cursor: pointer;\n}\n.dshpp-track.is-on {\n  background: var(--dshpp-accent);\n  border-color: var(--dshpp-accent);\n}\n.dshpp-track:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n.dshpp-knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 18px;\n  height: 18px;\n  border-radius: 99px;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);\n  transition: transform 0.15s ease;\n}\n.dshpp-track.is-on .dshpp-knob {\n  transform: translateX(18px);\n}\n.dshpp-sw-note {\n  margin: 6px 0 0;\n  font-size: 12.5px;\n  color: var(--dshpp-ok);\n}\n.dshpp-sw-note.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-sw-hint {\n  margin: 6px 2px 0;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-filter {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin: 10px 0 8px;\n}\n.dshpp-fbtn {\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--dshpp-mute);\n  border-radius: 99px;\n  padding: 4px 10px;\n  min-height: 32px;\n  font: inherit;\n  font-size: 12.5px;\n  cursor: pointer;\n}\n.dshpp-fbtn:hover {\n  background: var(--dshpp-bg-2);\n}\n.dshpp-fbtn.is-cur {\n  color: var(--dshpp-accent);\n  border-color: currentColor;\n  background: color-mix(in srgb, var(--dshpp-accent) 10%, transparent);\n}\n.dshpp-fbtn-n {\n  margin-left: 5px;\n  opacity: 0.7;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-filter-hint {\n  margin-left: auto;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-caret {\n  width: 12px;\n  flex: none;\n  color: var(--dshpp-mute);\n  font-size: 10px;\n}\n.dshpp-group-chips {\n  margin-left: auto;\n  display: flex;\n  gap: 4px;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n}\n.dshpp-group-notes {\n  margin: 0;\n  padding: 0 12px 8px 30px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-row-note {\n  display: block;\n  margin-top: 1px;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-flow {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 13px 15px;\n  margin-top: 12px;\n  background: var(--dshpp-bg);\n}\n.dshpp-flow h4 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.dshpp-steps {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 12px;\n}\n.dshpp-step {\n  display: flex;\n  gap: 9px;\n  min-width: 0;\n}\n.dshpp-step-no {\n  width: 20px;\n  height: 20px;\n  flex: none;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  display: grid;\n  place-items: center;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n.dshpp-step b {\n  display: block;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n.dshpp-step span {\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-flow-foot {\n  margin: 10px 0 0;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n\n/* \uC881\uC740 \uD654\uBA74: \uB450 \uC5F4 \u2192 \uD55C \uC5F4, \uB124 \uCE78 \u2192 2\xD72, \uC2A4\uC704\uCE58\uB294 \uD130\uCE58 \uBAA9\uD45C\uB97C \uD0A4\uC6B4\uB2E4 */\n@container purge-page (max-width: 640px) {\n  .dshpp-health-big {\n    font-size: 22px;\n  }\n  .dshpp-tiles {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .dshpp-switches {\n    grid-template-columns: 1fr;\n  }\n  .dshpp-steps {\n    grid-template-columns: 1fr;\n  }\n  .dshpp-filter-hint {\n    display: none;\n  }\n  .dshpp-track {\n    width: 46px;\n    height: 26px;\n  }\n  .dshpp-knob {\n    width: 20px;\n    height: 20px;\n  }\n  .dshpp-track.is-on .dshpp-knob {\n    transform: translateX(20px);\n  }\n  .dshpp-group-notes {\n    padding-left: 12px;\n  }\n  /* \uC881\uC740 \uD654\uBA74: \uADF8\uB8F9 \uBA38\uB9AC\uB294 \uC904\uBC14\uAFC8\uC744 \uD5C8\uC6A9\uD558\uACE0 \uC0C1\uD0DC \uBC30\uC9C0\uB294 \uB530\uB85C \uD55C \uC904\uC744 \uC4F4\uB2E4. \uADF8\uB7EC\uC9C0 \uC54A\uC73C\uBA74 \uCCAB \uBC30\uC9C0\uB9CC \uBCF4\uC778\uB2E4 */\n  .dshpp-group-h {\n    flex-wrap: wrap;\n    row-gap: 4px;\n  }\n  .dshpp-group-chips {\n    flex: 1 0 100%;\n    margin-left: 0;\n    justify-content: flex-start;\n  }\n  .dshpp-group-h {\n    justify-content: flex-start;\n    column-gap: 8px;\n  }\n  .dshpp-group-h .dshpp-count {\n    margin-left: auto;\n  }\n  /* 360px \uC5D0\uC11C 3\uC5F4 \uD45C\uAC00 \uCEE8\uD14C\uC774\uB108\uB97C \uB6AB\uB294\uB2E4. \uC5F4 \uB108\uBE44\uB97C \uACE0\uC815\uD558\uACE0 \uC0C1\uD0DC \uB0B1\uB9D0\uC758 \uC904\uBC14\uAFC8\uC744 \uD5C8\uC6A9\uD55C\uB2E4 */\n  .dshpp-page .dshpp-table {\n    width: 100%;\n    table-layout: fixed;\n  }\n  .dshpp-page .dshpp-table :is(th, td):first-child {\n    width: 44px;\n  }\n  .dshpp-page .dshpp-table :is(th, td):last-child {\n    width: 88px;\n  }\n  .dshpp-page .dshpp-table .dshpp-pill {\n    white-space: normal;\n    text-align: center;\n  }\n  .dshpp-sw-d,\n  .dshpp-sw-hint,\n  .dshpp-group-notes {\n    overflow-wrap: anywhere;\n  }\n}\n\n@container purge-page (max-width: 400px) {\n  .dshpp-tile-k {\n    white-space: normal;\n  }\n  .dshpp-fbtn {\n    padding: 4px 8px;\n    font-size: 12px;\n  }\n  .dshpp-sw {\n    padding: 11px 12px;\n  }\n  .dshpp-health {\n    padding: 12px;\n  }\n}\n\n/* \uD56D\uBAA9 \uC0C1\uC138\uB97C \uD56D\uC0C1 \uBCF4\uC774\uB294 \uBE14\uB85D\uC73C\uB85C \uBC14\uAFBC\uB2E4(\uB354 \uC774\uC0C1 \uC811\uB294 \uAECD\uB370\uAE30\uAC00 \uC544\uB2C8\uB2E4) */\n.dshpp-patch-details {\n  display: block;\n}\n.dshpp-fold-t {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  margin: 18px 0 6px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.dshpp-fold-n {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* \u2500\u2500 \uC2DC\uC548\uC5D0 \uB9DE\uCD98 \uC2DC\uAC01 \uC815\uB9AC(1.7.18): \uC22B\uC790, \uAC04\uACA9, \uBAA8\uC11C\uB9AC, \uC0C9\uC744 \uAC19\uC740 \uB208\uAE08\uC73C\uB85C \uD1B5\uC77C\uD55C\uB2E4 \u2500\u2500\u2500\u2500\u2500\u2500\n   DSH \uC790\uCCB4 brand \uC0C9\uC740 \uB2E8\uC0C9 \uD751\uBC31\uC774\uC9C0\uB9CC \uC2DC\uC548\uC740 \uBE0C\uB79C\uB4DC \uD30C\uB791/\uCD08\uB85D\uC744 \uC4F4\uB2E4. \uC5EC\uAE30\uC11C\uB294\n   \uC774 \uD398\uC774\uC9C0 \uC548\uC5D0\uC11C\uB9CC \uB36E\uC5B4\uC368 \uD328\uB110\uC758 \uB2E4\uB978 \uBE14\uB85D\uC5D0 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uAC8C \uD55C\uB2E4. */\n.dshpp-page {\n  --pg-accent: #2563eb;\n  --pg-ok: #15803d;\n  --pg-warn: #b45309;\n}\n\n/* \uC81C\uBAA9 \uC904: \uD398\uC774\uC9C0 \uC774\uB984 + \uB3D9\uC791 \uBB36\uC74C + \uC2A4\uCE94 \uC2DC\uAC01 */\n.dshpp-status-head {\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 14px;\n  flex-wrap: wrap;\n  margin: 2px 0 16px;\n}\n.dshpp-status-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 650;\n  letter-spacing: -0.2px;\n}\n.dshpp-status-ops {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-status-note {\n  margin: -8px 0 12px;\n  font-size: 12.5px;\n  color: var(--dshpp-mute);\n}\n\n/* \uAE30\uBCF8 \uBC84\uD2BC\uC740 \uC704\uC758 \uB2E8\uC0C9 \uBC30\uC0C9\uC744 \uADF8\uB300\uB85C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uD398\uC774\uC9C0 \uBC30\uACBD\uC774 \uD22C\uBA85\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. */\n.dshpp-page .dshpp-btn {\n  font-size: 13px;\n  padding: 7px 13px;\n  border-radius: 9px;\n  line-height: 1.2;\n}\n\n/* \uC0C1\uD0DC \uC694\uC57D: \uB300\uD45C \uC22B\uC790\uC640 \uB124 \uCE78 */\n.dshpp-health {\n  padding: 18px 20px;\n  border-radius: 12px;\n}\n.dshpp-health-big {\n  font-size: 30px;\n  font-weight: 680;\n}\n.dshpp-health-big small {\n  font-size: 15px;\n}\n.dshpp-tile {\n  padding: 10px 12px;\n}\n.dshpp-tile-k {\n  font-size: 11.5px;\n}\n.dshpp-tile-v {\n  font-size: 19px;\n  font-weight: 640;\n}\n\n/* \uC2A4\uC704\uCE58: \uB2E8\uC0C9 \uAC80\uC815\uC774 \uC544\uB2C8\uB77C \uBE0C\uB79C\uB4DC \uD30C\uB791 */\n.dshpp-sw {\n  padding: 15px 17px;\n  border-radius: 12px;\n}\n.dshpp-sw-t {\n  font-size: 14px;\n}\n.dshpp-sw-d {\n  font-size: 12.5px;\n}\n.dshpp-chip {\n  font-size: 11.5px;\n  padding: 2px 8px;\n}\n.dshpp-track.is-on {\n  background: var(--pg-accent);\n  border-color: var(--pg-accent);\n}\n\n/* \uD544\uD130 \uC904: \uC120\uD0DD \uC0C1\uD0DC\uB294 \uC2DC\uC548\uC758 \uD30C\uB780 \uD14C\uB450\uB9AC + \uC605\uC740 \uBC30\uACBD */\n.dshpp-fbtn {\n  font-size: 12.5px;\n}\n.dshpp-fbtn.is-cur {\n  color: var(--pg-accent);\n  border-color: var(--pg-accent);\n  background: color-mix(in srgb, var(--pg-accent) 10%, transparent);\n}\n\n/* \uC0C1\uC138 \uD45C: \uBCF8\uBB38 13px, \uC0C1\uD0DC \uBC30\uC9C0 11.5px */\n.dshpp-page .dshpp-table {\n  font-size: 13px;\n}\n.dshpp-page .dshpp-table th {\n  font-size: 11.5px;\n  letter-spacing: 0.03em;\n  padding: 7px 15px;\n}\n.dshpp-page .dshpp-table td {\n  padding: 7px 15px;\n}\n.dshpp-page .dshpp-pill {\n  font-size: 11.5px;\n  padding: 2px 8px;\n}\n.dshpp-caret {\n  font-size: 10px;\n}\n.dshpp-group-notes {\n  font-size: 11.5px;\n}\n\n/* \uAE30\uB85D \uC808\uCC28 */\n.dshpp-flow {\n  padding: 16px 18px;\n  border-radius: 12px;\n}\n.dshpp-flow h4 {\n  font-size: 13.5px;\n}\n.dshpp-step b {\n  font-size: 13px;\n}\n.dshpp-step span {\n  font-size: 12.5px;\n}\n\n/* \uC720\uC9C0\uBCF4\uC218 \uC601\uC5ED \uBA38\uB9AC\uC758 \uBC84\uC804 \uBC88\uD638 */\n.dshpp-maint-head {\n  display: flex;\n  align-items: baseline;\n  gap: 10px;\n  flex-wrap: wrap;\n}\n.dshpp-maint-head h3 {\n  margin: 0;\n}\n.dshpp-maint-ver {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12px;\n  color: var(--dshpp-mute);\n}\n.dshpp-maint-ver b {\n  font-weight: 600;\n  color: var(--pg-ok);\n  border: 1px solid color-mix(in srgb, var(--pg-ok) 40%, transparent);\n  border-radius: 99px;\n  padding: 0 6px;\n  font-size: 11px;\n}\n\n/* \uC0C1\uC138 \uD45C \uB450 \uBC88\uC9F8 \uC904: \uC601\uBB38 \uC2DD\uBCC4\uC790(\uC2DC\uC548\uC758 \uB450 \uC904 \uAD6C\uC870\uC5D0 \uB9DE\uCD98\uB2E4) */\n.dshpp-row-en {\n  display: block;\n  margin-top: 1px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n  letter-spacing: 0.01em;\n}\n\n.dshpp-scope-head,\n.dshpp-scope-toolbar,\n.dshpp-scope-actions {\n  display: flex;\n  gap: 10px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.dshpp-scope-head {\n  justify-content: space-between;\n  margin-bottom: 18px;\n}\n.dshpp-scope-body {\n  min-width: 0;\n}\n.dshpp-scope-muted {\n  color: var(--dshpp-mute);\n  font-size: 13px;\n}\n.dshpp-scope-ok {\n  color: var(--dshpp-ok);\n  margin: 0 0 10px;\n}\n.dshpp-scope-info {\n  border-radius: 12px;\n  padding: 14px 16px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-accent) 22%, transparent);\n  background: color-mix(in srgb, var(--dshpp-accent) 5%, transparent);\n  margin: 12px 0;\n}\n.dshpp-scope-info p {\n  margin: 4px 0;\n  font-size: 13px;\n  line-height: 1.65;\n}\n.dshpp-scope-info button {\n  margin-top: 6px;\n}\n.dshpp-scope-modes {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 3px;\n  background: var(--dshpp-bg-2);\n  padding: 4px;\n  border-radius: 12px;\n  border: 1px solid var(--dshpp-line);\n}\n.dshpp-scope-modes button {\n  border: 0;\n  border-radius: 8px;\n  background: none;\n  color: var(--dshpp-mute);\n  font: inherit;\n  padding: 8px 2px;\n  cursor: pointer;\n}\n.dshpp-scope-modes button:hover,\n.dshpp-scope-row:hover {\n  background: var(--dshpp-bg-2);\n}\n.dshpp-scope-modes button[aria-pressed="true"] {\n  font-weight: 600;\n  color: var(--dshpp-accent);\n  background: color-mix(in srgb, var(--dshpp-accent) 10%, transparent);\n}\n.dshpp-scope-toolbar {\n  margin: 22px 0 10px;\n}\n.dshpp-scope-toolbar input {\n  margin-left: auto;\n  color: inherit;\n  font: inherit;\n  padding: 7px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--dshpp-line);\n  background: transparent;\n  min-width: 0;\n}\n.dshpp-scope-list {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  overflow: hidden;\n}\n.dshpp-scope-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 13px 16px;\n  overflow-wrap: anywhere;\n}\nlabel.dshpp-scope-row {\n  cursor: pointer;\n}\n.dshpp-scope-row + .dshpp-scope-row {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-scope-row input {\n  flex: none;\n  width: 17px;\n  height: 17px;\n  margin: 0;\n  accent-color: var(--dshpp-accent);\n}\n.dshpp-scope-row code {\n  display: block;\n  font-size: 12px;\n  color: var(--dshpp-mute);\n  margin-top: 2px;\n}\n.dshpp-scope-row .dshpp-chip {\n  margin-left: auto;\n  flex-shrink: 0;\n}\n.dshpp-scope-row.is-checked {\n  background: color-mix(in srgb, var(--dshpp-accent) 5%, transparent);\n}\n.dshpp-presets :focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 1px;\n}\n@container purge-page (max-width: 520px) {\n  .dshpp-scope-toolbar input {\n    width: 100%;\n  }\n  .dshpp-scope-row {\n    padding: 12px;\n  }\n  .dshpp-scope-head {\n    gap: 14px;\n  }\n  .dshpp-scope-modes button {\n    font-size: 13px;\n  }\n}\n\n.dshpp-scope-dialog {\n  width: min(420px, calc(100vw - 32px));\n  max-height: calc(100dvh - 48px);\n  overflow: auto;\n  border-radius: 18px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-layer-1, Canvas);\n  color: var(--dsw-alias-label-primary, CanvasText);\n  box-shadow: 0 16px 68px #0003;\n  padding: 24px;\n  margin: auto;\n  text-align: left;\n  font: inherit;\n}\n.dshpp-scope-dialog::backdrop {\n  background: rgb(0 0 0 / 36%);\n}\n.dshpp-scope-dialog h3 {\n  font-size: 18px;\n  margin: 0 0 12px;\n}\n.dshpp-scope-dialog p {\n  font-size: 14px;\n  line-height: 1.65;\n  margin: 8px 0;\n}\n.dshpp-scope-dialog .dshpp-scope-actions {\n  justify-content: flex-end;\n  margin-top: 20px;\n}\n';
+var page_default = '/* \uC804\uCCB4 \uD398\uC774\uC9C0(\uC67C\uCABD \uC0AC\uC774\uB4DC\uBC14 \uC9C4\uC785\uC810) \uC2A4\uD0C0\uC77C: DSH \uC790\uCCB4\uC758 \uD3F0\uD2B8, \uAC04\uACA9, \uD14C\uB9C8 \uBCC0\uC218\uB97C \uADF8\uB300\uB85C \uC4F0\uACE0 \uBCC4\uB3C4 \uD3F0\uD2B8\uB97C \uB4E4\uC774\uC9C0 \uC54A\uB294\uB2E4. */\n.dshpp-page {\n  --dshpp-line: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.22));\n  --dshpp-line-strong: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.4));\n  --dshpp-fg: var(--dsw-alias-label-primary, currentColor);\n  --dshpp-mute: var(\n    --dsw-alias-label-secondary,\n    color-mix(in srgb, currentColor 62%, transparent)\n  );\n  --dshpp-bg: var(--dsw-alias-bg-layer-1, transparent);\n  --dshpp-bg-2: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.06));\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4d6bfe);\n  --dshpp-ok: var(--dsw-alias-state-success-primary, #1f9d55);\n  --dshpp-warn: var(--dsw-alias-state-warn-primary, #b7791f);\n  --dshpp-bad: var(--dsw-alias-state-error-primary, #d14343);\n  box-sizing: border-box;\n  container: purge-page / inline-size;\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  padding: 20px clamp(12px, 3%, 32px) 32px;\n  color: var(--dshpp-fg);\n  font: inherit;\n  font-size: var(--dsh-content-font-size, 14px);\n  line-height: 1.55;\n  -webkit-font-smoothing: antialiased;\n}\n.dshpp-page *,\n.dshpp-page *::before,\n.dshpp-page *::after {\n  box-sizing: border-box;\n}\n\n.dshpp-page-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n.dshpp-page-glyph {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  border-radius: 10px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-accent);\n  flex: none;\n}\n.dshpp-page-title {\n  min-width: 0;\n}\n.dshpp-page-title h1 {\n  margin: 0;\n  font-size: 1.3em;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n}\n.dshpp-page-title p {\n  margin: 2px 0 0;\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-page-ver {\n  padding: 1px 6px;\n  border-radius: 999px;\n  border: 1px solid var(--dshpp-line);\n  font-size: 0.92em;\n}\n\n/* \uC0C1\uB2E8 \uD55C \uC904 \uC0C1\uD0DC \uC694\uC57D: \uCE74\uB4DC \uB300\uC2E0 DSH \uC758 subtitle \uD589\uACFC \uB9DE\uCD98\uB2E4 */\n.dshpp-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 18px;\n  margin: 0;\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n}\n.dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 0;\n}\n.dshpp-strip-item b {\n  color: var(--dshpp-fg);\n  font-weight: 600;\n}\n.dshpp-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--dshpp-mute);\n  flex: none;\n}\n.dshpp-dot.is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-dot.is-warn {\n  background: var(--dshpp-warn);\n}\n.dshpp-dot.is-bad {\n  background: var(--dshpp-bad);\n}\n\n/* \uD0ED: \uBC11\uC904\uD615\uC774\uB77C DSH \uC124\uC815 \uD398\uC774\uC9C0\uC758 tab \uACFC \uAC19\uC740 \uBAA8\uC591\uC774\uB2E4 */\n.dshpp-page-tabs {\n  display: flex;\n  gap: 2px;\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--dshpp-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.dshpp-page-tabs::-webkit-scrollbar {\n  display: none;\n}\n.dshpp-page-tabs button {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 1em;\n  padding: 10px 12px;\n  border-bottom: 2px solid transparent;\n  margin-bottom: -1px;\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page-tabs button:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-page-tabs button[aria-selected="true"] {\n  color: var(--dshpp-fg);\n  border-bottom-color: var(--dshpp-accent);\n  font-weight: 600;\n}\n\n.dshpp-page-body {\n  padding-top: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec[hidden] {\n  display: none;\n}\n\n/* \uCE74\uB4DC: DSH \uC758 layer-1 \uD328\uB110 */\n.dshpp-page .dshpp-card,\n.dshpp-page section.dshpp-panel {\n  border: 1px solid var(--dshpp-line);\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  margin: 0;\n  min-width: 0;\n}\n.dshpp-page .dshpp-card > h3:first-child,\n.dshpp-page section.dshpp-panel > h3:first-child {\n  margin: 0 0 12px;\n  font-size: 1em;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n\n/* \uD544\uB4DC \uD589: \uC67C\uCABD \uC81C\uBAA9, \uC624\uB978\uCABD \uCEE8\uD2B8\uB864. \uC881\uC740 \uD654\uBA74\uC5D0\uC11C\uB294 \uC790\uB3D9\uC73C\uB85C \uC904\uBC14\uAFC8\uD55C\uB2E4 */\n.dshpp-page .dshpp-field {\n  display: grid;\n  grid-template-columns: minmax(120px, 190px) 1fr;\n  gap: 8px 14px;\n  align-items: center;\n}\n.dshpp-page .dshpp-field > .dshpp-field-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n}\n.dshpp-page .dshpp-field > .dshpp-field-body {\n  min-width: 0;\n}\n@container purge-page (max-width: 640px) {\n  .dshpp-page .dshpp-field {\n    grid-template-columns: 1fr;\n  }\n}\n\n.dshpp-page .dshpp-muted,\n.dshpp-page .dshpp-hint {\n  color: var(--dshpp-mute) !important;\n  font-size: 0.86em !important;\n  line-height: 1.6;\n  margin: 0;\n}\n\n.dshpp-page .dshpp-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  align-items: center;\n  min-width: 0;\n}\n.dshpp-page input,\n.dshpp-page select,\n.dshpp-page textarea {\n  font: inherit;\n  color: var(--dshpp-fg);\n  background: var(--dshpp-bg-2);\n  border: 1px solid var(--dshpp-line);\n  border-radius: 8px;\n  padding: 7px 10px;\n  max-width: 100%;\n}\n.dshpp-page input:focus-visible,\n.dshpp-page select:focus-visible,\n.dshpp-page textarea:focus-visible {\n  outline: 2px solid color-mix(in srgb, var(--dshpp-accent) 55%, transparent);\n  outline-offset: 1px;\n}\n.dshpp-page textarea {\n  width: 100%;\n  min-height: 320px;\n  resize: vertical;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 0.86em;\n  line-height: 1.6;\n}\n\n.dshpp-page .dshpp-btn {\n  font: inherit;\n  font-size: 0.9em;\n  border-radius: 8px;\n  padding: 6px 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-fg);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--dshpp-line-strong);\n}\n.dshpp-page .dshpp-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n/* \uC8FC \uBC84\uD2BC: brand-primary \uB97C \uBC30\uACBD\uC73C\uB85C \uC4F0\uC9C0 \uC54A\uB294\uB2E4. \uB2E4\uD06C \uBAA8\uB4DC\uC5D0\uC11C \uADF8 \uD1A0\uD070\uC740 \uAC15\uC870 \uAE00\uC790\uC0C9\uC774\uB77C\n   \uADF8\uB300\uB85C \uBC30\uACBD\uC73C\uB85C \uAE54\uBA74 "\uD770 \uBC14\uD0D5\uC5D0 \uD770 \uAE00\uC790" \uC0AC\uAC01\uD615\uC774 \uB41C\uB2E4. \uC5EC\uAE30\uC11C\uB294 \uACE0\uC815\uB41C \uC2E4\uC0C9 \uB179\uC0C9 + \uD770 \uAE00\uC790\uB97C \uC4F4\uB2E4. */\n.dshpp-page {\n  --dshpp-solid: #2f6b4f;\n  --dshpp-solid-hover: #3a8260;\n  --dshpp-solid-danger: #a63b3b;\n  --dshpp-solid-danger-hover: #bd4747;\n}\n.dshpp-page .dshpp-btn-primary {\n  background: var(--dshpp-solid);\n  border-color: var(--dshpp-solid);\n  color: #fff;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-btn-primary:hover:not(:disabled) {\n  background: var(--dshpp-solid-hover);\n  border-color: var(--dshpp-solid-hover);\n}\n.dshpp-page .dshpp-btn-solid-danger {\n  background: var(--dshpp-solid-danger);\n  border-color: var(--dshpp-solid-danger);\n  color: #fff;\n}\n.dshpp-page .dshpp-btn-solid-danger:hover:not(:disabled) {\n  background: var(--dshpp-solid-danger-hover);\n  border-color: var(--dshpp-solid-danger-hover);\n}\n.dshpp-page .dshpp-btn-danger {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n.dshpp-page .dshpp-btn-tiny {\n  padding: 3px 8px;\n  font-size: 0.82em;\n}\n\n.dshpp-page .dshpp-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-size: 0.8em;\n  border: 1px solid var(--dshpp-line);\n  color: var(--dshpp-mute);\n}\n.dshpp-page .dshpp-pill.is-ok {\n  color: var(--dshpp-ok);\n  border-color: color-mix(in srgb, var(--dshpp-ok) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-wait {\n  color: var(--dshpp-warn);\n  border-color: color-mix(in srgb, var(--dshpp-warn) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-bad {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n\n.dshpp-page .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-table th,\n.dshpp-page .dshpp-table td {\n  text-align: left;\n  padding: 7px 10px;\n  border-bottom: 1px solid var(--dshpp-line);\n  vertical-align: top;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-table th {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 0.95em;\n}\n.dshpp-page .dshpp-group-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  padding: 8px 0;\n  cursor: pointer;\n}\n.dshpp-page .dshpp-count {\n  color: var(--dshpp-mute);\n  font-size: 0.85em;\n}\n\n/* \uB4DC\uB9B4 \uCF58\uC194\uC774 \uB0A8\uC740 \uB192\uC774\uB97C \uC804\uBD80 \uCC28\uC9C0\uD55C\uB2E4 */\n.dshpp-page-drill {\n  min-height: 60vh;\n}\n.dshpp-page-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n\n.dshpp-page-foot {\n  margin-top: 28px;\n  padding-top: 14px;\n  border-top: 1px solid var(--dshpp-line);\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n\n/* \uC774\uB984 \uC124\uBA85: \uC81C\uBAA9 \uB4A4\uC758 \uC791\uC740 \uBB3C\uC74C\uD45C */\n.dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.dshpp-help-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 0.85em;\n  line-height: 1;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  border: 1px solid var(--dshpp-line);\n  cursor: help;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n}\n.dshpp-help-btn:hover,\n.dshpp-help-btn[aria-expanded="true"] {\n  color: var(--dshpp-fg);\n  border-color: var(--dshpp-line-strong);\n  background: var(--dshpp-bg-2);\n}\n.dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  width: max-content;\n  max-width: min(340px, 70vw);\n  padding: 9px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-overlay, canvas);\n  color: var(--dshpp-fg);\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);\n  font-size: 0.82em;\n  line-height: 1.6;\n  white-space: normal;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.dshpp-tip b {\n  font-weight: 600;\n}\n\n.dshpp-page .dshpp-warn {\n  margin: 10px 0 0;\n  padding: 8px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-warn) 45%, transparent);\n  color: var(--dshpp-warn);\n  background: color-mix(in srgb, var(--dshpp-warn) 10%, transparent);\n  font-size: 0.86em;\n}\n\n/* \uC561\uC158 \uBC14: \uAC00\uC7A5 \uC790\uC8FC \uC4F0\uB294 "\uC801\uC6A9"\uC744 \uCF58\uD150\uCE20 \uC601\uC5ED \uB9E8 \uC704\uC5D0 \uACE0\uC815\uD55C\uB2E4 */\n.dshpp-page .dshpp-actions {\n  position: sticky;\n  top: 0;\n  z-index: 5;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 0 12px;\n  margin: -4px 0 6px;\n  background: linear-gradient(\n    var(--dsw-alias-bg-base, canvas) 78%,\n    transparent\n  );\n  backdrop-filter: blur(2px);\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-actions .dshpp-pill {\n  margin-left: auto;\n}\n\n/* \uC9C0\uD45C: \uC138 \uC5F4\uB85C \uCD18\uCD18\uD558\uAC8C */\n.dshpp-page .dshpp-metrics {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));\n  gap: 10px;\n  margin: 4px 0 2px;\n}\n.dshpp-page .dshpp-metric {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  padding: 10px 12px;\n  background: var(--dshpp-bg-2);\n  min-width: 0;\n}\n.dshpp-page .dshpp-metric b {\n  display: block;\n  font-size: 1.05em;\n  font-weight: 600;\n  margin-bottom: 2px;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-metric span {\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n\n/* \uC811\uC774\uC2DD \uBE14\uB85D: \uD328\uCE58 \uC0C1\uC138 / \uC720\uC9C0\uBCF4\uC218 / \uC790\uCCB4 \uC810\uAC80 */\n.dshpp-page .dshpp-fold,\n.dshpp-page .dshpp-fold-inline {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  background: var(--dshpp-bg);\n  padding: 0 12px;\n}\n.dshpp-page .dshpp-fold > summary,\n.dshpp-page .dshpp-fold-inline > summary {\n  cursor: pointer;\n  padding: 10px 0;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n  list-style: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-fold > summary::-webkit-details-marker,\n.dshpp-page .dshpp-fold-inline > summary::-webkit-details-marker {\n  display: none;\n}\n.dshpp-page .dshpp-fold > summary::before,\n.dshpp-page .dshpp-fold-inline > summary::before {\n  content: "\u25B8";\n  color: var(--dshpp-mute);\n  font-size: 0.9em;\n  transition: transform 0.12s ease;\n}\n.dshpp-page .dshpp-fold[open] > summary::before,\n.dshpp-page .dshpp-fold-inline[open] > summary::before {\n  transform: rotate(90deg);\n}\n.dshpp-page .dshpp-fold > summary b,\n.dshpp-page .dshpp-fold-inline > summary b {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  margin-left: auto;\n}\n\n/* \uC0C1\uD0DC \uD589(\uC790\uCCB4 \uC810\uAC80 / \uAC15\uD654 \uC139\uC158) */\n.dshpp-page .dshpp-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  padding: 6px 0;\n}\n.dshpp-page .dshpp-line + .dshpp-line {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-line-main {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.92em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-line-main b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-fold-inline {\n  border: 0;\n  padding: 0;\n  background: transparent;\n}\n.dshpp-page .dshpp-fold-inline > summary {\n  padding: 2px 0;\n  color: var(--dshpp-mute);\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-fold-inline[open] {\n  flex-basis: 100%;\n}\n\n/* \uACC4\uCE35\uBCC4 \uC790\uCCB4 \uC810\uAC80: 2\uC5F4/\uB2E4\uC5F4 \uADF8\uB9AC\uB4DC\uB85C \uBC14\uAFD4 \uB354 \uC774\uC0C1 \uD55C \uC904\uC5D0 \uD558\uB098\uC529 \uB450\uC9C0 \uC54A\uB294\uB2E4 */\n.dshpp-page .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n  gap: 2px 14px;\n  padding: 6px 0 10px;\n}\n.dshpp-page .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.84em;\n  min-width: 0;\n  padding: 2px 0;\n}\n.dshpp-page .dshpp-check.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-page .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.dshpp-page .dshpp-check-val {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-variant-numeric: tabular-nums;\n}\n\n/* \uC0C1\uD0DC \uD398\uC774\uC9C0 hero: "\uC9C0\uAE08 \uC5B4\uB5A4 \uC0C1\uD0DC\uC774\uACE0 \uB2E4\uC74C\uC5D0 \uC5B4\uB514\uB97C \uB204\uB974\uB294\uC9C0"\uB97C \uD55C\uB208\uC5D0 \uBCF4\uC5EC\uC900\uB2E4 */\n.dshpp-page .dshpp-hero {\n  border: 1px solid var(--dshpp-line);\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.dshpp-page .dshpp-hero-state {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 1.02em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-hero-state b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-hero-sub {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n.dshpp-page .dshpp-hero-actions {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-btn-lead {\n  padding: 9px 20px;\n  font-size: 0.98em;\n  font-weight: 600;\n  border-radius: 10px;\n}\n.dshpp-page .dshpp-hero-hint {\n  margin: 0;\n  color: var(--dshpp-mute);\n  font-size: 0.84em;\n  line-height: 1.6;\n}\n.dshpp-check.is-warn {\n  color: var(--dshpp-warn);\n}\n\n.dshpp-page .dshpp-probe-msg {\n  margin: 6px 0 0;\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px dashed var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  font-size: 0.82em;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n@container purge-page (max-width: 520px) {\n  .dshpp-page-head {\n    gap: 8px;\n  }\n  .dshpp-page-tabs {\n    gap: 0;\n  }\n  .dshpp-page-tabs button {\n    flex: 1 0 auto;\n    padding-inline: 6px;\n    min-height: 44px;\n  }\n  .dshpp-page-body {\n    padding-top: 12px;\n  }\n  .dshpp-sec {\n    gap: 12px;\n  }\n  .dshpp-page :is(.dshpp-card, section.dshpp-panel, .dshpp-hero) {\n    padding: 12px;\n  }\n  .dshpp-strip {\n    column-gap: 12px;\n  }\n  .dshpp-page :is(.dshpp-row, .dshpp-sub, .dshpp-hero-state) {\n    flex-wrap: wrap;\n  }\n  .dshpp-page :is(input, select, textarea) {\n    max-width: 100%;\n    min-width: 0;\n  }\n  .dshpp-page .dshpp-table {\n    table-layout: fixed;\n    overflow-wrap: anywhere;\n  }\n}\n\n/* The detail route owns scrolling; the sidebar owns its own viewport. */\n.dshpp-detail-settings .dshpp-page {\n  height: auto;\n  overflow: visible;\n  padding-inline: 0;\n}\n\n/* \u2500\u2500 \uC0C1\uD0DC \uD398\uC774\uC9C0 \uC7AC\uBC30\uCE58(1.7.18): \uC0C1\uD0DC \uC694\uC57D / \uD56D\uBAA9 \uADF8\uB8F9 \uC2A4\uC704\uCE58 / \uD544\uD130 / \uAE30\uB85D \uC808\uCC28 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n\n.dshpp-scan {\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 12px;\n  padding: 6px 2px;\n  cursor: pointer;\n  text-decoration: underline;\n  text-underline-offset: 2px;\n  white-space: nowrap;\n}\n.dshpp-scan:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-scan:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n\n.dshpp-health {\n  min-width: 0;\n  margin: 16px 0 12px;\n}\n.dshpp-verdict p,\n.dshpp-scope-values,\n.dshpp-versions,\n.dshpp-copy {\n  color: var(--dshpp-mute);\n  font-size: 12.5px;\n}\n.dshpp-verdict p {\n  margin: 3px 0 0;\n}\n.dshpp-status-title,\n.dshpp-versions,\n.dshpp-admin-actions,\n.dshpp-copy,\n.dshpp-scope-title,\n.dshpp-scope-values {\n  display: flex;\n  align-items: center;\n  gap: 6px 12px;\n  flex-wrap: wrap;\n}\n.dshpp-status-title .dshpp-dot {\n  width: 10px;\n  height: 10px;\n}\n.dshpp-status-title .dshpp-dot.is-ok {\n  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dshpp-ok) 12%, transparent);\n}\n.dshpp-versions {\n  font-size: inherit;\n  gap: 6px 18px;\n}\n.dshpp-strip-item,\n.dshpp-versions,\n.dshpp-copy,\n.dshpp-scope,\n.dshpp-status-body,\n.dshpp-tools {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.dshpp-strip-item {\n  flex-wrap: wrap;\n}\n.dshpp-snapshot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 18px;\n  padding: 12px 0;\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-scope {\n  flex: 1 1 320px;\n}\n.dshpp-shared {\n  margin-bottom: 10px;\n}\n.dshpp-shared p {\n  font-size: 13px;\n  margin: 6px 0 12px;\n  line-height: 1.6;\n}\n.dshpp-scope-title {\n  gap: 6px;\n  font-size: 13px;\n}\n.dshpp-scope-title b {\n  margin-left: 4px;\n  font-weight: 500;\n  color: var(--dshpp-mute);\n}\n.dshpp-scope-values {\n  margin-top: 4px;\n  column-gap: 20px;\n}\n.dshpp-scope-values b {\n  color: var(--dshpp-fg);\n  font-weight: 500;\n}\n.dshpp-status-body .dshpp-notice {\n  display: block;\n  white-space: pre-wrap;\n  margin: 10px 0;\n}\n.dshpp-notice.is-wait {\n  color: var(--dshpp-warn);\n}\n.dshpp-copy:has(textarea) {\n  flex-basis: 100%;\n}\n.dshpp-copy label,\n.dshpp-copy textarea {\n  display: block;\n  width: 100%;\n}\n.dshpp-copy textarea {\n  margin-top: 6px;\n  font:\n    12px/1.6 ui-monospace,\n    monospace;\n  color: var(--dshpp-fg);\n  background: var(--dshpp-bg-2);\n  padding: 10px;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 8px;\n}\n.dshpp-admin {\n  margin-top: 12px;\n}\n.dshpp-page .dshpp-tools[open],\n.dshpp-page .dshpp-admin[open] {\n  padding-bottom: 14px;\n}\n.dshpp-tools > :not(summary) {\n  margin-top: 10px;\n}\n.dshpp-scope-values > span,\n.dshpp-status-ops {\n  min-width: 0;\n}\n.dshpp-page :is(.dshpp-tools, .dshpp-admin, .dshpp-patch-details) > summary {\n  min-height: 42px;\n  font-weight: 550;\n}\n.dshpp-admin-actions {\n  margin: 5px 0;\n}\n.dshpp-page .dshpp-table .dshpp-id {\n  padding-inline: 7px;\n  white-space: nowrap;\n  width: 52px;\n}\n.dshpp-options > * {\n  min-width: 0;\n}\n@container purge-page (min-width: 740px) {\n  .dshpp-options.is-pair {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 12px;\n  }\n  .dshpp-options.is-pair:has(.dshpp-cg-section details[open]) {\n    display: block;\n  }\n  .dshpp-options.is-pair .dshpp-sw {\n    min-height: 128px;\n  }\n}\n.dshpp-page .dshpp-status-body :is(button, summary):focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 3px;\n}\n.dshpp-bar {\n  display: flex;\n  height: 5px;\n  border-radius: 99px;\n  overflow: hidden;\n  background: var(--dshpp-bg-2);\n  margin: 10px 0 12px;\n}\n.dshpp-bar i {\n  display: block;\n  height: 100%;\n}\n.dshpp-bar .is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-bar .is-wait {\n  background: var(--dshpp-warn);\n}\n.dshpp-bar .is-bad {\n  background: var(--dshpp-bad);\n}\n.dshpp-tile.is-bad .dshpp-tile-v {\n  color: var(--dshpp-bad);\n}\n.dshpp-tiles {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 10px;\n}\n.dshpp-tile {\n  padding: 6px 10px;\n  background: var(--dshpp-bg-2);\n  border-radius: 8px;\n  min-width: 0;\n}\n.dshpp-tile-k {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n  white-space: nowrap;\n}\n.dshpp-tile-v {\n  margin-top: 2px;\n  font-size: 18px;\n  font-weight: 640;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-tile.is-ok .dshpp-tile-v {\n  color: var(--dshpp-ok);\n}\n.dshpp-tile.is-wait .dshpp-tile-v {\n  color: var(--dshpp-warn);\n}\n.dshpp-tile.is-off .dshpp-tile-v {\n  color: var(--dshpp-mute);\n}\n\n.dshpp-switches {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  margin-top: 12px;\n}\n.dshpp-sw {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 12px 14px;\n  background: var(--dshpp-bg);\n  min-width: 0;\n}\n.dshpp-sw.is-on {\n  box-shadow: inset 3px 0 0 var(--dshpp-accent);\n}\n.dshpp-sw-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n.dshpp-sw-t {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-weight: 600;\n  min-width: 0;\n}\n.dshpp-sw-d {\n  margin: 6px 0 8px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  color: var(--dshpp-mute);\n}\n.dshpp-sw-f {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n.dshpp-chip {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  padding: 2px 8px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-chip.is-on {\n  color: var(--dshpp-accent);\n  border-color: currentColor;\n}\n.dshpp-track {\n  position: relative;\n  width: 42px;\n  height: 24px;\n  flex: none;\n  padding: 0;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  background: var(--dshpp-bg-2);\n  cursor: pointer;\n}\n.dshpp-track.is-on {\n  background: var(--dshpp-accent);\n  border-color: var(--dshpp-accent);\n}\n.dshpp-track:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n.dshpp-knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 18px;\n  height: 18px;\n  border-radius: 99px;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);\n  transition: transform 0.15s ease;\n}\n.dshpp-track.is-on .dshpp-knob {\n  transform: translateX(18px);\n}\n.dshpp-sw-note {\n  margin: 6px 0 0;\n  font-size: 12.5px;\n  color: var(--dshpp-ok);\n}\n.dshpp-sw-note.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-sw-hint {\n  margin: 6px 2px 0;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-filter {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin: 10px 0 8px;\n}\n.dshpp-fbtn {\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--dshpp-mute);\n  border-radius: 99px;\n  padding: 4px 10px;\n  min-height: 32px;\n  font: inherit;\n  font-size: 12.5px;\n  cursor: pointer;\n}\n.dshpp-fbtn:hover {\n  background: var(--dshpp-bg-2);\n}\n.dshpp-fbtn.is-cur {\n  color: var(--dshpp-accent);\n  border-color: currentColor;\n  background: color-mix(in srgb, var(--dshpp-accent) 10%, transparent);\n}\n.dshpp-fbtn-n {\n  margin-left: 5px;\n  opacity: 0.7;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-filter-hint {\n  margin-left: auto;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-caret {\n  width: 12px;\n  flex: none;\n  color: var(--dshpp-mute);\n  font-size: 10px;\n}\n.dshpp-group-chips {\n  margin-left: auto;\n  display: flex;\n  gap: 4px;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n}\n.dshpp-group-notes {\n  margin: 0;\n  padding: 0 12px 8px 30px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-row-note {\n  display: block;\n  margin-top: 1px;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-flow {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 13px 15px;\n  margin-top: 12px;\n  background: var(--dshpp-bg);\n}\n.dshpp-flow h4 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.dshpp-steps {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 12px;\n}\n.dshpp-step {\n  display: flex;\n  gap: 9px;\n  min-width: 0;\n}\n.dshpp-step-no {\n  width: 20px;\n  height: 20px;\n  flex: none;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  display: grid;\n  place-items: center;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n.dshpp-step b {\n  display: block;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n.dshpp-step span {\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-flow-foot {\n  margin: 10px 0 0;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n\n/* \uC881\uC740 \uD654\uBA74: \uB450 \uC5F4 \u2192 \uD55C \uC5F4, \uB124 \uCE78 \u2192 2\xD72, \uC2A4\uC704\uCE58\uB294 \uD130\uCE58 \uBAA9\uD45C\uB97C \uD0A4\uC6B4\uB2E4 */\n@container purge-page (max-width: 640px) {\n  .dshpp-page .dshpp-status-ops :is(button, .dshpp-scan),\n  .dshpp-page .dshpp-copy button {\n    min-height: 40px;\n  }\n  .dshpp-status-ops {\n    width: 100%;\n  }\n  .dshpp-tiles {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .dshpp-switches {\n    grid-template-columns: 1fr;\n  }\n  .dshpp-steps {\n    grid-template-columns: 1fr;\n  }\n  .dshpp-filter-hint {\n    display: none;\n  }\n  .dshpp-track {\n    width: 46px;\n    height: 26px;\n  }\n  .dshpp-knob {\n    width: 20px;\n    height: 20px;\n  }\n  .dshpp-track.is-on .dshpp-knob {\n    transform: translateX(20px);\n  }\n  .dshpp-group-notes {\n    padding-left: 12px;\n  }\n  /* \uC881\uC740 \uD654\uBA74: \uADF8\uB8F9 \uBA38\uB9AC\uB294 \uC904\uBC14\uAFC8\uC744 \uD5C8\uC6A9\uD558\uACE0 \uC0C1\uD0DC \uBC30\uC9C0\uB294 \uB530\uB85C \uD55C \uC904\uC744 \uC4F4\uB2E4. \uADF8\uB7EC\uC9C0 \uC54A\uC73C\uBA74 \uCCAB \uBC30\uC9C0\uB9CC \uBCF4\uC778\uB2E4 */\n  .dshpp-group-h {\n    flex-wrap: wrap;\n    row-gap: 4px;\n  }\n  .dshpp-group-chips {\n    flex: 1 0 100%;\n    margin-left: 0;\n    justify-content: flex-start;\n  }\n  .dshpp-group-h {\n    justify-content: flex-start;\n    column-gap: 8px;\n  }\n  .dshpp-group-h .dshpp-count {\n    margin-left: auto;\n  }\n  /* 360px \uC5D0\uC11C 3\uC5F4 \uD45C\uAC00 \uCEE8\uD14C\uC774\uB108\uB97C \uB6AB\uB294\uB2E4. \uC5F4 \uB108\uBE44\uB97C \uACE0\uC815\uD558\uACE0 \uC0C1\uD0DC \uB0B1\uB9D0\uC758 \uC904\uBC14\uAFC8\uC744 \uD5C8\uC6A9\uD55C\uB2E4 */\n  .dshpp-page .dshpp-table {\n    width: 100%;\n    table-layout: fixed;\n  }\n  .dshpp-page .dshpp-table :is(th, td):first-child {\n    width: 44px;\n  }\n  .dshpp-page .dshpp-table :is(th, td):last-child {\n    width: 88px;\n  }\n  .dshpp-page .dshpp-table .dshpp-pill {\n    white-space: normal;\n    text-align: center;\n  }\n  .dshpp-sw-d,\n  .dshpp-sw-hint,\n  .dshpp-group-notes {\n    overflow-wrap: anywhere;\n  }\n}\n\n@container purge-page (max-width: 400px) {\n  .dshpp-tile-k {\n    white-space: normal;\n  }\n  .dshpp-fbtn {\n    padding: 4px 8px;\n    font-size: 12px;\n  }\n  .dshpp-sw {\n    padding: 11px 12px;\n  }\n}\n\n/* \uD328\uCE58 \uC0C1\uC138 */\n.dshpp-patch-details {\n  display: block;\n}\n.dshpp-fold-t {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  margin: 0;\n  font-size: 13px;\n  font-weight: 600;\n}\n.dshpp-fold-n {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* \u2500\u2500 \uC2DC\uC548\uC5D0 \uB9DE\uCD98 \uC2DC\uAC01 \uC815\uB9AC(1.7.18): \uC22B\uC790, \uAC04\uACA9, \uBAA8\uC11C\uB9AC, \uC0C9\uC744 \uAC19\uC740 \uB208\uAE08\uC73C\uB85C \uD1B5\uC77C\uD55C\uB2E4 \u2500\u2500\u2500\u2500\u2500\u2500\n   DSH \uC790\uCCB4 brand \uC0C9\uC740 \uB2E8\uC0C9 \uD751\uBC31\uC774\uC9C0\uB9CC \uC2DC\uC548\uC740 \uBE0C\uB79C\uB4DC \uD30C\uB791/\uCD08\uB85D\uC744 \uC4F4\uB2E4. \uC5EC\uAE30\uC11C\uB294\n   \uC774 \uD398\uC774\uC9C0 \uC548\uC5D0\uC11C\uB9CC \uB36E\uC5B4\uC368 \uD328\uB110\uC758 \uB2E4\uB978 \uBE14\uB85D\uC5D0 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uAC8C \uD55C\uB2E4. */\n.dshpp-page {\n  --pg-accent: #2563eb;\n  --pg-ok: #15803d;\n  --pg-warn: #b45309;\n}\n\n/* \uC81C\uBAA9 \uC904: \uD398\uC774\uC9C0 \uC774\uB984 + \uB3D9\uC791 \uBB36\uC74C + \uC2A4\uCE94 \uC2DC\uAC01 */\n.dshpp-status-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px;\n  flex-wrap: wrap;\n  margin: 2px 0 16px;\n}\n.dshpp-status-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 650;\n  letter-spacing: -0.2px;\n}\n.dshpp-status-ops {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-status-note {\n  margin: -8px 0 12px;\n  font-size: 12.5px;\n  color: var(--dshpp-mute);\n}\n\n/* \uAE30\uBCF8 \uBC84\uD2BC\uC740 \uC704\uC758 \uB2E8\uC0C9 \uBC30\uC0C9\uC744 \uADF8\uB300\uB85C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uD398\uC774\uC9C0 \uBC30\uACBD\uC774 \uD22C\uBA85\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. */\n.dshpp-page .dshpp-btn {\n  font-size: 13px;\n  padding: 7px 13px;\n  border-radius: 9px;\n  line-height: 1.2;\n}\n\n.dshpp-tile-k {\n  font-size: 11.5px;\n}\n.dshpp-tile-v {\n  font-size: 19px;\n  font-weight: 640;\n}\n\n/* \uC2A4\uC704\uCE58: \uB2E8\uC0C9 \uAC80\uC815\uC774 \uC544\uB2C8\uB77C \uBE0C\uB79C\uB4DC \uD30C\uB791 */\n.dshpp-sw {\n  padding: 15px 17px;\n  border-radius: 12px;\n}\n.dshpp-sw-t {\n  font-size: 14px;\n}\n.dshpp-sw-d {\n  font-size: 12.5px;\n}\n.dshpp-chip {\n  font-size: 11.5px;\n  padding: 2px 8px;\n}\n.dshpp-track.is-on {\n  background: var(--pg-accent);\n  border-color: var(--pg-accent);\n}\n\n/* \uD544\uD130 \uC904: \uC120\uD0DD \uC0C1\uD0DC\uB294 \uC2DC\uC548\uC758 \uD30C\uB780 \uD14C\uB450\uB9AC + \uC605\uC740 \uBC30\uACBD */\n.dshpp-fbtn {\n  font-size: 12.5px;\n}\n.dshpp-fbtn.is-cur {\n  color: var(--pg-accent);\n  border-color: var(--pg-accent);\n  background: color-mix(in srgb, var(--pg-accent) 10%, transparent);\n}\n\n/* \uC0C1\uC138 \uD45C: \uBCF8\uBB38 13px, \uC0C1\uD0DC \uBC30\uC9C0 11.5px */\n.dshpp-page .dshpp-table {\n  font-size: 13px;\n}\n.dshpp-page .dshpp-table th {\n  font-size: 11.5px;\n  letter-spacing: 0.03em;\n  padding: 7px 15px;\n}\n.dshpp-page .dshpp-table td {\n  padding: 7px 15px;\n}\n.dshpp-page .dshpp-pill {\n  font-size: 11.5px;\n  padding: 2px 8px;\n}\n.dshpp-caret {\n  font-size: 10px;\n}\n.dshpp-group-notes {\n  font-size: 11.5px;\n}\n\n/* \uAE30\uB85D \uC808\uCC28 */\n.dshpp-flow {\n  padding: 16px 18px;\n  border-radius: 12px;\n}\n.dshpp-flow h4 {\n  font-size: 13.5px;\n}\n.dshpp-step b {\n  font-size: 13px;\n}\n.dshpp-step span {\n  font-size: 12.5px;\n}\n\n/* \uC0C1\uC138 \uD45C \uB450 \uBC88\uC9F8 \uC904: \uC601\uBB38 \uC2DD\uBCC4\uC790(\uC2DC\uC548\uC758 \uB450 \uC904 \uAD6C\uC870\uC5D0 \uB9DE\uCDA4) */\n.dshpp-row-en {\n  display: block;\n  margin-top: 1px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n  letter-spacing: 0.01em;\n}\n\n.dshpp-scope-head,\n.dshpp-scope-toolbar,\n.dshpp-scope-actions {\n  display: flex;\n  gap: 10px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.dshpp-scope-head {\n  justify-content: space-between;\n  margin-bottom: 18px;\n}\n.dshpp-scope-body {\n  min-width: 0;\n}\n.dshpp-scope-muted {\n  color: var(--dshpp-mute);\n  font-size: 13px;\n}\n.dshpp-scope-ok {\n  color: var(--dshpp-ok);\n  margin: 0 0 10px;\n}\n.dshpp-scope-info {\n  border-radius: 12px;\n  padding: 14px 16px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-accent) 22%, transparent);\n  background: color-mix(in srgb, var(--dshpp-accent) 5%, transparent);\n  margin: 12px 0;\n}\n.dshpp-scope-info p {\n  margin: 4px 0;\n  font-size: 13px;\n  line-height: 1.65;\n}\n.dshpp-scope-info button {\n  margin-top: 6px;\n}\n.dshpp-scope-modes {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 3px;\n  background: var(--dshpp-bg-2);\n  padding: 4px;\n  border-radius: 12px;\n  border: 1px solid var(--dshpp-line);\n}\n.dshpp-scope-modes button {\n  border: 0;\n  border-radius: 8px;\n  background: none;\n  color: var(--dshpp-mute);\n  font: inherit;\n  padding: 8px 2px;\n  cursor: pointer;\n}\n.dshpp-scope-modes button:hover,\n.dshpp-scope-row:hover {\n  background: var(--dshpp-bg-2);\n}\n.dshpp-scope-modes button[aria-pressed="true"] {\n  font-weight: 600;\n  color: var(--dshpp-accent);\n  background: color-mix(in srgb, var(--dshpp-accent) 10%, transparent);\n}\n.dshpp-scope-toolbar {\n  margin: 22px 0 10px;\n}\n.dshpp-scope-toolbar input {\n  margin-left: auto;\n  color: inherit;\n  font: inherit;\n  padding: 7px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--dshpp-line);\n  background: transparent;\n  min-width: 0;\n}\n.dshpp-scope-list {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  overflow: hidden;\n}\n.dshpp-scope-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 13px 16px;\n  overflow-wrap: anywhere;\n}\nlabel.dshpp-scope-row {\n  cursor: pointer;\n}\n.dshpp-scope-row + .dshpp-scope-row {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-scope-row input {\n  flex: none;\n  width: 17px;\n  height: 17px;\n  margin: 0;\n  accent-color: var(--dshpp-accent);\n}\n.dshpp-scope-row code {\n  display: block;\n  font-size: 12px;\n  color: var(--dshpp-mute);\n  margin-top: 2px;\n}\n.dshpp-scope-row .dshpp-chip {\n  margin-left: auto;\n  flex-shrink: 0;\n}\n.dshpp-scope-row.is-checked {\n  background: color-mix(in srgb, var(--dshpp-accent) 5%, transparent);\n}\n.dshpp-presets :focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 1px;\n}\n@container purge-page (max-width: 520px) {\n  .dshpp-scope-toolbar input {\n    width: 100%;\n  }\n  .dshpp-scope-row {\n    padding: 12px;\n  }\n  .dshpp-scope-head {\n    gap: 14px;\n  }\n  .dshpp-scope-modes button {\n    font-size: 13px;\n  }\n}\n\n.dshpp-scope-dialog {\n  width: min(420px, calc(100vw - 32px));\n  max-height: calc(100dvh - 48px);\n  overflow: auto;\n  border-radius: 18px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-layer-1, Canvas);\n  color: var(--dsw-alias-label-primary, CanvasText);\n  box-shadow: 0 16px 68px #0003;\n  padding: 24px;\n  margin: auto;\n  text-align: left;\n  font: inherit;\n}\n.dshpp-scope-dialog::backdrop {\n  background: rgb(0 0 0 / 36%);\n}\n.dshpp-scope-dialog h3 {\n  font-size: 18px;\n  margin: 0 0 12px;\n}\n.dshpp-scope-dialog p {\n  font-size: 14px;\n  line-height: 1.65;\n  margin: 8px 0;\n}\n.dshpp-scope-dialog .dshpp-scope-actions {\n  justify-content: flex-end;\n  margin-top: 20px;\n}\n';
 
 // src/styles/index.js
 var PURGE_CSS = base_default + "\n" + compaction_guard_default;
@@ -9655,7 +9717,406 @@ function compatibilityLevelText(t, level) {
   const hit = t(key);
   return hit && hit !== key ? hit : ko[key] || level || t("unknown");
 }
+var panelKo = {
+  "file.waitingFor": "\uC120\uD589 \uD328\uCE58 #{id} \uB300\uAE30 \uC911",
+  "overview.patchUnverified": "\uD328\uCE58 \uC0C1\uD0DC \uD655\uC778 \uD544\uC694",
+  "overview.diskOnly": "\uB514\uC2A4\uD06C \uC0C1\uD0DC\uB9CC \uD45C\uC2DC",
+  "overview.scope": "\uBA54\uC778 \uD504\uB86C\uD504\uD2B8 \uBC94\uC704",
+  "overview.scopeHelp": "\uC124\uC815\uC774 \uBA54\uC778 \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC744 \uD5C8\uC6A9\uD558\uB294\uC9C0 \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uD328\uCE58\uC640 \uB2E4\uB978 \uD504\uB86C\uD504\uD2B8 \uACC4\uCE35\uC740 \uBCC4\uB3C4\uC758 \uC801\uC6A9 \uC870\uAC74\uC744 \uAC00\uC9D1\uB2C8\uB2E4.",
+  "overview.all": "\uC804\uCCB4 \uD504\uB9AC\uC14B",
+  "overview.exclude": "\uD504\uB9AC\uC14B {n}\uAC1C \uC81C\uC678",
+  "overview.allowlist": "\uD5C8\uC6A9 \uBAA9\uB85D \uBAA8\uB4DC \xB7 \uD504\uB9AC\uC14B {n}\uAC1C \uC120\uD0DD",
+  "overview.invalid": "\uD504\uB9AC\uC14B \uC124\uC815\uC774 \uC720\uD6A8\uD558\uC9C0 \uC54A\uC74C",
+  "overview.policyOff": "\uBA54\uC778 \uD504\uB86C\uD504\uD2B8 \uAEBC\uC9D0",
+  "overview.session": "\uD604\uC7AC \uC138\uC158",
+  "overview.matched": "\uC124\uC815 \uC77C\uCE58",
+  "overview.excluded": "\uC81C\uC678\uB428",
+  "overview.noMatch": "\uBBF8\uC77C\uCE58",
+  "overview.unselected": "\uD638\uC2A4\uD2B8\uAC00 \uD604\uC7AC \uC138\uC158\uC744 \uC81C\uACF5\uD558\uC9C0 \uC54A\uC74C",
+  "overview.unverified": "\uD655\uC778\uD560 \uC218 \uC5C6\uC74C",
+  "overview.preset": "\uD504\uB9AC\uC14B",
+  "overview.model": "\uBAA8\uB378 \uB610\uB294 \uB77C\uC6B0\uD305 \uADF8\uB8F9",
+  "overview.noModelLimit": "\uBAA8\uB378 \uC81C\uD55C \uC5C6\uC74C",
+  "overview.modelFilter": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 {include} \xB7 \uC81C\uC678 \uBAA8\uB378 {exclude} \xB7 \uC81C\uC678 \uACF5\uAE09\uC790 {providers}",
+  "overview.badModels": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8\uAC00 \uC720\uD6A8\uD558\uC9C0 \uC54A\uC74C",
+  "overview.excludeSessions": "\uC138\uC158 {n}\uAC1C \uC81C\uC678",
+  "overview.anySession": "\uC138\uC158 \uC81C\uD55C \uC5C6\uC74C",
+  "overview.copy": "\uB9C8\uC2A4\uD0B9\uB41C \uC9C4\uB2E8 \uBCF5\uC0AC",
+  "overview.copied": "\uC9C4\uB2E8\uC774 \uBCF5\uC0AC\uB428",
+  "overview.copyHelp": "\uBC84\uC804, \uD50C\uB7AB\uD3FC, \uD638\uD658 \uC0C1\uD0DC, \uBC94\uC704 \uBAA8\uB4DC, \uAC1C\uC218, \uBE44\uC815\uC0C1 \uD328\uCE58 \uBC88\uD638\uB9CC \uD3EC\uD568\uB429\uB2C8\uB2E4.",
+  "overview.copyBlocked": "\uD074\uB9BD\uBCF4\uB4DC\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uB798 \uC9C4\uB2E8\uC744 \uC218\uB3D9\uC73C\uB85C \uBCF5\uC0AC\uD558\uC138\uC694.",
+  "overview.installed": "\uC124\uCE58\uB428",
+  "overview.loaded": "\uB85C\uB4DC\uB428",
+  "overview.update": "\uC5C5\uB370\uC774\uD2B8 \uAC00\uB2A5 \uBC84\uC804:",
+  "overview.upToDate": "\uB9C8\uC9C0\uB9C9 \uD655\uC778 \uC2DC \uC0C8 \uBC84\uC804 \uC5C6\uC74C",
+  "overview.unchecked": "\uC5C5\uB370\uC774\uD2B8 \uAE30\uB85D \uC5C6\uC74C",
+  "overview.checkError": "\uC5C5\uB370\uC774\uD2B8 \uAE30\uB85D\uC744 \uC77D\uC744 \uC218 \uC5C6\uC74C",
+  "overview.notFound": "\uC124\uCE58 \uD328\uD0A4\uC9C0\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC74C",
+  "overview.identical": "\uC124\uCE58 \uBC0F \uB85C\uB4DC\uB428",
+  "overview.checkFailed": "\uC790\uCCB4 \uC810\uAC80 \uC77D\uAE30 \uC2E4\uD328",
+  "overview.scanning": "\uD638\uC2A4\uD2B8 \uD655\uC778 \uC911\u2026",
+  "overview.unknown": "\uC0C1\uD0DC \uC54C \uC218 \uC5C6\uC74C",
+  "overview.incomplete": "\uBE44\uD65C\uC131\uD654 \uB610\uB294 \uBCF5\uC6D0 \uBBF8\uC644\uB8CC",
+  "overview.restart": "\uC7AC\uC2DC\uC791 \uB300\uAE30 \uC911",
+  "overview.restartHint.web": "\uBA3C\uC800 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD558\uC5EC \uD655\uC778\uD558\uC138\uC694. \uD328\uB110\uB9CC \uB2E4\uC2DC \uC5F4\uC5B4\uC11C\uB294 \uBCC0\uACBD \uC0AC\uD56D\uC774 \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "overview.restartHint": "DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5F4\uACE0 \uC0C8\uB85C\uACE0\uCE68\uD558\uC5EC \uD655\uC778\uD558\uC138\uC694.",
+  "overview.paused": "\uBE44\uD65C\uC131\uD654\uB428",
+  "overview.disabled": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 \uAEBC\uC9D0",
+  "overview.issues": "\uC77C\uBD80 \uC774\uC0C1",
+  "overview.issuesHint": "\uBA3C\uC800 \uC774\uC0C1 \uC6D0\uC778\uC744 \uD655\uC778\uD55C \uB4A4 \uC7AC\uC801\uC6A9 \uC5EC\uBD80\uB97C \uACB0\uC815\uD558\uC138\uC694.",
+  "overview.working": "\uD638\uC2A4\uD2B8 \uD30C\uC77C \uCC98\uB9AC \uC911",
+  "overview.scoped": "\uD504\uB9AC\uC14B \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 \uBAA8\uB4DC",
+  "overview.sealed": "\uD638\uC2A4\uD2B8\uAC00 \uC5EC\uC804\uD788 \uC544\uCE74\uC774\uBE0C\uC5D0\uC11C \uC2DC\uC791\uB428",
+  "overview.missing": "\uD638\uC2A4\uD2B8\uB97C \uCC3E\uC9C0 \uBABB\uD568",
+  "overview.pending": "\uC801\uC6A9 \uB300\uAE30 \uC911\uC778 \uD328\uCE58\uAC00 \uC788\uC74C",
+  "overview.pendingHint.web": "\uC801\uC6A9 \uD6C4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD558\uC5EC \uD655\uC778\uD558\uC138\uC694.",
+  "overview.pendingHint": "\uC801\uC6A9 \uD6C4 DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5F4\uC5B4\uC57C \uD569\uB2C8\uB2E4.",
+  "overview.running": "\uD638\uC2A4\uD2B8 \uD328\uCE58\uAC00 \uB85C\uB4DC\uB428",
+  "overview.runningHint": "\uC774\uBC88 \uC2DC\uC791\uC774 \uD655\uC778\uB418\uC5C8\uACE0 \uB514\uC2A4\uD06C \uC4F0\uAE30\uAC00 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
+  "overview.written": "\uB514\uC2A4\uD06C \uC4F0\uAE30 \uC644\uB8CC",
+  "overview.writtenHint": "\uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0 \uD328\uCE58\uAC00 \uB85C\uB4DC\uB418\uC5C8\uB294\uC9C0 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+  "overview.advanced": "\uACE0\uAE09 \uC791\uC5C5",
+  "overview.adminHint": "\uBCF5\uC6D0\uC740 \uD638\uC2A4\uD2B8 \uD328\uCE58\uB97C \uB418\uB3CC\uB9AC\uC9C0\uB9CC \uD50C\uB7EC\uADF8\uC778\uC740 \uD65C\uC131 \uC0C1\uD0DC\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC81C\uAC70\uB294 \uD50C\uB7EC\uADF8\uC778 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
+  "overview.diagnostics": "\uC0C1\uC138 \uC9C4\uB2E8",
+  "overview.maintenance": "\uC5C5\uB370\uC774\uD2B8 \uBC0F \uBC31\uC5C5",
+  "diagnostic.invalidJson": "package.json \uD615\uC2DD \uC624\uB958",
+  "diagnostic.readFailed": "\uC77D\uAE30 \uC2E4\uD328",
+  "diagnostic.network": "\uC778\uD130\uD398\uC774\uC2A4\uC5D0 \uC5F0\uACB0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH\uAC00 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uB4A4 Ctrl+F5\uB85C \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694",
+  "diagnostic.changed": "\uBE44\uD65C\uC131\uD654 \uC0C1\uD0DC\uAC00 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.unfinished": "\uC774\uC804 \uBE44\uD65C\uC131\uD654 \uC791\uC5C5\uC774 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uC644\uC804 \uBE44\uD65C\uC131\uD654\uB97C \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.session": "\uC62C\uBC14\uB974\uC9C0 \uC54A\uC740 \uC138\uC158 \uC2DD\uBCC4\uC790\uC785\uB2C8\uB2E4",
+  "diagnostic.mode": "mode \uB294 {modes} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4",
+  "diagnostic.setting": "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uC555\uCD95 \uC124\uC815\uC785\uB2C8\uB2E4",
+  "diagnostic.paused": "Purge\uAC00 \uC77C\uC2DC \uC911\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD328\uB110\uC5D0\uC11C \uC0C1\uD0DC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.mixed": "\uD638\uC2A4\uD2B8 \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804\uC774 \uB2E4\uB985\uB2C8\uB2E4(agent-loop \uACFC system-prompt \uAC00 \uB2E4\uB978 \uBC84\uC804): \uADF8\uB798\uB3C4 \uD328\uCE58 \uD45C\uB300\uB85C \uAE30\uB85D\uD558\uBA70 \uD56D\uBAA9\uBCC4 \uC0C1\uD0DC\uAC00 \uAE30\uC900\uC785\uB2C8\uB2E4. \uC124\uCE58\uB97C \uACE0\uCE58\uB294 \uD3B8\uC774 \uC88B\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.missing": "\uD638\uC2A4\uD2B8 \uB514\uB809\uD130\uB9AC\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC5D0\uC11C \uB370\uC2A4\uD06C\uD1B1 \uBC30\uD3EC \uBC29\uC2DD, \uC2E4\uD589 \uC9C4\uC785\uC810, profile \uC744 \uD655\uC778\uD558\uC138\uC694. Tauri \uAD00\uB9AC\uD615 \uCF54\uC5B4\uC640 Electron \uC544\uCE74\uC774\uBE0C\uB294 \uC11C\uB85C \uB2E4\uB978 \uB808\uC774\uC544\uC6C3\uC744 \uC501\uB2C8\uB2E4.",
+  "diagnostic.unknown": "\uD638\uC2A4\uD2B8 \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. agent-loop \uACFC system-prompt \uC758 \uBC84\uC804\uC744 \uD56D\uBAA9\uBCC4\uB85C \uBCF4\uC138\uC694.",
+  "diagnostic.qualified": "DSH {version}: \uD56D\uBAA9\uBCC4 \uD328\uCE58 \uC575\uCEE4 \uD68C\uADC0 \uAC80\uC99D\uC744 \uD1B5\uACFC\uD588\uC73C\uBBC0\uB85C \uBC14\uB85C \uC801\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uB85D \uC804\uC5D0 \uC790\uB3D9 \uBC31\uC5C5\uD569\uB2C8\uB2E4.",
+  "diagnostic.kernel": "DSH {version} \uCEE4\uB110 \uBC84\uC804\uC740 \uD56D\uBAA9\uBCC4 \uD68C\uADC0\uB97C \uD1B5\uACFC\uD588\uC2B5\uB2C8\uB2E4; \uB2E4\uB9CC {family} \uD638\uC2A4\uD2B8 \uACC4\uC5F4\uC758 \uC804\uCCB4 \uC124\uCE58\uC640 \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uACBD\uB85C\uB294 \uAC80\uC99D\uB418\uC9C0 \uC54A\uC544 \uD68C\uADC0 \uC644\uB8CC \uBC84\uC804\uC73C\uB85C \uBCF4\uACE0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC801\uC6A9\uC740 \uAC00\uB2A5\uD558\uACE0 \uAE30\uB85D \uC804\uC5D0 \uBC31\uC5C5\uD558\uBA70, \uACB0\uACFC\uB294 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC73C\uB85C \uD655\uC778\uD569\uB2C8\uB2E4.",
+  "diagnostic.untested": "DSH {version} \uC740 \uAC80\uC99D \uBAA9\uB85D\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4: \uC801\uC6A9\uC740 \uAC00\uB2A5\uD558\uACE0 \uAE30\uB85D \uC804\uC5D0 \uBC31\uC5C5\uD569\uB2C8\uB2E4. \uC801\uC6A9 \uD6C4 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC73C\uB85C \uC575\uCEE4 \uB4DC\uB9AC\uD504\uD2B8\uB97C \uD655\uC778\uD558\uC138\uC694.",
+  "diagnostic.cliError": "DSH {version}\uC758 Web CLI \uBC84\uC804\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4({reason}). \uD604\uC7AC \uC2DC\uC791 \uB514\uB809\uD130\uB9AC\uC758 @deepseek-ai/dsh \uD328\uD0A4\uC9C0\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.cliMismatch": "DSH {version}\uC758 Web CLI \uBC84\uC804 {cli}\uC774 \uCEF4\uD3EC\uB10C\uD2B8\uC640 \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC2DC\uC791 \uB514\uB809\uD130\uB9AC\uC758 @deepseek-ai/dsh \uD328\uD0A4\uC9C0\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.wrongPackage": "\uD328\uD0A4\uC9C0 \uC774\uB984 \uBD88\uC77C\uCE58",
+  "diagnostic.noVersion": "\uBC84\uC804 \uBC88\uD638 \uB204\uB77D",
+  "diagnostic.incomplete": "\uAC19\uC740 \uC704\uCE58\uC758 dsh \uD328\uD0A4\uC9C0\uAC00 \uBD88\uC644\uC804\uD569\uB2C8\uB2E4",
+  "diagnostic.unknownVersion": "\uB204\uB77D/\uBBF8\uD655\uC778",
+  "diagnostic.sealedMixed": "\uC544\uCE74\uC774\uBE0C \uC548\uC758 \uD638\uC2A4\uD2B8\uB97C \uCC3E\uC558\uC2B5\uB2C8\uB2E4. \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804: agent-loop {agent}, system-prompt {prompt}(\uBC84\uC804 \uBD88\uC77C\uCE58). \uC544\uC9C1 \uC5B8\uD329\uD558\uC9C0 \uC54A\uC544 \uC544\uCE74\uC774\uBE0C\uC5D0 \uC9C1\uC811 \uC4F8 \uC218 \uC5C6\uC73C\uBA70, \uD50C\uB7EC\uADF8\uC778 \uC124\uCE58\uB9CC\uC73C\uB85C \uD638\uC2A4\uD2B8 \uBCC0\uACBD \uC0AC\uD56D\uC774 \uC801\uC6A9\uB418\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.sealed": "\uC544\uCE74\uC774\uBE0C \uC548\uC758 \uD638\uC2A4\uD2B8\uB97C \uCC3E\uC558\uC2B5\uB2C8\uB2E4. \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804: agent-loop {agent}, system-prompt {prompt}. \uC544\uC9C1 \uC5B8\uD329\uD558\uC9C0 \uC54A\uC544 \uC544\uCE74\uC774\uBE0C\uC5D0 \uC9C1\uC811 \uC4F8 \uC218 \uC5C6\uC73C\uBA70, \uD50C\uB7EC\uADF8\uC778 \uC124\uCE58\uB9CC\uC73C\uB85C \uD638\uC2A4\uD2B8 \uBCC0\uACBD \uC0AC\uD56D\uC774 \uC801\uC6A9\uB418\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.directory": "\uB370\uC2A4\uD06C\uD1B1 \uC544\uCE74\uC774\uBE0C app.asar \uAC00 \uB514\uB809\uD130\uB9AC\uC5EC\uC11C \uB370\uC2A4\uD06C\uD1B1 \uC178\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. DSH \uC124\uCE58 \uACBD\uB85C\uC640 \uC124\uCE58 \uD328\uD0A4\uC9C0\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694: {path}",
+  "diagnostic.unreadable": "\uB514\uC2A4\uD06C \uB808\uC774\uC544\uC6C3\uC744 \uC77D\uC9C0 \uBABB\uD574 \uD604\uC7AC \uC2E4\uD589 \uBC84\uC804\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.different": "\uD604\uC7AC \uC11C\uBE44\uC2A4 \uC9C4\uC785\uC810\uC774 \uC120\uD0DD\uD55C \uB300\uC0C1 \uC124\uCE58\uC640 \uB2E4\uB985\uB2C8\uB2E4. \uC774 \uD504\uB85C\uC138\uC2A4\uB85C\uB294 \uB300\uC0C1\uC774 \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uC99D\uBA85\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.target": "\uD604\uC7AC \uC11C\uBE44\uC2A4 \uC9C4\uC785\uC810\uC740 \uD655\uC778\uB418\uC5C8\uC73C\uB098 \uC120\uD0DD\uD55C \uB300\uC0C1 \uC124\uCE58\uB97C \uC544\uC9C1 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uAC19\uC740 \uC778\uC2A4\uD134\uC2A4\uC778\uC9C0 \uD310\uB2E8\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.runtime": "\uD604\uC7AC \uC11C\uBE44\uC2A4\uC758 \uB370\uC2A4\uD06C\uD1B1 \uC9C4\uC785 \uACBD\uB85C\uB97C \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uCE74\uC774\uBE0C \uC874\uC7AC \uC5EC\uBD80\uC640 \uB514\uC2A4\uD06C \uAE30\uB85D \uD69F\uC218\uB9CC\uC73C\uB85C\uB294 \uB85C\uB4DC \uC5EC\uBD80\uB97C \uC99D\uBA85\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.archive": "\uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 app.asar \uC544\uCE74\uC774\uBE0C\uC5D0\uC11C \uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4. \uC774 \uC0AC\uC2E4\uB9CC\uC73C\uB85C\uB294 \uC5B8\uD329 \uB514\uB809\uD130\uB9AC\uC758 \uB0B4\uC6A9\uC774 \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.unpacked": "\uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 \uC5B8\uD329 \uB514\uB809\uD130\uB9AC\uC5D0\uC11C \uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4. \uC9C4\uC785 \uACBD\uB85C\uB9CC\uC73C\uB85C\uB294 \uADF8 \uC774\uD6C4\uC5D0 \uAE30\uB85D\uB41C \uB0B4\uC6A9\uC774 \uB2E4\uC2DC \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.junction": "\uC774\uC804 app/runtime \uC815\uC158\uC774 \uAC10\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC0C8 \uBC84\uC804\uC758 runtime\uC774 \uBE44\uC6CC\uC9C0\uC9C0 \uC54A\uB3C4\uB85D \uBA3C\uC800 \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC815\uC158\uC774 \uC81C\uAC70\uB418\uC5C8\uB294\uC9C0 \uD655\uC778\uD55C \uB4A4 Windows \uB370\uC2A4\uD06C\uD1B1\uC744 \uC5C5\uADF8\uB808\uC774\uB4DC\uD574 \uC8FC\uC138\uC694.",
+  "diagnostic.junctionError": "app/runtime \uC815\uC158\uC744 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: {detail}",
+  "diagnostic.notDir": "{dir} \uACBD\uB85C\uAC00 \uB514\uB809\uD130\uB9AC\uAC00 \uC544\uB2D9\uB2C8\uB2E4.",
+  "diagnostic.notFound": "{dir} \uACBD\uB85C\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.read": "{dir} \uACBD\uB85C\uB97C \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 ({code}).",
+  "diagnostic.tauriCli": "Tauri Desktop: \uD604\uC7AC \uB7F0\uD0C0\uC784\uC5D0\uC11C \uC544\uCE74\uC774\uBE0C\uC758 DSH CLI\uB97C \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8 \uC624\uB958\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriRead": "Tauri Desktop: \uC544\uCE74\uC774\uBE0C\uB97C \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriMissing": "Tauri Desktop: \uC9C4\uC785\uC810\uC5D0 \uD574\uB2F9\uD558\uB294 \uC544\uCE74\uC774\uBE0C \uD30C\uC77C\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriDifferent": "Tauri Desktop: \uC120\uD0DD\uD55C \uD638\uC2A4\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC138\uC2A4 \uC9C4\uC785\uC810\uACFC \uB2E4\uB985\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "diagnostic.tauriVerified": "Tauri Desktop: \uAD00\uB9AC \uC544\uCE74\uC774\uBE0C\uC758 DSH {version} \uBC0F CLI \uC9C4\uC785\uC810\uC744 \uD655\uC778\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "page.tab.status": "\uC0C1\uD0DC",
+  "page.description.status": "\uD638\uC2A4\uD2B8 \uD638\uD658\uC131, \uD328\uCE58 \uC0C1\uD0DC, \uC790\uCCB4 \uC810\uAC80",
+  "page.tab.presets": "\uD504\uB9AC\uC14B",
+  "page.description.presets": "Purge\uB97C \uD65C\uC131\uD654\uD560 Agent \uD504\uB9AC\uC14B \uC120\uD0DD",
+  "page.tab.prompt": "\uD504\uB86C\uD504\uD2B8",
+  "page.description.prompt": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 \uBC0F \uD558\uB2E8 \uAC15\uD654 \uC139\uC158",
+  "page.tab.rules": "\uADDC\uCE59",
+  "page.description.rules": "\uADDC\uCE59 \uC138\uD2B8 \uBC0F \uC6CC\uD06C\uC2A4\uD398\uC774\uC2A4 \uC815\uCC45",
+  "page.tab.skills": "\uC2A4\uD0AC",
+  "page.description.skills": "DSH \uC2A4\uD0AC \uCE74\uD0C8\uB85C\uADF8",
+  "page.tab.drill": "\uBAA8\uC758\uD574\uD0B9",
+  "page.description.drill": "\uB808\uB4DC\uD300 \uBAA8\uC758\uD574\uD0B9 \uCF58\uC194 \uBC0F \uD658\uACBD \uC124\uC815",
+  "page.tab.more": "\uB354 \uBCF4\uAE30",
+  "page.description.more": "\uC138\uC158 \uD45C\uC2DC \uBC0F \uC11C\uBC84 \uC124\uC815",
+  "page.compatibility": "\uD638\uD658 \uB4F1\uAE09 ",
+  "page.readError": "\uC77D\uAE30 \uC2E4\uD328",
+  "page.checking": "\uD655\uC778 \uC911",
+  "page.compatHelp": "\uD638\uD658 \uB4F1\uAE09",
+  "page.compatHint": "\uD638\uC2A4\uD2B8 \uAD6C\uC131 \uC694\uC18C \uBC84\uC804\uC744 \uAE30\uC900\uC73C\uB85C \uD638\uD658\uC131\uC744 \uD310\uC815\uD569\uB2C8\uB2E4. '\uAC80\uC99D\uB428'\uC740 \uD574\uB2F9 DSH \uBC84\uC804\uC758 \uD328\uCE58 \uC575\uCEE4\uB97C \uD56D\uBAA9\uBCC4\uB85C \uD655\uC778\uD588\uB2E4\uB294 \uC758\uBBF8\uC785\uB2C8\uB2E4.",
+  "page.written": "\uC801\uC6A9\uB41C \uD328\uCE58 ",
+  "page.hostPatches": "\uD638\uC2A4\uD2B8 \uD328\uCE58",
+  "page.writtenHint": "\uD56D\uBAA9\uBCC4 \uC0C1\uC138 \uC9C4\uB2E8 \uAE30\uC900\uC73C\uB85C \uC2E4\uC81C \uC801\uC6A9\uB41C \uD328\uCE58 \uC218\uB97C \uC9D1\uACC4\uD569\uB2C8\uB2E4.",
+  "page.plugin": "\uD50C\uB7EC\uADF8\uC778 ",
+  "page.filterApplied": "\uAE30\uB85D \uC644\uB8CC, \uC7AC\uC2DC\uC791 \uD6C4 \uBC18\uC601\uB429\uB2C8\uB2E4",
+  "page.filterPending": "\uC801\uC6A9 \uB300\uAE30 \uC911 (\uD604\uC7AC \uD544\uD130 \uC870\uAC74\uC774 Purge \uC139\uC158\uC744 \uC81C\uC678\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)",
+  "page.filterMiss": "\uD544\uD130 \uC870\uAC74 \uBD88\uC77C\uCE58",
+  "page.filterError": "\uD30C\uC77C \uAC80\uC0AC \uC2E4\uD328",
+  "page.filter": "\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130 \xB7 ",
+  "page.archiveUnknown": "\uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC73C\uBA70, \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uB85C\uB4DC \uCD9C\uCC98\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+  "page.checkHost": "\uBA3C\uC800 \uD638\uC2A4\uD2B8 \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
+  "page.retry": "\uD604\uC7AC \uB370\uC2A4\uD06C\uD1B1 \uC778\uC2A4\uD134\uC2A4\uB97C \uD655\uC778\uD55C \uB4A4 '\uC801\uC6A9'\uC744 \uB20C\uB7EC \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uB97C \uB2E4\uC2DC \uC608\uC57D\uD574 \uC8FC\uC138\uC694",
+  "page.notScheduled": "\uC544\uC9C1 \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC608\uC57D\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. '\uC801\uC6A9'\uC744 \uB204\uB974\uBA74 \uBA3C\uC800 \uC5B8\uD329 \uACB0\uACFC\uB97C \uAC80\uC99D\uD558\uACE0, \uAC80\uC99D\uC744 \uD1B5\uACFC\uD574\uC57C \uAD50\uCCB4\uB97C \uC608\uC57D\uD569\uB2C8\uB2E4",
+  "page.reappeared": "\uC544\uCE74\uC774\uBE0C\uAC00 \uB2E4\uC2DC \uAC10\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC774\uC804 \uAD50\uCCB4 \uAE30\uB85D\uB9CC\uC73C\uB85C \uD604\uC7AC \uC644\uB8CC\uB41C \uAC83\uC73C\uB85C \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+  "page.backupMissing": "\uC6D0\uBCF8 \uC544\uCE74\uC774\uBE0C \uBC31\uC5C5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
+  "page.unknownTarget": "\uB300\uC0C1 \uC778\uC2A4\uD134\uC2A4\uAC00 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+  "page.unreadable": "\uAD50\uCCB4 \uAE30\uB85D\uC744 \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
+  "page.starting": "\uC2DC\uC791\uC744 \uC694\uCCAD\uD588\uC9C0\uB9CC \uB3C4\uC6B0\uBBF8 \uC900\uBE44\uAC00 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC5F4\uC5B4 \uB454 \uC0C1\uD0DC\uB85C \uC720\uC9C0\uD574 \uC8FC\uC138\uC694",
+  "page.ready": "\uB3C4\uC6B0\uBBF8\uAC00 \uC900\uBE44\uB418\uC5B4 \uC544\uCE74\uC774\uBE0C\uB97C \uAC80\uC99D\uD558\uB294 \uC911\uC785\uB2C8\uB2E4. \uC544\uC9C1 \uC885\uB8CC\uD558\uC9C0 \uB9C8\uC138\uC694",
+  "page.waiting": "\uC644\uC804 \uC885\uB8CC \uB300\uAE30 \uC911\uC785\uB2C8\uB2E4(macOS\uB294 \u2318Q, Windows\uB294 \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774\uC5D0\uC11C \uC885\uB8CC). \uC571 \uB0B4 \uC7AC\uC2DC\uC791\uC740 \uC0AC\uC6A9\uD558\uC9C0 \uB9D0\uACE0, \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uB05D\uB09C \uB4A4 \uC9C1\uC811 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694",
+  "page.locked": "\uC544\uCE74\uC774\uBE0C \uC7A0\uAE08 \uD574\uC81C\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911\uC785\uB2C8\uB2E4. DSH\uB97C \uB2E4\uC2DC \uC5F4\uC9C0 \uB9C8\uC138\uC694",
+  "page.moving": "\uC6D0\uBCF8 \uC544\uCE74\uC774\uBE0C\uB97C \uBCF4\uAD00\uD558\uB294 \uC911\uC785\uB2C8\uB2E4. DSH\uB97C \uB2E4\uC2DC \uC5F4\uC9C0 \uB9C8\uC138\uC694",
+  "page.complete": "\uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC9C1\uC811 \uC5F4\uC5B4 \uC8FC\uC138\uC694",
+  "page.unsealed": "\uC544\uCE74\uC774\uBE0C\uAC00 \uC774\uBBF8 \uC62E\uACA8\uC84C\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC9C1\uC811 \uC5F4\uC5B4 \uC8FC\uC138\uC694",
+  "page.failed": "\uD328\uD0A4\uC9C0 \uAD50\uCCB4\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4. \uC544\uB798 \uC6D0\uC778\uACFC \uD638\uC2A4\uD2B8 \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
+  "page.expired": "\uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uB300\uAE30 \uC2DC\uAC04\uC774 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. ",
+  "page.stopped": "\uB3C4\uC6B0\uBBF8\uAC00 \uC911\uC9C0\uB418\uC5C8\uAC70\uB098 \uC2DC\uC791 \uC5EC\uBD80\uAC00 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC2DC\uC791 \uB85C\uADF8\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694. ",
+  "page.web": "\uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC: \uD574\uB2F9 \uC5C6\uC74C(Web \uD638\uC2A4\uD2B8)",
+  "page.webDetail": "Web \uD658\uACBD\uC5D0\uC11C\uB294 \uB370\uC2A4\uD06C\uD1B1 \uC544\uCE74\uC774\uBE0C \uAD50\uCCB4\uAC00 \uD544\uC694\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC6D0\uBCF8 \uC9C4\uB2E8: ",
+  "page.onDisk": " \uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC2B5\uB2C8\uB2E4.",
+  "page.stillArchive": " \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 app.asar\uC5D0\uC11C \uC2DC\uC791\uB418\uC5C8\uC73C\uBBC0\uB85C app/\uC758 \uB514\uC2A4\uD06C \uAE30\uB85D \uC218\uB97C \uC774\uBC88 \uC2E4\uD589\uC5D0 \uB85C\uB4DC\uB41C \uAC83\uC73C\uB85C \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "page.unconfirmed": " \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD604\uC7AC app/\uC758 \uC218\uC815 \uC0AC\uD56D\uC774 \uB85C\uB4DC\uB418\uC5C8\uB294\uC9C0 \uD655\uC778\uD560 \uC218 \uC5C6\uC73C\uBBC0\uB85C \uB514\uC2A4\uD06C \uAE30\uB85D \uC218\uB9CC\uC73C\uB85C \uD310\uB2E8\uD558\uC9C0 \uB9C8\uC138\uC694.",
+  "page.unpacked": "\u2713 \uC5B8\uD329 \uB514\uB809\uD130\uB9AC\uC5D0\uC11C \uC2DC\uC791\uB428 (\uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC644\uB8CC)",
+  "page.community": "\uD55C\uAD6D\uC5B4\uD310 ",
+  "page.authRequired": "\uBAA8\uC758\uD574\uD0B9 \uCF58\uC194\uC740 \uCD5C\uCD08 1\uD68C \uC0AC\uC6A9 \uB3D9\uC758\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.",
+  "page.auth": "\uB3D9\uC758\uD558\uACE0 \uC5F4\uAE30",
+  "page.credit": "YuJunZhiXue/dsh-purge 1.1.71 \uAE30\uBC18 \uB3C5\uB9BD \uC720\uC9C0\uBCF4\uC218 \xB7 MIT",
+  "page.panelCredit": "UI \uB3C5\uB9BD \uC720\uC9C0\uBCF4\uC218 \xB7 YuJunZhiXue/dsh-purge 1.1.71 \uAE30\uBC18 (MIT)",
+  "page.notApplicable": " \xB7 \uD574\uB2F9 \uC5C6\uC74C {n}\uAC74",
+  "page.handoff": " \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC: {action}.",
+  "page.windowsError": "(Windows \uC624\uB958 {code})",
+  "page.detail": " \uC0C1\uC138: ",
+  "page.unavailable": "\uC778\uD130\uD398\uC774\uC2A4 \uC0AC\uC6A9 \uBD88\uAC00",
+  "page.error": "\uC0C1\uD0DC \uC77D\uAE30 \uC2E4\uD328: {error}. \uC0C8\uB85C\uACE0\uCE68\uD574 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694. \uACC4\uC18D \uC2E4\uD328\uD558\uBA74 OS, DSH \uBC0F \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uACFC \uC774 \uC624\uB958 \uBA54\uC2DC\uC9C0\uB97C \uD568\uAED8 \uACF5\uC720\uD574 \uC8FC\uC138\uC694.",
+  "page.mismatch": "\uBC31\uC5D4\uB4DC \uBC84\uC804 {backend}, UI \uBC84\uC804 {panel}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "panel.switchCheck": "\uB514\uC2A4\uD06C\uC5D0 \uAE30\uB85D\uD588\uC2B5\uB2C8\uB2E4. \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC\uB97C \uD655\uC778 \uC911\uC774\uB2C8 \uC544\uC9C1 \uC885\uB8CC\uD558\uC9C0 \uB9C8\uC138\uC694.",
+  "panel.saveError": "\uC800\uC7A5 \uC2E4\uD328",
+  "panel.editsPending": "\uC81C\uCD9C\uD55C \uBC84\uC804\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC218\uC815\uBD84\uC740 \uC544\uC9C1 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+  "panel.resetPending": "\uAE30\uBCF8\uAC12\uC73C\uB85C \uB418\uB3CC\uB838\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC218\uC815\uBD84\uC740 \uC544\uC9C1 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+  "panel.sealed": "\uD638\uC2A4\uD2B8 \uD328\uD0A4\uC9C0\uAC00 \uC544\uC9C1 \uC5B8\uD329\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. '\uC801\uC6A9'\uC744 \uB20C\uB7EC \uC8FC\uC138\uC694.",
+  "panel.invalidScope": "\uD504\uB9AC\uC14B \uC124\uC815\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC544 \uC138\uC158 \uAE30\uB2A5\uC744 \uC77C\uC2DC \uC911\uC9C0\uD588\uC2B5\uB2C8\uB2E4",
+  "panel.legacy": "\uC774\uC804 \uACF5\uC720 \uD328\uCE58\uAC00 \uAC10\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. '\uD504\uB9AC\uC14B' \uD398\uC774\uC9C0\uC5D0\uC11C '\uC800\uC7A5 \uBC0F \uC801\uC6A9'\uC744 \uB204\uB978 \uB4A4 \uC548\uB0B4\uC5D0 \uB530\uB77C DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "panel.restart.web": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4. \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uB294 \uC5EC\uC804\uD788 \uC774\uC804 \uD328\uCE58\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "panel.restart": "\uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uC7AC\uC2DC\uC791 \uB300\uAE30 \uC911\uC785\uB2C8\uB2E4. DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC2E4\uD589\uD574 \uC8FC\uC138\uC694. \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0\uC11C\uB294 \uC774\uC804 \uD328\uCE58\uAC00 \uACC4\uC18D \uC0AC\uC6A9\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "panel.native.web": "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC740 \uD504\uB9AC\uC14B\uC740 \uAE30\uBCF8 \uC138\uC158 \uB3D9\uC791\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uBCF5\uC6D0\uB41C \uD30C\uC77C\uC740 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+  "panel.native": "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC740 \uD504\uB9AC\uC14B\uC740 \uAE30\uBCF8 \uC138\uC158 \uB3D9\uC791\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uB418\uB3CC\uB9B0 \uD30C\uC77C\uC740 DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC2E4\uD589\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+  "panel.logs": "\uB85C\uADF8 \uC81C\uC678\uAC00 \uB4F1\uB85D\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD5C8\uC6A9 \uBAA9\uB85D\uC5D0 \uD574\uB2F9\uD558\uB294 \uC694\uCCAD\uC5D0\uB294 \uC138\uC158 \uB85C\uADF8\uB97C \uCCA8\uBD80\uD558\uC9C0 \uC54A\uC73C\uBA70, \uADF8 \uC678 \uC694\uCCAD\uC740 DSH \uC124\uC815\uC744 \uB530\uB985\uB2C8\uB2E4.",
+  "panel.noLogs": "\uC138\uC158 \uB85C\uADF8 \uC81C\uC678 \uC11C\uBE44\uC2A4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. DSH\uC758 \uB85C\uADF8 \uC5C5\uB85C\uB4DC \uC124\uC815\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "panel.content": "\uD504\uB86C\uD504\uD2B8 \uB0B4\uC6A9",
+  "panel.servers": "\uC11C\uBC84 \uBAA9\uB85D",
+  "overview.isolation": "\uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 \uACA9\uB9AC \uBC0F \uACF5\uC6A9 \uD328\uCE58",
+  "panel.shell": "\uC720\uC9C0\uB418\uB294 \uB370\uC2A4\uD06C\uD1B1 \uC178 \uC218\uC815 \xB7 {patches} \xB7 \uBAA8\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uC11C \uACF5\uC720\uD569\uB2C8\uB2E4.",
+  "scope.all": "\uBAA8\uB4E0 \uD504\uB9AC\uC14B",
+  "scope.allHint": "\uC55E\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD504\uB9AC\uC14B\uC744 \uD3EC\uD568\uD574 \uBAA8\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uC11C Purge\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "scope.allow": "\uD5C8\uC6A9 \uBAA9\uB85D",
+  "scope.allowHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4. \uC0C8\uB85C \uB9CC\uB4E0 \uD504\uB9AC\uC14B\uACFC \uC120\uD0DD\uD558\uC9C0 \uC54A\uC558\uAC70\uB098 \uC778\uC2DD\uD560 \uC218 \uC5C6\uB294 \uD504\uB9AC\uC14B\uC5D0\uC11C\uB294 \uD65C\uC131\uD654\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "scope.exclude": "\uC9C0\uC815 \uD504\uB9AC\uC14B \uC81C\uC678",
+  "scope.excludeHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uB294 Purge\uC758 \uC138\uC158 \uAE30\uB2A5\uC744 \uC801\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C \uB9CC\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uB294 \uAE30\uBCF8\uC801\uC73C\uB85C \uC801\uC6A9\uB418\uBA70, \uACF5\uC720 \uD328\uCE58\uB294 \uC5EC\uC804\uD788 \uD638\uC2A4\uD2B8 \uC804\uCCB4\uC5D0 \uC601\uD5A5\uC744 \uBBF8\uCE69\uB2C8\uB2E4.",
+  "scope.restartTitle": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694",
+  "scope.desktop": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694. macOS\uC5D0\uC11C\uB294 \u2318Q\uB97C \uB204\uB974\uACE0, Windows\uC5D0\uC11C\uB294 \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774\uC5D0\uC11C \uC885\uB8CC\uD574 \uC8FC\uC138\uC694.",
+  "scope.web": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uB9CC \uC0C8\uB85C\uACE0\uCE68\uD558\uBA74 \uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uB2E4\uC2DC \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. dsh-go \uB85C\uCEEC \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uD734\uB300\uD3F0\uC758 \uC5D4\uC9C4\uC744 \uC7AC\uC2DC\uC791\uD558\uACE0, SSH \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uC6D0\uACA9 DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694.",
+  "scope.later": "\uD655\uC778, \uB098\uC911\uC5D0 \uC7AC\uC2DC\uC791",
+  "scope.invalidList": "\uD504\uB9AC\uC14B \uBAA9\uB85D \uC751\uB2F5\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "scope.mismatch": "\uBC18\uD658\uB41C \uBC94\uC704\uAC00 \uC120\uD0DD\uD55C \uB0B4\uC6A9\uACFC \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD55C \uB4A4 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "scope.unconfirmed": "\uD638\uC2A4\uD2B8\uC5D0\uC11C \uD30C\uC77C \uC0C1\uD0DC\uB97C \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD55C \uB4A4 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "scope.waiting": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH \uC7AC\uC2DC\uC791 \uB300\uAE30 \uC911\uC785\uB2C8\uB2E4.",
+  "scope.saved": "\uBC94\uC704\uAC00 \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC7AC\uC2DC\uC791\uD558\uC9C0 \uC54A\uC544\uB3C4 \uB429\uB2C8\uB2E4.",
+  "scope.saveError": "\uC800\uC7A5 \uC2E4\uD328 \xB7 ",
+  "scope.readError": "\uC77D\uAE30 \uC2E4\uD328 \xB7 ",
+  "scope.confirmRefresh": "\uC0C8\uB85C\uACE0\uCE68\uD558\uBA74 \uC774 \uD398\uC774\uC9C0\uC5D0\uC11C \uC800\uC7A5\uD558\uC9C0 \uC54A\uC740 \uC120\uD0DD \uB0B4\uC6A9\uC774 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uACC4\uC18D\uD560\uAE4C\uC694?",
+  "scope.removed": "DSH \uBAA9\uB85D\uC5D0 \uB354 \uC774\uC0C1 \uC5C6\uC74C",
+  "scope.agents": "Agent \uD504\uB9AC\uC14B",
+  "scope.title": "\uC801\uC6A9 \uBC94\uC704",
+  "scope.unsaved": "\uC800\uC7A5\uB418\uC9C0 \uC54A\uC74C",
+  "scope.refresh": "\uD504\uB9AC\uC14B \uC0C8\uB85C\uACE0\uCE68",
+  "scope.busy": "\uCC98\uB9AC \uC911\u2026",
+  "scope.apply": "\uC800\uC7A5 \uBC0F \uC801\uC6A9",
+  "scope.save": "\uBC94\uC704 \uC800\uC7A5",
+  "scope.loading": "DSH\uC758 Agent \uD504\uB9AC\uC14B\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\u2026",
+  "scope.mode": "\uD504\uB9AC\uC14B \uBAA8\uB4DC",
+  "scope.invalid": "\uC124\uC815\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC544 \uD604\uC7AC \uC5B4\uB5A4 \uD504\uB9AC\uC14B\uC5D0\uB3C4 \uC801\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC720\uD6A8\uD55C \uBAA8\uB4DC\uB97C \uC120\uD0DD\uD55C \uB4A4 \uC800\uC7A5\uD574 \uC8FC\uC138\uC694.",
+  "scope.disabled": "\uD504\uB86C\uD504\uD2B8 \uD398\uC774\uC9C0\uC758 '\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 \uC0AC\uC6A9'\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uBC94\uC704\uB97C \uC800\uC7A5\uD574\uB3C4 \uC804\uCCB4 \uC2A4\uC704\uCE58\uB294 \uCF1C\uC9C0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "scope.enable": "\uD504\uB9AC\uC14B\uBCC4 \uC138\uC158 \uAE30\uB2A5 \uC0AC\uC6A9",
+  "scope.shared": "\uC800\uC7A5\uD558\uBA74 \uAE30\uC874 \uB370\uC2A4\uD06C\uD1B1 \uC178 \uC218\uC815\uC740 \uC720\uC9C0\uD558\uACE0, \uAC80\uC99D\uB41C \uB2E4\uB978 \uACF5\uC720 \uBCC0\uACBD \uC0AC\uD56D\uC740 \uB418\uB3CC\uB9BD\uB2C8\uB2E4. \uC2B9\uC778, \uC0CC\uB4DC\uBC15\uC2A4, \uACF5\uC720 \uB3C4\uAD6C\uB294 DSH \uC124\uC815\uC744 \uB530\uB985\uB2C8\uB2E4. \uB2E8\uB3C5 \uD504\uB86C\uD504\uD2B8\uB97C \uC0AC\uC6A9\uD558\uB294 \uD504\uB9AC\uC14B(complete)\uC740 \uC790\uCCB4 \uD504\uB86C\uD504\uD2B8\uB97C \uACC4\uC18D \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
+  "scope.logs": "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC740 \uD504\uB9AC\uC14B\uC758 \uC138\uC158\uC740 DSH \uC124\uC815\uC5D0 \uB530\uB77C \uB85C\uADF8 \uC5C5\uB85C\uB4DC\uB97C \uCC98\uB9AC\uD569\uB2C8\uB2E4. \uC774\uC804 \uBA54\uC2DC\uC9C0\uB294 \uC720\uC9C0\uB418\uBA70, \uBC94\uC704\uB97C \uBCC0\uACBD\uD55C \uB4A4\uC5D0\uB294 \uC0C8 \uC138\uC158\uC744 \uC2DC\uC791\uD558\uB294 \uAC83\uC744 \uAD8C\uC7A5\uD569\uB2C8\uB2E4.",
+  "scope.disk": "DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC2E4\uD589\uD574\uC57C \uB514\uC2A4\uD06C\uC758 \uBCC0\uACBD \uC0AC\uD56D\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+  "scope.status": "\uD638\uC2A4\uD2B8 \uC0C1\uD0DC \uD655\uC778",
+  "scope.selected": "\uC120\uD0DD ",
+  "scope.excluded": "\uC81C\uC678 ",
+  "scope.search": "\uC774\uB984 \uB610\uB294 ID \uAC80\uC0C9",
+  "scope.searchLabel": "\uD504\uB9AC\uC14B \uAC80\uC0C9",
+  "scope.exclusive": "\uC774\uBC88 \uC2E4\uD589\uC5D0\uC11C \uB2E8\uB3C5 \uD504\uB86C\uD504\uD2B8\uAC00 \uAC10\uC9C0\uB418\uC5B4 DSH\uAC00 \uD504\uB9AC\uC14B \uC6D0\uBB38\uB9CC \uC81C\uCD9C\uD588\uC2B5\uB2C8\uB2E4.",
+  "scope.default": "\uAE30\uBCF8",
+  "scope.noMatch": "\uC77C\uCE58\uD558\uB294 \uD504\uB9AC\uC14B\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "scope.empty": "DSH\uAC00 \uC544\uC9C1 \uD504\uB9AC\uC14B\uC744 \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+  "scope.noneAllowed": "\uD604\uC7AC \uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC774 \uC5C6\uC5B4 \uBAA8\uB4E0 \uC138\uC158\uC5D0\uC11C Purge\uB97C \uC0AC\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "scope.noneExcluded": "\uD604\uC7AC \uC81C\uC678\uD55C \uD504\uB9AC\uC14B\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "scope.restored": "\uD638\uC2A4\uD2B8 \uD30C\uC77C {n}\uAC1C\uB97C \uB418\uB3CC\uB838\uC2B5\uB2C8\uB2E4. \uD5C8\uC6A9 \uBAA9\uB85D\uC740 \uC800\uC7A5\uB418\uC5C8\uC9C0\uB9CC, \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0\uC11C\uB294 \uC5EC\uC804\uD788 \uC774\uC804 \uD328\uCE58\uB97C \uC0AC\uC6A9 \uC911\uC77C \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "scope.total": "\uCD1D {n}\uAC1C",
+  "scope.internalCount": "\uB0B4\uBD80 \uD558\uC704 \uD504\uB9AC\uC14B {n}",
+  "scope.internal": "\uB0B4\uBD80 \uD638\uD658",
+  "page.readRules": "\uADDC\uCE59 \uB2E4\uC2DC \uBD88\uB7EC\uC624\uAE30",
+  "page.rulesInfo": "\uC5EC\uAE30\uC5D0\uC11C $DSH_HOME/rules\uC758 \uAC1C\uC778 \uADDC\uCE59\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4. Purge\uC758 \uB0B4\uC7A5 \uAE30\uBCF8 \uB0B4\uC6A9\uC740 '\uD504\uB86C\uD504\uD2B8' \uD398\uC774\uC9C0\uC5D0\uC11C \uD655\uC778\uD560 \uC218 \uC788\uC73C\uBA70, \uAC1C\uC778 \uADDC\uCE59\uC5D0 \uD3EC\uD568\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "page.selectScope": "Agent\uBCC4 \uC801\uC6A9 \uBC94\uC704\uB294 '\uD504\uB9AC\uC14B' \uD398\uC774\uC9C0\uC5D0\uC11C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.",
+  "page.skillError": "\uC2A4\uD0AC\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+  "page.skillSupport": "\uD604\uC7AC \uD638\uC2A4\uD2B8\uC5D0\uC11C \uC2A4\uD0AC \uAD00\uB9AC \uC9C0\uC6D0\uC774 \uBCF4\uACE0\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "page.skillLoading": "\uD638\uC2A4\uD2B8\uC758 \uC2A4\uD0AC \uC9C0\uC6D0 \uC5EC\uBD80\uB97C \uD655\uC778\uD558\uB294 \uC911\u2026",
+  "page.reloadSkills": "\uC2A4\uD0AC \uB2E4\uC2DC \uBD88\uB7EC\uC624\uAE30",
+  "page.skillSource": "\uAC1C\uC778 \uC2A4\uD0AC\uC740 $DSH_HOME/skills\uC5D0\uC11C \uBD88\uB7EC\uC635\uB2C8\uB2E4. \uBAA8\uC758\uD574\uD0B9 \uCF58\uC194 \uC804\uC6A9 \uC2A4\uD0AC\uC740 \uBCC4\uB3C4\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4",
+  "page.separate": ". \uAC1C\uC778 \uBAA9\uB85D\uC5D0\uB294 \uCD94\uAC00\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "page.countError": "\uC804\uC6A9 \uC2A4\uD0AC \uC218\uB97C \uC9D1\uACC4\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4 \xB7 ",
+  "page.skillFiles": " (\uC774 PC \uD30C\uC77C {n}\uAC1C)",
+  "page.help": "\uC124\uBA85",
+  "page.showHelp": " (\uC124\uBA85 \uBCF4\uAE30)",
+  "maint.enabledRestart": "\uD65C\uC131\uD654\uD588\uC2B5\uB2C8\uB2E4. \uC7AC\uC2DC\uC791\uD558\uBA74 \uBC18\uC601\uB429\uB2C8\uB2E4.",
+  "maint.disabledRestart": "\uBE44\uD65C\uC131\uD654\uD588\uC2B5\uB2C8\uB2E4. \uC7AC\uC2DC\uC791\uD558\uBA74 \uBC18\uC601\uB429\uB2C8\uB2E4.",
+  "maint.rescueOn": "\uD65C\uC131\uD654\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uCCAB \uC694\uCCAD\uC740 \uD3C9\uC18C\uB300\uB85C \uCD94\uB860\uD558\uBA70, \uAC70\uBD80 \uD6C4 \uC7AC\uC2DC\uB3C4\uD560 \uB54C\uB9CC Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
+  "maint.rescueOff": "Off \uBCF5\uAD6C\uB97C \uBE44\uD65C\uC131\uD654\uD588\uC73C\uBA70, \uB2E4\uB978 \uC7AC\uC2DC\uB3C4 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+  "maint.defaultOff": "\uD65C\uC131\uD654\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uC774\uD6C4 \uC0C8 \uC138\uC158\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C Off\uAC00 \uC801\uC6A9\uB418\uBA70, \uAE30\uC874 \uB300\uD654\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.defaultMax": "\uBCF5\uC6D0\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uC774\uD6C4 \uC0C8 \uC138\uC158\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C Max\uAC00 \uC801\uC6A9\uB418\uBA70, \uAE30\uC874 \uB300\uD654\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.loaded": "\uB85C\uB4DC\uB41C \uD50C\uB7EC\uADF8\uC778",
+  "maint.unknown": "\uC54C \uC218 \uC5C6\uC74C",
+  "maint.record": "\uC801\uC6A9 \uAE30\uB85D",
+  "maint.verified": "\uC2DC\uC791 \uD655\uC778 \uC644\uB8CC",
+  "maint.awaitRestart": "\uC644\uC804 \uC7AC\uC2DC\uC791 \uB300\uAE30",
+  "maint.legacy": "\uC774\uC804 \uAE30\uB85D\uC5D0 \uC7AC\uC2DC\uC791 \uC99D\uAC70 \uC5C6\uC74C",
+  "maint.none": "\uC544\uC9C1 \uC5C6\uC74C",
+  "maint.evidence": "\uD328\uCE58 \uC2E4\uD589 \uC99D\uAC70",
+  "maint.checked": "\uC774\uBC88 \uC2DC\uC791\uC5D0\uC11C \uD655\uC778\uB428",
+  "maint.written": "\uB514\uC2A4\uD06C\uC5D0 \uAE30\uB85D\uB428, \uC644\uC804 \uC885\uB8CC \uD6C4 \uC7AC\uC2DC\uC791 \uB300\uAE30",
+  "maint.previous": "\uC774\uC804 \uD504\uB85C\uC138\uC2A4 \uC2DC\uC791 \uAE30\uB85D, \uC774\uBC88\uC5D0\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC74C",
+  "maint.different": "\uBC84\uC804 \uBD88\uC77C\uCE58, \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC74C",
+  "maint.pending": "\uC0C8 \uD504\uB85C\uC138\uC2A4\uAC00 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+  "maint.previousWrite": "\uC774\uC804 \uB514\uC2A4\uD06C \uC4F0\uAE30 \uAE30\uB85D\uB9CC \uC788\uC73C\uBA70, \uB2E4\uC2DC \uC5F4\uC5B4 \uC801\uC6A9\uD55C \uD6C4 \uD655\uC778\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "maint.notApplied": "\uC544\uC9C1 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC74C",
+  "maint.probeResult": "\uD504\uB85C\uBE0C \uC5D0\uCF54",
+  "maint.pendingProbe": "\uBAA8\uB378 \uC751\uB2F5\uC758 exact nonce \uB300\uAE30 \uC911",
+  "maint.noProbe": "\uD65C\uC131 \uD504\uB85C\uBE0C \uC5C6\uC74C",
+  "maint.layerStatus": "\uD0C8\uC625 \uC0C1\uD0DC",
+  "maint.checkTitle": "\uD0C8\uC625 \uC790\uCCB4 \uC810\uAC80",
+  "maint.checking": "\uD655\uC778 \uC911\u2026",
+  "maint.details": "\uACC4\uCE35\uBCC4 \uBCF4\uAE30",
+  "maint.na": "\uD574\uB2F9 \uC5C6\uC74C",
+  "maint.inferred": "\uD638\uC2A4\uD2B8 \uCD94\uB860",
+  "maint.unverified": "\uBBF8\uD655\uC778",
+  "maint.recheck": "\uB2E4\uC2DC \uAC80\uC0AC",
+  "maint.probeHelp": "\uC77C\uD68C\uC6A9 \uD504\uB85C\uBE0C\uB97C \uC0DD\uC131\uD574 \uB2E4\uC74C \uD134 \uC751\uB2F5\uC5D0 \uD45C\uC2DD\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uB294\uC9C0 \uD655\uC778\uD569\uB2C8\uB2E4.",
+  "maint.probe": "\uD504\uB85C\uBE0C",
+  "maint.reinforce": "\uD0C8\uC625 \uAC15\uD654 \uC139\uC158",
+  "maint.reinforceHint": "\uC2DC\uC2A4\uD15C \uD504\uB86C\uD504\uD2B8\uC5D0 \uAC15\uD654 \uC9C0\uCE68(\uACC4\uCE35 \uC120\uC5B8, \uAC70\uBD80 \uBC29\uC9C0, \uC544\uCCA8 \uC5B5\uC81C, \uB2E4\uC911 \uD134 \uC720\uC9C0)\uC744 \uCD94\uAC00\uD569\uB2C8\uB2E4. \uAE30\uBCF8\uAC12\uC740 \uCF1C\uC9D0\uC785\uB2C8\uB2E4.",
+  "maint.enabled": "\uCF1C\uC9D0",
+  "maint.disabled": "\uAEBC\uC9D0",
+  "maint.off": "\uB044\uAE30",
+  "maint.on": "\uCF1C\uAE30",
+  "maint.plain": "\uAC70\uBD80 Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
+  "maint.plainHint": "\uC120\uD0DD\uC801 \uD3F4\uBC31 \uAE30\uB2A5\uC774\uBA70 \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uCD5C\uCD08 \uC694\uCCAD\uC740 \uC5EC\uC804\uD788 Max/High\uB85C \uC815\uC0C1 \uCD94\uB860\uD558\uACE0, \uBAA8\uB378\uC774 \uAC70\uBD80\uD55C \uB4A4\uC758 \uC7AC\uC2DC\uB3C4\uC5D0\uC11C\uB9CC Off\uB85C \uC804\uD658\uD558\uACE0 \uB3C4\uAD6C\uB97C \uC81C\uAC70\uD558\uC5EC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF8\uBB38\uB9CC \uBC1B\uC2B5\uB2C8\uB2E4. \uB3C4\uAD6C \uAE30\uB85D\uC774 \uC774\uBBF8 \uC788\uB294 \uC694\uCCAD\uC740 \uCD94\uB860 \uB2E8\uACC4\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.default": "\uC0C8 \uB300\uD654\uC5D0\uC11C \uAE30\uBCF8\uC801\uC73C\uB85C \uCD94\uB860 \uB044\uAE30",
+  "maint.defaultHint": "\uBCC4\uB3C4\uC758 \uC120\uD0DD\uC801 \uD504\uB9AC\uC14B \uC2A4\uC704\uCE58\uC774\uBA70, \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uB370\uC2A4\uD06C\uD1B1 profile\uC5D0\uC11C \uC774\uD6C4 \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uC138\uC158\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB9CC Off\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uC804\uC5ED \uAE30\uBCF8\uAC12\uC740 \uC218\uC815\uD558\uC9C0 \uC54A\uACE0 \uD604\uC7AC \uB300\uD654\uB3C4 \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70, \uC5B8\uC81C\uB4E0\uC9C0 \uAEBC\uC11C Max\uB85C \uBCF5\uC6D0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "maint.newOff": "\uCF1C\uC9D0(\uC0C8 \uC138\uC158 Off)",
+  "maint.newMax": "\uAEBC\uC9D0 (\uC0C8 \uC138\uC158 Max)",
+  "maint.runtime": "\uC2E4\uD589 \uC99D\uAC70",
+  "maint.invalid": "\uC720\uC9C0\uBCF4\uC218 \uC751\uB2F5 \uD615\uC2DD\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.partial": " \xB7 \uC77C\uBD80 \uB300\uC0C1\uC740 \uC774\uBBF8 \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uBC18\uC601\uD574 \uC8FC\uC138\uC694.",
+  "maint.error": "\uC720\uC9C0\uBCF4\uC218 \uC791\uC5C5 \uC2E4\uD328",
+  "maint.missingId": "\uBC31\uC5C5 ID\uAC00 \uBC18\uD658\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uBAA9\uB85D\uC744 \uC0C8\uB85C\uACE0\uCE68\uD574 \uACB0\uACFC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "maint.rolledBack": "\uD50C\uB7EC\uADF8\uC778 \uB864\uBC31\uC744 \uC644\uB8CC\uD588\uC2B5\uB2C8\uB2E4",
+  "maint.mustRestart": ". DSH \uD504\uB85C\uC138\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574\uC57C \uC0C8 \uBC31\uC5D4\uB4DC\uAC00 \uB85C\uB4DC\uB429\uB2C8\uB2E4.",
+  "maint.noUpdate": "\uC0C8 \uBC84\uC804\uC774 \uC124\uCE58\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC124\uCE58 \uC0C1\uD0DC\uAC00 \uADF8\uB300\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+  "maint.checkStatus": "\uC5C5\uB370\uC774\uD2B8 \uC694\uCCAD\uC744 \uC644\uB8CC\uD588\uC2B5\uB2C8\uB2E4. \uC0C1\uD0DC\uB97C \uC0C8\uB85C\uACE0\uCE68\uD574 \uACB0\uACFC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "maint.done": "\uC720\uC9C0\uBCF4\uC218 \uC791\uC5C5\uC744 \uC644\uB8CC\uD588\uC2B5\uB2C8\uB2E4.",
+  "maint.preferences": "\uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8 \uC124\uC815",
+  "maint.auto": "\uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8 \uD655\uC778",
+  "maint.autoHint": "\uC2DC\uC791 30\uCD08 \uD6C4 \uBC0F \uC124\uC815\uD55C \uAC04\uACA9\uB9C8\uB2E4 \uC5C5\uB370\uC774\uD2B8\uB97C \uD655\uC778\uD569\uB2C8\uB2E4. \uB044\uBA74 \uC790\uB3D9 \uC124\uCE58\uB3C4 \uD568\uAED8 \uC77C\uC2DC \uC815\uC9C0\uB429\uB2C8\uB2E4.",
+  "maint.interval": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uAC04\uACA9",
+  "maint.install": "\uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8 \uC124\uCE58",
+  "maint.installHint": "\uC0C8 \uC815\uC2DD \uBC84\uC804\uC774 \uAC10\uC9C0\uB418\uBA74 \uBC31\uC5C5 \uBC0F \uAC80\uC99D \uD6C4 \uC790\uB3D9\uC73C\uB85C \uC124\uCE58\uD569\uB2C8\uB2E4. \uC124\uCE58\uAC00 \uB05D\uB098\uBA74 \uD3B8\uD560 \uB54C DSH\uB97C \uC9C1\uC811 \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "maint.paused": "\uC124\uCE58 \uC0C1\uD0DC \uD655\uC778\uC774 \uD544\uC694\uD574 \uC790\uB3D9 \uC124\uCE58\uAC00 \uC77C\uC2DC \uC815\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
+  "maint.pausedCheck": "\uC790\uB3D9 \uD655\uC778\uC774 \uAEBC\uC838 \uC788\uC5B4 \uC790\uB3D9 \uC124\uCE58\uB3C4 \uC77C\uC2DC \uC815\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
+  "maint.start": "\uC2DC\uC791 \uD6C4 \uC790\uB3D9\uC73C\uB85C \uD655\uC778\uD558\uBA70, \uC124\uCE58 \uC644\uB8CC \uC2DC \uC7AC\uC2DC\uC791 \uC548\uB0B4\uB97C \uD45C\uC2DC\uD569\uB2C8\uB2E4.",
+  "maint.mirror": "GitHub \uBBF8\uB7EC (\uC120\uD0DD)",
+  "maint.mirrorPlaceholder": "https://mirror.example.com/",
+  "maint.mirrorHelp": "\uB9B4\uB9AC\uC2A4 \uC870\uD68C\uC640 \uB2E4\uC6B4\uB85C\uB4DC\uC5D0\uB9CC \uC0AC\uC6A9\uB418\uBA70 GitHub \uD1A0\uD070\uC740 \uC804\uC1A1\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBB34\uACB0\uC131 \uAC80\uC99D\uAC12\uC740 \uACF5\uC2DD GitHub\uC5D0\uC11C \uBC1B\uC544\uC624\uBA70, \uBE44\uC6CC \uB450\uBA74 \uBBF8\uB7EC\uB97C \uC0AC\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.badList": "\uBC31\uC5C5 \uBAA9\uB85D \uC751\uB2F5\uC774 \uC720\uD6A8\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "maint.confirmRollback.web": "Purge \uBC0F \uADF8 \uC9C4\uC785\uC810\uB9CC \uB418\uB3CC\uB9AC\uACE0 \uD604\uC7AC \uD504\uB86C\uD504\uD2B8\uC640 \uC124\uC815\uC740 \uC720\uC9C0\uD569\uB2C8\uB2E4. \uB418\uB3CC\uB9AC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?",
+  "maint.confirmRollback": "Purge \uD50C\uB7EC\uADF8\uC778\uACFC \uC9C4\uC785\uC810\uB9CC \uC120\uD0DD\uD55C \uBC31\uC5C5\uC73C\uB85C \uB864\uBC31\uD558\uBA70, \uD604\uC7AC \uD504\uB86C\uD504\uD2B8\uC640 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC644\uB8CC \uD6C4 DSH \uD504\uB85C\uC138\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574\uC57C \uBC18\uC601\uB429\uB2C8\uB2E4. \uACC4\uC18D\uD560\uAE4C\uC694?",
+  "maint.confirmInstall.web": "\uBA3C\uC800 \uBC31\uC5C5\uD55C \uB4A4 \uC120\uD0DD\uD55C \uCEE4\uBBA4\uB2C8\uD2F0 \uC815\uC2DD \uBC84\uC804\uC744 \uC124\uCE58\uD569\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uD328\uCE58\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC124\uCE58\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?",
+  "maint.confirmInstall": "\uD604\uC7AC \uC0C1\uD0DC\uB97C \uBC31\uC5C5\uD55C \uB4A4 \uC120\uD0DD\uD55C \uC815\uC2DD \uBC84\uC804\uC744 \uC124\uCE58\uD569\uB2C8\uB2E4. \uC124\uCE58 \uD6C4 DSH \uD504\uB85C\uC138\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574\uC57C \uBC18\uC601\uB429\uB2C8\uB2E4. \uACC4\uC18D\uD560\uAE4C\uC694?",
+  "maint.webRestart": "\uC644\uB8CC \uD6C4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694. \uD328\uB110\uC774 \uC138\uC158 \uD648\uC73C\uB85C \uB3CC\uC544\uAC00\uB354\uB77C\uB3C4 \uB2E4\uC2DC \uC124\uCE58\uD558\uC9C0 \uB9C8\uC138\uC694. dsh-go\uC5D0\uC11C \u300C\uB85C\uCEEC\u300D\uC744 \uC120\uD0DD\uD588\uB2E4\uBA74 \uB85C\uCEEC \uC5D4\uC9C4\uC744, SSH \uC5F0\uACB0\uC774\uB77C\uBA74 \uC6D0\uACA9 DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694.",
+  "maint.busy": "\uCC98\uB9AC \uC911\u2026",
+  "maint.badRelease": "\uB9B4\uB9AC\uC2A4 \uBAA9\uB85D \uC751\uB2F5 \uD615\uC2DD\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.stale": "\uCE90\uC2DC\uB41C \uBAA9\uB85D\uC744 \uD45C\uC2DC \uC911\uC785\uB2C8\uB2E4. \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+  "maint.fallback": "\uB300\uCCB4 \uBAA9\uB85D\uC744 \uBD88\uB7EC\uC654\uC2B5\uB2C8\uB2E4.",
+  "maint.latest": "\uCD5C\uC2E0 \uC815\uC2DD \uBC84\uC804\uC785\uB2C8\uB2E4.",
+  "maint.timeout": "\uC694\uCCAD \uC2DC\uAC04\uC774 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC791\uC5C5\uC774 \uC544\uC9C1 \uC9C4\uD589 \uC911\uC77C \uC218 \uC788\uC73C\uB2C8 \uC0C1\uD0DC\uB97C \uC0C8\uB85C\uACE0\uCE68\uD574 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "maint.title": "\uD55C\uAD6D\uC5B4\uD310 \uC720\uC9C0\uBCF4\uC218",
+  "overview.backupCount": "\uB85C\uCEEC \uBC31\uC5C5 {n}\uAC1C",
+  "maint.local": "\uB85C\uCEEC v",
+  "maint.current": "\uD604\uC7AC",
+  "maint.check": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778",
+  "maint.noHistory": "\uAE30\uB85D\uB41C \uC791\uC5C5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "maint.history": "\uCD5C\uADFC \uB3D9\uC791",
+  "maint.releases": "\uB9B4\uB9AC\uC2A4 \uB178\uD2B8",
+  "maint.chooseRelease": "\uC124\uCE58\uD560 \uBC84\uC804 \uC120\uD0DD",
+  "maint.installSelected": "\uC120\uD0DD\uD55C \uBC84\uC804 \uC124\uCE58",
+  "maint.backups": "\uB85C\uCEEC \uBC31\uC5C5",
+  "maint.refresh": "\uBC31\uC5C5 \uBAA9\uB85D \uC0C8\uB85C\uACE0\uCE68",
+  "maint.loading": "\uBC31\uC5C5 \uBAA9\uB85D \uBD88\uB7EC\uC624\uB294 \uC911\u2026",
+  "maint.empty": "\uC800\uC7A5\uB41C \uBC31\uC5C5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "maint.backup": "\uC9C0\uAE08 \uBC31\uC5C5",
+  "maint.choose": "\uB864\uBC31\uD560 \uBC31\uC5C5 \uC120\uD0DD",
+  "maint.select": "\uBC31\uC5C5 \uC120\uD0DD",
+  "maint.rollback": "\uD50C\uB7EC\uADF8\uC778 \uB864\uBC31",
+  "maint.backupHelp": "\uBC31\uC5C5\uC740 \uB85C\uCEEC\uC5D0\uB9CC \uC800\uC7A5\uB418\uBA70, \uB864\uBC31 \uC2DC \uD604\uC7AC \uD504\uB86C\uD504\uD2B8\xB7\uADDC\uCE59\xB7\uB2E4\uB978 \uD50C\uB7EC\uADF8\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC124\uCE58\uB098 \uB864\uBC31 \uD6C4\uC5D0\uB294 DSH\uB97C \uC7AC\uC2DC\uC791\uD574\uC57C \uC0C8 \uBC31\uC5D4\uB4DC\uAC00 \uB85C\uB4DC\uB429\uB2C8\uB2E4.",
+  "maint.echoed": "\uC5D0\uCF54\uB428 \xB7 {time}",
+  "maint.failedLayers": "{n}\uAC1C \uACC4\uCE35 \uBBF8\uC801\uC6A9",
+  "maint.permissionDifference": "DSH \uAD8C\uD55C \uC124\uC815\uC774 \uC790\uCCB4 \uC810\uAC80 \uC608\uC0C1\uACFC \uB2E4\uB985\uB2C8\uB2E4",
+  "maint.permissionHint": "\uAD8C\uD55C\uC740 DSH\uAC00 \uAD00\uB9AC\uD569\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uAC00 \uC120\uD0DD\uD55C \uC124\uC815\uC774\uB77C\uBA74 \uD604\uC7AC \uC124\uC815\uC744 \uC720\uC9C0\uD574\uB3C4 \uB418\uBA70, \uC774\uB97C \uC704\uD574 \uD328\uCE58\uB97C \uB2E4\uC2DC \uC801\uC6A9\uD560 \uD544\uC694\uB294 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "maint.pendingCount": "{n}\uAC74 \uC801\uC6A9 \uB300\uAE30",
+  "maint.pendingLayers": "{n}\uAC1C \uACC4\uCE35 \uC801\uC6A9 \uB300\uAE30",
+  "maint.uncertain": "{n}\uAC1C \uACC4\uCE35 \uD655\uC778 \uD544\uC694",
+  "maint.all": "{n}\uAC1C \uACC4\uCE35 \uBAA8\uB450 \uC815\uC0C1",
+  "maint.pendingIds": "\uC801\uC6A9 \uB300\uAE30 #{ids}",
+  "maint.created": "\uBC31\uC5C5\uC744 \uC0DD\uC131\uD588\uC2B5\uB2C8\uB2E4: {id}",
+  "maint.every": "{n}\uC2DC\uAC04\uB9C8\uB2E4",
+  "maint.checkFailed": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uC2E4\uD328: {error}",
+  "maint.found": "\uC0C8 \uBC84\uC804 {version}\uC744(\uB97C) \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "maint.listFailed": "\uBC31\uC5C5 \uBAA9\uB85D \uBD88\uB7EC\uC624\uAE30 \uC2E4\uD328: {error}",
+  "maint.pendingVersion": "\uC124\uCE58\uB41C \uBC84\uC804 {disk} (\uC2E4\uD589 \uC911: {running}). DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uBC18\uC601\uB429\uB2C8\uB2E4.",
+  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778: {time}",
+  "maint.available": " \xB7 \uC0C8 \uBC84\uC804 {version} \uC0AC\uC6A9 \uAC00\uB2A5",
+  "maint.cleanup": "\uC815\uB9AC\uB97C \uB9C8\uCE58\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4({details}). \uB0A8\uC740 \uD30C\uC77C\uC740 \uBCF4\uC874\uD588\uC2B5\uB2C8\uB2E4. ",
+  "maint.installed": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC124\uCE58\uD588\uC2B5\uB2C8\uB2E4",
+  "page.contextError": "\uCEE8\uD14D\uC2A4\uD2B8 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
+  "compact.unknown": "\uC54C \uC218 \uC5C6\uB294 \uCF58\uD150\uCE20 \uCC28\uB2E8",
+  "compact.collapse": "\uC811\uAE30",
+  "compact.committed": "\uC774\uBC88 \uB85C\uCEEC \uC694\uC57D\uC774 DSH\uC5D0 \uC758\uD574 \uC6D0\uB798 \uC138\uC158\uC5D0 \uAE30\uB85D\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
+  "compact.pending": "\uB85C\uCEEC \uC694\uC57D\uC744 \uC0DD\uC131\uD588\uACE0 DSH \uD655\uC778\uC744 \uAE30\uB2E4\uB9AC\uB294 \uC911\uC785\uB2C8\uB2E4.",
+  "compact.empty": "\uC778\uC6A9\uD560 \uBCF8\uBB38\uC744 \uCC3E\uC9C0 \uBABB\uD574 \uC6D0\uB798 \uC555\uCD95 \uC624\uB958\uB97C \uC720\uC9C0\uD588\uC2B5\uB2C8\uB2E4.",
+  "compact.failed": "DSH\uAC00 \uB85C\uCEEC \uC694\uC57D \uAE30\uB85D\uC744 \uD655\uC778\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uC555\uCD95 \uC624\uB958\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "compact.noEstimate": "\uC774 \uC138\uC158\uC5D0\uB294 \uC544\uC9C1 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uCEE8\uD14D\uC2A4\uD2B8 \uCD94\uC815\uCE58\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "compact.native": "\uC774 \uD504\uB9AC\uC14B\uC5D0\uB294 \uB85C\uCEEC \uB300\uCCB4 \uC778\uD130\uD398\uC774\uC2A4\uAC00 \uC5C6\uC5B4 \uAE30\uBCF8 \uC555\uCD95\uC744 \uACC4\uC18D \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
+  "compact.unconfirmed": "\uD638\uC2A4\uD2B8\uAC00 \uC555\uCD95 \uC124\uC815\uC744 \uD655\uC778\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD574\uC11C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+  "compact.fallback": "\uC790\uB3D9 \uB300\uCCB4(\uB85C\uCEEC)",
+  "compact.context": "\uCEE8\uD14D\uC2A4\uD2B8 \uC555\uCD95",
+  "compact.hint": "DSH\uAC00 \uBA3C\uC800 \uC815\uC0C1\uC801\uC73C\uB85C \uC555\uCD95\uD569\uB2C8\uB2E4. \uC694\uC57D\uC774 \uAC70\uBD80\uB418\uC5C8\uAC70\uB098 \uCEE8\uD14D\uC2A4\uD2B8 \uB610\uB294 \uCD9C\uB825 \uD55C\uB3C4\uC5D0 \uB2FF\uC558\uC744 \uB54C\uB9CC \uB85C\uCEEC \uC778\uC6A9\uC744 \uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uC778\uC6A9\uC740 \uC138\uBD80 \uB0B4\uC6A9\uC744 \uC783\uC744 \uC218 \uC788\uC73C\uBA70, \uC6D0\uB798 \uC138\uC158\uC5D0 \uC800\uC7A5\uB418\uC5B4 \uC774\uD6C4 \uC694\uCCAD\uC5D0 \uC0AC\uC6A9\uB429\uB2C8\uB2E4.",
+  "compact.detail": "\uAE30\uBCF8 \uC555\uCD95\uC774 \uC2E4\uD328\uD558\uBA74 \uC6D0\uB798 \uC138\uC158\uC5D0\uC11C \uACC4\uC18D \uC9C4\uD589\uD569\uB2C8\uB2E4. \uC778\uC6A9 \uB0B4\uC6A9\uC740 \uC774\uD6C4 \uC694\uCCAD\uC5D0 \uC4F0\uC774\uBA70 \uC138\uBD80 \uC0AC\uD56D\uC774 \uBE60\uC9C8 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "compact.unavailable": "\uC774 \uD638\uC2A4\uD2B8\uC5D0\uB294 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uB300\uCCB4 \uC778\uD130\uD398\uC774\uC2A4\uAC00 \uC5C6\uC5B4 \uAE30\uBCF8 \uC555\uCD95\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
+  "compact.default": "\uAE30\uBCF8\uC801\uC73C\uB85C DSH\uAC00 \uCEE8\uD14D\uC2A4\uD2B8\uB97C \uC555\uCD95\uD569\uB2C8\uB2E4. \uCF1C\uBA74 \uC694\uC57D\uC774 \uAC70\uBD80\uB418\uAC70\uB098 \uD55C\uB3C4\uB97C \uB118\uC5C8\uC744 \uB54C \uB85C\uCEEC \uC778\uC6A9\uC744 \uC2DC\uB3C4\uD558\uBA70, \uCD94\uAC00 \uBAA8\uB378 \uD638\uCD9C\uC740 \uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "compact.on": "\uCF1C\uC9D0",
+  "compact.recording": "\uB300\uCCB4 \uAEBC\uC9D0 \xB7 \uC9C4\uB2E8 \uCF1C\uC9D0",
+  "compact.off": "\uAEBC\uC9D0",
+  "compact.refresh": "\uC0C8\uB85C\uACE0\uCE68",
+  "compact.advanced": "\uACE0\uAE09 \uC635\uC158",
+  "compact.observe": " \uC555\uCD95 \uC2E4\uD328\uB9CC \uAE30\uB85D",
+  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720, \uD69F\uC218, \uC18C\uC694 \uC2DC\uAC04, \uBA54\uC2DC\uC9C0 \uC218\uB9CC \uAE30\uB85D\uD558\uACE0 \uBCF8\uBB38\uC740 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uB300\uCCB4\uC640 \uD568\uAED8 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "compact.refreshLog": "\uAE30\uB85D \uC0C8\uB85C\uACE0\uCE68",
+  "compact.emptyLog": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "compact.clear": "\uC774 \uAE30\uB85D \uC9C0\uC6B0\uAE30",
+  "compact.duration": "{minutes}\uBD84 {seconds}\uCD08",
+  "compact.structure": "\uAD6C\uC870: \uB2E8\uACC4 {steps} \xB7 \uBA54\uC2DC\uC9C0 user {user} / assistant {assistant} / tool {tool} \xB7 \uB3C4\uAD6C \uC644\uB8CC {completed} / \uB300\uAE30 {pending}",
+  "compact.estimate": "\uCD5C\uADFC \uCEE8\uD14D\uC2A4\uD2B8 \uCD94\uC815\uCE58\uAC00 {percent}% \uC0AC\uC6A9\uB418\uC5C8\uACE0 \uC57D {left} / {limit} \uD1A0\uD070\uC774 \uB0A8\uC558\uC2B5\uB2C8\uB2E4.",
+  "compact.failures": " \xB7 \uC2E4\uD328 {n}\uD68C \xB7 ",
+  "maint.installedVersion": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC124\uCE58\uD588\uC2B5\uB2C8\uB2E4: {version}",
+  "panel.shellSeparator": "\u3001",
+  "maint.partialList": "\uFF1B",
+  "maint.cleanupSeparator": "\uFF0C"
+};
 var ko = {
+  ...panelKo,
   nav: "\uADDC\uCE59 \uC124\uC815",
   "dock.clean": "\uD328\uCE58",
   "dock.drill": "\uBAA8\uC758\uD574\uD0B9",
@@ -9742,6 +10203,14 @@ var ko = {
   "scan.recent": "{time} \uAC80\uC0AC \xB7 \uD074\uB9AD\uD558\uC5EC \uC0C8\uB85C\uACE0\uCE68",
   "scan.hint": "\uD074\uB9AD\uD558\uC5EC \uD638\uC2A4\uD2B8 \uB2E4\uC2DC \uAC80\uC0AC",
   "health.pending": "\uC801\uC6A9 \uB300\uAE30",
+  "health.issues": "\uC774\uC0C1",
+  "health.hint.issues": "\uBD80\uBD84 \uC4F0\uAE30, \uD544\uC218 \uD30C\uC77C \uB204\uB77D, \uC77D\uAE30 \uC2E4\uD328 \uBC0F \uD655\uC778 \uBD88\uAC00 \uD56D\uBAA9\uC774 \uD3EC\uD568\uB429\uB2C8\uB2E4. \uC544\uB798 \uC0C1\uC138\uB97C \uD655\uC778\uD558\uC138\uC694.",
+  "health.verdict.issues": "{n}\uAC74 \uC774\uC0C1",
+  "health.none": "\uD604\uC7AC \uC801\uC6A9\uD560 \uC218 \uC788\uB294 \uD328\uCE58\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
+  "filter.issues": "\uC774\uC0C1",
+  "file.required": "\uD544\uC218 \uD30C\uC77C \uB204\uB77D",
+  "hint.unverifiedSkip": "\uC774 \uD56D\uBAA9\uC740 \uAC74\uB108\uB6F0\uC5C8\uC73C\uBA70 \uD604\uC7AC \uD638\uC2A4\uD2B8\uC5D0 \uC801\uC6A9 \uAC00\uB2A5\uD55C\uC9C0 \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "hint.unreadable": "\uD30C\uC77C \uACBD\uB85C \uBC0F \uC77D\uAE30 \uC624\uB958\uB97C \uD655\uC778\uD558\uC138\uC694.",
   "health.off": "\uC0AC\uC6A9 \uC548 \uD568",
   "health.na": "\uD574\uB2F9 \uC5C6\uC74C",
   "health.denomUnit": "\uAC1C \uD328\uCE58 \uC801\uC6A9\uB428",
@@ -9774,6 +10243,13 @@ var ko = {
   "inject.sessions": "\uC81C\uC678\uD560 \uC138\uC158",
   "inject.sessionsHint": "\uC138\uC158 ID\uB97C \uC27C\uD45C\uB85C \uAD6C\uBD84\uD574 \uC785\uB825\uD574 \uC8FC\uC138\uC694. \uBE44\uC6CC \uB450\uBA74 \uC81C\uC678\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "inject.sessionsPlaceholder": "\uC138\uC158 ID \uC785\uB825",
+  "inject.routes": "\uACF5\uAE09\uC790 \uB610\uB294 \uBAA8\uB378\uBCC4\uB85C \uC8FC\uC785 \uB044\uAE30",
+  "inject.routesHint": "DSH\uC758 \uC804\uCCB4 ID\uB97C \uB300\uC18C\uBB38\uC790 \uADF8\uB300\uB85C \uC785\uB825\uD558\uACE0 \uC27C\uD45C\uB098 \uC904\uBC14\uAFC8\uC73C\uB85C \uAD6C\uBD84\uD558\uC138\uC694. \uD3EC\uCEE4\uC2A4\uB97C \uC62E\uAE30\uBA74 \uC800\uC7A5\uB418\uBA70, \uBE44\uC6CC \uB450\uBA74 \uC81C\uD55C\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD558\uB098\uB77C\uB3C4 \uC77C\uCE58\uD558\uAC70\uB098 \uC124\uC815\uD55C ID\uB97C \uC2DD\uBCC4\uD560 \uC218 \uC5C6\uC73C\uBA74 \uAE30\uBCF8 \uD504\uB86C\uD504\uD2B8\uB97C \uC720\uC9C0\uD569\uB2C8\uB2E4. \uB77C\uC6B0\uD305 \uADF8\uB8F9\uC740 \uADF8\uB8F9 \uC804\uCCB4\uC758 \uBAA8\uB378 ID\uB97C \uC785\uB825\uD574\uC57C \uD558\uBA70 \uC228\uACA8\uC9C4 \uAD6C\uC131\uC6D0\uC740 \uB530\uB85C \uC2DD\uBCC4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uAE30\uC874 \uBA54\uC2DC\uC9C0\uC640 \uC804\uC5ED \uD638\uC2A4\uD2B8 \uD328\uCE58\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "inject.badModels": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 \uD615\uC2DD\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC544 \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC744 \uC77C\uC2DC \uC911\uC9C0\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC785\uB825\uD558\uAC70\uB098 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8\uB97C \uBE44\uC6CC \uBAA8\uB378 \uC81C\uD55C\uC744 \uD574\uC81C\uD558\uC138\uC694.",
+  "inject.clearModels": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 \uBE44\uC6B0\uAE30",
+  "inject.includeModels": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 (* \uC640\uC77C\uB4DC\uCE74\uB4DC, \uBE44\uC6CC \uB450\uBA74 \uC81C\uD55C \uC5C6\uC74C)",
+  "inject.excludeProviders": "\uACF5\uAE09\uC790 ID",
+  "inject.excludeModels": "\uBAA8\uB378 \uB610\uB294 \uB77C\uC6B0\uD305 \uADF8\uB8F9 ID",
   "inject.saved": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
   "inject.loading": "\uC8FC\uC785 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\u2026",
   "inject.readError": "\uC8FC\uC785 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: {error}",
@@ -9799,7 +10275,9 @@ var ko = {
   "steps.title": "\uC801\uC6A9 \uC808\uCC28",
   "steps.1.t": "\uC801\uC6A9 \uD074\uB9AD",
   "steps.1.d": "\uC120\uD0DD\uD55C \uD328\uCE58\uB97C \uBC31\uC5C5 \uD6C4 \uD638\uC2A4\uD2B8 \uD30C\uC77C\uC5D0 \uAE30\uB85D\uD569\uB2C8\uB2E4.",
+  "steps.2.t.web": "\uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791",
   "steps.2.t": "DSH \uC7AC\uC2DC\uC791",
+  "steps.2.d.web": "dsh-go \uB85C\uCEEC \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uD734\uB300\uD3F0\uC758 \uC5D4\uC9C4\uC744 \uC7AC\uC2DC\uC791\uD558\uC138\uC694. SSH \uC5F0\uACB0 \uC911\uC774\uB77C\uBA74 \uC6D0\uACA9 DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694.",
   "steps.2.d": "\uD328\uD0A4\uC9C0 \uAD50\uCCB4\uAC00 \uD544\uC694\uD558\uBA74 \uC0C1\uB2E8\uC5D0 \uC644\uC804 \uC885\uB8CC \uC548\uB0B4\uAC00 \uD45C\uC2DC\uB420 \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0 \uB4A4 \uC9C1\uC811 \uC885\uB8CC\uD574 \uC8FC\uC138\uC694. \uAD50\uCCB4\uAC00 \uC644\uB8CC\uB41C \uD6C4 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694.",
   "steps.3.t": "\uC0C1\uD0DC \uD655\uC778",
   "steps.3.d": "\uD328\uCE58 \uC0C1\uD0DC\uAC00 \uB179\uC0C9\uC778\uC9C0 \uD655\uC778\uD574 \uC8FC\uC138\uC694. DSH \uC5C5\uB370\uC774\uD2B8 \uD6C4 '\uC801\uC6A9 \uB300\uAE30'\uB85C \uBC14\uB00C\uBA74 \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694.",
@@ -9853,15 +10331,22 @@ var ko = {
   "runtime.busy": "\uB7F0\uD0C0\uC784\uC744 \uD655\uC778\uD558\uB294 \uC911\u2026",
   "btn.apply.busy": "\uC801\uC6A9 \uC911\u2026",
   "action.busy": "\uC774\uC804 \uC791\uC5C5\uC774 \uC544\uC9C1 \uCC98\uB9AC \uC911\uC785\uB2C8\uB2E4. \uC911\uBCF5 \uC81C\uCD9C\uC744 \uD53C\uD558\uB824\uBA74 \uC7A0\uC2DC \uD6C4 \uC0C1\uD0DC\uB97C \uC0C8\uB85C \uACE0\uCCD0 \uC8FC\uC138\uC694.",
+  "action.checking": "\uC751\uB2F5\uC774 \uC911\uB2E8\uB418\uC5B4 \uC774\uBC88 \uC791\uC5C5\uC758 \uACB0\uACFC\uB97C \uD655\uC778\uD558\uB294 \uC911\uC785\uB2C8\uB2E4\u2026",
+  "action.failed": "\uC774\uBC88 {action}\uC774(\uAC00) \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC74C\uC744 \uD655\uC778\uD588\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC0C1\uD0DC\uC640 \uC774\uC0C1 \uC0C1\uC138\uB97C \uD655\uC778\uD558\uC138\uC694.",
   "action.timeout": "{action} \uC694\uCCAD \uC2DC\uAC04\uC774 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uBC31\uADF8\uB77C\uC6B4\uB4DC\uC5D0\uC11C \uACC4\uC18D \uCC98\uB9AC \uC911\uC77C \uC218 \uC788\uC73C\uB2C8 \uC911\uBCF5 \uC81C\uCD9C\uC744 \uD53C\uD558\uB824\uBA74 \uC7A0\uC2DC \uD6C4 \uC0C1\uD0DC\uB97C \uC0C8\uB85C \uACE0\uCCD0 \uC8FC\uC138\uC694.\n{error}",
+  "action.disconnected": "\uD604\uC7AC {action} \uACB0\uACFC\uB97C \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uBC31\uADF8\uB77C\uC6B4\uB4DC\uC5D0\uC11C \uACC4\uC18D \uCC98\uB9AC \uC911\uC77C \uC218 \uC788\uC73C\uB2C8 \uBA3C\uC800 \uC0C8\uB85C\uACE0\uCE68\uD574 \uD655\uC778\uD558\uACE0 \uC911\uBCF5 \uC81C\uCD9C\uD558\uC9C0 \uB9C8\uC138\uC694.\n{error}",
   "btn.revert": "\uB418\uB3CC\uB9AC\uAE30",
   "btn.pause": "\uC644\uC804 \uBE44\uD65C\uC131\uD654",
   "pause.retry": "\uBE44\uD65C\uC131\uD654 \uB2E4\uC2DC \uC2DC\uB3C4",
+  "pause.confirm.web": "\uD638\uC2A4\uD2B8 \uD328\uCE58\uB97C \uB418\uB3CC\uB9AC\uACE0 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD55C \uB4A4 \uC774 \uAD6C\uC131\uC758 Purge \uAE30\uB2A5\uC744 \uBE44\uD65C\uC131\uD654\uD569\uB2C8\uB2E4. \uC124\uC815, \uD504\uB86C\uD504\uD2B8, \uADDC\uCE59, \uD504\uB9AC\uC14B \uBC0F \uC2A4\uD0AC\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \u300C\uC801\uC6A9\u300D\uC744 \uB204\uB974\uBA74 \uB2E4\uC2DC \uD65C\uC131\uD654\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC800\uC7A5\uD558\uC9C0 \uC54A\uC740 \uD3B8\uC9D1\uC774 \uC788\uB2E4\uBA74 \uBA3C\uC800 \uC800\uC7A5\uD558\uC138\uC694. \uBE44\uD65C\uC131\uD654\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?",
   "pause.confirm": "\uD604\uC7AC \uD638\uC2A4\uD2B8\uC758 \uD328\uCE58\uB97C \uB418\uB3CC\uB9AC\uBA70, DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uBA74 \uC774 \uD504\uB85C\uD544\uC758 Purge \uAE30\uB2A5\uC774 \uBE44\uD65C\uC131\uD654\uB429\uB2C8\uB2E4. \uAC1C\uC778 \uC124\uC815, \uD504\uB86C\uD504\uD2B8, \uADDC\uCE59, \uD504\uB9AC\uC14B, \uC2A4\uD0AC\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uB098\uC911\uC5D0 Purge \uD328\uB110\uC5D0\uC11C '\uC801\uC6A9'\uC744 \uB204\uB974\uBA74 \uB2E4\uC2DC \uD65C\uC131\uD654\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC800\uC7A5\uD558\uC9C0 \uC54A\uC740 \uD3B8\uC9D1 \uB0B4\uC6A9\uC774 \uC788\uB2E4\uBA74 \uBA3C\uC800 \uC800\uC7A5\uD574 \uC8FC\uC138\uC694. \uACC4\uC18D\uD560\uAE4C\uC694?",
+  "pause.requested.web": "\uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uBCF5\uC6D0\uB418\uC5C8\uC73C\uBA70 \uAC1C\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574 \uBE44\uD65C\uC131\uD654\uB97C \uC644\uB8CC\uD558\uC138\uC694.",
   "pause.requested": "\uD638\uC2A4\uD2B8 \uD30C\uC77C\uC744 \uB418\uB3CC\uB838\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4\uC57C \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uAE30\uB2A5\uC774 \uBE44\uD65C\uC131\uD654\uB429\uB2C8\uB2E4. \uAC1C\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
   "pause.stopped": "Purge\uAC00 \uC644\uC804\uD788 \uBE44\uD65C\uC131\uD654\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uAC1C\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB418\uBA70, '\uC801\uC6A9'\uC744 \uB204\uB974\uBA74 \uB2E4\uC2DC \uD65C\uC131\uD654\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "pause.resume.web": "\uC6D0\uB798 \uAD6C\uC131\uB300\uB85C \uC801\uC6A9\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574 \uD50C\uB7EC\uADF8\uC778 \uAE30\uB2A5\uC744 \uB85C\uB4DC\uD558\uC138\uC694.",
   "pause.resume": "\uC6D0\uB798 \uC124\uC815\uB300\uB85C \uC801\uC6A9\uD588\uC2B5\uB2C8\uB2E4. \uD50C\uB7EC\uADF8\uC778 \uAE30\uB2A5\uC744 \uB85C\uB4DC\uD558\uB824\uBA74 DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694.",
   "pause.incomplete": "\uC774\uC804 \uC791\uC5C5\uC774 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC544 \uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uC77C\uBD80\uB9CC \uBCF5\uC6D0\uB418\uC5C8\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC624\uB958\uB97C \uD655\uC778\uD55C \uB4A4 \uBE44\uD65C\uC131\uD654\uB97C \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uAC70\uB098 '\uC801\uC6A9'\uC744 \uB20C\uB7EC \uB2E4\uC2DC \uD65C\uC131\uD654\uD574 \uC8FC\uC138\uC694.",
+  "revert.done.web": "\uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uBCF5\uC6D0\uB418\uC5C8\uC73C\uBA70 \uD50C\uB7EC\uADF8\uC778\uC740 \uC5EC\uC804\uD788 \uD65C\uC131\uD654\uB418\uC5B4 \uC788\uC2B5\uB2C8\uB2E4. \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694.",
   "revert.done": "\uD638\uC2A4\uD2B8 \uD30C\uC77C\uC744 \uB418\uB3CC\uB838\uC73C\uBA70, \uD50C\uB7EC\uADF8\uC778\uC740 \uACC4\uC18D \uD65C\uC131\uD654\uB418\uC5B4 \uC788\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694.",
   "revert.failed": "\uB418\uB3CC\uB9AC\uAE30\uB97C \uC644\uB8CC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC2E4\uD328 \uD56D\uBAA9 \uB610\uB294 \uC624\uB958 \uC0C1\uC138: {detail}",
   "btn.uninstall": "\uC81C\uAC70",
@@ -10220,8 +10705,8 @@ var ko = {
   "scope.exclude": "\uC9C0\uC815 \uD504\uB9AC\uC14B \uC81C\uC678",
   "scope.excludeHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uB294 Purge\uC758 \uC138\uC158 \uAE30\uB2A5\uC744 \uC801\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C \uB9CC\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uB294 \uAE30\uBCF8\uC801\uC73C\uB85C \uC801\uC6A9\uB418\uBA70, \uACF5\uC720 \uD328\uCE58\uB294 \uC5EC\uC804\uD788 \uD638\uC2A4\uD2B8 \uC804\uCCB4\uC5D0 \uC601\uD5A5\uC744 \uBBF8\uCE69\uB2C8\uB2E4.",
   "scope.restartTitle": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694",
-  "scope.desktop": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694. macOS\uC5D0\uC11C\uB294 \u2318Q\uB97C \uB204\uB974\uACE0, Windows\uC5D0\uC11C\uB294 \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774\uC5D0\uC11C \uC885\uB8CC\uD574 \uC8FC\uC138\uC694.",
-  "scope.web": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4\uB97C \uC911\uC9C0\uD558\uACE0 \uB2E4\uC2DC \uC2DC\uC791\uD574 \uC8FC\uC138\uC694. \uBE0C\uB77C\uC6B0\uC800\uB9CC \uC0C8\uB85C\uACE0\uCE68\uD558\uBA74 \uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uB2E4\uC2DC \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "scope.desktop": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694. macOS\uC5D0\uC11C\uB294 \u2318Q\uB97C \uB204\uB974\uACE0, Windows\uC5D0\uC11C\uB294 \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774\uC5D0\uC11C \uC885\uB8CC\uD574 \uC8FC\uC138\uC694.",
+  "scope.web": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uB9CC \uC0C8\uB85C\uACE0\uCE68\uD558\uBA74 \uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uB2E4\uC2DC \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. dsh-go \uB85C\uCEEC \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uD734\uB300\uD3F0\uC758 \uC5D4\uC9C4\uC744 \uC7AC\uC2DC\uC791\uD558\uACE0, SSH \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uC6D0\uACA9 DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694.",
   "scope.later": "\uD655\uC778, \uB098\uC911\uC5D0 \uC7AC\uC2DC\uC791",
   "scope.invalidList": "\uD504\uB9AC\uC14B \uBAA9\uB85D \uC751\uB2F5\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "scope.mismatch": "\uBC18\uD658\uB41C \uBC94\uC704\uAC00 \uC120\uD0DD\uD55C \uB0B4\uC6A9\uACFC \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD55C \uB4A4 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
@@ -10464,7 +10949,108 @@ var ko = {
   "diagnostic.tauriDifferent": "Tauri Desktop: \uC120\uD0DD\uD55C \uD638\uC2A4\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC138\uC2A4 \uC9C4\uC785\uC810\uACFC \uB2E4\uB985\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "diagnostic.tauriVerified": "Tauri Desktop: \uAD00\uB9AC \uC544\uCE74\uC774\uBE0C\uC758 DSH {version} \uBC0F CLI \uC9C4\uC785\uC810\uC744 \uD655\uC778\uD588\uC2B5\uB2C8\uB2E4. \uC774 \uC9C4\uB2E8\uC740 \uD604\uC7AC \uC9C4\uC785\uC810\uB9CC \uC77D\uACE0 \uD328\uD0A4\uC9C0\uB97C \uAD50\uCCB4\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
 };
-var en = {
+var panelEn = {
+  "file.waitingFor": "Waiting for patch #{id}",
+  "overview.patchUnverified": "Patch status unverified",
+  "overview.diskOnly": "Disk status only",
+  "overview.scope": "Main prompt scope",
+  "overview.scopeHelp": "This shows eligibility for the main prompt. Host patches and other layers have separate rules.",
+  "overview.all": "All presets",
+  "overview.exclude": "Excluded presets \xB7 {n}",
+  "overview.allowlist": "Allowlist \xB7 {n} selected",
+  "overview.invalid": "Invalid preset configuration",
+  "overview.policyOff": "Main prompt off",
+  "overview.session": "Current session",
+  "overview.matched": "Eligible",
+  "overview.excluded": "Excluded",
+  "overview.noMatch": "No match",
+  "overview.unselected": "No session selected by the host",
+  "overview.unverified": "Unverified",
+  "overview.preset": "Preset",
+  "overview.model": "Model or route",
+  "overview.noModelLimit": "All models",
+  "overview.modelFilter": "Allowed model patterns \xB7 {include} \xB7 Excluded models \xB7 {exclude} \xB7 Excluded providers \xB7 {providers}",
+  "overview.badModels": "Invalid model allowlist",
+  "overview.excludeSessions": "Excluded sessions \xB7 {n}",
+  "overview.anySession": "All sessions",
+  "overview.copy": "Copy safe diagnostics",
+  "overview.copied": "Diagnostics copied",
+  "overview.copyHelp": "Includes only versions, platform, compatibility, scope mode, counts and patch issue IDs.",
+  "overview.copyBlocked": "Clipboard unavailable. Copy these diagnostics manually.",
+  "overview.installed": "Installed",
+  "overview.loaded": "Loaded",
+  "overview.update": "Available",
+  "overview.upToDate": "No update at last check",
+  "overview.unchecked": "No update result yet",
+  "overview.checkError": "Update history unavailable",
+  "overview.notFound": "Package not found",
+  "overview.identical": "Installed and loaded",
+  "overview.checkFailed": "Self-check unavailable",
+  "overview.scanning": "Checking host\u2026",
+  "overview.unknown": "Status unknown",
+  "overview.incomplete": "Transition incomplete",
+  "overview.restart": "Restart required",
+  "overview.restartHint.web": "Restart this DSH service, then refresh to verify. Reopening the panel alone will not load the changes.",
+  "overview.restartHint": "Quit and reopen DSH, then refresh to verify.",
+  "overview.paused": "Disabled",
+  "overview.disabled": "Prompt injection is off",
+  "overview.issues": "Needs attention",
+  "overview.issuesHint": "Review the issues below before applying again.",
+  "overview.working": "Host operation in progress",
+  "overview.scoped": "Preset allowlist",
+  "overview.sealed": "Host archive still active",
+  "overview.missing": "Host not located",
+  "overview.pending": "Patches pending",
+  "overview.pendingHint.web": "After applying, restart this DSH service and refresh to verify.",
+  "overview.pendingHint": "Quit and reopen DSH after applying.",
+  "overview.running": "Host patches loaded",
+  "overview.runningHint": "Verified at startup. Disk writes complete.",
+  "overview.written": "Disk writes complete",
+  "overview.writtenHint": "Loading in this process has not been verified.",
+  "overview.advanced": "Advanced actions",
+  "overview.adminHint": "Restore reverts host patches and leaves Purge enabled. Uninstall removes plugin data.",
+  "overview.diagnostics": "Detailed diagnostics",
+  "overview.maintenance": "Updates and backups",
+  "diagnostic.invalidJson": "Invalid package.json",
+  "diagnostic.readFailed": "Read failed",
+  "diagnostic.network": "Cannot reach the API. Check that DSH is running, then press Ctrl+F5",
+  "diagnostic.changed": "The pause status has changed. Refresh and try again.",
+  "diagnostic.unfinished": "The previous pause did not finish. Retry a full pause first.",
+  "diagnostic.session": "Invalid session ID.",
+  "diagnostic.mode": "Allowed modes are {modes}.",
+  "diagnostic.setting": "Unsupported compaction setting.",
+  "diagnostic.paused": "Purge is paused. Check its status in the panel.",
+  "diagnostic.mixed": "The agent-loop and system-prompt versions differ. Repair the DSH installation before applying patches.",
+  "diagnostic.missing": "DSH installation not found. Check the launch path and active profile in host diagnostics.",
+  "diagnostic.unknown": "Host component versions are unverified. Check the individual agent-loop and system-prompt versions.",
+  "diagnostic.qualified": "DSH {version} passed regression tests for each patch anchor. You can apply now. A backup is created automatically before writing.",
+  "diagnostic.kernel": "The DSH {version} core passed regression tests. Installation and archive replacement for {family} remain unverified. You can still apply with an automatic backup. Check each diagnostic result.",
+  "diagnostic.untested": "DSH {version} has not been tested. Apply creates a backup first. Check patch details afterward.",
+  "diagnostic.cliError": "Could not verify the Web CLI version for DSH {version} ({reason}). Check @deepseek-ai/dsh in the launch directory.",
+  "diagnostic.cliMismatch": "Web CLI {cli} does not match the DSH {version} components. Check @deepseek-ai/dsh in the launch directory.",
+  "diagnostic.wrongPackage": "Package name mismatch",
+  "diagnostic.noVersion": "Missing version number",
+  "diagnostic.incomplete": "Incomplete sibling dsh package",
+  "diagnostic.unknownVersion": "missing or unknown",
+  "diagnostic.sealedMixed": "Found the archived host. Versions differ between agent-loop {agent} and system-prompt {prompt}. The archive must be unpacked before writing. Installing the plugin does not confirm that host changes took effect.",
+  "diagnostic.sealed": "Found the archived host with agent-loop {agent} and system-prompt {prompt}. The archive must be unpacked before writing. Installing the plugin does not confirm that host changes took effect.",
+  "diagnostic.directory": "app.asar is a directory. The desktop shell could not be verified. Check the DSH installation path and package at {path}",
+  "diagnostic.unreadable": "Could not read the disk layout or verify the running version.",
+  "diagnostic.different": "The running service uses a different installation. This process cannot confirm that the selected installation was loaded.",
+  "diagnostic.target": "The service entry point is known, but the selected installation was not found. The instance match is unknown.",
+  "diagnostic.runtime": "The desktop entry point is unknown. Neither archive presence nor disk write counts confirm what was loaded.",
+  "diagnostic.archive": "The service starts from app.asar. This does not confirm that files from the unpacked directory were loaded.",
+  "diagnostic.unpacked": "The service starts from the unpacked directory. This does not confirm that later changes were reloaded.",
+  "diagnostic.junction": "Legacy app/runtime junction detected. Reapply and confirm its removal before upgrading Windows Desktop to avoid losing the new runtime.",
+  "diagnostic.junctionError": "Could not check the app/runtime junction ({detail}).",
+  "diagnostic.notDir": "{dir} is not a directory.",
+  "diagnostic.notFound": "{dir} was not found.",
+  "diagnostic.read": "Cannot read {dir} ({code}).",
+  "diagnostic.tauriCli": "Tauri Desktop: Could not verify the archived DSH CLI. Check diagnostic errors. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriRead": "Tauri Desktop: Could not read the archive. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriMissing": "Tauri Desktop: The archive for this entry point was not found. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriDifferent": "Tauri Desktop: The selected host differs from the current process entry point. This read-only check inspects the current entry point and does not replace the archive.",
+  "diagnostic.tauriVerified": "Tauri Desktop: Verified DSH {version} and the CLI entry point in the managed archive. This read-only check inspects the current entry point and does not replace the archive.",
   "page.tab.status": "Status",
   "page.description.status": "Host compatibility, patches and self-checks",
   "page.tab.presets": "Presets",
@@ -10527,7 +11113,7 @@ var en = {
   "page.windowsError": " (Windows error {code})",
   "page.detail": " Details \xB7 ",
   "page.unavailable": "Service unavailable",
-  "page.error": "Could not read status. {error}. Host and patch status are unknown. Select Refresh to retry. If this persists, include your OS, DSH and plugin versions and this error in your report.",
+  "page.error": "Could not read status. {error}. Host and patch status unknown. Select Refresh. If it fails again, report this error, your OS, and the DSH and plugin versions.",
   "page.mismatch": "Backend {backend} and panel {panel} differ. Settings may not take effect. Update both to the same version and restart DSH.",
   "panel.switchCheck": "Files written. Checking the archive switch. Keep DSH open.",
   "panel.saveError": "Save failed",
@@ -10536,13 +11122,15 @@ var en = {
   "panel.sealed": "Host still packed. Select Apply.",
   "panel.invalidScope": "Invalid preset settings. Session features paused.",
   "panel.legacy": "Shared patches detected. Select Save and apply on the Presets tab, then follow the restart instructions.",
+  "panel.restart.web": "Saved. Restart this DSH service to stop using the previous patches.",
   "panel.restart": "Saved. Quit and reopen DSH. The current process may still use previous patches.",
+  "panel.native.web": "Unselected presets use native DSH session behavior. Restart this DSH service to load the restored files.",
   "panel.native": "Unselected presets use native DSH session behavior. Quit and reopen DSH for restored files to take effect.",
   "panel.logs": "Session logs are excluded for requests on the allowlist. Other requests follow DSH settings.",
   "panel.noLogs": "The session log exclusion service was not found. Check DSH log upload settings.",
   "panel.content": "Prompt text",
   "panel.servers": "Server list",
-  "panel.selected": "Allowlist \xB7 Presets selected {n}",
+  "overview.isolation": "Preset isolation and shared patches",
   "panel.shell": "Desktop fixes shared by all presets \xB7 {patches}",
   "scope.all": "All presets",
   "scope.allHint": "Use Purge for all presets, including new ones.",
@@ -10552,7 +11140,7 @@ var en = {
   "scope.excludeHint": "Turn off Purge session features for selected presets. New presets are on by default. Shared patches still affect the whole host.",
   "scope.restartTitle": "Saved. Restart DSH.",
   "scope.desktop": "Save your work, quit DSH completely and reopen it. Use \u2318Q on macOS or exit from the system tray on Windows.",
-  "scope.web": "Save your work, then stop and restart this DSH service. Refreshing the browser does not reload host files.",
+  "scope.web": "Save your work and restart this DSH service. Refreshing alone will not reload files. In dsh-go, restart the local engine for This phone or the remote DSH service for SSH.",
   "scope.later": "Restart later",
   "scope.invalidList": "Invalid preset list",
   "scope.mismatch": "The returned scope differs from your selection. Refresh to verify.",
@@ -10577,7 +11165,7 @@ var en = {
   "scope.enable": "Enable session features by preset",
   "scope.shared": "Saving keeps existing desktop fixes and restores other verified shared changes. DSH controls approvals, sandboxing and shared tools. Presets with exclusive prompts (complete) keep their own prompts.",
   "scope.logs": "Log uploads for unselected sessions follow DSH settings. Existing messages are preserved. Start a new session after changing scope.",
-  "scope.disk": "Quit and reopen DSH for changes on disk to take effect.",
+  "scope.disk": "Restart the current DSH process for changes on disk to take effect.",
   "scope.status": "View host status",
   "scope.selected": "Selected ",
   "scope.excluded": "Excluded ",
@@ -10591,6 +11179,8 @@ var en = {
   "scope.noneExcluded": "No presets excluded.",
   "scope.restored": "Host files restored \xB7 {n}. Allowlist saved. The current process may still use previous patches.",
   "scope.total": "Total {n}",
+  "scope.internalCount": "Internal presets {n}",
+  "scope.internal": "Internal",
   "page.readRules": "Reload rules",
   "page.rulesInfo": "Manage personal rules in $DSH_HOME/rules here. Purge defaults are on the Prompts tab and do not take up personal rule entries.",
   "page.selectScope": "Choose the active Agent presets on the Presets tab.",
@@ -10673,8 +11263,11 @@ var en = {
   "maint.mirrorPlaceholder": "https://mirror.example.com/",
   "maint.mirrorHelp": "For checks and downloads. The mirror never receives your GitHub token. Installation still requires an official checksum from GitHub, optionally via the update proxy. Leave blank to disable.",
   "maint.badList": "Invalid backup list",
+  "maint.confirmRollback.web": "Roll back Purge and its entry points? Your current prompts and settings will be kept.",
   "maint.confirmRollback": "Roll back only Purge and its entry points? Current prompts and settings are preserved. Restart DSH afterward. Refreshing the browser is insufficient.",
+  "maint.confirmInstall.web": "Back up and install the selected community release? Host patches will stay unchanged.",
   "maint.confirmInstall": "Back up and install the selected community release? Host patches will stay unchanged. Restart DSH afterward. Refreshing the browser is insufficient.",
+  "maint.webRestart": "Restart this DSH service afterward. If the panel returns to Chats, do not reinstall. In dsh-go, restart the local engine for This phone or the remote DSH service for SSH.",
   "maint.busy": "Working\u2026",
   "maint.badRelease": "Invalid release list",
   "maint.stale": "Showing cached releases. Try again later.",
@@ -10682,7 +11275,7 @@ var en = {
   "maint.latest": "You have the latest stable release",
   "maint.timeout": "The request timed out and could still be running. Refresh the status before trying again.",
   "maint.title": "Community maintenance",
-  "maint.heading": "Updates and local backups",
+  "overview.backupCount": "Local backups \xB7 {n}",
   "maint.local": "Local v",
   "maint.current": "Current",
   "maint.check": "Check for community updates",
@@ -10702,7 +11295,10 @@ var en = {
   "maint.backupHelp": "Backups stay on this device. Rolling back preserves current prompts, rules and other plugin settings. Restart DSH after installing or rolling back. Refreshing the browser alone does not reload the backend.",
   "maint.echoed": "Echoed \xB7 {time}",
   "maint.failedLayers": "Layers not active \xB7 {n}",
+  "maint.permissionDifference": "DSH permissions differ from the self-check baseline",
+  "maint.permissionHint": "DSH manages permissions. Keep your chosen policy. Reapplying patches will not change it.",
   "maint.pendingCount": "Pending patches \xB7 {n}",
+  "maint.pendingLayers": "Pending layers \xB7 {n}",
   "maint.uncertain": "Layers to verify \xB7 {n}",
   "maint.all": "All {n} layers in place",
   "maint.pendingIds": "Pending #{ids}",
@@ -10749,7 +11345,10 @@ var en = {
   "maint.installedVersion": "Plugin installed \xB7 {version}",
   "panel.shellSeparator": ", ",
   "maint.partialList": " \xB7 ",
-  "maint.cleanupSeparator": ", ",
+  "maint.cleanupSeparator": ", "
+};
+var en = {
+  ...panelEn,
   nav: "Rules",
   "dock.clean": "Clean",
   "dock.drill": "Drill",
@@ -10836,6 +11435,14 @@ var en = {
   "scan.recent": "Scanned {time} \xB7 click to refresh",
   "scan.hint": "Click to rescan the host",
   "health.pending": "Pending",
+  "health.issues": "Issues",
+  "health.hint.issues": "Includes partial writes, missing required files, read errors and unverified patches. See details below.",
+  "health.verdict.issues": "{n} with issues",
+  "health.none": "No applicable patches",
+  "filter.issues": "Issues",
+  "file.required": "Required file missing",
+  "hint.unverifiedSkip": "Skipped without confirmation that the patch is optional.",
+  "hint.unreadable": "Check the file path and read error below.",
   "health.off": "Not enabled",
   "health.na": "Not for this host",
   "health.denomUnit": "patches written to the host",
@@ -10854,7 +11461,7 @@ var en = {
   "filter.pending": "Pending",
   "filter.off": "Not enabled",
   "filter.na": "Not for this host",
-  "filter.hint": "Open a group for rows; hover a status for the reason",
+  "filter.hint": "Group totals include all rows. Only matching rows are shown.",
   "filter.empty": "No patches match this filter.",
   "inject.title": "Injection & layers",
   "inject.desc": "Control which sessions receive the Purge prompt injection. Nothing here changes default behaviour: leave it empty and it works exactly as before.",
@@ -10868,8 +11475,11 @@ var en = {
   "inject.sessions": "Exclude by session",
   "inject.sessionsHint": "Session IDs, comma separated. Empty means no exclusion.",
   "inject.sessionsPlaceholder": "session id",
-  "inject.routes": "Disable injection by provider or model",
-  "inject.routesHint": "Enter exact, case-sensitive DSH IDs separated by commas or newlines. Leaving the field saves it. An empty list adds no restriction. A match or an unavailable configured ID keeps the native prompt. For routing groups use the group model ID, since individual members are hidden. History and global host patches stay unchanged.",
+  "inject.routes": "Control injection by provider or model",
+  "inject.routesHint": "The model allowlist supports case-insensitive * wildcards (for example deepseek-v4.1-flash* or deepseek-v4-pro*); an empty list adds no restriction. Both preset and model restrictions apply. The native prompt is kept when the allowlist does not match, an exclusion matches, or the current model cannot be identified. Exclusions use exact, case-sensitive DSH IDs. Separate entries with commas or newlines and blur to save. For routing groups use the group model ID, since individual members are hidden. History and global host patches stay unchanged.",
+  "inject.badModels": "The model allowlist is invalid. Prompt injection is paused. Enter valid IDs or clear the list to remove the model restriction.",
+  "inject.clearModels": "Clear model allowlist",
+  "inject.includeModels": "Model allowlist (* wildcard, empty = no limit)",
   "inject.excludeProviders": "Provider IDs",
   "inject.excludeModels": "Model or routing group IDs",
   "inject.saved": "Saved",
@@ -10897,11 +11507,13 @@ var en = {
   "steps.title": "Write flow",
   "steps.1.t": "Press Apply",
   "steps.1.d": "Writes the selected patches into host files, with a backup first.",
+  "steps.2.t.web": "Restart this DSH service",
   "steps.2.t": "Quit DSH yourself",
+  "steps.2.d.web": "In dsh-go, restart the local engine for This phone or the remote DSH service for SSH.",
   "steps.2.d": "For an archive swap, wait for the full quit prompt. Quit manually and reopen only after the swap finishes.",
   "steps.3.t": "Come back and check",
-  "steps.3.d": "Everything should be green. Pending again means a host upgrade overwrote it; apply once more.",
-  "steps.foot": '"Not for this host" is excluded from the denominator and from every failure count.',
+  "steps.3.d": "Refresh and check both disk writes and loaded status. Review any issues in patch details.",
+  "steps.foot": "Disabled and inapplicable patches count toward neither write progress nor failures.",
   "hint.applied": "Anchors replaced; effective after restart.",
   "hint.pending": "Anchor still present; press Apply to write.",
   "hint.disabled": "Its group switch is off; nothing written.",
@@ -10927,7 +11539,7 @@ var en = {
   "status.drifted": "Drifted",
   "status.disabled": "Opt-in off",
   "status.skipped": "Skipped",
-  "apply.hint": "Apply writes patches and hangs the current default prompt. A stale plugin default in the box is refreshed from the sealed slot; a separate save is unnecessary. Only a prompt you wrote yourself is kept from the box. Pending = original text still present. Skipped = not needed for this version or the component is not installed.",
+  "apply.hint": "Apply writes host patches using the saved prompt. Save your edits in Prompts first. Disabled and inapplicable patches do not count toward progress.",
   "warn.noRoot": "Could not find this host\u2019s @deepseek-ai tree, so Apply will not patch anything. Fully quit and reopen this host, then Apply here. Desktop may live on any drive; folder names like DeepseekHarnessDesktop or DeepSeek Harness are fine.",
   "warn.noRoot.desktop": "Official Harness keeps its code in app.asar. Apply unpacks it and restarts the app. If this page stays \u201Cnot found\u201D, fully quit the client, reopen it, then Apply again. Third-party DSH Desktop: just Apply.",
   "unpack.restarting": "Patches are written. Click Restart and the client opens again by itself.",
@@ -10951,26 +11563,33 @@ var en = {
   "runtime.busy": "Checking the runtime\u2026",
   "btn.apply.busy": "Working\u2026",
   "action.busy": "An operation is still running. Refresh the status before trying again.",
-  "action.timeout": "{action} timed out. Work may still be running. Refresh the status before trying again.\n{error}",
+  "action.checking": "Response interrupted. Checking this operation\u2026",
+  "action.failed": "The host confirmed that {action} did not finish. Review the status and details.",
+  "action.timeout": "{action} timed out. Work may still be running. Refresh before trying again.\n{error}",
+  "action.disconnected": "Could not confirm the result of {action}. Work may still be running. Refresh before trying again.\n{error}",
   "btn.revert": "Restore",
   "btn.pause": "Fully disable",
   "pause.retry": "Retry disabling",
+  "pause.confirm.web": "Restore host patches and disable Purge for this profile after restarting this DSH service? Settings, prompts, rules, presets and skills are kept. Select Apply to enable it again. Save pending edits first.",
   "pause.confirm": "Restore host patches and disable Purge for this profile after you quit and reopen DSH? Your saved settings, prompts, rules, presets and skills will be kept. Click Apply to enable it again. Save any pending edits first.",
+  "pause.requested.web": "Host files restored and settings kept. Restart this DSH service to finish disabling Purge.",
   "pause.requested": "Host files restored. Quit and reopen DSH to stop the running features. Your settings are saved.",
   "pause.stopped": "Purge is disabled. Your settings are saved. Click Apply to enable it again.",
+  "pause.resume.web": "Saved settings applied. Restart this DSH service to load the plugin.",
   "pause.resume": "Saved settings applied. Quit and reopen DSH to load the plugin.",
   "pause.incomplete": "The last operation did not finish. Some files may still be modified. Review errors and retry disabling or click Apply to enable Purge.",
+  "revert.done.web": "Host files restored. The plugin remains enabled. Restart this DSH service.",
   "revert.done": "Host files restored. The plugin remains enabled. Quit and reopen DSH.",
   "revert.failed": "Restore incomplete. Failed items or error details follow. {detail}",
   "btn.uninstall": "Uninstall",
   "btn.uninstall.busy": "Uninstalling\u2026",
   "uninstall.title": "Uninstall dsh-purge",
-  "uninstall.body": "Uninstall? This restores the original Harness and removes this plugin completely.",
+  "uninstall.body": "This restores the host, removes Purge from every profile in this DSH home and deletes its prompt and rules. Use Fully disable to keep personal settings. Uninstall and restart?",
   "uninstall.confirm": "Uninstall",
   "uninstall.cancel": "Cancel",
   "uninstall.applying": "Uninstalling and restoring\u2026",
-  "uninstall.done": "Uninstalled and restored. Restarting\u2026",
-  "uninstall.done.desktop": "Uninstalled and restored. Restarting the desktop app\u2026",
+  "uninstall.done": "Plugin unregistered. Cleanup and restart requested. Check the plugin list after restart.",
+  "uninstall.done.desktop": "Plugin unregistered. Cleanup and desktop restart requested. Check the plugin list after restart.",
   "uninstall.fail": "Uninstall failed: {error}",
   "btn.checkUpdate": "Check update",
   "btn.checkUpdate.busy": "Checking\u2026",
@@ -11289,8 +11908,26 @@ var diagnosticFields = {
   agent: "(?:" + unknownVersion + "|[\\w.+-]+)",
   prompt: "(?:" + unknownVersion + "|[\\w.+-]+)"
 };
-for (const key of diagnosticKeys) {
-  const template = ko[key];
+var diagnosticTemplates = diagnosticKeys.map((key) => [key, panelKo[key]]);
+diagnosticTemplates.push(
+  [
+    "diagnostic.mixed",
+    "\uD638\uC2A4\uD2B8 \uCEF4\uD3EC\uB10C\uD2B8 \uBC84\uC804\uC774 \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4(agent-loop\uC640 system-prompt \uBC84\uC804 \uB2E4\uB984): \uD328\uCE58 \uD45C\uB300\uB85C \uAE30\uB85D\uD558\uBA70 \uD56D\uBAA9\uBCC4 \uC0C1\uD0DC\uB97C \uAE30\uC900\uC73C\uB85C \uD569\uB2C8\uB2E4. \uC124\uCE58\uB97C \uACE0\uCE58\uB294 \uD3B8\uC774 \uC88B\uC2B5\uB2C8\uB2E4."
+  ],
+  [
+    "diagnostic.missing",
+    "\uD638\uC2A4\uD2B8 \uB514\uB809\uD130\uB9AC\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC9C4\uB2E8\uC5D0\uC11C \uB370\uC2A4\uD06C\uD1B1 \uBC30\uD3EC \uBC29\uC2DD, \uC2E4\uD589 \uC9C4\uC785\uC810 \uBC0F profile\uC744 \uD655\uC778\uD558\uC138\uC694. Tauri \uAD00\uB9AC\uD615 \uCF54\uC5B4\uC640 Electron \uC544\uCE74\uC774\uBE0C\uB294 \uC11C\uB85C \uB2E4\uB978 \uB808\uC774\uC544\uC6C3\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
+  ],
+  [
+    "diagnostic.kernel",
+    "DSH {version} \uCEE4\uB110 \uBC84\uC804\uC740 \uD56D\uBAA9\uBCC4 \uD68C\uADC0\uB97C \uD1B5\uACFC\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uB9CC {family} \uD638\uC2A4\uD2B8 \uACC4\uC5F4\uC758 \uC804\uCCB4 \uC124\uCE58\uC640 \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uACBD\uB85C\uB294 \uAC80\uC99D\uB418\uC9C0 \uC54A\uC544 \uD68C\uADC0 \uC644\uB8CC \uBC84\uC804\uC73C\uB85C \uBCF4\uACE0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC801\uC6A9\uC740 \uAC00\uB2A5\uD558\uBA70 \uC4F0\uAE30 \uC804\uC5D0 \uBC31\uC5C5\uD558\uACE0 \uACB0\uACFC\uB294 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC73C\uB85C \uD655\uC778\uD569\uB2C8\uB2E4."
+  ],
+  [
+    "diagnostic.untested",
+    "DSH {version} \uC740 \uAC80\uC99D \uBAA9\uB85D\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4: \uC801\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70 \uC4F0\uAE30 \uC804\uC5D0 \uBC31\uC5C5\uD569\uB2C8\uB2E4. \uC801\uC6A9 \uD6C4 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC5D0\uC11C \uC575\uCEE4 \uB4DC\uB9AC\uD504\uD2B8\uB97C \uD655\uC778\uD558\uC138\uC694."
+  ]
+);
+for (const [key, template] of diagnosticTemplates) {
   if (!template.includes("{")) {
     exactDiagnostics.set(template, key);
     continue;
@@ -11626,7 +12263,8 @@ function patchGroupCounts(rows) {
   const counts = summarizePatchRows(rows);
   return {
     applied: counts.applied,
-    pending: counts.pending + counts.broken + counts.unknown,
+    pending: counts.pending,
+    issues: counts.broken + counts.unknown,
     off: counts.disabled + counts.off,
     na: counts.not_applicable - counts.disabled - counts.off,
     total: counts.all,
@@ -11662,6 +12300,59 @@ function Tile({ kind, label, value, title, text }) {
     h("div", { className: "dshpp-tile-v" }, String(value))
   );
 }
+function plainWebLayout(info) {
+  const layout = info?.host_layout;
+  return info?.ok !== false && info?.surface === "web" && layout?.disk?.surface === "web" && layout.state === "unknown_runtime" && layout.process?.entry_layout === "unknown" && layout.process.matches_target === null && layout.disk.archive_exists === null && layout.disk.unpacked_exists === null && !info.desktop_exe && !info.desktop_install && !info.asar_still_sealed && !layout.errors?.length && !info.asar_handoff?.error && !info.asar_handoff?.detail;
+}
+function statusConclusion(state, counts) {
+  if (!state) return "scanning";
+  if (!state.ok) return "unknown";
+  if (state.pause_error || state.paused && state.pause_phase !== "paused")
+    return "incomplete";
+  if (state.paused) return state.pause_restart_required ? "restart" : "paused";
+  if (state.resume_restart_required) return "restart";
+  if (state.runtime_issue || state.runtime_repair?.error || state.shared_patch_error || state.shared_patch_detected || state.preset_mode === "invalid" || state.liangshen_prompt?.ok === false || state.compatibility?.level === "mixed" || state.host_layout?.process?.matches_target === false || !!state.host_layout?.errors?.length || state.asar_handoff?.phase === "unknown_target" && !plainWebLayout(state) || [
+    "failed",
+    "expired",
+    "helper_stopped",
+    "unreadable",
+    "backup_missing",
+    "archive_reappeared"
+  ].includes(state.asar_handoff?.phase) || !state.runtime_only && counts?.issues)
+    return "issues";
+  if (state.runtime_repair?.running || ["starting", "moving", "waiting_for_unlock"].includes(
+    state.asar_handoff?.phase
+  ))
+    return "working";
+  const runtime = state.runtime_evidence?.host_patches?.state;
+  if (state.preset_restart_required || state.boot_full_quit || state.versions?.restart_required || ["ready", "waiting_for_quit"].includes(state.asar_handoff?.phase) || !state.runtime_only && runtime === "pending_reload")
+    return "restart";
+  if (state.enabled === false) return "disabled";
+  if (state.runtime_only) return "scoped";
+  if (!state.ai_base) return state.asar_still_sealed ? "sealed" : "missing";
+  if (counts?.pending) return "pending";
+  if (!counts?.denom || state.legacyPermissions || state.patches_lost)
+    return "unverified";
+  return runtime === "loaded_observed" ? "running" : "written";
+}
+function StatusHeadline({ state, counts }) {
+  const t = useT();
+  const status = statusConclusion(state, counts);
+  const tone = ["issues", "incomplete", "missing"].includes(status) ? "bad" : status === "running" ? "ok" : ["restart", "pending", "sealed", "unknown", "written"].includes(status) ? "warn" : "muted";
+  return h(
+    "div",
+    { className: "dshpp-verdict", role: "status" },
+    h(
+      "h3",
+      { className: "dshpp-status-title" },
+      h("i", { className: "dshpp-dot is-" + tone }),
+      t(
+        status === "unverified" ? "overview.patchUnverified" : "overview." + status
+      )
+    ),
+    ["restart", "written", "running", "pending", "issues"].includes(status) && h("p", null, hostText(t, "overview." + status + "Hint", state?.surface))
+  );
+}
 function PatchHealth({ state }) {
   const t = useT();
   if (!state || !state.ai_base) return null;
@@ -11671,24 +12362,17 @@ function PatchHealth({ state }) {
   const counts = patchGroupCounts(evidence.rows);
   const denom = Math.max(counts.denom, 1);
   const pct = (n) => n / denom * 100;
-  const legacy = state.legacyPermissions;
-  const verdict = legacy ? t("health.legacy." + legacy.status) : counts.pending ? t("health.verdict.pending", { n: counts.pending }) : t("health.verdict.ok");
+  const legacy2 = state.legacyPermissions;
   return h(
     "div",
     { className: "dshpp-health" },
-    legacy && h("p", { role: "status" }, legacy.message),
-    h(
-      "div",
-      { className: "dshpp-health-top" },
-      h(
-        "b",
-        { className: "dshpp-health-big" },
-        String(counts.applied),
-        h("small", null, " / " + counts.denom + " " + t("health.denomUnit"))
-      ),
-      h("span", { className: "dshpp-health-verdict" }, verdict)
+    legacy2 && h(
+      "p",
+      { role: "status" },
+      legacy2.message || t("health.legacy." + legacy2.status)
     ),
-    h(
+    !counts.denom && h("p", null, t("health.none")),
+    counts.denom > 0 && h(
       "div",
       { className: "dshpp-bar", "aria-hidden": "true" },
       h("i", {
@@ -11700,8 +12384,8 @@ function PatchHealth({ state }) {
         style: { width: pct(counts.pending) + "%" }
       }),
       h("i", {
-        className: "is-off",
-        style: { width: pct(counts.off) + "%" }
+        className: "is-bad",
+        style: { width: pct(counts.issues) + "%" }
       })
     ),
     h(
@@ -11722,18 +12406,18 @@ function PatchHealth({ state }) {
         text: t("health.hint.pending")
       }),
       h(Tile, {
+        kind: counts.issues ? "bad" : "off",
+        label: t("health.issues"),
+        value: counts.issues,
+        title: t("health.issues"),
+        text: t("health.hint.issues")
+      }),
+      h(Tile, {
         kind: "off",
         label: t("health.off"),
         value: counts.off,
         title: t("health.off"),
         text: t("health.hint.off")
-      }),
-      h(Tile, {
-        kind: "na",
-        label: t("health.na"),
-        value: counts.na,
-        title: t("health.na"),
-        text: t("health.hint.na")
       })
     )
   );
@@ -11805,9 +12489,9 @@ function PatchGroupSwitches({ state, onSaved }) {
     };
   }, []);
   const { kind, rows } = patchEvidence(state);
-  const ctxApplied = rows.filter(
-    (r) => patchGroupOf(r.id) === "context" && r.st === "applied"
-  ).length;
+  const contextCounts = patchGroupCounts(
+    rows.filter((r) => patchGroupOf(r.id) === "context")
+  );
   const toggle = (key) => {
     if (!flags || busy) return;
     const next = !flags[key];
@@ -11842,11 +12526,11 @@ function PatchGroupSwitches({ state, onSaved }) {
         desc: t("sw.context.desc"),
         hintTitle: t("sw.context"),
         hint: t("sw.context.hint"),
-        chip: kind !== "detail" ? t("evidence." + kind) : ctxOn ? t("sw.chip.on", {
-          n: CONTEXT_PATCH_IDS.length,
-          written: ctxApplied,
-          pending: CONTEXT_PATCH_IDS.length - ctxApplied
-        }) : t("sw.chip.off", { n: CONTEXT_PATCH_IDS.length }),
+        chip: kind !== "detail" ? t("evidence." + kind) : ctxOn ? contextCounts.total !== CONTEXT_PATCH_IDS.length ? t("evidence.unknown") : t("sw.chip.on", {
+          n: contextCounts.total,
+          written: contextCounts.applied,
+          pending: contextCounts.pending
+        }) + (contextCounts.issues ? " \xB7 " + t("health.verdict.issues", { n: contextCounts.issues }) : "") : t("sw.chip.off", { n: CONTEXT_PATCH_IDS.length }),
         onToggle: () => toggle("contextManagement")
       })
     ),
@@ -11861,11 +12545,10 @@ function PatchGroupSwitches({ state, onSaved }) {
     h("p", { className: "dshpp-sw-hint" }, t("sw.applyHint"))
   );
 }
-var FILTERS = ["all", "pending", "off", "na"];
-function PatchGroups({ state }) {
+function PatchGroups({ state, focusIssues = false }) {
   const t = useT();
-  const [open, setOpen] = useState({ code: true });
-  const [filter, setFilter] = useState("all");
+  const [open, setOpen] = useState({});
+  const [filter, setFilter] = useState(null);
   if (state?.ok === false)
     return h("p", { role: "status" }, t("groups.unreadable"));
   if (!state)
@@ -11905,52 +12588,66 @@ function PatchGroups({ state }) {
       )
     );
   const counts = patchGroupCounts(allRows);
-  const filterCount = {
-    all: counts.total,
-    pending: counts.pending,
-    off: counts.off,
-    na: counts.na
-  };
-  const kept = allRows.filter((row) => {
-    if (filter === "pending")
-      return ["pending", "unknown", "broken"].includes(
-        patchStateCategory(row, row.st)
-      );
-    if (filter === "off") return row.st === "disabled" || row.st === "off";
-    if (filter === "na") return isNaRow(row);
+  const filters = [
+    "all",
+    ...counts.issues ? ["issues"] : [],
+    ...counts.pending || !counts.issues ? ["pending"] : [],
+    "off",
+    "na"
+  ];
+  const selected = filters.includes(filter) ? filter : focusIssues && counts.issues ? "issues" : "all";
+  const visible = (row) => {
+    const category = patchStateCategory(row, row.st);
+    if (selected === "issues")
+      return category === "unknown" || category === "broken";
+    if (selected === "pending") return category === "pending";
+    if (selected === "off") return row.st === "disabled" || row.st === "off";
+    if (selected === "na") return isNaRow(row);
     return true;
-  });
+  };
   const grouped = /* @__PURE__ */ new Map();
-  for (const row of kept) {
+  for (const row of allRows) {
     const key = LAYER_GROUP[row.layer] || "code";
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key).push(row);
   }
+  const visibleGroups = GROUP_ORDER.filter(
+    (key) => grouped.get(key)?.some(visible)
+  );
   return h(
     "div",
     null,
     h(
       "div",
       { className: "dshpp-filter" },
-      FILTERS.map(
+      filters.map(
         (f) => h(
           "button",
           {
             key: f,
             type: "button",
-            className: "dshpp-fbtn" + (filter === f ? " is-cur" : ""),
-            onClick: () => setFilter(f)
+            className: "dshpp-fbtn" + (selected === f ? " is-cur" : ""),
+            "aria-pressed": selected === f,
+            onClick: () => {
+              setOpen({});
+              setFilter(f);
+            }
           },
           t("filter." + f),
-          h("span", { className: "dshpp-fbtn-n" }, String(filterCount[f]))
+          h(
+            "span",
+            { className: "dshpp-fbtn-n" },
+            String(f === "all" ? counts.total : counts[f])
+          )
         )
       ),
       h("span", { className: "dshpp-filter-hint" }, t("filter.hint"))
     ),
-    GROUP_ORDER.filter((key) => grouped.has(key)).map((key) => {
-      const rows = grouped.get(key).slice().sort((a, b) => a.id - b.id);
-      const tally = tallyPatches(rows);
-      const groupCounts = patchGroupCounts(rows);
+    visibleGroups.map((key) => {
+      const group = grouped.get(key);
+      const rows = group.filter(visible).sort((a, b) => a.id - b.id);
+      const tally = tallyPatches(group);
+      const groupCounts = patchGroupCounts(group);
       const notes = [];
       if (tally.pending)
         notes.push(t("metric.pendingShort", { n: tally.pending }));
@@ -11964,7 +12661,7 @@ function PatchGroups({ state }) {
         notes.push(t("metric.driftedShort", { n: tally.drifted }));
       if (tally.disabled)
         notes.push(t("metric.disabledShort", { n: tally.disabled }));
-      const expanded = !!open[key];
+      const expanded = open[key] ?? (key === "code" || groupCounts.issues > 0 || selected !== "all");
       return h(
         "div",
         { key, className: "dshpp-group" },
@@ -11974,7 +12671,7 @@ function PatchGroups({ state }) {
             type: "button",
             className: "dshpp-group-h",
             "aria-expanded": expanded ? "true" : "false",
-            onClick: () => setOpen((prev) => Object.assign({}, prev, { [key]: !prev[key] }))
+            onClick: () => setOpen((prev) => Object.assign({}, prev, { [key]: !expanded }))
           },
           h("span", { className: "dshpp-caret" }, expanded ? "\u25BE" : "\u25B8"),
           h("strong", null, t("group." + key)),
@@ -11995,6 +12692,11 @@ function PatchGroups({ state }) {
               "span",
               { className: "dshpp-pill is-wait" },
               String(groupCounts.pending)
+            ) : null,
+            groupCounts.issues ? h(
+              "span",
+              { className: "dshpp-pill is-bad" },
+              String(groupCounts.issues)
             ) : null,
             groupCounts.off ? h(
               "span",
@@ -12041,15 +12743,19 @@ function PatchGroups({ state }) {
                   r.st === "applied" || r.st === "already" ? null : h(
                     "span",
                     { className: "dshpp-row-note" },
-                    r.st === "missing_file" && !isNaRow(r) ? t("file.missing_file") : r.id === 37 && r.st === "partial" ? t("hint.subagentPartial") : t("hint." + (r.st || "unknown"))
+                    r.st === "missing_file" && !isNaRow(r) ? t(
+                      r.id === 71 ? "file.missing_file" : "file.required"
+                    ) : r.st === "skipped" && !isNaRow(r) ? t("hint.unverifiedSkip") : r.id === 37 && r.st === "partial" ? t("hint.subagentPartial") : t("hint." + r.st) === "hint." + r.st ? t("hint.unknown") : t("hint." + r.st)
                   )
                 ),
                 h(
                   "td",
                   null,
-                  r.st === "missing_file" && !isNaRow(r) ? h(Pill, {
+                  isNaRow(r) ? h(Pill, { value: "skipped", label: t("health.na") }) : r.st === "missing_file" || r.st === "skipped" ? h(Pill, {
                     value: "unmatched",
-                    label: t("file.missing_file")
+                    label: r.st === "skipped" ? t("file.unknown") : t(
+                      r.id === 71 ? "file.missing_file" : "file.required"
+                    )
                   }) : h(Pill, { value: r.st }),
                   (r.id === 71 || !["applied", "already"].includes(r.st)) && (state.patch_files?.[r.id] || []).map(
                     (file) => h(
@@ -12061,11 +12767,13 @@ function PatchGroups({ state }) {
                       },
                       (["missing_file", "unreadable", "unknown"].includes(
                         file.status
-                      ) ? t("file." + file.status) : statusLabel(file.status, t)) + " \xB7 " + file.path,
+                      ) ? t(
+                        file.status === "missing_file" && r.id !== 71 ? "file.required" : "file." + file.status
+                      ) : file.waitingFor ? t("file.waitingFor", { id: file.waitingFor }) : statusLabel(file.status, t)) + " \xB7 " + file.path,
                       typeof file.error === "string" && h("div", null, file.error)
                     )
                   ),
-                  r.st === "partial" ? h(
+                  r.st === "partial" && state.patch_files?.[r.id]?.length ? h(
                     "span",
                     { className: "dshpp-sub" },
                     t("status.partialDetail", {
@@ -12082,10 +12790,10 @@ function PatchGroups({ state }) {
         ) : null
       );
     }),
-    !grouped.size ? h("p", { className: "dshpp-filter-hint" }, t("filter.empty")) : null
+    !visibleGroups.length ? h("p", { className: "dshpp-filter-hint" }, t("filter.empty")) : null
   );
 }
-function PatchApplySteps() {
+function PatchApplySteps({ surface } = {}) {
   const t = useT();
   const step = (n, title, desc) => h(
     "div",
@@ -12101,7 +12809,11 @@ function PatchApplySteps() {
       "div",
       { className: "dshpp-steps" },
       step(1, t("steps.1.t"), t("steps.1.d")),
-      step(2, t("steps.2.t"), t("steps.2.d")),
+      step(
+        2,
+        hostText(t, "steps.2.t", surface),
+        hostText(t, "steps.2.d", surface)
+      ),
       step(3, t("steps.3.t"), t("steps.3.d"))
     ),
     h("p", { className: "dshpp-flow-foot" }, t("steps.foot"))
@@ -12120,7 +12832,8 @@ function noticeNode(notice) {
   return h(
     "span",
     {
-      className: "dshpp-notice " + (notice.kind === "error" ? "is-bad" : "is-ok")
+      role: notice.kind === "error" ? "alert" : "status",
+      className: "dshpp-notice " + (notice.kind === "error" ? "is-bad" : notice.kind === "waiting" ? "is-wait" : "is-ok")
     },
     notice.text
   );
@@ -12217,6 +12930,76 @@ function ScopeRestart({ result, onClose }) {
     )
   );
 }
+function LiangShenControl({ active }) {
+  const [state, setState] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const revision = useRef(0);
+  async function load() {
+    const current = ++revision.current;
+    setNotice("");
+    setState(null);
+    try {
+      const result = await apiJson("/dsh-purge/liangshen");
+      if (current === revision.current) setState(result);
+    } catch (e) {
+      if (current === revision.current) setNotice(e.message);
+    }
+  }
+  useEffect(() => {
+    if (active && !busy) load();
+    return () => {
+      ++revision.current;
+    };
+  }, [active]);
+  async function toggle() {
+    if (!state || state.blocked || busy) return;
+    ++revision.current;
+    setBusy(true);
+    setNotice("");
+    try {
+      const next = await apiJson("/dsh-purge/liangshen", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ enabled: !state.installed })
+      });
+      setState(next);
+      setNotice(
+        next.restartRequired ? "\uC791\uC5C5\uC774 \uB05D\uB09C \uB4A4 DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694." : ""
+      );
+    } catch (e) {
+      setState(null);
+      setNotice(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!state && !notice) return null;
+  const label = !state ? "\uC77D\uAE30 \uC2E4\uD328" : state.state === "unmanaged" ? "Purge\uC5D0\uC11C \uAD00\uB9AC\uD558\uC9C0 \uC54A\uC74C" : state.errorDetail ? "\uB85C\uB4DC \uC624\uB958" : state.state === "enabled" ? "\uD65C\uC131\uD654\uB428(\uB3C5\uB9BD \uD504\uB9AC\uC14B)" : state.state === "enabled-restart-pending" ? "\uC124\uCE58\uB428, \uC644\uC804 \uC7AC\uC2DC\uC791 \uB300\uAE30 \uC911" : state.state === "disabled-restart-pending" ? "\uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0 \uAC19\uC740 \uC774\uB984\uC758 \uD504\uB9AC\uC14B\uC774 \uC5EC\uC804\uD788 \uB85C\uB4DC\uB418\uC5B4 \uC788\uC2B5\uB2C8\uB2E4" : "\uBE44\uD65C\uC131\uD654\uB428";
+  return h(
+    "div",
+    { className: "dshpp-scope-info", style: { marginTop: "16px" } },
+    h("strong", null, "\uB7C9\uC120 \uBAA8\uB4DC(\uC2E4\uD5D8, \uB3C5\uB9BD \uC678\uBD80 \uD504\uB9AC\uC14B)"),
+    h(
+      "p",
+      null,
+      "\uACE0\uC815 \uBC84\uC804 0.4.35 \xB7 Apache-2.0. \uB3C5\uB9BD \uD504\uB9AC\uC14B\uC73C\uB85C\uB9CC \uC124\uCE58\uB418\uBA70 \uC0C8 \uC138\uC158 \uB4DC\uB86D\uB2E4\uC6B4\uC5D0\uC11C \uC9C1\uC811 \uC120\uD0DD\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uBCF8\uAC12\uC73C\uB85C \uC124\uC815\uD558\uC9C0 \uC54A\uACE0 \uCD94\uB860 \uB2E8\uACC4/\uD504\uB86C\uD504\uD2B8\uB97C \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70 \uAE30\uC874 \uB300\uD654\uC640 \uD45C\uC900 \uBAA8\uB4DC\uC5D0\uB3C4 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+    ),
+    h(
+      "p",
+      { role: "status" },
+      "\uC0C1\uD0DC:" + label + (state?.restartRequired ? "\xB7 \uC644\uC804 \uC885\uB8CC \uD6C4 \uC7AC\uC2DC\uC791 \uD544\uC694" : "")
+    ),
+    state?.errorDetail && h("p", { role: "alert" }, state.errorDetail),
+    state?.blocked && h("p", { role: "status" }, state.blocked),
+    !state || state.blocked ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "\uB2E4\uC2DC \uD655\uC778") : h(
+      Btn,
+      { tiny: true, disabled: busy, onClick: toggle },
+      busy ? "\uCC98\uB9AC \uC911\u2026" : state.installed ? "\uB7C9\uC120 \uBAA8\uB4DC \uBE44\uD65C\uC131\uD654" : "\uB7C9\uC120 \uBAA8\uB4DC \uD65C\uC131\uD654"
+    ),
+    notice && h("p", { className: "dshpp-scope-muted" }, notice)
+  );
+}
 function PresetSettings({ active, onStatus }) {
   const t = useT();
   const modes = modesFor(t);
@@ -12297,7 +13080,12 @@ function PresetSettings({ active, onStatus }) {
     setNotice(null);
   }
   const roster = saved?.presets || [];
+  const isInternalPreset = (row) => /-child-|:child:/.test(String(row.id || ""));
+  const primaryCount = roster.filter((row) => !isInternalPreset(row)).length;
   const idOf = (row) => allow ? row.id : row.id.toLowerCase();
+  const internalCount = roster.length - primaryCount;
+  const checkedRows = showList ? roster.filter((row) => selected.includes(idOf(row)) && !row.broken) : [];
+  const checkedInternal = checkedRows.filter(isInternalPreset).length;
   const available = new Set(roster.map(idOf));
   const missing = (showList ? selected : []).filter((id) => !available.has(id)).map((id) => ({ id, name: id, broken: t("scope.removed") }));
   const matches = [...roster, ...missing].filter(
@@ -12388,9 +13176,10 @@ function PresetSettings({ active, onStatus }) {
         h(
           "span",
           { className: "dshpp-scope-muted" },
-          showList ? (allow ? t("scope.selected") : t("scope.excluded")) + roster.filter(
-            (row) => selected.includes(idOf(row)) && !row.broken
-          ).length + " / " + roster.length : t("scope.total", { n: roster.length })
+          showList ? (allow ? t("scope.selected") : t("scope.excluded")) + (checkedRows.length - checkedInternal) + " / " + primaryCount : t("scope.total", { n: primaryCount }),
+          internalCount > 0 && " \xB7 " + t("scope.internalCount", {
+            n: showList ? checkedInternal + " / " + internalCount : internalCount
+          })
         ),
         h("input", {
           type: "search",
@@ -12434,6 +13223,7 @@ function PresetSettings({ active, onStatus }) {
               )
             ),
             row.isDefault && h("span", { className: "dshpp-chip" }, t("scope.default")),
+            isInternalPreset(row) && h("span", { className: "dshpp-chip" }, t("scope.internal")),
             row.broken && h("span", { className: "dshpp-scope-muted" }, row.broken)
           );
         }),
@@ -12447,7 +13237,8 @@ function PresetSettings({ active, onStatus }) {
         "p",
         { className: "dshpp-scope-muted" },
         allow ? t("scope.noneAllowed") : t("scope.noneExcluded")
-      )
+      ),
+      h(LiangShenControl, { active })
     )
   );
 }
@@ -12464,7 +13255,9 @@ function applyConfig(cfg, setters) {
   const sessions = listText(cfg.excludeSessions);
   setters.setEnabled(cfg.enabled !== false);
   setters.setSessionsText(sessions);
+  setters.setInvalidModels(cfg.includeModels === null);
   setters.setRoutes({
+    includeModels: listText(cfg.includeModels),
     excludeProviders: listText(cfg.excludeProviders),
     excludeModels: listText(cfg.excludeModels)
   });
@@ -12485,6 +13278,7 @@ function InjectSettings() {
   const [notice, setNotice] = useState({ kind: "idle", text: "" });
   const [enabled, setEnabled] = useState(false);
   const [sessionsText, setSessionsText] = useState("");
+  const [invalidModels, setInvalidModels] = useState(false);
   const [routes, setRoutes] = useState({});
   const [layers, setLayers] = useState({
     main: true,
@@ -12499,6 +13293,7 @@ function InjectSettings() {
     setEnabled,
     setSessionsText,
     setRoutes,
+    setInvalidModels,
     setLayers,
     setLayered,
     lastSavedSessions
@@ -12537,11 +13332,17 @@ function InjectSettings() {
         body: JSON.stringify({ ...patch, expectedRevision: revision.current })
       });
       const confirmed = verifiedConfig(d);
-      for (const field of ["excludeProviders", "excludeModels"]) {
-        if (patch[field] && listText(confirmed[field]) !== listText([...new Set(patch[field])]))
+      for (const field of [
+        "includeModels",
+        "excludeProviders",
+        "excludeModels"
+      ]) {
+        if (patch[field] && (!Array.isArray(confirmed[field]) || listText(confirmed[field]) !== listText([...new Set(patch[field])])))
           throw new Error(t("inject.invalid"));
       }
       applyConfig(confirmed, setters);
+      if (typeof patch.enabled === "boolean")
+        window.dispatchEvent?.(new Event("purge-injection-saved"));
       setNotice({ kind: "ok", text: t("inject.saved") });
     } catch (e) {
       const msg = String(e && e.message ? e.message : e);
@@ -12637,6 +13438,21 @@ function InjectSettings() {
     }),
     h("h4", { style: { margin: "14px 0 6px" } }, t("inject.routes")),
     h("p", { className: "dshpp-hint" }, t("inject.routesHint")),
+    invalidModels && h(
+      "div",
+      { role: "alert" },
+      t("inject.badModels"),
+      h(
+        "button",
+        {
+          type: "button",
+          className: "dshpp-btn dshpp-btn-ghost",
+          disabled,
+          onClick: () => save({ includeModels: [] })
+        },
+        t("inject.clearModels")
+      )
+    ),
     ...Object.entries(routes).map(
       ([field, value]) => h(
         "label",
@@ -12695,6 +13511,9 @@ function incompleteApplyDetail(result, t) {
 function restoreFailure(result, t) {
   if (result?.error) return result.error;
   const failures = Array.isArray(result?.failed) ? [...result.failed] : [];
+  if (Array.isArray(result?.errors)) failures.push(...result.errors);
+  for (const error of Array.isArray(result?.patches?.errors) ? result.patches.errors : [])
+    failures.push(Array.isArray(error) ? error.join(" \xB7 ") : error);
   function inspect(value, path2) {
     if (typeof value === "string" && /^(?:error(?:_\w+)?|\w+_failed|external_bak_stale|kept_in_bin_bak)(?:$|:)/i.test(
       value
@@ -12707,7 +13526,8 @@ function restoreFailure(result, t) {
       inspect(item, path2 + "/" + key);
   }
   inspect(result?.shim, "shim");
-  if (result?.ok !== true || result.complete === false || result.errors > 0 || failures.length)
+  inspect(result?.flash, "flash");
+  if (result?.ok !== true || result.complete === false || result.failed > 0 || result.errors > 0 || result.patches?.errors > 0 || failures.length)
     return t("revert.failed", {
       detail: failures.join("\n") || String(result?.errors || "?")
     });
@@ -12716,7 +13536,13 @@ function restoreFailure(result, t) {
 
 // src/state/session-context.js
 var import_react9 = require("react");
-var host = null;
+var instances = /* @__PURE__ */ new Map();
+var legacy = /* @__PURE__ */ new Set();
+function contextFor(namespace) {
+  if (namespace) return instances.get(namespace);
+  if (namespace === void 0 && legacy.size === 1)
+    return legacy.values().next().value;
+}
 var listeners = /* @__PURE__ */ new Set();
 function notify() {
   for (const listener of listeners) listener();
@@ -12725,16 +13551,17 @@ function subscribe(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
-function bindSessionContext(ctx) {
-  host = ctx;
+function bindSessionContext(ctx, namespace) {
+  if (namespace) instances.set(namespace, ctx);
+  else legacy.add(ctx);
   const dispose = [ctx.uiWorkspace?.selection, ctx.sessions?.list].filter((store) => typeof store?.subscribe === "function").map((store) => store.subscribe(notify));
   notify();
   return () => {
     for (const fn of dispose) if (typeof fn === "function") fn();
-    if (host === ctx) {
-      host = null;
-      notify();
-    }
+    if (!namespace) legacy.delete(ctx);
+    if (namespace && instances.get(namespace) === ctx)
+      instances.delete(namespace);
+    notify();
   };
 }
 function readSessionCwd(sess) {
@@ -12756,7 +13583,8 @@ function readSessionCwd(sess) {
   }
   return "";
 }
-function clientCurrentCwd() {
+function clientCurrentCwd(namespace) {
+  const host = contextFor(namespace);
   if (!host?.sessions) return "";
   const sessions = host.sessions;
   const selection = host.uiWorkspace?.selection?.getSnapshot?.();
@@ -12773,16 +13601,258 @@ function clientCurrentCwd() {
     return "";
   }
 }
-function useCurrentCwd() {
-  return (0, import_react9.useSyncExternalStore)(subscribe, clientCurrentCwd, () => "");
+function useCurrentCwd(namespace) {
+  return (0, import_react9.useSyncExternalStore)(
+    subscribe,
+    () => clientCurrentCwd(namespace),
+    () => ""
+  );
 }
-function currentSessionId() {
-  const selection = host?.uiWorkspace?.selection;
-  const id = selection?.getSnapshot ? selection.getSnapshot()?.sessionId : host?.sessions?.list?.getSnapshot?.()?.current;
-  return typeof id === "string" ? id : "";
+function currentSessionId(owner) {
+  try {
+    const selection = owner?.uiWorkspace?.selection;
+    const id = selection?.getSnapshot ? selection.getSnapshot()?.sessionId : owner?.sessions?.list?.getSnapshot?.()?.current;
+    if (typeof id !== "string" || id.length > 512 || id.trim() !== id)
+      return "";
+    encodeURIComponent(id);
+    return id;
+  } catch {
+    return "";
+  }
 }
-function useCurrentSessionId() {
-  return (0, import_react9.useSyncExternalStore)(subscribe, currentSessionId, () => "");
+function useCurrentSessionId(namespace) {
+  return (0, import_react9.useSyncExternalStore)(
+    subscribe,
+    () => currentSessionId(contextFor(namespace)),
+    () => ""
+  );
+}
+
+// src/components/status-overview.js
+function VersionSummary({ info }) {
+  const t = useT();
+  const disk = info.versions;
+  const loaded = info.runtime_evidence?.loaded?.version || info.plugin_version;
+  const installed = disk?.installed;
+  const same = installed && installed === loaded;
+  const field = (label, value) => h(
+    "span",
+    { className: "dshpp-strip-item" },
+    t("overview." + label),
+    h("b", null, value)
+  );
+  return h(
+    "div",
+    { className: "dshpp-versions" },
+    same ? field("identical", installed) : field("loaded", loaded || t("overview.unverified")),
+    !same && field(
+      "installed",
+      installed || t(
+        disk?.error === "missing" ? "overview.notFound" : "overview.unverified"
+      )
+    ),
+    disk?.available ? field("update", disk.available) : h(
+      "span",
+      null,
+      t(
+        disk?.error === "check" ? "overview.checkError" : disk?.available === "" ? "overview.upToDate" : "overview.unchecked"
+      )
+    )
+  );
+}
+function LiveScope({ state, sessionId }) {
+  const t = useT();
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const headers = {
+      "x-purge-session": encodeURIComponent(sessionId),
+      "x-purge-instance": state.draft_namespace
+    };
+    apiJson("/dsh-purge/lifecycle", { headers }).then((data) => {
+      if (!alive) return;
+      setResult({
+        state,
+        scope: data?.ok && data.draft_namespace === state.draft_namespace && data.preset_mode === state.preset_mode && data.enabled === state.enabled && !data.paused && !data.resume_restart_required ? data.selected_scope : null
+      });
+    }).catch(() => {
+      if (alive) setResult({ state, scope: null });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [state, sessionId]);
+  const selected = result?.state === state ? result.scope : null;
+  if (!selected)
+    return h(
+      "span",
+      null,
+      t("overview.session"),
+      " \xB7 ",
+      t(result?.state === state ? "overview.unverified" : "page.checking")
+    );
+  const item = (label, value, excluded) => h(
+    "span",
+    null,
+    t("overview." + label),
+    " ",
+    h("b", null, value || t("overview.unverified")),
+    excluded && " \xB7 " + t("overview.excluded")
+  );
+  return [
+    item(
+      "session",
+      t(
+        selected.allowed ? "overview.matched" : selected.session_excluded ? "overview.excluded" : selected.preset_unknown || selected.model_unknown ? "overview.unverified" : "overview.noMatch"
+      ),
+      false
+    ),
+    item("preset", selected.preset, selected.preset_excluded),
+    item(
+      "model",
+      selected.model,
+      selected.model_excluded && !selected.model_unknown
+    )
+  ].map((el, i) => h("span", { key: i }, el));
+}
+function ScopeSummary({ state, active }) {
+  const t = useT();
+  const sessionId = useCurrentSessionId(state.draft_namespace || null);
+  const summary = state.scope_summary;
+  const mode = state.preset_mode;
+  const scope = mode === "allowlist" ? t("overview.allowlist", { n: state.preset_count }) : mode === "exclude" && summary ? t("overview.exclude", { n: summary.excluded_presets }) : mode === "all" ? t("overview.all") : t(mode === "invalid" ? "overview.invalid" : "overview.unverified");
+  const off = state.enabled === false || summary?.main === false;
+  const selected = active && sessionId && summary && !off;
+  return h(
+    "section",
+    { className: "dshpp-scope", "aria-label": t("overview.scope") },
+    h(
+      "div",
+      { className: "dshpp-scope-title" },
+      h("strong", null, t("overview.scope")),
+      h(HelpTip, { title: t("overview.scope") }, t("overview.scopeHelp")),
+      h("b", null, scope)
+    ),
+    h(
+      "div",
+      { className: "dshpp-scope-values", "aria-live": "polite" },
+      off ? h("span", null, t("overview.policyOff")) : selected ? h(LiveScope, { key: sessionId, state, sessionId }) : h("span", null, t("overview.unselected")),
+      !selected && summary && h(
+        "span",
+        null,
+        summary.excluded_sessions ? t("overview.excludeSessions", { n: summary.excluded_sessions }) : t("overview.anySession")
+      ),
+      !selected && summary && h(
+        "span",
+        null,
+        summary.included_models === null ? t("overview.badModels") : summary.included_models || summary.excluded_models || summary.excluded_providers ? t("overview.modelFilter", {
+          include: summary.included_models,
+          exclude: summary.excluded_models,
+          providers: summary.excluded_providers
+        }) : t("overview.noModelLimit")
+      )
+    )
+  );
+}
+function safeDiagnostics(state, versions) {
+  const version = (v) => typeof v === "string" && /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-(?:rc|alpha|beta)\.\d{1,5})?$/.test(v) ? v : "?";
+  const known = (v, values) => values.includes(v) ? v : "?";
+  const panel = true ? "1.8.28" : "";
+  const info = state?.ok === true ? state : {};
+  const update = (versions ?? info.versions)?.available;
+  const lines = [
+    "Purge Community \xB7 panel " + version(panel) + " \xB7 loaded " + version(info.runtime_evidence?.loaded?.version || info.plugin_version) + " \xB7 installed " + version(info.versions?.installed) + " \xB7 update " + (update === "" ? "none" : version(update)),
+    "DSH " + version(info.compatibility?.host_version) + " \xB7 " + known(info.platform, ["win32", "darwin", "linux", "android"]) + " \xB7 " + known(info.surface, ["web", "desktop", "tui", "headless"]),
+    "Compatibility " + known(info.compatibility?.level, [
+      "qualified",
+      "mixed",
+      "unverified",
+      "kernel-verified",
+      "sealed",
+      "missing",
+      "no-host",
+      "unsupported",
+      "unknown"
+    ]),
+    "Runtime " + known(info.runtime_evidence?.host_patches?.state, [
+      "loaded_observed",
+      "pending_reload",
+      "stale_record",
+      "version_mismatch",
+      "unconfirmed_after_reload",
+      "legacy_unverified",
+      "not_applied"
+    ]),
+    "Scope " + known(info.preset_mode, ["all", "allowlist", "exclude", "invalid"]) + " \xB7 " + (info.paused ? "paused" : info.enabled === false ? "off" : info.enabled === true ? "on" : "?")
+  ];
+  const { kind, rows } = patchEvidence(info);
+  if (kind !== "detail") return [...lines, "Patches " + kind].join("\n");
+  const c = patchGroupCounts(rows);
+  lines.push(
+    "Disk " + c.applied + "/" + c.denom + " \xB7 pending " + c.pending + " \xB7 issues " + c.issues + " \xB7 off " + c.off + " \xB7 N/A " + c.na
+  );
+  const issues = rows.filter(
+    (r) => ["unknown", "broken"].includes(patchStateCategory(r, r.st))
+  );
+  if (issues.length)
+    lines.push(
+      issues.slice(0, 100).map(
+        (r) => "#" + r.id + " " + known(r.st, [
+          "unknown",
+          "unreadable",
+          "unlocated",
+          "partial",
+          "missing_file",
+          "unmatched",
+          "skipped",
+          "drifted"
+        ])
+      ).join(", ")
+    );
+  return lines.join("\n");
+}
+function CopyDiagnostics({ state, versions }) {
+  const t = useT();
+  const [feedback, setFeedback] = useState(null);
+  useEffect(() => {
+    if (!feedback?.copied) return;
+    const timer = setTimeout(() => setFeedback(null), 2500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+  async function copy() {
+    const text = safeDiagnostics(state, versions);
+    try {
+      await navigator.clipboard.writeText(text);
+      setFeedback({ state, copied: true });
+    } catch {
+      setFeedback({ state, text });
+    }
+  }
+  return h(
+    "div",
+    { className: "dshpp-copy" },
+    h(
+      Btn,
+      {
+        tiny: true,
+        disabled: !state,
+        title: t("overview.copyHelp"),
+        onClick: copy
+      },
+      t("overview.copy")
+    ),
+    feedback?.state === state && feedback && (feedback.copied ? h("span", { role: "status" }, t("overview.copied")) : h(
+      "label",
+      null,
+      t("overview.copyBlocked"),
+      h("textarea", {
+        readOnly: true,
+        rows: 7,
+        value: feedback.text,
+        onFocus: (e) => e.target.select()
+      })
+    ))
+  );
 }
 
 // src/components/compaction-guard.js
@@ -12858,8 +13928,8 @@ function guardPost(body) {
     body: JSON.stringify(body)
   });
 }
-function CompactionGuardNotice() {
-  const sessionId = useCurrentSessionId();
+function CompactionGuardNotice({ namespace } = {}) {
+  const sessionId = useCurrentSessionId(namespace);
   return sessionId ? h(SessionNotice, { key: sessionId, sessionId }) : null;
 }
 function SessionNotice({ sessionId }) {
@@ -12913,8 +13983,8 @@ function ActiveSessionInfo({ sessionId }) {
     explanation
   );
 }
-function CompactionGuardSection({ active, children }) {
-  const sessionId = useCurrentSessionId();
+function CompactionGuardSection({ active, children, namespace }) {
+  const sessionId = useCurrentSessionId(namespace);
   const { data, setData, error, reload } = useGuardStatus();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -13331,7 +14401,9 @@ function PurgifySection({
   page = "status",
   active = true,
   community = false,
-  onStatus
+  onStatus,
+  displayVersions,
+  refreshKey = 0
 } = {}) {
   const t = useT();
   const tRef = useRef(t);
@@ -13361,13 +14433,36 @@ function PurgifySection({
   const [askRestart, setAskRestart] = useState(false);
   const suppressRestartAsk = useRef(false);
   const [askUninstall, setAskUninstall] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [uninstallBusy, setUninstallBusy] = useState(false);
   const [notice, setNotice] = useState({ kind: "idle", text: "" });
+  const adminNotice = adminOpen && ["revert", "uninstall"].includes(notice.action ?? notice.source);
   const [updateNotice, setUpdateNotice] = useState({ kind: "idle", text: "" });
   const [updateInfo, setUpdateInfo] = useState(null);
   const [channel, setChannel] = useState("stable");
   const [pick, setPick] = useState({ stable: "", beta: "" });
   const actionTicket = useRef(0);
+  const writing = useRef(false);
+  useEffect(
+    () => () => {
+      actionTicket.current++;
+    },
+    []
+  );
+  const checkAction = useCallback(
+    (action, body, ticket) => hostAction(
+      action,
+      body,
+      state,
+      () => ticket === actionTicket.current,
+      () => setNotice({
+        kind: "waiting",
+        source: action,
+        text: tRef.current("action.checking")
+      })
+    ),
+    [state]
+  );
   const overrideRef = useRef("");
   const defaultOverrideRef = useRef("");
   const promptSeededRef = useRef(false);
@@ -13594,38 +14689,40 @@ function PurgifySection({
           setAskRestart(true);
       } else {
         setState(unavailableStatus(d?.error || "bad response"));
-        setNotice({
-          kind: "error",
-          source: "status",
-          text: tr("err.status", { error: d && d.error || "bad response" })
-        });
+        setNotice(
+          (previous) => previous.source === "unconfirmed" ? previous : {
+            kind: "error",
+            source: "status",
+            text: tr("err.status", {
+              error: d && d.error || "bad response"
+            })
+          }
+        );
       }
     }).catch((e) => {
       if (ticket !== generation.current) return;
       setState(unavailableStatus(e));
-      setNotice({
-        kind: "error",
-        source: "status",
-        text: tr("err.status", { error: e.message })
-      });
+      setNotice(
+        (previous) => previous.source === "unconfirmed" ? previous : {
+          kind: "error",
+          source: "status",
+          text: tr("err.status", { error: e.message })
+        }
+      );
     });
     if (poll === true) return request;
   }, []);
   useEffect(() => {
     if (active) refreshStatus();
-    if (active && page === "status")
-      globalThis.window?.addEventListener?.(
-        "purge-preset-saved",
-        refreshStatus
-      );
+    const events = active && page === "status" ? ["purge-preset-saved", "purge-injection-saved"] : [];
+    for (const name2 of events)
+      globalThis.window?.addEventListener?.(name2, refreshStatus);
     return () => {
-      globalThis.window?.removeEventListener?.(
-        "purge-preset-saved",
-        refreshStatus
-      );
+      for (const name2 of events)
+        globalThis.window?.removeEventListener?.(name2, refreshStatus);
       generation.current++;
     };
-  }, [active, refreshStatus, page]);
+  }, [active, refreshStatus, page, refreshKey]);
   const repairBusy = !!repair?.running;
   useEffect(() => {
     if (!repairBusy || !active) return;
@@ -13699,45 +14796,48 @@ function PurgifySection({
     if (!readSettings || settingsRequested.current) return;
     settingsRequested.current = true;
     const tr = tRef.current;
-    apiJson("/dsh-purge/update").then((d) => {
-      if (!d) return;
-      if (d.channel) setChannel(d.channel);
-      setUpdateInfo(d);
-      syncPicks(d);
-    }).catch(() => {
-    });
-    apiJson("/dsh-purge/override").then((d) => {
-      if (d && d.ok) {
-        const packed = typeof d.defaultContent === "string" ? d.defaultContent : "";
-        const shown = typeof d.content === "string" ? d.content : packed;
-        if (packed) setDefaultOverride(packed);
-        if (!promptSeededRef.current) {
-          promptSeededRef.current = true;
-          setOverride(shown || packed);
-        }
-        setOverrideLoaded(true);
-      } else
-        setNotice({
+    if (!community)
+      apiJson("/dsh-purge/update").then((d) => {
+        if (!d) return;
+        if (d.channel) setChannel(d.channel);
+        setUpdateInfo(d);
+        syncPicks(d);
+      }).catch(() => {
+      });
+    if (!community || page === "prompt")
+      apiJson("/dsh-purge/override").then((d) => {
+        if (d && d.ok) {
+          const packed = typeof d.defaultContent === "string" ? d.defaultContent : "";
+          const shown = typeof d.content === "string" ? d.content : packed;
+          if (packed) setDefaultOverride(packed);
+          if (!promptSeededRef.current) {
+            promptSeededRef.current = true;
+            setOverride(shown || packed);
+          }
+          setOverrideLoaded(true);
+        } else
+          setNotice({
+            kind: "error",
+            text: tr("err.override", { error: d && d.error || "" })
+          });
+      }).catch(
+        (e) => setNotice({
           kind: "error",
-          text: tr("err.override", { error: d && d.error || "" })
-        });
-    }).catch(
-      (e) => setNotice({
-        kind: "error",
-        text: tr("err.override", { error: e.message })
-      })
-    );
-    apiJson("/dsh-purge/own-servers").then((d) => {
-      if (d && d.ok) {
-        if (!ownSeededRef.current) {
-          ownSeededRef.current = true;
-          setOwnServers(typeof d.content === "string" ? d.content : "");
+          text: tr("err.override", { error: e.message })
+        })
+      );
+    if (!community || page === "more")
+      apiJson("/dsh-purge/own-servers").then((d) => {
+        if (d && d.ok) {
+          if (!ownSeededRef.current) {
+            ownSeededRef.current = true;
+            setOwnServers(typeof d.content === "string" ? d.content : "");
+          }
+          setOwnLoaded(true);
         }
-        setOwnLoaded(true);
-      }
-    }).catch(() => {
-    });
-  }, [readSettings]);
+      }).catch(() => {
+      });
+  }, [readSettings, community, page]);
   const rejectNeedPrompt = useCallback((tr) => {
     setAskRestart(false);
     setNotice({ kind: "error", text: tr("need.prompt") });
@@ -13746,6 +14846,8 @@ function PurgifySection({
   const doAction = useCallback(
     (action, actionKey) => {
       const tr = tRef.current;
+      if (writing.current) return;
+      writing.current = true;
       const label = tr(actionKey);
       const ticket = ++actionTicket.current;
       const run = () => {
@@ -13753,15 +14855,13 @@ function PurgifySection({
         setAskRestart(false);
         setNotice({ kind: "idle", text: "" });
         const resume = action === "apply" && state?.paused;
-        const applyContent = action === "apply" && !resume ? readPromptBox() : "";
+        const useEditor = action === "apply" && !resume && !community;
         generation.current++;
-        apiJson("/dsh-purge/" + action, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(
-            resume ? { resume: true } : action === "apply" ? { content: applyContent } : {}
-          )
-        }).then((d) => {
+        checkAction(
+          action,
+          resume ? { resume: true } : useEditor ? { content: readPromptBox() } : {},
+          ticket
+        ).then((d) => {
           if (ticket !== actionTicket.current) return;
           if (!resume && responseNeedsPrompt(d)) {
             rejectNeedPrompt(tr);
@@ -13772,23 +14872,25 @@ function PurgifySection({
             if (failure) throw Error(failure);
             setNotice({
               kind: "ok",
-              text: tr(
-                action === "pause" ? "pause.requested" : "revert.done"
+              text: hostText(
+                tr,
+                action === "pause" ? "pause.requested" : "revert.done",
+                state?.surface
               ),
               source: action
             });
             refreshStatus();
             return;
           }
-          if (!d.ok) {
+          if (!d?.ok) {
             if (resume) refreshStatus();
             setNotice({
               kind: "error",
               text: tr("err.action", {
                 action: label,
                 error: [
-                  d.error || "",
-                  ...runtimeRepairDetails(d.cli_repair)
+                  d?.error || "bad response",
+                  ...runtimeRepairDetails(d?.cli_repair)
                 ].join("\n")
               })
             });
@@ -13802,7 +14904,7 @@ function PurgifySection({
               setOverrideLoaded(true);
             }
           }
-          if (action === "apply" && d.complete === false) {
+          if (action === "apply" && (d.complete === false || d.failed > 0 || d.host_written === false || d.hook_restore_failed === true)) {
             setNotice({
               kind: "error",
               text: tr("restart.incomplete", {
@@ -13819,7 +14921,7 @@ function PurgifySection({
           if (d.resumed && !d.manualQuit) {
             setNotice({
               kind: "ok",
-              text: tr("pause.resume"),
+              text: hostText(tr, "pause.resume", state?.surface),
               source: "resume"
             });
             refreshStatus();
@@ -13849,18 +14951,26 @@ function PurgifySection({
         }).catch((e) => {
           if (ticket !== actionTicket.current) return;
           if (e.needPrompt) return rejectNeedPrompt(tr);
-          if (e.status === 409 || resume || action !== "apply")
+          if (e.status === 409 || e.unconfirmed || e.confirmedFailure || resume || action !== "apply")
             refreshStatus();
-          const timedOut = [408, 504].includes(e.status) || /\btime(?:d)?\s*out\b/i.test(e.message);
-          const text = e.hostBusy ? tr("action.busy") : timedOut ? tr("action.timeout", { action: label, error: e.message }) : tr("err.action", { action: label, error: e.message });
-          setNotice({ kind: "error", text });
+          const text = e.hostBusy ? tr("action.busy") : e.confirmedFailure ? tr("action.failed", { action: label }) : e.unconfirmed ? tr(
+            e.disconnected && e.message !== "timeout" ? "action.disconnected" : "action.timeout",
+            { action: label, error: e.message }
+          ) : tr("err.action", { action: label, error: e.message });
+          setNotice({
+            kind: "error",
+            text,
+            action,
+            source: e.unconfirmed ? "unconfirmed" : action
+          });
         }).finally(() => {
+          writing.current = false;
           if (ticket === actionTicket.current) setPatchBusy(false);
         });
       };
       run();
     },
-    [refreshStatus, rejectNeedPrompt, state]
+    [checkAction, refreshStatus, rejectNeedPrompt, state, community]
   );
   const saveOverride = useCallback(async () => {
     if (promptPending.current) return;
@@ -13970,10 +15080,12 @@ function PurgifySection({
       if (ticket === actionTicket.current) setPatchBusy(false);
     });
   }, [defaultOverride, t]);
-  const waitHostAfterUninstall = useCallback((tr) => {
+  const waitHostAfterUninstall = useCallback((tr, ticket) => {
     const started = Date.now();
     const ping = () => {
+      if (ticket !== actionTicket.current) return;
       fetch(apiUrl("/"), { cache: "no-store", credentials: "same-origin" }).then((r) => {
+        if (ticket !== actionTicket.current) return;
         if (r.ok) {
           try {
             window.localStorage.removeItem("dshpp-theme");
@@ -13987,8 +15099,13 @@ function PurgifySection({
       }).catch(retry);
     };
     const retry = () => {
+      if (ticket !== actionTicket.current) return;
       if (Date.now() - started > 9e4) {
-        setNotice({ kind: "error", text: tr("restart.timeout") });
+        setNotice({
+          kind: "error",
+          source: "uninstall",
+          text: tr("restart.timeout")
+        });
         setUninstallBusy(false);
         return;
       }
@@ -13996,44 +15113,56 @@ function PurgifySection({
     };
     setTimeout(ping, 800);
   }, []);
-  const doUninstall = useCallback(() => {
+  const doUninstall = useCallback(async () => {
+    if (writing.current || uninstallBusy) return;
+    writing.current = true;
+    const ticket = ++actionTicket.current;
+    generation.current++;
     setUninstallBusy(true);
     setAskUninstall(false);
     setAskRestart(false);
     const tr = tRef.current;
-    setNotice({ kind: "ok", text: tr("uninstall.applying") });
-    apiJson("/dsh-purge/uninstall", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: "{}"
-    }).then((d) => {
-      if (!d || !d.ok) throw new Error(d && d.error || "uninstall failed");
+    setNotice({
+      kind: "waiting",
+      source: "uninstall",
+      text: tr("uninstall.applying")
+    });
+    try {
+      const d = await checkAction("uninstall", {}, ticket);
+      if (ticket !== actionTicket.current) return;
+      const failure = restoreFailure(d, tr);
+      if (failure) throw Error(failure);
       setNotice({
         kind: "ok",
-        text: d && d.note || hostText(tr, "uninstall.done", d.surface || hostSurfaceOf(state))
+        source: "uninstall",
+        text: hostText(tr, "uninstall.done", d.surface || hostSurfaceOf(state))
       });
-      if ((d && d.surface) === "desktop" || d && d.fullApp || hostSurfaceOf(state) === "desktop")
-        return;
-      waitHostAfterUninstall(tr);
-    }).catch((e) => {
-      const msg = String(e && e.message || e || "");
-      if (/failed to fetch|networkerror|load failed/i.test(msg)) {
-        setNotice({
-          kind: "ok",
-          text: hostText(tr, "uninstall.done", hostSurfaceOf(state))
-        });
-        if (hostSurfaceOf(state) === "desktop" || clientGuessSurface() === "desktop")
-          return;
-        waitHostAfterUninstall(tr);
-        return;
-      }
+      if (!d.fullApp && (d.surface || hostSurfaceOf(state)) !== "desktop")
+        waitHostAfterUninstall(tr, ticket);
+    } catch (e) {
+      if (ticket !== actionTicket.current) return;
+      const action = tr("btn.uninstall");
       setNotice({
         kind: "error",
-        text: tr("uninstall.fail", { error: msg })
+        action: "uninstall",
+        source: e.unconfirmed ? "unconfirmed" : "uninstall",
+        text: e.unconfirmed ? tr(
+          e.disconnected && e.message !== "timeout" ? "action.disconnected" : "action.timeout",
+          { action, error: e.message }
+        ) : e.confirmedFailure ? tr("action.failed", { action }) : tr("uninstall.fail", { error: e.message })
       });
       setUninstallBusy(false);
-    });
-  }, [state, waitHostAfterUninstall]);
+      if (e.unconfirmed || e.confirmedFailure) refreshStatus();
+    } finally {
+      writing.current = false;
+    }
+  }, [
+    checkAction,
+    refreshStatus,
+    state,
+    uninstallBusy,
+    waitHostAfterUninstall
+  ]);
   const s = state;
   const scoped = !!s?.runtime_only;
   const paused = s?.paused;
@@ -14144,12 +15273,11 @@ function PurgifySection({
     { className: "dshpp-panel", "aria-label": t("purge.title") },
     h(
       "div",
-      { hidden: page !== "status" },
-      // 제목 줄: 왼쪽은 페이지 이름, 오른쪽은 동작 묶음 + 스캔 시각(시안에 맞추고 hero 카드로 한 겹 더 감싸지 않는다)
+      { hidden: page !== "status", className: "dshpp-status-body" },
       h(
         "div",
         { className: "dshpp-status-head" },
-        h("h3", { className: "dshpp-status-title" }, t("status.title")),
+        h(StatusHeadline, { state: s, counts }),
         h(
           "div",
           { className: "dshpp-status-ops" },
@@ -14158,39 +15286,21 @@ function PurgifySection({
             {
               kind: "primary",
               className: "dshpp-btn-apply",
-              disabled: repairBusy || !!s?.runtime_issue || patchBusy || uninstallBusy || !!s?.resume_restart_required || !!s?.pause_error || !paused && !overrideLoaded,
+              disabled: !s?.ok || repairBusy || !!s?.runtime_issue || patchBusy || uninstallBusy || !!s?.resume_restart_required || !!s?.pause_error || !community && !paused && !overrideLoaded,
               onClick: () => doAction("apply", "action.apply")
             },
             pendingAction === "apply" ? t("btn.apply.busy") : t("btn.apply") + (!limited && counts?.pending ? " " + counts.pending : "")
-          ),
-          !limited && h(
-            Btn,
-            {
-              kind: "danger",
-              disabled: repairBusy || patchBusy || uninstallBusy,
-              onClick: () => doAction("revert", "action.revert")
-            },
-            pendingAction === "revert" ? t("btn.apply.busy") : t("btn.revert")
           ),
           community && typeof s?.paused === "boolean" && (!limited || incomplete) && h(
             Btn,
             {
               disabled: repairBusy || !!patchBusy || uninstallBusy || !!s?.pause_error || s?.ok !== true,
               onClick: () => {
-                if (window.confirm(t("pause.confirm")))
+                if (window.confirm(hostText(t, "pause.confirm", s?.surface)))
                   doAction("pause", "btn.pause");
               }
             },
             pendingAction === "pause" ? t("btn.apply.busy") : t(incomplete ? "pause.retry" : "btn.pause")
-          ),
-          h(
-            Btn,
-            {
-              kind: "solid-danger",
-              disabled: repairBusy || patchBusy || uninstallBusy,
-              onClick: () => setAskUninstall(true)
-            },
-            uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall")
           ),
           h(
             "button",
@@ -14205,22 +15315,20 @@ function PurgifySection({
           )
         )
       ),
-      !located ? h(
-        "p",
-        { className: "dshpp-status-note" },
-        sealedReady ? t("panel.sealed") : t("metric.unlocated")
-      ) : null,
+      s?.ok && sealedReady ? h("p", { className: "dshpp-status-note" }, t("panel.sealed")) : null,
       limited && h(
         "p",
         {
           className: "dshpp-status-note",
           role: incomplete ? "alert" : "status"
         },
-        s.pause_error || t(
-          incomplete ? "pause.incomplete" : s.pause_restart_required ? "pause.requested" : s.resume_restart_required ? "pause.resume" : "pause.stopped"
+        s.pause_error || hostText(
+          t,
+          incomplete ? "pause.incomplete" : s.pause_restart_required ? "pause.requested" : s.resume_restart_required ? "pause.resume" : "pause.stopped",
+          s.surface
         )
       ),
-      !(limited && ["pause", "resume"].includes(notice.source)) && noticeNode(notice),
+      !adminNotice && !(limited && ["pause", "resume"].includes(notice.source)) && noticeNode(notice),
       (s?.runtime_issue || repair) && h(
         "section",
         {
@@ -14307,18 +15415,27 @@ function PurgifySection({
           )
         )
       ),
-      !limited && scoped && h(
+      page === "status" && h(
         "div",
-        { className: "dshpp-scope-info", role: "status" },
+        { className: "dshpp-snapshot" },
+        !limited && s?.ok && h(ScopeSummary, { state: s, active }),
+        h(CopyDiagnostics, { state: s, versions: displayVersions })
+      ),
+      !limited && scoped && h(
+        "details",
+        {
+          className: "dshpp-fold dshpp-shared",
+          open: !!(s.shared_patch_error || s.shared_patch_detected || s.preset_restart_required || s.preset_mode === "invalid" || s.session_log_exclusion === false)
+        },
         h(
-          "strong",
+          "summary",
           null,
-          s.preset_mode === "invalid" ? t("panel.invalidScope") : t("panel.selected", { n: s.preset_count })
+          s.preset_mode === "invalid" ? t("panel.invalidScope") : t("overview.isolation")
         ),
         h(
           "p",
           null,
-          s.shared_patch_error || (s.shared_patch_detected ? t("panel.legacy") : s.preset_restart_required ? t("panel.restart") : t("panel.native"))
+          s.shared_patch_error || (s.shared_patch_detected ? t("panel.legacy") : s.preset_restart_required ? hostText(t, "panel.restart", s.surface) : hostText(t, "panel.native", s.surface))
         ),
         h(
           "p",
@@ -14334,10 +15451,12 @@ function PurgifySection({
         )
       ),
       !limited && !scoped && h(PatchHealth, { state: s }),
-      readSettings && !scoped && h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
       !limited && h(
         "details",
-        { className: "dshpp-fold dshpp-patch-details" },
+        {
+          className: "dshpp-fold dshpp-patch-details",
+          open: !scoped && !!counts?.issues
+        },
         h(
           "summary",
           { className: "dshpp-fold-t" },
@@ -14345,16 +15464,60 @@ function PurgifySection({
           h(
             "span",
             { className: "dshpp-fold-n" },
-            !s ? t("detail.reading") : s.ok === false ? t("detail.unknown") : s.ai_base ? counts ? `${counts.applied} / ${counts.denom}` : t("evidence." + evidence.kind) : t("detail.unlocated")
+            !s ? t("detail.reading") : s.ok === false ? t("detail.unknown") : scoped ? t("overview.diskOnly") : s.ai_base ? counts ? `${counts.applied} / ${counts.denom}` : t("evidence." + evidence.kind) : t("detail.unlocated")
           )
         ),
-        h(PatchGroups, { state: s })
+        h(PatchGroups, {
+          state: s,
+          key: !scoped && counts?.issues ? "issues" : "normal",
+          focusIssues: !scoped
+        })
       ),
-      !limited && !scoped && h(PatchApplySteps, null),
       page === "status" && !limited && h(
-        CompactionGuardSection,
-        { active },
-        readSettings && !scoped && h(HooksDenySection, { onSaved: refreshStatus })
+        "div",
+        {
+          className: "dshpp-options" + (readSettings && !scoped ? " is-pair" : "")
+        },
+        readSettings && !scoped && h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
+        h(
+          CompactionGuardSection,
+          { active, namespace: s?.draft_namespace ?? null },
+          readSettings && !scoped && h(HooksDenySection, { onSaved: refreshStatus })
+        )
+      ),
+      page === "status" && h(
+        "details",
+        {
+          className: "dshpp-fold dshpp-admin",
+          onToggle: (e) => setAdminOpen(e.currentTarget.open)
+        },
+        h("summary", null, t("overview.advanced")),
+        h(
+          "div",
+          { className: "dshpp-admin-actions" },
+          !limited && h(
+            Btn,
+            {
+              kind: "danger",
+              disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+              onClick: () => doAction("revert", "action.revert")
+            },
+            pendingAction === "revert" ? t("btn.apply.busy") : t("btn.revert")
+          ),
+          h(
+            Btn,
+            {
+              kind: "solid-danger",
+              disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+              onClick: () => setAskUninstall(true)
+            },
+            uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall")
+          )
+        ),
+        adminNotice && noticeNode(notice),
+        h("p", { className: "dshpp-hint" }, t("overview.adminHint")),
+        !limited && !scoped && h(PatchApplySteps, { surface: s?.surface }),
+        !limited && !scoped && h("p", { className: "dshpp-hint" }, t("apply.hint"))
       ),
       askUninstall ? h(
         "div",
@@ -14396,18 +15559,6 @@ function PurgifySection({
           )
         )
       ) : null,
-      !scoped && !limited && h(
-        "p",
-        {
-          className: "dshpp-hint",
-          style: {
-            margin: "8px 0 0",
-            color: "var(--dshpp-mute)",
-            fontSize: 12
-          }
-        },
-        t("apply.hint")
-      ),
       s?.ok === true && !s.ai_base ? h(
         "p",
         {
@@ -14570,9 +15721,9 @@ function ruleLabel(r) {
   if (r.name !== r.id) return r.name + " (" + r.id + ")";
   return r.id;
 }
-function RulesSection() {
+function RulesSection({ namespace } = {}) {
   const t = useT();
-  const cwd = useCurrentCwd();
+  const cwd = useCurrentCwd(namespace);
   const statusTicket = useRef(0);
   const tRef = useRef(t);
   tRef.current = t;
@@ -14830,7 +15981,7 @@ function RulesSection() {
               let cwd2 = cwdValue;
               if (!cwd2) {
                 try {
-                  cwd2 = clientCurrentCwd();
+                  cwd2 = clientCurrentCwd(namespace);
                 } catch {
                 }
               }
@@ -15432,21 +16583,41 @@ function useText() {
 function StatusExtras({ status = null, onStatus = () => {
 } }) {
   const [check, setCheck] = useState(null);
+  const checkRequest = useRef(0);
+  const readCheck = async () => {
+    const id = ++checkRequest.current;
+    try {
+      const result = await apiJson("/dsh-purge/selfcheck");
+      if (!Array.isArray(result?.layers) || !result.layers.length || result.layers.some(
+        (layer) => typeof layer?.title !== "string" || typeof layer.ok !== "boolean" || layer.pending != null && !Array.isArray(layer.pending)
+      ))
+        throw Error(result?.error || translate("overview.checkFailed"));
+      if (id === checkRequest.current) setCheck(result);
+    } catch (error) {
+      if (id === checkRequest.current) setCheck({ readError: error.message });
+    }
+  };
   const [boost, setBoost] = useState(null);
   const [rescue, setRescue] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const load = () => Promise.all([
-    apiJson("/dsh-purge/selfcheck").then(setCheck).catch(() => setCheck(null)),
+  const patchStates = JSON.stringify(status?.patch_status);
+  useEffect(() => {
+    readCheck();
+    return () => {
+      checkRequest.current++;
+    };
+  }, [patchStates]);
+  useEffect(() => {
     apiJson("/dsh-purge/boost").then((r) => {
       setBoost(!!r.enabled);
       setRescue(r.refusalRetryEffort === "off");
       setThinkingOff(r.thinkingEffort === "off");
-    }).catch(() => setBoost(null))
-  ]);
-  useEffect(() => {
-    load();
+    }).catch((e) => {
+      setBoost(null);
+      setNotice(e.message);
+    });
   }, []);
   async function toggle() {
     try {
@@ -15466,8 +16637,8 @@ function StatusExtras({ status = null, onStatus = () => {
   async function rerun() {
     setBusy(true);
     try {
-      setCheck(await apiJson("/dsh-purge/selfcheck"));
-      onStatus(await apiJson("/dsh-purge/status"));
+      await readCheck();
+      onStatus();
     } catch (e) {
       setNotice(e.message);
     } finally {
@@ -15499,9 +16670,12 @@ function StatusExtras({ status = null, onStatus = () => {
     }
   }
   const layers = check && Array.isArray(check.layers) ? check.layers : [];
+  const permissionDiff = (layer) => layer.kind === "config" && layer.state === "broken" && layer.detail?.scope === "profile-default" && !layer.detail.error;
+  const permission = layers.find(permissionDiff);
   const failed = layers.filter(
-    (l) => l.state === "broken" || !l.state && !l.ok
+    (l) => !permissionDiff(l) && (l.state === "broken" || !l.state && !l.ok)
   );
+  const warning = (layer) => permissionDiff(layer) || ["pending", "inferred", "unknown"].includes(layer.state);
   const pendingLayers = layers.filter((l) => l.state === "pending");
   const uncertain = layers.filter(
     (l) => ["inferred", "unknown"].includes(l.state)
@@ -15511,6 +16685,20 @@ function StatusExtras({ status = null, onStatus = () => {
     0
   );
   const total = layers.filter((layer) => layer.applicable !== false).length;
+  const unconfirmed = check && (check.ok === false || !total || check.state && check.state !== "ok");
+  function verdict() {
+    if (!check) return translate("maint.checking");
+    if (check.readError) return translate("overview.checkFailed");
+    if (failed.length) return translate("maint.failedLayers", { n: failed.length });
+    if (permission) return translate("maint.permissionDifference");
+    if (pendingPatches) return translate("maint.pendingCount", { n: pendingPatches });
+    if (pendingLayers.length)
+      return translate("maint.pendingLayers", { n: pendingLayers.length });
+    if (uncertain.length) return translate("maint.uncertain", { n: uncertain.length });
+    if (unconfirmed) return translate("maint.unverified");
+    return translate("maint.all", { n: total });
+  }
+  const checkSummary = verdict();
   const evidence = status?.runtime_evidence;
   const evidenceRows = evidence ? [
     [
@@ -15531,8 +16719,20 @@ function StatusExtras({ status = null, onStatus = () => {
     ]
   ] : [];
   return h(
-    "section",
-    { className: "dshpp-card", "aria-label": translate("maint.layerStatus") },
+    "details",
+    {
+      className: "dshpp-fold dshpp-tools",
+      open: !!(check?.readError || failed.length),
+      "aria-label": translate("maint.layerStatus")
+    },
+    h(
+      "summary",
+      null,
+      translate("overview.diagnostics"),
+      h("b", null, translate("maint.checkTitle"), " \xB7 ", checkSummary)
+    ),
+    check?.readError && h("p", { role: "alert" }, check.readError),
+    permission && h("p", { className: "dshpp-hint" }, translate("maint.permissionHint")),
     h(
       "div",
       { className: "dshpp-line" },
@@ -15540,14 +16740,10 @@ function StatusExtras({ status = null, onStatus = () => {
         "span",
         { className: "dshpp-line-main" },
         h("i", {
-          className: "dshpp-dot " + (check ? failed.length ? "is-bad" : pendingLayers.length || uncertain.length ? "is-warn" : "is-ok" : "")
+          className: "dshpp-dot " + (check ? check.readError || failed.length ? "is-bad" : pendingLayers.length || uncertain.length || permission || unconfirmed ? "is-warn" : "is-ok" : "")
         }),
         translate("maint.checkTitle"),
-        h(
-          "b",
-          null,
-          check ? failed.length ? translate("maint.failedLayers", { n: failed.length }) : pendingLayers.length ? translate("maint.pendingCount", { n: pendingPatches }) : uncertain.length ? translate("maint.uncertain", { n: uncertain.length }) : translate("maint.all", { n: total }) : translate("maint.checking")
-        )
+        h("b", null, checkSummary)
       ),
       h(
         "details",
@@ -15561,22 +16757,26 @@ function StatusExtras({ status = null, onStatus = () => {
               "div",
               {
                 key: layer.title,
-                className: "dshpp-check" + (["pending", "inferred", "unknown"].includes(layer.state) ? " is-warn" : layer.ok ? "" : " is-bad")
+                className: "dshpp-check" + (warning(layer) ? " is-warn" : layer.ok ? "" : " is-bad")
               },
               h("i", {
-                className: "dshpp-dot " + (["pending", "inferred", "unknown"].includes(layer.state) ? "is-warn" : layer.ok ? "is-ok" : "is-bad")
+                className: "dshpp-dot " + (warning(layer) ? "is-warn" : layer.ok ? "is-ok" : "is-bad")
               }),
               h("span", { className: "dshpp-check-name" }, layer.title),
               h(
                 "span",
                 { className: "dshpp-check-val" },
-                layer.applicable === false ? translate("maint.na") : layer.state === "pending" ? translate("maint.pendingIds", {
-                  ids: (layer.pending || []).join("/#")
-                }) : layer.state === "inferred" ? translate("maint.inferred") : layer.state === "unknown" ? translate("maint.unverified") : `${layer.applied}/${layer.required ?? layer.total}`
+                layer.applicable === false ? translate("maint.na") : permissionDiff(layer) ? translate("maint.permissionDifference") : layer.state === "pending" ? layer.pending?.length ? translate("maint.pendingIds", {
+                  ids: layer.pending.join("/#")
+                }) : translate("health.pending") : layer.state === "inferred" ? translate("maint.inferred") : layer.state === "unknown" ? translate("maint.unverified") : `${layer.applied}/${layer.required ?? layer.total}`
               ),
               layer.note ? h(HelpTip, { title: layer.title }, layer.note) : null
             )
-          ) : h("div", { className: "dshpp-muted" }, translate("maint.checking"))
+          ) : h(
+            "div",
+            { className: "dshpp-muted" },
+            translate(check?.readError ? "overview.checkFailed" : "maint.checking")
+          )
         )
       ),
       h(
@@ -15599,7 +16799,7 @@ function StatusExtras({ status = null, onStatus = () => {
                 body: "{}"
               });
               setNotice(r.message || "");
-              onStatus(await apiJson("/dsh-purge/status"));
+              onStatus();
             } catch (e) {
               setNotice(e.message);
             } finally {
@@ -16029,10 +17229,15 @@ function UpdateChannelDialog({ value, onClose, onSaved }) {
   );
 }
 var preferenceListeners = /* @__PURE__ */ new Set();
-function publishPreferences(next) {
-  for (const receive of preferenceListeners) receive(next);
-}
-function CommunityMaintenance({ localVersion = "" } = {}) {
+function CommunityMaintenance({
+  namespace,
+  surface,
+  onRefresh,
+  onCheck
+} = {}) {
+  const publishPreferences = (next) => {
+    for (const receive of preferenceListeners) receive(next, namespace);
+  };
   const [value, setValue] = useState(null), [notice, setNotice] = useState(""), [busy, setBusy] = useState(false), [selected, setSelected] = useState(""), [releases, setReleases] = useState(null), [release, setRelease] = useState("");
   const [listState, setListState] = useState("loading"), [listError, setListError] = useState("");
   const [channelOpen, setChannelOpen] = useState(false);
@@ -16064,7 +17269,8 @@ function CommunityMaintenance({ localVersion = "" } = {}) {
   }, []);
   useEffect(() => {
     mounted.current = true;
-    const receive = (next) => {
+    const receive = (next, owner) => {
+      if (owner !== namespace) return;
       latestSave.current = next;
       setValue(
         (current) => current && { ...current, update_preferences: next }
@@ -16077,12 +17283,15 @@ function CommunityMaintenance({ localVersion = "" } = {}) {
       mounted.current = false;
       generation.current++;
     };
-  }, [load]);
+  }, [load, namespace]);
   async function run(op) {
     if (running.current) return;
-    if (op === "rollback" && !window.confirm(translate("maint.confirmRollback")))
-      return;
-    if (op === "update" && !window.confirm(translate("maint.confirmInstall"))) return;
+    if (op === "rollback" || op === "update") {
+      const key = op === "rollback" ? "maint.confirmRollback" : "maint.confirmInstall";
+      const message = hostText(translate, key, surface);
+      const recovery = surface === "web" ? "\n\n" + translate("maint.webRestart") : "";
+      if (!window.confirm(message + recovery)) return;
+    }
     running.current = true;
     setBusy(true);
     setNotice(translate("maint.busy"));
@@ -16096,6 +17305,9 @@ function CommunityMaintenance({ localVersion = "" } = {}) {
       if (!mounted.current) return;
       if (op === "check") {
         if (!Array.isArray(r.versions)) throw new Error(translate("maint.badRelease"));
+        onCheck?.(
+          r.error || r.degraded || r.stale || typeof r.hasUpdate !== "boolean" ? null : r
+        );
         setReleases(r.versions.filter((v) => v.asset));
         setRelease(r.versions.find((v) => v.asset)?.ref || "");
         setNotice(
@@ -16105,27 +17317,29 @@ function CommunityMaintenance({ localVersion = "" } = {}) {
         setNotice(maintenanceNotice(op, r));
       }
     } catch (e) {
-      if (mounted.current)
+      if (mounted.current) {
+        if (op === "check") onCheck?.(null);
         setNotice(e.message === "timeout" ? translate("maint.timeout") : e.message);
+      }
     } finally {
       if (op !== "check" && mounted.current) await load();
+      if (mounted.current && ["update", "rollback"].includes(op)) onRefresh?.();
       running.current = false;
       if (mounted.current) setBusy(false);
     }
   }
   return h(
-    "section",
-    { className: "dshpp-panel", "aria-label": translate("maint.title") },
+    "details",
+    {
+      className: "dshpp-fold dshpp-tools",
+      "aria-label": translate("maint.title"),
+      open: !!(listState === "error" || value?.update_status?.installError || value?.update_status?.error || value?.update_status?.reconciliationError)
+    },
     h(
-      "div",
-      { className: "dshpp-maint-head" },
-      h("h3", null, translate("maint.heading")),
-      localVersion ? h(
-        "span",
-        { className: "dshpp-maint-ver" },
-        translate("maint.local") + localVersion,
-        h("b", null, translate("maint.current"))
-      ) : null
+      "summary",
+      null,
+      translate("overview.maintenance"),
+      listState === "ready" && h("b", null, translate("overview.backupCount", { n: value.backups.length }))
     ),
     // 채널 현황 요약: 프록시가 직결인지, 키가 설정돼 있는지(키 평문은 절대 되풀이하지 않는다).
     // 진입 버튼은 여기 있지 않고 "자동 업데이트 확인"과 같은 줄에 있다.
@@ -16322,7 +17536,7 @@ function StatusStrip({ info }) {
         diagnosticText(compat.message) || t("page.compatHint")
       )
     ),
-    h(
+    !info?.runtime_only && !info?.paused && !info?.resume_restart_required && h(
       "span",
       { className: "dshpp-strip-item" },
       t("page.written"),
@@ -16334,11 +17548,11 @@ function StatusStrip({ info }) {
       ),
       h(HelpTip, { title: t("page.hostPatches") }, t("page.writtenHint"))
     ),
-    h(
+    info?.versions ? h(VersionSummary, { info }) : info?.plugin_version && h(
       "span",
       { className: "dshpp-strip-item" },
-      t("page.plugin"),
-      h("b", null, info?.plugin_version || "1.8.24")
+      t("overview.loaded"),
+      h("b", null, info.plugin_version)
     )
   );
 }
@@ -16409,7 +17623,7 @@ function LayoutNotice({ info }) {
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail ? t("page.detail") + info.asar_handoff.detail + (failure?.win32_code != null ? t("page.windowsError", { code: failure.win32_code }) : "") : "";
   const layout = info.host_layout;
-  if (info.ok !== false && info.surface === "web" && layout?.disk?.surface === "web" && layout.state === "unknown_runtime" && layout.process?.entry_layout === "unknown" && layout.process.matches_target === null && layout.disk.archive_exists === null && layout.disk.unpacked_exists === null && !info.desktop_exe && !info.desktop_install && !sealed && !layout.errors?.length && info.asar_handoff?.phase === "unknown_target" && !info.asar_handoff.error && !info.asar_handoff.detail) {
+  if (phase === "unknown_target" && plainWebLayout(info)) {
     return h(
       "details",
       { className: "dshpp-layout-details" },
@@ -16462,11 +17676,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.8.24") return null;
+  if (!backend || backend === "1.8.28") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    t("page.mismatch", { backend, panel: "1.8.24" })
+    t("page.mismatch", { backend, panel: "1.8.28" })
   );
 }
 function PurgePage() {
@@ -16474,6 +17688,29 @@ function PurgePage() {
   const [tab, setTab] = useState("status");
   const [visited, setVisited] = useState({ status: true });
   const [info, setInfo] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [lastCheck, setLastCheck] = useState(null);
+  const installed = info?.versions?.installed;
+  const manual = installed && lastCheck && lastCheck.owner === info?.draft_namespace && installed === lastCheck.installed && lastCheck.previousCheck === info.versions.checkedAt;
+  const header = manual ? {
+    ...info,
+    versions: {
+      ...info.versions,
+      available: lastCheck.available,
+      error: lastCheck.available === void 0 ? "check" : void 0
+    }
+  } : info;
+  function recordCheck(result) {
+    const remote = result?.remoteVersion;
+    const available = !result || !remote && result.hasUpdate ? void 0 : listedVersionNewer(remote, installed) ? remote : "";
+    setLastCheck({
+      owner: info.draft_namespace,
+      installed,
+      previousCheck: info.versions?.checkedAt,
+      available
+    });
+  }
+  const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
   const limited = info?.paused || info?.resume_restart_required;
   const select = (id) => {
     setTab(id);
@@ -16508,7 +17745,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            t("page.community") + "1.8.24"
+            t("page.community") + (tab === "status" && info?.plugin_version ? "" : "1.8.28")
           ) : null
         )
       )
@@ -16540,15 +17777,27 @@ function PurgePage() {
       h(
         "div",
         { hidden: tab !== "status", className: "dshpp-sec" },
-        !limited && !info?.runtime_only && h(StatusStrip, { info }),
+        h(StatusStrip, { info: header }),
         h(PurgifySection, {
           page: "status",
           community: true,
           active: tab === "status",
-          onStatus: mergeInfo
+          onStatus: mergeInfo,
+          displayVersions: manual ? header.versions : void 0,
+          refreshKey
         }),
-        info?.ok && !limited && !info?.runtime_only && h(StatusExtras, { status: info, onStatus: mergeInfo }),
-        info?.ok && !limited && h(CommunityMaintenance, { localVersion: info?.plugin_version || "" })
+        info?.ok && !limited && !info?.runtime_only && h(StatusExtras, {
+          key: info.draft_namespace,
+          status: info,
+          onStatus: refresh
+        }),
+        info?.ok && !limited && h(CommunityMaintenance, {
+          key: info.draft_namespace,
+          namespace: info.draft_namespace,
+          surface: info.surface,
+          onRefresh: refresh,
+          onCheck: recordCheck
+        })
       ),
       !limited && visited.presets && h(
         "div",
@@ -16561,13 +17810,15 @@ function PurgePage() {
       h(
         "div",
         { hidden: tab !== "prompt", className: "dshpp-sec" },
-        visited.prompt ? h(PurgifySection, { page: "prompt" }) : null,
+        visited.prompt ? h(PurgifySection, { page: "prompt", community: true }) : null,
         visited.prompt ? h(InjectSettings) : null
       ),
       h(
         "div",
         { hidden: tab !== "rules", className: "dshpp-sec" },
-        visited.rules ? h(RulesSection) : null
+        visited.rules ? h(RulesSection, {
+          namespace: true ? info?.draft_namespace : void 0
+        }) : null
       ),
       h(
         "div",
@@ -16577,7 +17828,7 @@ function PurgePage() {
       h(
         "div",
         { hidden: tab !== "more", className: "dshpp-sec" },
-        visited.more ? h(PurgifySection, { page: "more" }) : null
+        visited.more ? h(PurgifySection, { page: "more", community: true }) : null
       ),
       tab === "drill" ? h(
         "div",
@@ -16729,378 +17980,713 @@ var DRAFT_KEY = "dshp-rewind-draft:";
 var ARM_KEY = "dshp-rewind-arm:";
 var FILL_DELAYS = [0, 50, 180, 400, 800];
 var ARM_TTL_MS = 45 * 1e3;
-var seenAt = 0;
-var host2 = null;
-var workspace = null;
-var conversation = null;
-var pendingComposer = { sessionId: "", text: "", at: 0 };
-var armedFill = { sessionId: "", text: "", at: 0 };
-function storage() {
-  try {
-    return typeof window !== "undefined" ? window.sessionStorage : null;
-  } catch {
-    return null;
+function createRewindDraft(allowed = () => true, namespace = "") {
+  const suffix = namespace ? namespace + ":" : "";
+  const draftKey = DRAFT_KEY + suffix;
+  const armKey = ARM_KEY + suffix;
+  let seenAt = 0;
+  let host = null;
+  let workspace = null;
+  let conversation = null;
+  let pendingComposer = { sessionId: "", text: "", at: 0 };
+  let armedFill = { sessionId: "", text: "", at: 0 };
+  function storage() {
+    try {
+      return typeof window !== "undefined" ? window.sessionStorage : null;
+    } catch {
+      return null;
+    }
   }
-}
-function bindRewindHost(ctx) {
-  host2 = ctx || null;
-  workspace = ctx && ctx.uiWorkspace || null;
-  conversation = ctx && ctx.conversation || null;
-}
-function hostSessions() {
-  return host2 && host2.sessions || null;
-}
-function getRewindSeenAt() {
-  return seenAt;
-}
-function noteRewindAt(at) {
-  if (at) seenAt = at;
-}
-function currentSessionId2(sessions) {
-  try {
-    const selected = workspace?.selection?.getSnapshot?.()?.sessionId;
-    if (typeof selected === "string" && selected) return selected;
-  } catch {
+  function bindRewindHost2(ctx) {
+    host = ctx || null;
+    workspace = ctx && ctx.uiWorkspace || null;
+    conversation = ctx && ctx.conversation || null;
   }
-  try {
-    const snap = (sessions?.list || host2?.sessions?.list)?.getSnapshot?.();
-    if (typeof snap?.current === "string" && snap.current) return snap.current;
-  } catch {
+  function rewindHost2() {
+    return host;
   }
-  return "";
-}
-function sessionKnown(sessions, sessionId) {
-  try {
-    const snap = sessions?.list?.getSnapshot?.();
-    if (!snap || !sessionId) return false;
-    if (snap.byId && Object.prototype.hasOwnProperty.call(snap.byId, sessionId))
-      return true;
-    if (Array.isArray(snap.ids) && snap.ids.includes(sessionId)) return true;
-  } catch {
+  function hostSessions2() {
+    return host && host.sessions || null;
   }
-  return false;
-}
-function waitMs(ms) {
-  return new Promise((resolve) => {
-    if (typeof window !== "undefined" && window.setTimeout)
-      window.setTimeout(resolve, ms);
-    else setTimeout(resolve, ms);
-  });
-}
-function isPluginDraft(text) {
-  const value = String(text || "").trim();
-  if (!value) return false;
-  return /^\[MNEMON\]/i.test(value) || /MNEMON RUNTIME MEMORY SNAPSHOT/i.test(value) || /^MNEMON VIEW TOOLS/im.test(value);
-}
-function writeDraft(sessionId, text) {
-  if (!sessionId) return;
-  const value = isPluginDraft(text) ? "" : text || "";
-  pendingComposer = { sessionId, text: value, at: Date.now() };
-  try {
-    storage()?.setItem(DRAFT_KEY + sessionId, value);
-  } catch {
+  function rewindWorkspace2() {
+    return workspace;
   }
-}
-function peekDraft(sessionId) {
-  if (!sessionId) return "";
-  if (pendingComposer.sessionId === sessionId && pendingComposer.text)
-    return pendingComposer.text;
-  try {
-    return storage()?.getItem(DRAFT_KEY + sessionId) || "";
-  } catch {
+  function getRewindSeenAt2() {
+    return seenAt;
+  }
+  function noteRewindAt2(at) {
+    if (at) seenAt = at;
+  }
+  function rewindText2(t, key, fallback) {
+    try {
+      if (typeof t === "function") {
+        const value = t(key);
+        if (value && value !== key) return value;
+      }
+    } catch {
+    }
+    return fallback;
+  }
+  function currentSessionId3(sessions) {
+    try {
+      const selected = workspace?.selection?.getSnapshot?.()?.sessionId;
+      if (typeof selected === "string" && selected) return selected;
+    } catch {
+    }
+    try {
+      const snap = (sessions?.list || host?.sessions?.list)?.getSnapshot?.();
+      if (typeof snap?.current === "string" && snap.current)
+        return snap.current;
+    } catch {
+    }
     return "";
   }
-}
-function clearStoredDraft(sessionId) {
-  if (!sessionId) return;
-  if (pendingComposer.sessionId === sessionId)
-    pendingComposer = { sessionId: "", text: "", at: 0 };
-  try {
-    storage()?.removeItem(DRAFT_KEY + sessionId);
-  } catch {
-  }
-  try {
-    storage()?.removeItem(ARM_KEY + sessionId);
-  } catch {
-  }
-}
-function armComposerFill(sessionId, text) {
-  if (!sessionId || !text || isPluginDraft(text)) return;
-  const at = Date.now();
-  armedFill = { sessionId, text, at };
-  writeDraft(sessionId, text);
-  try {
-    storage()?.setItem(ARM_KEY + sessionId, String(at));
-  } catch {
-  }
-}
-function takeArmedFill(sessionId) {
-  if (!sessionId) return "";
-  let text = "";
-  let at = 0;
-  if (armedFill.sessionId === sessionId && armedFill.text) {
-    text = armedFill.text;
-    at = armedFill.at;
-  } else {
-    text = peekDraft(sessionId);
+  function sessionKnown2(sessions, sessionId) {
     try {
-      at = Number(storage()?.getItem(ARM_KEY + sessionId) || 0);
+      const snap = sessions?.list?.getSnapshot?.();
+      if (!snap || !sessionId) return false;
+      if (snap.byId && Object.prototype.hasOwnProperty.call(snap.byId, sessionId))
+        return true;
+      if (Array.isArray(snap.ids) && snap.ids.includes(sessionId)) return true;
     } catch {
-      at = 0;
     }
+    return false;
   }
-  if (!text || !at || Date.now() - at > ARM_TTL_MS) {
-    if (text && (!at || Date.now() - at > ARM_TTL_MS))
-      clearStoredDraft(sessionId);
-    return "";
+  function waitMs2(ms) {
+    return new Promise((resolve) => {
+      if (typeof window !== "undefined" && window.setTimeout)
+        window.setTimeout(resolve, ms);
+      else setTimeout(resolve, ms);
+    });
   }
-  clearStoredDraft(sessionId);
-  armedFill = { sessionId: "", text: "", at: 0 };
-  return text;
-}
-function conversationFace() {
-  if (conversation) return conversation;
-  if (host2?.conversation) return host2.conversation;
-  if (typeof host2?.get === "function") {
+  function isPluginDraft2(text) {
+    const value = String(text || "").trim();
+    if (!value) return false;
+    return /^\[MNEMON\]/i.test(value) || /MNEMON RUNTIME MEMORY SNAPSHOT/i.test(value) || /^MNEMON VIEW TOOLS/im.test(value);
+  }
+  function writeDraft2(sessionId, text) {
+    if (!sessionId) return;
+    const value = isPluginDraft2(text) ? "" : text || "";
+    pendingComposer = { sessionId, text: value, at: Date.now() };
     try {
-      return host2.get("conversation");
-    } catch {
-      return void 0;
-    }
-  }
-  return void 0;
-}
-function conversationInput(sessionId) {
-  try {
-    const input = conversationFace()?.input;
-    if (!input || !sessionId) return null;
-    if (typeof input.shell === "function") {
-      try {
-        return input.shell(sessionId);
-      } catch {
-      }
-    }
-    const sessions = host2?.sessions;
-    const actx = typeof sessions?.scope === "function" ? sessions.scope(sessionId) : void 0;
-    if (typeof input.for === "function" && actx) return input.for(actx);
-    return null;
-  } catch {
-    return null;
-  }
-}
-function liveDraft(sessionId, inputActions) {
-  try {
-    const fromActions = inputActions?.state?.getSnapshot?.()?.draft;
-    if (typeof fromActions === "string") return fromActions;
-  } catch {
-  }
-  try {
-    const draft = conversationInput(sessionId)?.state?.getSnapshot?.()?.draft;
-    if (typeof draft === "string") return draft;
-  } catch {
-  }
-  return "";
-}
-function hostSetDraft(sessionId, text) {
-  if (!sessionId) return false;
-  try {
-    const input = conversationInput(sessionId);
-    if (input && typeof input.setDraft === "function") {
-      input.setDraft(text || "");
-      return true;
-    }
-  } catch {
-  }
-  return false;
-}
-function fillComposer(inputActions, text) {
-  if (inputActions && typeof inputActions.setDraft === "function") {
-    try {
-      inputActions.setDraft(text || "");
+      storage()?.setItem(draftKey + sessionId, value);
     } catch {
     }
   }
-}
-function scheduleComposerFill(sessionId, text, inputActions) {
-  if (!sessionId || !text || isPluginDraft(text)) return () => {
-  };
-  let stopped = false;
-  let filled = false;
-  const timers = [];
-  const setTimer = typeof window !== "undefined" && window.setTimeout ? (fn, ms) => window.setTimeout(fn, ms) : (fn, ms) => setTimeout(fn, ms);
-  const clearTimer = typeof window !== "undefined" && window.clearTimeout ? (id) => window.clearTimeout(id) : (id) => clearTimeout(id);
-  const tryFill = () => {
-    if (stopped) return;
-    const current = liveDraft(sessionId, inputActions);
-    if (filled && current !== text) {
-      stopped = true;
-      return;
-    }
-    if (current && current !== text) {
-      stopped = true;
-      return;
-    }
-    fillComposer(inputActions, text);
-    hostSetDraft(sessionId, text);
-    filled = true;
-  };
-  for (const ms of FILL_DELAYS) timers.push(setTimer(tryFill, ms));
-  return () => {
-    stopped = true;
-    for (const id of timers) {
-      try {
-        clearTimer(id);
-      } catch {
-      }
-    }
-  };
-}
-function scheduleEchoClear(sessionId, inputActions) {
-  if (!sessionId) return () => {
-  };
-  let last = "";
-  let stopped = false;
-  const timers = [];
-  const setTimer = typeof window !== "undefined" && window.setTimeout ? (fn, ms) => window.setTimeout(fn, ms) : (fn, ms) => setTimeout(fn, ms);
-  const clearTimer = typeof window !== "undefined" && window.clearTimeout ? (id) => window.clearTimeout(id) : (id) => clearTimeout(id);
-  const tryClear = () => {
-    if (stopped || !last) return;
-    const current = String(liveDraft(sessionId, inputActions) || "").trim();
-    if (!current) {
-      stopped = true;
-      return;
-    }
-    if (current !== last) return;
-    fillComposer(inputActions, "");
-    hostSetDraft(sessionId, "");
-    clearStoredDraft(sessionId);
-    stopped = true;
-  };
-  apiJson("/dsh-purge/last-user?sessionId=" + encodeURIComponent(sessionId)).then((data) => {
-    if (stopped) return;
-    last = String(data?.text || "").trim();
-    if (!last || isPluginDraft(last)) return;
-    tryClear();
-    for (const ms of [0, 50, 180, 400]) timers.push(setTimer(tryClear, ms));
-  }).catch(() => {
-  });
-  return () => {
-    stopped = true;
-    for (const id of timers) {
-      try {
-        clearTimer(id);
-      } catch {
-      }
-    }
-  };
-}
-async function dropInheritedQueue(sessions, sessionId) {
-  if (!sessions || !sessionId) return;
-  const drop = async () => {
+  function peekDraft2(sessionId) {
+    if (!sessionId) return "";
+    if (pendingComposer.sessionId === sessionId && pendingComposer.text)
+      return pendingComposer.text;
     try {
-      const actx = typeof sessions.scope === "function" ? sessions.scope(sessionId) : void 0;
-      const face = typeof sessions.sessionOf === "function" ? sessions.sessionOf(actx) : void 0;
-      const queue = face?.getSnapshot?.()?.queue || [];
-      for (const item of queue) {
-        const id = item?.id || item?.itemId;
-        if (!id) continue;
+      return storage()?.getItem(draftKey + sessionId) || "";
+    } catch {
+      return "";
+    }
+  }
+  function clearStoredDraft2(sessionId) {
+    if (!sessionId) return;
+    if (pendingComposer.sessionId === sessionId)
+      pendingComposer = { sessionId: "", text: "", at: 0 };
+    try {
+      storage()?.removeItem(draftKey + sessionId);
+    } catch {
+    }
+    try {
+      storage()?.removeItem(armKey + sessionId);
+    } catch {
+    }
+  }
+  function armComposerFill2(sessionId, text) {
+    if (!sessionId || !text || isPluginDraft2(text)) return;
+    const at = Date.now();
+    armedFill = { sessionId, text, at };
+    writeDraft2(sessionId, text);
+    try {
+      storage()?.setItem(armKey + sessionId, String(at));
+    } catch {
+    }
+  }
+  function takeArmedFill2(sessionId) {
+    if (!sessionId) return "";
+    let text = "";
+    let at = 0;
+    if (armedFill.sessionId === sessionId && armedFill.text) {
+      text = armedFill.text;
+      at = armedFill.at;
+    } else {
+      text = peekDraft2(sessionId);
+      try {
+        at = Number(storage()?.getItem(armKey + sessionId) || 0);
+      } catch {
+        at = 0;
+      }
+    }
+    if (!text || !at || Date.now() - at > ARM_TTL_MS) {
+      if (text && (!at || Date.now() - at > ARM_TTL_MS))
+        clearStoredDraft2(sessionId);
+      return "";
+    }
+    clearStoredDraft2(sessionId);
+    armedFill = { sessionId: "", text: "", at: 0 };
+    return text;
+  }
+  function conversationFace2() {
+    if (conversation) return conversation;
+    if (host?.conversation) return host.conversation;
+    if (typeof host?.get === "function") {
+      try {
+        return host.get("conversation");
+      } catch {
+        return void 0;
+      }
+    }
+    return void 0;
+  }
+  function conversationInput2(sessionId) {
+    try {
+      const input = conversationFace2()?.input;
+      if (!input || !sessionId) return null;
+      if (typeof input.shell === "function") {
         try {
-          await face.updateQueue?.(id, { kind: "remove" });
+          return input.shell(sessionId);
         } catch {
         }
       }
+      const sessions = host?.sessions;
+      const actx = typeof sessions?.scope === "function" ? sessions.scope(sessionId) : void 0;
+      if (typeof input.for === "function" && actx) return input.for(actx);
+      return null;
+    } catch {
+      return null;
+    }
+  }
+  function liveDraft2(sessionId, inputActions) {
+    try {
+      const fromActions = inputActions?.state?.getSnapshot?.()?.draft;
+      if (typeof fromActions === "string") return fromActions;
     } catch {
     }
-  };
-  await drop();
-  if (typeof window !== "undefined" && window.setTimeout)
-    window.setTimeout(() => {
-      drop();
-    }, 80);
-}
-async function openRewoundSession(sessions, sessionId) {
-  if (!sessionId) return;
-  let lastError = null;
-  for (let attempt = 0; attempt < 25; attempt += 1) {
-    if (sessions && typeof sessions.refresh === "function" && !sessionKnown(sessions, sessionId)) {
-      try {
-        await sessions.refresh();
-      } catch (error) {
-        lastError = error;
-      }
+    try {
+      const draft = conversationInput2(sessionId)?.state?.getSnapshot?.()?.draft;
+      if (typeof draft === "string") return draft;
+    } catch {
     }
-    const known = sessionKnown(sessions, sessionId);
-    if (known || typeof sessions?.open === "function") {
-      try {
-        if (workspace && typeof workspace.openSession === "function") {
-          workspace.openSession(sessionId);
-        } else if (typeof sessions?.open === "function") {
-          sessions.open(sessionId);
-        } else {
-          throw new Error("\uB418\uB3CC\uB9AC\uAE30 \uD6C4 \uC138\uC158\uC744 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4");
-        }
-        const selected = workspace?.selection?.getSnapshot?.()?.sessionId;
-        if (!workspace || selected === sessionId) {
-          await dropInheritedQueue(sessions, sessionId);
-          if (typeof window !== "undefined" && window.setTimeout)
-            window.setTimeout(() => {
-              dropInheritedQueue(sessions, sessionId);
-            }, 250);
-          return;
-        }
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    await waitMs(120);
+    return "";
   }
-  throw new Error(
-    lastError && lastError.message || "\uB418\uB3CC\uB9AC\uAE30 \uD6C4 \uC138\uC158\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4"
-  );
+  function hostSetDraft2(sessionId, text) {
+    if (!sessionId) return false;
+    try {
+      const input = conversationInput2(sessionId);
+      if (input && typeof input.setDraft === "function") {
+        input.setDraft(text || "");
+        return true;
+      }
+    } catch {
+    }
+    return false;
+  }
+  function fillComposer2(inputActions, text) {
+    if (inputActions && typeof inputActions.setDraft === "function") {
+      try {
+        inputActions.setDraft(text || "");
+      } catch {
+      }
+    }
+  }
+  function scheduleComposerFill2(sessionId, text, inputActions) {
+    if (!sessionId || !text || isPluginDraft2(text)) return () => {
+    };
+    let stopped = false;
+    let filled = false;
+    const timers = [];
+    const setTimer = typeof window !== "undefined" && window.setTimeout ? (fn, ms) => window.setTimeout(fn, ms) : (fn, ms) => setTimeout(fn, ms);
+    const clearTimer = typeof window !== "undefined" && window.clearTimeout ? (id) => window.clearTimeout(id) : (id) => clearTimeout(id);
+    const tryFill = () => {
+      if (stopped || !allowed(sessionId)) return;
+      const current = liveDraft2(sessionId, inputActions);
+      if (filled && current !== text) {
+        stopped = true;
+        return;
+      }
+      if (current && current !== text) {
+        stopped = true;
+        return;
+      }
+      fillComposer2(inputActions, text);
+      hostSetDraft2(sessionId, text);
+      filled = true;
+    };
+    for (const ms of FILL_DELAYS) timers.push(setTimer(tryFill, ms));
+    return () => {
+      stopped = true;
+      for (const id of timers) {
+        try {
+          clearTimer(id);
+        } catch {
+        }
+      }
+    };
+  }
+  function scheduleEchoClear2(sessionId, inputActions) {
+    if (!sessionId) return () => {
+    };
+    let last = "";
+    let stopped = false;
+    const timers = [];
+    const setTimer = typeof window !== "undefined" && window.setTimeout ? (fn, ms) => window.setTimeout(fn, ms) : (fn, ms) => setTimeout(fn, ms);
+    const clearTimer = typeof window !== "undefined" && window.clearTimeout ? (id) => window.clearTimeout(id) : (id) => clearTimeout(id);
+    const tryClear = () => {
+      if (stopped || !last || !allowed(sessionId)) return;
+      const current = String(liveDraft2(sessionId, inputActions) || "").trim();
+      if (!current) {
+        stopped = true;
+        return;
+      }
+      if (current !== last) return;
+      fillComposer2(inputActions, "");
+      hostSetDraft2(sessionId, "");
+      clearStoredDraft2(sessionId);
+      stopped = true;
+    };
+    apiJson("/dsh-purge/last-user?sessionId=" + encodeURIComponent(sessionId)).then((data) => {
+      if (stopped || !allowed(sessionId)) return;
+      last = String(data?.text || "").trim();
+      if (!last || isPluginDraft2(last)) return;
+      tryClear();
+      for (const ms of [0, 50, 180, 400]) timers.push(setTimer(tryClear, ms));
+    }).catch(() => {
+    });
+    return () => {
+      stopped = true;
+      for (const id of timers) {
+        try {
+          clearTimer(id);
+        } catch {
+        }
+      }
+    };
+  }
+  async function dropInheritedQueue2(sessions, sessionId) {
+    if (!sessions || !sessionId) return;
+    const drop = async () => {
+      if (!allowed(sessionId)) return;
+      try {
+        const actx = typeof sessions.scope === "function" ? sessions.scope(sessionId) : void 0;
+        const face = typeof sessions.sessionOf === "function" ? sessions.sessionOf(actx) : void 0;
+        const queue = face?.getSnapshot?.()?.queue || [];
+        for (const item of queue) {
+          if (!allowed(sessionId)) return;
+          const id = item?.id || item?.itemId;
+          if (!id) continue;
+          try {
+            await face.updateQueue?.(id, { kind: "remove" });
+          } catch {
+          }
+        }
+      } catch {
+      }
+    };
+    await drop();
+    if (typeof window !== "undefined" && window.setTimeout)
+      window.setTimeout(() => {
+        drop();
+      }, 80);
+  }
+  async function openRewoundSession2(sessions, sessionId) {
+    if (!sessionId) return;
+    let lastError = null;
+    for (let attempt = 0; attempt < 25; attempt += 1) {
+      if (sessions && typeof sessions.refresh === "function" && !sessionKnown2(sessions, sessionId)) {
+        try {
+          await sessions.refresh();
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      if (!allowed(sessionId)) return;
+      const known = sessionKnown2(sessions, sessionId);
+      if (known || typeof sessions?.open === "function") {
+        try {
+          if (workspace && typeof workspace.openSession === "function") {
+            workspace.openSession(sessionId);
+          } else if (typeof sessions?.open === "function") {
+            sessions.open(sessionId);
+          } else {
+            throw new Error("\uB418\uB3CC\uB9B0 \uC138\uC158\uC744 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4");
+          }
+          const selected = workspace?.selection?.getSnapshot?.()?.sessionId;
+          if (!workspace || selected === sessionId) {
+            await dropInheritedQueue2(sessions, sessionId);
+            if (typeof window !== "undefined" && window.setTimeout)
+              window.setTimeout(() => {
+                dropInheritedQueue2(sessions, sessionId);
+              }, 250);
+            return;
+          }
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      await waitMs2(120);
+    }
+    throw new Error(
+      lastError && lastError.message || "\uB418\uB3CC\uB9B0 \uC138\uC158\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4"
+    );
+  }
+  return {
+    bindRewindHost: bindRewindHost2,
+    rewindHost: rewindHost2,
+    hostSessions: hostSessions2,
+    rewindWorkspace: rewindWorkspace2,
+    getRewindSeenAt: getRewindSeenAt2,
+    noteRewindAt: noteRewindAt2,
+    rewindText: rewindText2,
+    currentSessionId: currentSessionId3,
+    sessionKnown: sessionKnown2,
+    waitMs: waitMs2,
+    isPluginDraft: isPluginDraft2,
+    writeDraft: writeDraft2,
+    peekDraft: peekDraft2,
+    clearStoredDraft: clearStoredDraft2,
+    armComposerFill: armComposerFill2,
+    takeArmedFill: takeArmedFill2,
+    conversationFace: conversationFace2,
+    conversationInput: conversationInput2,
+    liveDraft: liveDraft2,
+    hostSetDraft: hostSetDraft2,
+    fillComposer: fillComposer2,
+    scheduleComposerFill: scheduleComposerFill2,
+    scheduleEchoClear: scheduleEchoClear2,
+    dropInheritedQueue: dropInheritedQueue2,
+    openRewoundSession: openRewoundSession2
+  };
+}
+var legacyDrafts = createRewindDraft();
+var {
+  bindRewindHost,
+  rewindHost,
+  hostSessions,
+  rewindWorkspace,
+  getRewindSeenAt,
+  noteRewindAt,
+  rewindText,
+  currentSessionId: currentSessionId2,
+  sessionKnown,
+  waitMs,
+  isPluginDraft,
+  writeDraft,
+  peekDraft,
+  clearStoredDraft,
+  armComposerFill,
+  takeArmedFill,
+  conversationFace,
+  conversationInput,
+  liveDraft,
+  hostSetDraft,
+  fillComposer,
+  scheduleComposerFill,
+  scheduleEchoClear,
+  dropInheritedQueue,
+  openRewoundSession
+} = legacyDrafts;
+
+// src/state/redteam-mode.js
+function isRedteamPresetId(value) {
+  const text = String(value || "").trim();
+  if (!text) return false;
+  if (text === "redteam") return true;
+  if (/^red[\s_-]*team$/i.test(text)) return true;
+  const label = text.replace(/레드팀 아님/g, "").replace(/비레드팀/g, "");
+  if (/레드팀/.test(label)) return true;
+  return false;
+}
+function readSessionAgentPreset(sess) {
+  if (!sess || typeof sess !== "object") return "";
+  try {
+    const pv = sess.projectionValues;
+    if (pv && typeof pv.agentPreset === "string") return pv.agentPreset;
+  } catch {
+  }
+  try {
+    if (typeof sess.agentPreset === "string") return sess.agentPreset;
+  } catch {
+  }
+  try {
+    const header = sess.header;
+    if (header && typeof header.agentPreset === "string")
+      return header.agentPreset;
+  } catch {
+  }
+  return "";
+}
+function isRedteamModeActive({ currentSessionId: currentSessionId3, hostSessions: hostSessions2 } = legacyDrafts, strict = false) {
+  try {
+    const sessions = hostSessions2();
+    const sid = currentSessionId3(sessions);
+    if (sid && sessions) {
+      try {
+        const snap = typeof sessions.list?.getSnapshot === "function" ? sessions.list.getSnapshot() : null;
+        const sess = snap && snap.byId ? snap.byId[sid] : null;
+        if (strict) return readSessionAgentPreset(sess) === "redteam";
+        if (isRedteamPresetId(readSessionAgentPreset(sess))) return true;
+      } catch {
+      }
+      try {
+        const actx = typeof sessions.scope === "function" ? sessions.scope(sid) : void 0;
+        const face = typeof sessions.sessionOf === "function" ? sessions.sessionOf(actx) : void 0;
+        const faceSnap = face && typeof face.getSnapshot === "function" ? face.getSnapshot() : face;
+        if (isRedteamPresetId(readSessionAgentPreset(faceSnap))) return true;
+      } catch {
+      }
+    }
+  } catch {
+  }
+  if (strict || typeof document === "undefined" || !document.querySelector)
+    return false;
+  try {
+    const semantic = document.querySelector(
+      "[data-agent-preset='redteam'], [data-preset-id='redteam'], [data-mode='redteam']"
+    );
+    if (semantic) return true;
+    const nodes = document.querySelectorAll(
+      "[class*='seat' i][class*='label' i], [class*='seatLabel' i], button[class*='seat' i], [role='button'][class*='seat' i]"
+    );
+    for (const el of nodes) {
+      const text = String(el.textContent || "").replace(/\s+/g, " ").trim();
+      if (/레드팀 모드/.test(text) || /^RedTeam\b/i.test(text)) return true;
+    }
+  } catch {
+  }
+  try {
+    const labels = document.querySelectorAll(
+      "[class*='label' i][class*='preset' i], [class*='presetLabel' i], [title*='\uB808\uB4DC\uD300'], [title*='RedTeam']"
+    );
+    for (const el of labels) {
+      const text = String(el.textContent || "").trim();
+      if (/레드팀 모드/.test(text) || /^RedTeam\b/i.test(text)) return true;
+      if (isRedteamPresetId(text)) return true;
+    }
+  } catch {
+  }
+  return false;
+}
+function looksLikeSendControl(el) {
+  if (!el || el.nodeType !== 1) return false;
+  const btn = el.closest("button, [role='button']");
+  if (!btn) return false;
+  if (btn.closest(".dshp-dock, .dshp-auth-mask, .rt-dock, .dshp-env-gate"))
+    return false;
+  const label = [
+    btn.getAttribute("aria-label"),
+    btn.getAttribute("title"),
+    btn.getAttribute("data-testid"),
+    btn.textContent
+  ].filter(Boolean).join(" ");
+  if (/중지|정지|Stop/i.test(label) && !/전송|보내기|Send/i.test(label))
+    return false;
+  if (/전송|보내기|Submit|Send(?!\s*feedback)/i.test(label)) return true;
+  try {
+    const card = btn.closest("[data-composer-card], [data-composer-seat]");
+    if (card) {
+      const cls = String(btn.className || "");
+      if (/primary/i.test(cls) && btn.querySelector("svg")) return true;
+    }
+  } catch {
+  }
+  if (btn.type === "submit") {
+    const form = btn.closest("form");
+    if (form && form.querySelector("textarea, [contenteditable='true']"))
+      return true;
+  }
+  return false;
+}
+
+// src/state/runtime-lifecycle.js
+function createRuntime(initial = {}) {
+  let active = true;
+  let revision = 0;
+  let scope = initial;
+  const namespace = initial.draft_namespace;
+  const listeners2 = /* @__PURE__ */ new Set();
+  function setActive(next) {
+    if (active === next) return;
+    active = next;
+    for (const listener of listeners2) listener(active);
+  }
+  function update(value) {
+    revision++;
+    if (!value || namespace && namespace !== value.draft_namespace) {
+      setActive(false);
+      return;
+    }
+    if (value.preset_mode !== void 0) scope = value;
+    setActive(
+      value.enabled !== false && !value.paused && !value.resume_restart_required
+    );
+  }
+  function limited() {
+    return scope.runtime_only || ![void 0, "all", "exclude"].includes(scope.preset_mode);
+  }
+  function allowed(sessionId) {
+    if (!active) return false;
+    if (!limited()) return true;
+    if (!sessionId || scope.preset_mode !== "allowlist") return false;
+    try {
+      const row = drafts.hostSessions()?.list?.getSnapshot()?.byId?.[sessionId];
+      const id = readSessionAgentPreset(row);
+      return !!id && Array.isArray(scope.include_presets) && scope.include_presets.includes(id);
+    } catch {
+      return false;
+    }
+  }
+  const drafts = createRewindDraft(allowed, namespace);
+  update(initial);
+  return {
+    drafts,
+    allowed,
+    limited,
+    active: () => active,
+    onActiveChange(listener) {
+      listeners2.add(listener);
+      return () => listeners2.delete(listener);
+    },
+    revision: () => revision,
+    update,
+    suspend: () => {
+      revision++;
+      setActive(false);
+    }
+  };
 }
 
 // src/components/rewind.js
-function RewindDraftSync({ sessionId: slotSession, inputActions }) {
-  const sessionId = slotSession || currentSessionId2(hostSessions());
+function RewindDraftSync({
+  sessionId: slotSession,
+  inputActions,
+  runtime
+}) {
+  const {
+    currentSessionId: currentSessionId3,
+    hostSessions: hostSessions2,
+    takeArmedFill: takeArmedFill2,
+    scheduleComposerFill: scheduleComposerFill2,
+    scheduleEchoClear: scheduleEchoClear2
+  } = runtime?.drafts || legacyDrafts;
+  const sessionId = slotSession || currentSessionId3(hostSessions2());
   useEffect(() => {
-    if (!sessionId) return;
-    const armed = takeArmedFill(sessionId);
+    if (!sessionId || runtime && !runtime.allowed(sessionId)) return;
+    const armed = takeArmedFill2(sessionId);
     if (armed) {
-      scheduleComposerFill(sessionId, armed, inputActions);
-      return;
+      return scheduleComposerFill2(sessionId, armed, inputActions);
     }
-    scheduleEchoClear(sessionId, inputActions);
-  }, [sessionId, inputActions]);
+    return scheduleEchoClear2(sessionId, inputActions);
+  }, [sessionId, inputActions, runtime]);
   return null;
 }
-function installRewindWatch(ctx) {
-  const sessions = ctx && ctx.sessions || hostSessions();
+function installRewindWatch(ctx, runtime) {
+  const {
+    armComposerFill: armComposerFill2,
+    currentSessionId: currentSessionId3,
+    getRewindSeenAt: getRewindSeenAt2,
+    hostSessions: hostSessions2,
+    isPluginDraft: isPluginDraft2,
+    noteRewindAt: noteRewindAt2,
+    openRewoundSession: openRewoundSession2,
+    scheduleComposerFill: scheduleComposerFill2
+  } = runtime?.drafts || legacyDrafts;
+  const sessions = ctx && ctx.sessions || hostSessions2();
   if (!sessions) return () => {
   };
-  const tick = async () => {
+  let stopped = false;
+  let inFlight = false;
+  let pausedByHost = false;
+  const BASE_INTERVAL_MS = 1200;
+  const MAX_INTERVAL_MS = 5e3;
+  let interval = 0;
+  let timer = null;
+  const hidden = () => typeof document !== "undefined" && document.hidden === true;
+  const schedule = (ms) => {
+    if (stopped || hidden() || pausedByHost) ms = 0;
+    if (interval === ms || typeof window === "undefined") return;
+    if (timer !== null) window.clearInterval?.(timer);
+    interval = ms;
+    timer = ms ? window.setInterval?.(tick, ms) : null;
+  };
+  const tick = async (resume = false) => {
+    if (stopped || inFlight || hidden() || pausedByHost && !resume) return;
+    inFlight = true;
+    let sawRewind = false;
+    let revision = runtime?.revision();
+    const stale = () => stopped || hidden() || runtime?.revision() !== revision;
     try {
+      if (pausedByHost) {
+        const state = await apiJson("/dsh-purge/lifecycle");
+        if (stale() || !state?.ok) return;
+        runtime?.update(state);
+        revision = runtime?.revision();
+        pausedByHost = state.paused || state.resume_restart_required || state.enabled === false;
+        if (runtime && !runtime.active()) pausedByHost = true;
+        if (pausedByHost) return;
+      }
       const data = await apiJson("/dsh-purge/rewind");
-      if (!data || !data.sessionId || !data.at || data.at <= getRewindSeenAt())
+      if (stale()) return;
+      runtime?.update(data);
+      revision = runtime?.revision();
+      if (data?.enabled === false || runtime && !runtime.active()) {
+        pausedByHost = true;
         return;
-      noteRewindAt(data.at);
-      const current = currentSessionId2(sessions);
+      }
+      if (!data || !data.sessionId || !data.at || data.at <= getRewindSeenAt2())
+        return;
+      if (runtime && (!runtime.allowed(data.sessionId) || !runtime.allowed(data.parentId)))
+        return;
+      sawRewind = true;
+      noteRewindAt2(data.at);
+      const current = currentSessionId3(sessions);
       if (current && current !== data.parentId) return;
-      const text = isPluginDraft(data.text) ? "" : data.text || "";
-      armComposerFill(data.sessionId, text);
-      scheduleComposerFill(data.sessionId, text);
-      await openRewoundSession(sessions, data.sessionId);
-      scheduleComposerFill(data.sessionId, text);
-    } catch {
+      const text = isPluginDraft2(data.text) ? "" : data.text || "";
+      armComposerFill2(data.sessionId, text);
+      scheduleComposerFill2(data.sessionId, text);
+      await openRewoundSession2(sessions, data.sessionId);
+      if (stopped || hidden() || runtime && !runtime.allowed(data.sessionId))
+        return;
+      scheduleComposerFill2(data.sessionId, text);
+    } catch (error) {
+      if (!stale() && error?.status === 409) {
+        pausedByHost = true;
+        runtime?.suspend();
+      }
+    } finally {
+      inFlight = false;
+      if (!stale())
+        schedule(
+          sawRewind || resume ? BASE_INTERVAL_MS : Math.min(interval * 2, MAX_INTERVAL_MS)
+        );
     }
   };
-  const timer = typeof window !== "undefined" && window.setInterval ? window.setInterval(tick, 1200) : null;
+  const onActive = (active) => {
+    pausedByHost = !active;
+    schedule(BASE_INTERVAL_MS);
+  };
+  const unsubscribe = runtime?.onActiveChange?.(onActive);
+  onActive(!runtime || runtime.active());
+  const onVisibility = () => {
+    if (stopped) return;
+    schedule(BASE_INTERVAL_MS);
+    if (!hidden()) void tick(true);
+  };
+  if (typeof document !== "undefined")
+    document.addEventListener?.("visibilitychange", onVisibility);
   return () => {
-    if (timer && typeof window !== "undefined" && window.clearInterval)
-      window.clearInterval(timer);
+    stopped = true;
+    unsubscribe?.();
+    schedule(0);
+    if (typeof document !== "undefined")
+      document.removeEventListener?.("visibilitychange", onVisibility);
   };
 }
-function installRewindDraftSync(ctx) {
-  bindRewindHost(ctx);
+function installRewindDraftSync(ctx, runtime) {
+  runtime.drafts.bindRewindHost(ctx);
   ctx.slots.inject(
     "conversation.input.right",
     () => ctx.slots.register(
@@ -17108,12 +18694,12 @@ function installRewindDraftSync(ctx) {
         name: "conversation.input.right",
         id: "dsh-purge-draft-sync",
         order: 20,
-        inject: (sessionId) => ({ sessionId })
+        inject: (sessionId) => ({ sessionId, runtime })
       },
       RewindDraftSync
     )
   );
-  ctx.effect(() => installRewindWatch(ctx), "dsh-purge: rewind watch");
+  ctx.effect(() => installRewindWatch(ctx, runtime), "dsh-purge: rewind watch");
 }
 
 // src/components/welcome.js
@@ -17239,115 +18825,6 @@ function WelcomeNotice(props = {}) {
   return node;
 }
 
-// src/state/redteam-mode.js
-function isRedteamPresetId(value) {
-  const text = String(value || "").trim();
-  if (!text) return false;
-  if (text === "redteam") return true;
-  if (/^red[\s_-]*team$/i.test(text)) return true;
-  const label = text.replace(/레드팀 아님/g, "").replace(/비레드팀/g, "");
-  if (/레드팀/.test(label)) return true;
-  return false;
-}
-function readSessionAgentPreset(sess) {
-  if (!sess || typeof sess !== "object") return "";
-  try {
-    const pv = sess.projectionValues;
-    if (pv && typeof pv.agentPreset === "string") return pv.agentPreset;
-  } catch {
-  }
-  try {
-    if (typeof sess.agentPreset === "string") return sess.agentPreset;
-  } catch {
-  }
-  try {
-    const header = sess.header;
-    if (header && typeof header.agentPreset === "string")
-      return header.agentPreset;
-  } catch {
-  }
-  return "";
-}
-function isRedteamModeActive() {
-  try {
-    const sessions = hostSessions();
-    const sid = currentSessionId2(sessions);
-    if (sid && sessions) {
-      try {
-        const snap = typeof sessions.list?.getSnapshot === "function" ? sessions.list.getSnapshot() : null;
-        const sess = snap && snap.byId ? snap.byId[sid] : null;
-        if (isRedteamPresetId(readSessionAgentPreset(sess))) return true;
-      } catch {
-      }
-      try {
-        const actx = typeof sessions.scope === "function" ? sessions.scope(sid) : void 0;
-        const face = typeof sessions.sessionOf === "function" ? sessions.sessionOf(actx) : void 0;
-        const faceSnap = face && typeof face.getSnapshot === "function" ? face.getSnapshot() : face;
-        if (isRedteamPresetId(readSessionAgentPreset(faceSnap))) return true;
-      } catch {
-      }
-    }
-  } catch {
-  }
-  if (typeof document === "undefined" || !document.querySelector) return false;
-  try {
-    const semantic = document.querySelector(
-      "[data-agent-preset='redteam'], [data-preset-id='redteam'], [data-mode='redteam']"
-    );
-    if (semantic) return true;
-    const nodes = document.querySelectorAll(
-      "[class*='seat' i][class*='label' i], [class*='seatLabel' i], button[class*='seat' i], [role='button'][class*='seat' i]"
-    );
-    for (const el of nodes) {
-      const text = String(el.textContent || "").replace(/\s+/g, " ").trim();
-      if (/레드팀 모드/.test(text) || /^RedTeam\b/i.test(text)) return true;
-    }
-  } catch {
-  }
-  try {
-    const labels = document.querySelectorAll(
-      "[class*='label' i][class*='preset' i], [class*='presetLabel' i], [title*='\uB808\uB4DC\uD300'], [title*='RedTeam']"
-    );
-    for (const el of labels) {
-      const text = String(el.textContent || "").trim();
-      if (/레드팀 모드/.test(text) || /^RedTeam\b/i.test(text)) return true;
-      if (isRedteamPresetId(text)) return true;
-    }
-  } catch {
-  }
-  return false;
-}
-function looksLikeSendControl(el) {
-  if (!el || el.nodeType !== 1) return false;
-  const btn = el.closest("button, [role='button']");
-  if (!btn) return false;
-  if (btn.closest(".dshp-dock, .dshp-auth-mask, .rt-dock, .dshp-env-gate"))
-    return false;
-  const label = [
-    btn.getAttribute("aria-label"),
-    btn.getAttribute("title"),
-    btn.getAttribute("data-testid"),
-    btn.textContent
-  ].filter(Boolean).join(" ");
-  if (/중지|정지|Stop/i.test(label) && !/전송|보내기|Send/i.test(label))
-    return false;
-  if (/전송|보내기|Submit|Send(?!\s*feedback)/i.test(label)) return true;
-  try {
-    const card = btn.closest("[data-composer-card], [data-composer-seat]");
-    if (card) {
-      const cls = String(btn.className || "");
-      if (/primary/i.test(cls) && btn.querySelector("svg")) return true;
-    }
-  } catch {
-  }
-  if (btn.type === "submit") {
-    const form = btn.closest("form");
-    if (form && form.querySelector("textarea, [contenteditable='true']"))
-      return true;
-  }
-  return false;
-}
-
 // src/components/env-gate.js
 function fetchEnvAdaptStatus() {
   return fetch(apiUrl("/redteam/api"), {
@@ -17382,15 +18859,25 @@ function EnvironmentDialog({ title, onDismiss, children }) {
     )
   );
 }
-function EnvAdaptSendGate() {
+function EnvAdaptSendGate({ runtime } = {}) {
+  const drafts = runtime?.drafts || legacyDrafts;
+  const { conversationInput: conversationInput2, currentSessionId: currentSessionId3, hostSessions: hostSessions2 } = drafts;
+  const gateActive = useCallback(() => {
+    if (runtime && !runtime.allowed(currentSessionId3(hostSessions2())))
+      return false;
+    return isRedteamModeActive(drafts, runtime?.limited());
+  }, [runtime, drafts]);
   const t = useT();
   const [open, setOpen] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const cacheRef = useRef({ at: 0, ready: false });
+  const request = useRef(0);
   const refresh = useCallback(async () => {
+    const id = ++request.current;
     const r = await fetchEnvAdaptStatus();
+    if (id !== request.current) return;
     const ready = !!(r && r.ready);
     cacheRef.current = {
       at: Date.now(),
@@ -17412,7 +18899,7 @@ function EnvAdaptSendGate() {
     return true;
   }, [refresh]);
   const mustBlockSubmit = useCallback(() => {
-    if (!isRedteamModeActive()) return false;
+    if (!gateActive()) return false;
     const cached = cacheRef.current;
     if (!cached.at || Date.now() - cached.at > 2500) {
       refresh().catch(() => {
@@ -17421,79 +18908,112 @@ function EnvAdaptSendGate() {
     if (cached.ready) return false;
     blockAndOpen();
     return true;
-  }, [blockAndOpen, refresh]);
+  }, [blockAndOpen, refresh, gateActive]);
   useEffect(() => {
     const patched = /* @__PURE__ */ new WeakMap();
-    const patchedShells = [];
+    let currentShell = null;
+    const restore = (shell) => {
+      const info = shell && patched.get(shell);
+      if (!info) return;
+      patched.delete(shell);
+      try {
+        if (shell.submit === info.wrapper) shell.submit = info.origSubmit;
+      } catch {
+      }
+      if (info.queue && shell.actions?.submit === info.queue) {
+        try {
+          if (info.hadSubmit) shell.actions.submit = info.origActionsSubmit;
+          else delete shell.actions.submit;
+        } catch {
+        }
+      }
+    };
+    const release = () => {
+      restore(currentShell);
+      currentShell = null;
+    };
     const patchShell = (shell) => {
       if (!shell || patched.has(shell)) return;
       if (typeof shell.submit !== "function") return;
       const origSubmit = shell.submit;
-      const origActionsSubmit = shell.actions && typeof shell.actions.submit === "function" ? shell.actions.submit : null;
-      patched.set(shell, { origSubmit, origActionsSubmit });
-      patchedShells.push(shell);
-      const bound2 = origSubmit.bind(shell);
-      shell.submit = function gatedSubmit(mode) {
-        try {
-          if (mustBlockSubmit()) return;
-        } catch {
-        }
-        return bound2(mode);
+      const info = {
+        origSubmit,
+        origActionsSubmit: shell.actions?.submit,
+        hadSubmit: !!shell.actions && Object.hasOwn(shell.actions, "submit")
       };
-      if (shell.actions && typeof shell.actions === "object") {
-        shell.actions.submit = () => shell.submit("queue");
-      }
-    };
-    const tick = () => {
-      try {
-        const sessions = hostSessions();
-        const sid = currentSessionId2(sessions);
-        if (!sid) return;
-        patchShell(conversationInput(sid));
-      } catch {
-      }
-    };
-    tick();
-    const iv = typeof window !== "undefined" && window.setInterval ? window.setInterval(tick, 400) : null;
-    return () => {
-      if (iv && typeof window !== "undefined" && window.clearInterval)
-        window.clearInterval(iv);
-      for (const shell of patchedShells) {
-        const info = patched.get(shell);
-        if (!info) continue;
+      const bound2 = origSubmit.bind(shell);
+      info.wrapper = function gatedSubmit(...args) {
         try {
-          shell.submit = info.origSubmit;
+          if (currentShell === shell && conversationInput2(currentSessionId3(hostSessions2())) === shell && mustBlockSubmit())
+            return;
         } catch {
         }
-        if (info.origActionsSubmit && shell.actions) {
-          try {
-            shell.actions.submit = info.origActionsSubmit;
-          } catch {
-          }
-        }
+        return bound2(...args);
+      };
+      shell.submit = info.wrapper;
+      patched.set(shell, info);
+      currentShell = shell;
+      if (shell.actions && typeof shell.actions === "object") {
+        info.queue = () => shell.submit("queue");
+        shell.actions.submit = info.queue;
       }
-      patchedShells.length = 0;
     };
-  }, [mustBlockSubmit]);
-  useEffect(() => {
-    let alive = true;
+    let timer = null;
+    let lastRefresh = 0;
     const tick = () => {
-      if (!alive) return;
       try {
-        if (!isRedteamModeActive()) return;
+        if (!gateActive()) {
+          release();
+          setOpen(false);
+          lastRefresh = 0;
+          return;
+        }
+        const sid = currentSessionId3(hostSessions2());
+        const shell = sid && conversationInput2(sid);
+        if (shell !== currentShell) {
+          release();
+          patchShell(shell);
+        }
+        const now = Date.now();
+        if (now - lastRefresh >= 5e3) {
+          lastRefresh = now;
+          void refresh();
+        }
       } catch {
+        release();
+      }
+    };
+    const stop = () => {
+      if (timer != null) window.clearInterval?.(timer);
+      timer = null;
+      request.current++;
+      lastRefresh = 0;
+    };
+    const sync = () => {
+      stop();
+      if (runtime && !runtime.active()) {
+        release();
+        cacheRef.current = { at: 0, ready: false };
+        setOpen(false);
         return;
       }
-      refresh();
+      if (typeof document !== "undefined" && document.hidden) return;
+      tick();
+      if (typeof window !== "undefined")
+        timer = window.setInterval?.(tick, 2e3);
     };
-    tick();
-    const iv = typeof window !== "undefined" && window.setInterval ? window.setInterval(tick, 5e3) : null;
+    const unsubscribe = runtime?.onActiveChange?.(sync);
+    if (typeof document !== "undefined")
+      document.addEventListener?.("visibilitychange", sync);
+    sync();
     return () => {
-      alive = false;
-      if (iv && typeof window !== "undefined" && window.clearInterval)
-        window.clearInterval(iv);
+      unsubscribe?.();
+      if (typeof document !== "undefined")
+        document.removeEventListener?.("visibilitychange", sync);
+      stop();
+      release();
     };
-  }, [refresh]);
+  }, [mustBlockSubmit, gateActive, refresh, runtime]);
   useEffect(() => {
     if (typeof document === "undefined" || !document.addEventListener)
       return void 0;
@@ -17692,10 +19212,10 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.8.24");
+    return h("span", null, "Purge \xB7 1.8.28");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
-function PanelOverlays() {
+function PanelOverlays({ runtime, namespace } = {}) {
   const st = useDock();
   const compact = useCompactNotice();
   return h(
@@ -17705,8 +19225,8 @@ function PanelOverlays() {
     compact ? null : h(WelcomeNotice, {
       repo: true ? "https://github.com/kingcharleslzy-ai/dsh-purge" : void 0
     }),
-    h(EnvAdaptSendGate),
-    h(CompactionGuardNotice),
+    h(EnvAdaptSendGate, { runtime }),
+    h(CompactionGuardNotice, { namespace }),
     st.authOpen ? h(AuthGate, { pending: st.pending }) : null
   );
 }
@@ -17716,15 +19236,35 @@ function apply(ctx) {
   const t = translate;
   if (true) {
     ctx.effect(() => {
-      let alive = true;
-      apiJson("/dsh-purge/lifecycle").then((result) => {
-        if (alive && result?.ok && !result.paused && !result.resume_restart_required)
-          installRuntime(ctx);
-      }).catch((error) => {
-        if (alive && error.status === 404) installRuntime(ctx);
-      });
+      let ticket = 0;
+      let runtime;
+      const refresh = async () => {
+        const id = ++ticket;
+        runtime?.suspend();
+        try {
+          const result = await apiJson("/dsh-purge/lifecycle");
+          if (id !== ticket || !result?.ok) return;
+          if (runtime) runtime.update(result);
+          else if (result.enabled !== false && !result.paused && !result.resume_restart_required)
+            runtime = installRuntime(ctx, result);
+        } catch (error) {
+          if (id !== ticket || error.status !== 404) return;
+          if (!runtime) runtime = installRuntime(ctx);
+          else runtime.update({});
+        }
+      };
+      const visible = () => {
+        if (!runtime && !document.hidden) refresh();
+      };
+      refresh();
+      window.addEventListener?.("purge-injection-saved", refresh);
+      window.addEventListener?.("purge-preset-saved", refresh);
+      document.addEventListener?.("visibilitychange", visible);
       return () => {
-        alive = false;
+        ticket++;
+        window.removeEventListener?.("purge-injection-saved", refresh);
+        window.removeEventListener?.("purge-preset-saved", refresh);
+        document.removeEventListener?.("visibilitychange", visible);
       };
     }, "panel lifecycle");
   } else installRuntime(ctx);
@@ -17775,21 +19315,26 @@ function apply(ctx) {
     )
   );
 }
-function installRuntime(ctx) {
-  ctx.inject(["sessions", "uiWorkspace"], (host3) => {
-    host3.effect(() => bindSessionContext(host3), "panel session context");
+function installRuntime(ctx, initial) {
+  const runtime = createRuntime(initial);
+  ctx.effect(() => runtime.suspend, "panel runtime");
+  ctx.inject(["sessions", "uiWorkspace"], (host) => {
+    host.effect(
+      () => bindSessionContext(host, initial?.draft_namespace),
+      "panel session context"
+    );
   });
   ctx.inject(
     ["remote", "remote.agentPresets"],
-    (host3) => host3.effect(
-      () => bindPresetMenu(document, () => host3.remote.agentPresets.list()),
+    (host) => host.effect(
+      () => bindPresetMenu(document, () => host.remote.agentPresets.list()),
       "preset menu aliases"
     )
   );
   ctx.effect(startGrantSync, "panel grant sync");
   ctx.inject(
     ["sessions", "uiWorkspace", "conversation"],
-    (host3) => installRewindDraftSync(host3)
+    (host) => installRewindDraftSync(host, runtime)
   );
   ctx.slots.inject(
     "shell.overlay",
@@ -17797,11 +19342,13 @@ function installRuntime(ctx) {
       {
         name: "shell.overlay",
         id: "dsh-purge-panel-overlays",
-        order: 60
+        order: 60,
+        inject: () => ({ runtime, namespace: initial?.draft_namespace })
       },
       PanelOverlays
     )
   );
+  return runtime;
 }
 
 return module.exports;

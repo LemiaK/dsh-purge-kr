@@ -44,16 +44,20 @@ function harness(transport, component = "CommunityMaintenance") {
     };
   context.exports = context.module.exports;
   vm.runInNewContext(bundle, context);
-  return { Component: context.module.exports[component], calls };
+  return {
+    Component: context.module.exports[component],
+    calls,
+    window: context.window,
+  };
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const text = (tree) => JSON.stringify(tree.toJSON());
 const button = (tree, label) =>
   tree.root.findAllByType("button").find((b) => b.children.join("") === label);
-async function mount(h) {
+async function mount(h, props) {
   let tree;
   await act(async () => {
-    tree = create(React.createElement(h.Component));
+    tree = create(React.createElement(h.Component, props));
     await flush();
   });
   return tree;
@@ -160,14 +164,51 @@ test("successful update reports its version and DSH process restart, not a backu
             needRestart: true,
           }),
   );
-  const tree = await mount(h);
+  const tree = await mount(h, { surface: "desktop" });
+  h.window.confirm = (message) => {
+    assert.doesNotMatch(message, /dsh-go|SSH/);
+    return true;
+  };
   await click(tree, "업데이트 확인");
   await click(tree, "선택한 버전 설치");
   assert(text(tree).includes("플러그인을 설치했습니다: 1.6.4"));
   assert(
     text(tree).includes("DSH 프로세스를 재시작해야 새 백엔드가 로드됩니다"),
   );
-  assert(!text(tree).includes("백업을 생성했습니다: "));
+  assert(!text(tree).includes("백업이 생성되었습니다: "));
+  await unmount(tree);
+});
+test("dsh-go shows which engine to restart before update or rollback and respects cancel", async () => {
+  const h = harness(() =>
+    reply({
+      ok: true,
+      backups: [backup("safe")],
+      versions: [{ asset: "tgz", ref: "v1.6.4", label: "1.6.4" }],
+    }),
+  );
+  const tree = await mount(h, { surface: "web" });
+  const prompts = [];
+  h.window.confirm = (message) => {
+    prompts.push(message);
+    return false;
+  };
+  await click(tree, "업데이트 확인");
+  await click(tree, "선택한 버전 설치");
+  await act(async () => {
+    tree.root
+      .findByProps({ "aria-label": "롤백할 백업 선택" })
+      .props.onChange({ target: { value: "safe" } });
+  });
+  await click(tree, "플러그인 롤백");
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[0], /설치하시겠습니까/);
+  assert.match(prompts[1], /되돌리시겠습니까/);
+  for (const message of prompts)
+    assert.match(message, /dsh-go.*로컬 엔진.*SSH.*원격 DSH/);
+  assert.deepEqual(
+    h.calls.filter((c) => c.method === "POST").map((c) => c.body.op),
+    ["check"],
+  );
   await unmount(tree);
 });
 test("no-op, backup success and partial update failure keep their own result semantics", async () => {
@@ -290,6 +331,7 @@ test("selfcheck inferred and unknown values show warning labels and explanation 
         url.endsWith("/boost")
           ? { enabled: true }
           : {
+              ok: false,
               state: "unknown",
               layers: [
                 {
@@ -326,6 +368,62 @@ test("selfcheck inferred and unknown values show warning labels and explanation 
   assert(!rendered.includes("모두 정상"));
   assert(!rendered.includes("is-bad"));
   await unmount(tree);
+});
+test("selfcheck distinguishes a negative verdict from an unreadable report", async () => {
+  const layer = { title: "예시", ok: false, applied: 0, total: 1 };
+  for (const [result, expected] of [
+    [
+      { ok: false, layers: [{ ...layer, state: "pending", pending: [8] }] },
+      "적용 대기 #8",
+    ],
+    [{ ok: false, layers: [{ ...layer, state: "broken" }] }, "1개 계층 미적용"],
+    [
+      {
+        ok: false,
+        layers: [
+          {
+            ...layer,
+            state: "broken",
+            kind: "config",
+            detail: { scope: "profile-default" },
+          },
+        ],
+      },
+      "DSH 권한 설정이 자체 점검 예상과 다릅니다",
+    ],
+    [
+      {
+        ok: false,
+        layers: [
+          {
+            ...layer,
+            state: "broken",
+            kind: "config",
+            detail: { scope: "profile-default", error: "EACCES" },
+          },
+        ],
+      },
+      "1개 계층 미적용",
+    ],
+    [
+      { ok: false, layers: [{ ...layer, ok: true }], state: "unknown" },
+      "미확인",
+    ],
+    [{ ok: false, error: "read failed" }, "read failed"],
+    [{ ok: true, layers: [{}] }, "자체 점검 읽기 실패"],
+  ]) {
+    const h = harness(
+      ({ url }) => reply(url.endsWith("/boost") ? { enabled: true } : result),
+      "StatusExtras",
+    );
+    const tree = await mount(h);
+    const rendered = text(tree);
+    assert(rendered.includes(expected), expected);
+    assert(!rendered.includes("모두 정상 위치"));
+    if (result.layers?.[0]?.title)
+      assert(!rendered.includes("자체 점검 읽기 실패"));
+    await unmount(tree);
+  }
 });
 
 test("cached releases and failed fallbacks are visible instead of claiming latest", async () => {

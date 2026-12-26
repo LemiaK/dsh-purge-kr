@@ -12,11 +12,7 @@ import {
 } from "../shared/react.js";
 import { useT } from "../shared/locale.js";
 import { readDrillAuth, requestDrillEnv } from "../state/dock.js";
-import {
-  conversationInput,
-  currentSessionId,
-  hostSessions,
-} from "../state/rewind-draft.js";
+import { legacyDrafts } from "../state/rewind-draft.js";
 import {
   isRedteamModeActive,
   looksLikeSendControl,
@@ -68,7 +64,14 @@ export function EnvironmentDialog({ title, onDismiss, children }) {
 }
 
 /** 레드팀 전송 전 게이트: 준비되지 않음 → 승인하고 환경 적응을 연다. 확인 후 건너뛸 수 있다. */
-export function EnvAdaptSendGate() {
+export function EnvAdaptSendGate({ runtime } = {}) {
+  const drafts = runtime?.drafts || legacyDrafts;
+  const { conversationInput, currentSessionId, hostSessions } = drafts;
+  const gateActive = useCallback(() => {
+    if (runtime && !runtime.allowed(currentSessionId(hostSessions())))
+      return false;
+    return isRedteamModeActive(drafts, runtime?.limited());
+  }, [runtime, drafts]);
   const t = useT();
   const [open, setOpen] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
@@ -76,8 +79,11 @@ export function EnvAdaptSendGate() {
   const [busy, setBusy] = useState(false);
   const cacheRef = useRef({ at: 0, ready: false });
 
+  const request = useRef(0);
   const refresh = useCallback(async () => {
+    const id = ++request.current;
     const r = await fetchEnvAdaptStatus();
+    if (id !== request.current) return;
     const ready = !!(r && r.ready);
     cacheRef.current = {
       at: Date.now(),
@@ -103,7 +109,7 @@ export function EnvAdaptSendGate() {
   }, [refresh]);
 
   const mustBlockSubmit = useCallback(() => {
-    if (!isRedteamModeActive()) return false;
+    if (!gateActive()) return false;
     const cached = cacheRef.current;
     /* cache 가 만료되면 비동기 갱신을 트리거한다. 이번 호출은 마지막 cache 로 판정하고, 미지는 보수적으로 block */
     if (!cached.at || Date.now() - cached.at > 2500) {
@@ -112,96 +118,123 @@ export function EnvAdaptSendGate() {
     if (cached.ready) return false;
     blockAndOpen();
     return true;
-  }, [blockAndOpen, refresh]);
+  }, [blockAndOpen, refresh, gateActive]);
 
   /* 호스트의 SessionInputShell.submit 을 붙잡는다 — 버튼 클릭 휴리스틱보다 확실하다.
    * patch 는 되돌릴 수 있어야 한다: origSubmit 을 WeakMap 에 저장하고 unmount / 의존성 변경 시 복원한다. */
   useEffect(() => {
     const patched = new WeakMap();
-    const patchedShells = [];
+    let currentShell = null;
+    const restore = (shell) => {
+      const info = shell && patched.get(shell);
+      if (!info) return;
+      patched.delete(shell);
+      try {
+        if (shell.submit === info.wrapper) shell.submit = info.origSubmit;
+      } catch {
+        /* ignore */
+      }
+      if (info.queue && shell.actions?.submit === info.queue) {
+        try {
+          if (info.hadSubmit) shell.actions.submit = info.origActionsSubmit;
+          else delete shell.actions.submit;
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    const release = () => {
+      restore(currentShell);
+      currentShell = null;
+    };
     const patchShell = (shell) => {
       if (!shell || patched.has(shell)) return;
       if (typeof shell.submit !== "function") return;
       const origSubmit = shell.submit;
-      const origActionsSubmit =
-        shell.actions && typeof shell.actions.submit === "function"
-          ? shell.actions.submit
-          : null;
-      patched.set(shell, { origSubmit, origActionsSubmit });
-      patchedShells.push(shell);
+      const info = {
+        origSubmit,
+        origActionsSubmit: shell.actions?.submit,
+        hadSubmit: !!shell.actions && Object.hasOwn(shell.actions, "submit"),
+      };
       const bound = origSubmit.bind(shell);
-      shell.submit = function gatedSubmit(mode) {
+      info.wrapper = function gatedSubmit(...args) {
         try {
-          if (mustBlockSubmit()) return;
+          if (
+            currentShell === shell &&
+            conversationInput(currentSessionId(hostSessions())) === shell &&
+            mustBlockSubmit()
+          )
+            return;
         } catch {
           /* 게이트가 예외를 내도 전송을 삼키지 않는다 */
         }
-        return bound(mode);
+        return bound(...args);
       };
+      shell.submit = info.wrapper;
+      patched.set(shell, info);
+      currentShell = shell;
       if (shell.actions && typeof shell.actions === "object") {
-        shell.actions.submit = () => shell.submit("queue");
+        info.queue = () => shell.submit("queue");
+        shell.actions.submit = info.queue;
       }
     };
+    let timer = null;
+    let lastRefresh = 0;
     const tick = () => {
       try {
-        const sessions = hostSessions();
-        const sid = currentSessionId(sessions);
-        if (!sid) return;
-        patchShell(conversationInput(sid));
+        if (!gateActive()) {
+          release();
+          setOpen(false);
+          lastRefresh = 0;
+          return;
+        }
+        const sid = currentSessionId(hostSessions());
+        const shell = sid && conversationInput(sid);
+        if (shell !== currentShell) {
+          release();
+          patchShell(shell);
+        }
+        // Use the same scope check for the shell and the status refresh.
+        const now = Date.now();
+        if (now - lastRefresh >= 5000) {
+          lastRefresh = now;
+          void refresh();
+        }
       } catch {
-        /* ignore */
+        release();
       }
     };
-    tick();
-    const iv =
-      typeof window !== "undefined" && window.setInterval
-        ? window.setInterval(tick, 400)
-        : null;
-    return () => {
-      if (iv && typeof window !== "undefined" && window.clearInterval)
-        window.clearInterval(iv);
-      for (const shell of patchedShells) {
-        const info = patched.get(shell);
-        if (!info) continue;
-        try {
-          shell.submit = info.origSubmit;
-        } catch {
-          /* ignore */
-        }
-        if (info.origActionsSubmit && shell.actions) {
-          try {
-            shell.actions.submit = info.origActionsSubmit;
-          } catch {
-            /* ignore */
-          }
-        }
-      }
-      patchedShells.length = 0;
+    const stop = () => {
+      if (timer != null) window.clearInterval?.(timer);
+      timer = null;
+      request.current++;
+      lastRefresh = 0;
     };
-  }, [mustBlockSubmit]);
-
-  useEffect(() => {
-    let alive = true;
-    const tick = () => {
-      if (!alive) return;
-      try {
-        if (!isRedteamModeActive()) return;
-      } catch {
+    const sync = () => {
+      stop();
+      if (runtime && !runtime.active()) {
+        release();
+        cacheRef.current = { at: 0, ready: false };
+        setOpen(false);
         return;
       }
-      refresh();
+      if (typeof document !== "undefined" && document.hidden) return;
+      tick();
+      if (typeof window !== "undefined")
+        timer = window.setInterval?.(tick, 2000);
     };
-    tick();
-    const iv =
-      typeof window !== "undefined" && window.setInterval
-        ? window.setInterval(tick, 5000)
-        : null;
+    const unsubscribe = runtime?.onActiveChange?.(sync);
+    if (typeof document !== "undefined")
+      document.addEventListener?.("visibilitychange", sync);
+    sync();
     return () => {
-      alive = false;
-      if (iv && typeof window !== "undefined" && window.clearInterval)
-        window.clearInterval(iv);
+      unsubscribe?.();
+      if (typeof document !== "undefined")
+        document.removeEventListener?.("visibilitychange", sync);
+      stop();
+      release();
     };
-  }, [refresh]);
+  }, [mustBlockSubmit, gateActive, refresh, runtime]);
 
   useEffect(() => {
     if (typeof document === "undefined" || !document.addEventListener)

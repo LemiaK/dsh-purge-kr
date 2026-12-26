@@ -13,6 +13,7 @@ import {
   excludedSessionIds,
   layerEnabled,
   sessionIdOf,
+  modelIncluded,
 } from "../lib/preset-injection.js";
 
 /** 1.7.20 的原始判定，逐字保留，作为"默认行为"的参照实现（oracle）。 */
@@ -167,5 +168,85 @@ test("enabled:false 仍然压过一切（保持原有总开关语义）", () => 
   const ctx = ctxWithPreset("standard");
   for (const layer of ["main", "boost", "protocol"]) {
     assert.equal(injectionPolicy(config, ctx, layer).allowed, false, layer);
+  }
+});
+
+// ---------------- 새 기능 3: 모델 화이트리스트 ----------------
+
+test("modelIncluded: * 와일드카드 지원, 대소문자 구분 없음, 빈 목록은 제한하지 않음", () => {
+  assert.equal(modelIncluded([], "anything"), true);
+  assert.equal(modelIncluded(undefined, "anything"), true);
+  const patterns = ["deepseek-v4.1-flash*", "deepseek-v4-pro*"];
+  assert.equal(modelIncluded(patterns, "deepseek-v4.1-flash"), true);
+  assert.equal(modelIncluded(patterns, "deepseek-v4.1-flash-1017"), true);
+  assert.equal(modelIncluded(patterns, "DeepSeek-V4-Pro-0813"), true, "case-insensitive");
+  assert.equal(modelIncluded(patterns, "deepseek-v4.1-pro"), false);
+  assert.equal(modelIncluded(patterns, "deepseek-v4-flash"), false);
+  assert.equal(modelIncluded(patterns, "gpt-6.1-terra"), false);
+  assert.equal(modelIncluded(patterns, ""), false);
+  assert.equal(modelIncluded(patterns, undefined), false);
+  assert.equal(modelIncluded(["ds-4.1*"], "ds-4x1flash"), false, "dots stay literal");
+  assert.equal(modelIncluded(["ds-4.1*"], "ds-4.1flash"), true);
+  assert.equal(modelIncluded(["*"], "anything"), true);
+});
+
+test("includeModels: 일치하는 모델만 허용, 미일치 또는 모델 누락 시 기본 프롬프트 유지", () => {
+  const includeModels = ["deepseek-v4.1-flash*", "deepseek-v4-pro*"];
+  const cfg = { enabled: true, includeModels };
+  const withModel = (model) => ({ modelSelection: { provider: "rapiapi", model } });
+  for (const model of [
+    "deepseek-v4.1-flash",
+    "deepseek-v4.1-flash-1017",
+    "deepseek-v4-pro",
+    "deepseek-v4-pro-0813",
+  ]) {
+    assert.equal(injectionPolicy(cfg, withModel(model)).allowed, true, model);
+  }
+  for (const model of ["deepseek-v4-flash", "deepseek-v4.1-pro", "gpt-6.1-terra", "", undefined]) {
+    assert.equal(injectionPolicy(cfg, withModel(model)).allowed, false, String(model));
+  }
+  assert.equal(injectionPolicy(cfg, {}).allowed, false, "missing route is not allowlisted");
+  assert.equal(injectionPolicy(cfg, undefined).allowed, false);
+  assert.equal(
+    injectionPolicy(cfg, { agent: { model: { current() { throw Error("no route"); } } } }).allowed,
+    false,
+  );
+  assert.equal(
+    injectionPolicy({ enabled: true, includeModels: [] }, withModel("gpt-6.1-terra")).allowed,
+    true,
+    "empty allowlist is unrestricted",
+  );
+});
+
+test("includeModels: agent 라우팅 출처와 호환되며 제외 항목·계층·전체 스위치와 함께 적용", () => {
+  const includeModels = ["deepseek-v4.1-flash*", "deepseek-v4-pro*"];
+  const cfg = { enabled: true, includeModels };
+  const withModel = (model) => ({ modelSelection: { provider: "rapiapi", model } });
+  const current = (route) => ({ agent: { model: { current: () => route } } });
+  assert.equal(injectionPolicy(cfg, current({ provider: "rapiapi", model: "deepseek-v4-pro" })).allowed, true);
+  assert.equal(injectionPolicy(cfg, current({ provider: "openrapid", model: "gpt-6.1-terra" })).allowed, false);
+  assert.equal(
+    injectionPolicy(cfg, { agent: { options: { provider: "rapiapi", model: "deepseek-v4.1-flash" } } }).allowed,
+    true,
+  );
+  assert.equal(
+    injectionPolicy(cfg, { agent: { options: { provider: "openrapid", model: "gpt-6.1-terra" } } }).allowed,
+    false,
+  );
+  assert.equal(
+    injectionPolicy({ ...cfg, excludeModels: ["deepseek-v4.1-flash"] }, withModel("deepseek-v4.1-flash")).allowed,
+    false,
+  );
+  assert.equal(
+    injectionPolicy({ ...cfg, excludeProviders: ["rapiapi"] }, withModel("deepseek-v4.1-flash")).allowed,
+    false,
+  );
+  assert.equal(injectionPolicy({ ...cfg, enabled: false }, withModel("deepseek-v4-pro")).allowed, false);
+  assert.equal(
+    injectionPolicy({ ...cfg, layers: { main: false } }, withModel("deepseek-v4-pro"), "main").allowed,
+    false,
+  );
+  for (const layer of ["main", "boost", "protocol"]) {
+    assert.equal(injectionPolicy(cfg, withModel("gpt-6.1-terra"), layer).allowed, false, layer);
   }
 });

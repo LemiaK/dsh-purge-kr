@@ -11,7 +11,7 @@ import { removeTreeNoFollowSync } from "../lib/remove-tree.js";
  *   node scripts/export-engagement-report.mjs --out ~/산출물/표적명
  *   node scripts/export-engagement-report.mjs --engagement <id>
  */
-import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync, readdirSync } from "node:fs";
+import { mkdirSync, writeFileSync, copyFileSync, constants, lstatSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { RedteamStore } from "../lib/redteam/store-core.js";
@@ -30,22 +30,32 @@ if (!id) {
   process.exit(1);
 }
 const outDir = resolve(argOf("out", process.cwd()));
-mkdirSync(outDir, { recursive: true });
-
-const shotsSrc = join(root, "engagements", id, "shots");
-const shotsDst = join(outDir, "shots");
-if (existsSync(shotsSrc)) {
-  removeTreeNoFollowSync(shotsDst);
-  cpSync(shotsSrc, shotsDst, { recursive: true });
+let rep, shotsSrc;
+try {
+  shotsSrc = store.shotsDirOf(id);
+  rep = store.scoreReport(id, { shotRef: "relative" });
+} finally {
+  store.close();
 }
-
-const rep = store.scoreReport(id, { shotRef: "relative" });
 const name = String(rep.target || id).replace(/[/\\:*?"<>|]/g, "_");
 const outFile = join(outDir, name + "-레드팀-성과-재현-보고서.md");
-writeFileSync(outFile, rep.markdown, "utf8");
-store.close();
+const shotsDst = join(outDir, "shots");
+// The default destination is the caller's working directory. Never replace
+// an existing report, follow links or recursively delete an unrelated shots/.
+const entryAt = file => lstatSync(file, { throwIfNoEntry: false });
+const source = entryAt(shotsSrc);
+if (source && !source.isDirectory()) throw Error("스크린샷 디렉터리를 사용할 수 없어 내보내기를 중지했습니다.");
+const shots = source ? readdirSync(shotsSrc, { withFileTypes: true }) : [];
+if (shots.some(entry => !entry.isFile())) throw Error("스크린샷 디렉터리에 링크 또는 하위 디렉터리가 있어 내보내기를 중지했습니다.");
+if (entryAt(outFile) || entryAt(shotsDst)) throw Error("대상 위치에 이미 보고서 또는 shots 디렉터리가 있습니다. --out 으로 새 디렉터리를 지정해 주세요.");
+mkdirSync(outDir, { recursive: true });
+if (shots.length) {
+  mkdirSync(shotsDst);
+  for (const { name } of shots) copyFileSync(join(shotsSrc, name), join(shotsDst, name), constants.COPYFILE_EXCL);
+}
+writeFileSync(outFile, rep.markdown, { encoding: "utf8", flag: "wx" });
 
 const imgs = (rep.markdown.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
 console.log("✓ 보고서: " + outFile);
-console.log("  합계 " + rep.summary.points + " 점 · 본문 " + rep.items.length + "개 · 삽입 스크린샷 " + imgs + "장"
-  + (existsSync(shotsDst) ? " (shots/ " + readdirSync(shotsDst).length + "개 파일, 보고서와 함께 복사하면 된다)" : ""));
+console.log("  합계 " + rep.summary.points + " 점 · " + rep.items.length + "개 본문 · 삽입 스크린샷 " + imgs + "장"
+  + (shots.length ? "(shots/ " + shots.length + "개 파일, 보고서와 함께 복사하면 됩니다)" : ""));

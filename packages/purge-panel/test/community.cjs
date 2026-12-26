@@ -347,6 +347,39 @@ win.confirm = () => true;
     assert.deepEqual(writes.at(-1), { path: cfg, body: { enabled } });
   }
   assert.equal(writes.length, before + 2);
+  const allowlistLabel =
+    "모델 화이트리스트 (* 와일드카드, 비워 두면 제한 없음)";
+  const allowlistBox = () =>
+    root
+      .findAllByType("label")
+      .find((x) => x.children.includes(allowlistLabel))
+      ?.findByType("textarea");
+  assert(allowlistBox(), "allowlist field is rendered");
+  assert.equal(allowlistBox().props.defaultValue, "");
+  responses[cfg] = {
+    ok: true,
+    config: {
+      enabled: true,
+      includeModels: ["deepseek-v4.1-flash*", "deepseek-v4-pro*"],
+    },
+  };
+  await act(async () => {
+    allowlistBox().props.onBlur({
+      target: { value: "deepseek-v4.1-flash*, deepseek-v4-pro*" },
+    });
+    await new Promise((r) => setTimeout(r, 15));
+  });
+  assert.deepEqual(writes.at(-1), {
+    path: cfg,
+    body: {
+      includeModels: ["deepseek-v4.1-flash*", "deepseek-v4-pro*"],
+    },
+  });
+  assert.equal(
+    allowlistBox().props.defaultValue,
+    "deepseek-v4.1-flash*, deepseek-v4-pro*",
+    "saved allowlist is shown again after the round trip",
+  );
   await click("상태");
   assert.doesNotMatch(JSON.stringify(tree.toJSON()), /상태 읽기 실패/);
   const visible = () => JSON.stringify(tree.toJSON());

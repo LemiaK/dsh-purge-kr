@@ -10,13 +10,17 @@
 
 호스트 패치 73개 · 계층별 상태 자체 점검 · 사이드바 전체 페이지 설정 · 로컬 백업 및 롤백
 
-[![Release](https://img.shields.io/github/v/release/wnduddld0513/dsh-purge-kr?label=release)](https://github.com/wnduddld0513/dsh-purge-kr/releases)
-[![Checks](https://img.shields.io/github/actions/workflows/community.yml/badge.svg)](https://github.com/wnduddld0513/dsh-purge-kr/actions/workflows/community.yml)
-[![Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-kr/stargazers)
-[![Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-kr?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-kr/forks)
-[![GitTrend 일간 18위 · 2026-10-21](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
+현재 버전 **1.8.28** · **DSH Desktop 0.4.0-alpha.1** 지원, **0.3.0-rc.5** 호환 · [호환 범위](docs/compatibility.md) · [English](docs/README.en.md)
 
-현재 버전 **1.8.24** · **DSH Desktop 0.4.0-alpha.1** 지원, **0.3.0-rc.5** 호환 · [호환 범위](docs/compatibility.md) · [English](docs/README.en.md)
+## 주요 업데이트 · Purge Community, dsh-go 정식 지원
+
+**Android에서는 휴대폰의 로컬 엔진을 바로 사용할 수 있으며, SSH를 통해 컴퓨터의 DSH를 관리할 수도 있습니다.**
+
+[휴대폰에서 설치, 업그레이드 및 재시작](#dsh-go) · [실제 테스트한 버전 및 제한 사항](docs/compatibility.md#dsh-go)
+
+**메인 브랜치 예고**　새 버전의 상태 페이지에서는 디스크 기록, 현재 프로세스 로드, 프리셋 적용 범위를 나누어 표시합니다. 작업 시간이 초과되면 읽기 전용으로만 대조 확인하고, 이상 항목은 자동으로 펼쳐지며, 민감 정보를 제거한 진단 내용의 복사를 지원합니다.
+
+이 변경 사항은 아직 릴리스되지 않았습니다. 현재 다운로드되는 버전은 [v1.8.28](https://github.com/kingcharleslzy-ai/dsh-purge/releases/tag/v1.8.28)이며, 여전히 이전 버전의 패널을 사용합니다.
 
 1.8.24는 공식 DSH 0.4.0-alpha.1을 지원하고 기존 구버전 호환 범위를 유지하며, 일부 NEXT 환경에서 「적용」을 클릭할 때 호스트를 찾지 못하던 문제를 수정했습니다. [릴리스 노트](docs/releases/1.8.24.md)
 
@@ -24,7 +28,7 @@
 
 [AI에게 설치 맡기기 / 직접 설치하기](#installation) · [패널 인증 및 호환 범위](docs/http-owner-admission.md)
 
-**호스트 지원 범위**: 현재 공식 Desktop과 Web을 지원합니다. TUI 및 headless 환경에는 별도 어댑터가 없어 파일 자체 점검만으로 세션 내 프리셋 등록이나 재시작 대상을 확인할 수 없습니다. 다중 프로필 환경에서는 실제 실행 중인 프로필과 호스트 디렉터리를 함께 확인해 주세요. 서드파티 클라이언트는 셸 버전과 내부 DSH 버전을 구분해 기록해야 하며, 내부 버전이 같더라도 업데이터와 플러그인 패널 구현이 다를 수 있습니다.
+**호스트 범위**　Purge Community는 공식 DSH Desktop, Web 및 dsh-go의 DSH 연동을 유지 관리합니다. 휴대폰과 컴퓨터는 각각 별도의 설정을 사용합니다. 다른 엔진, TUI 또는 헤드리스 모드는 지원 범위에 포함되지 않습니다. 서드파티 클라이언트의 버전과 DSH 커널 버전은 각각 확인해 주세요.
 
 </div>
 
@@ -129,7 +133,7 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 `dsh` CLI가 설치되어 있고 `web` 프로필을 사용하는 환경이라면 아래 명령으로 현재 버전(v1.8.24) TGZ를 직접 설치할 수 있습니다.
 
 ```sh
-dsh plugin --profile web add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.8.24/dsh-purge-community-1.8.24.tgz"
+dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.8.28/dsh-purge-community-1.8.28.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -197,12 +201,12 @@ sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
 
 ## 패널 화면
 
-사이드바 전체를 활용하는 네이티브 스타일 설정 페이지를 제공합니다.
+왼쪽 사이드바 또는 플러그인 상세 정보에서 Purge를 여세요. 메인 브랜치의 「상태」 페이지는 이렇게 사용할 수 있습니다.
 
-- 상단 요약 바에서 호스트 버전, 호환 등급, 적용된 패치 수를 한눈에 확인하고 **적용** 버튼으로 바로 반영할 수 있습니다.
-- 세부 옵션은 접힌 상태로 깔끔하게 정리되어 있으며, 각 항목 옆 `?` 도움말에서 설명을 확인할 수 있습니다.
-- 유지보수 영역에서 최근 작업 기록, 로컬 백업, 자동 업데이트 설정을 관리할 수 있습니다.
-- 세션 되돌리기는 호스트 기본 기능을 사용하며, 이전 세션의 되돌리기 기록과 레거시 HTTP API·초안 복원은 읽기 전용 호환으로 계속 지원합니다.
+- **적용 여부 확인**　먼저 디스크 기록과 프로세스 로드를 확인한 다음, 현재 세션과 프리셋 범위를 확인해 주세요. 활성화되지 않은 패치와 이 기기에 해당하지 않는 패치는 진행률에 포함되지 않습니다.
+- **문제 해결**　패치 세부 정보를 열어 누락, 읽기 실패 또는 부분 쓰기의 원인을 확인하세요. 작업 결과를 알 수 없는 경우 새로 고침하여 확인하고, 중복 제출하지 않도록 주의해 주세요. 피드백을 보내실 때는 「민감 정보를 제거한 진단 정보 복사」를 클릭하시면 됩니다.
+- **유지 관리**　「업데이트 및 백업」에서 최근 작업, 백업, 업데이트 환경설정을 확인하실 수 있습니다. 복원과 제거는 「고급 작업」에 모아 두었습니다.
+- 1.7.33에서 플러그인에 내장된 세션 되돌리기 버튼, 설정 및 명령을 제거했습니다. 기존 HTTP 인터페이스와 초안 복구는 계속 사용하실 수 있습니다. 세션을 되돌리시려면 현재 호스트에서 제공하는 기능을 이용해 주세요.
 
 Web 패널은 기본적으로 루프백 주소와 호스트에 설정된 수신 주소를 허용합니다. 자체 역방향 프록시를 통해 접속하는 경우, Web 서비스를 시작하는 환경에서 `PURGE_TRUSTED_HOSTS`에 허용할 호스트명을 쉼표로 구분해 지정할 수 있습니다. 기존 Origin 및 교차 출처 검증은 그대로 유지됩니다.
 
@@ -218,24 +222,26 @@ Web 패널은 기본적으로 루프백 주소와 호스트에 설정된 수신 
 | 완전 비활성화 | 호스트 패치를 되돌리고 현재 프로필의 실행 기능과 자동 업데이트를 일시 중지합니다. 패널 진입점, 개인 설정, 프롬프트, 규칙, 프리셋, 스킬, 모의해킹 데이터는 그대로 유지합니다. |
 | 비활성화 후 '적용' | 패치를 다시 기록하고 저장된 설정대로 로드합니다. 원래 꺼 둔 옵션은 꺼진 상태로 유지됩니다. 다시 설치하지 않아도 됩니다. |
 
-macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료해 주세요. 플러그인이 대신 재시작하지 않습니다. 호스트 파일은 같은 설치본의 여러 프로필이 공유하지만, 비활성화 표식은 현재 프로필에만 저장됩니다. 다른 프로필과 DSH는 자체적으로 로드한 개인 파일을 계속 사용할 수 있습니다.
+macOS에서는 ⌘Q로 종료하고, Windows에서는 시스템 트레이에서 종료해 주세요. dsh-go는 아래 설명에 따라 현재 엔진을 재시작해 주세요. 호스트 파일은 동일한 설치 환경의 여러 profile이 공유하며, 비활성화 표시는 현재 profile에만 저장됩니다. 다른 profile과 DSH에서는 직접 로드한 개인 파일을 계속 사용할 수 있습니다.
 
 작업이 완료되지 않았다고 표시되면 패널에 안내된 경로에서 백업이나 파일 접근 권한을 확인하고 조치한 뒤 다시 시도해 주세요. 완전 비활성화가 중간에 실패하면 다음에 시작할 때 호스트를 자동으로 다시 쓰지 않도록 비활성화 표식을 유지합니다. 임시 비활성화 대신 '제거'를 사용하지 마세요.
 
-### dsh-go에서 패널 열기
+<a id="dsh-go"></a>
 
-모바일 앱(`dsh-go`)에는 현재 선택한 DSH 호스트의 상태와 기록이 표시됩니다. 먼저 해당 호스트의 Web 구성에 Purge가 로드되어 있는지 확인한 뒤 연결 방식에 따라 패널을 열어 주세요.
+### Android에서 dsh-go 사용하기
 
-| 현재 호스트 | dsh-go에서 Purge 여는 방법 |
-| --- | --- |
-| SSH로 PC 연결 | PC 연결 후 **Chats → Switch to Web**을 열고, 왼쪽 위 **Chats and workspaces → Global panels**에서 **Purge**를 선택합니다. |
-| 모바일 로컬 엔진 | **This phone**을 선택하고 엔진이 **Running** 상태가 되면 **Chats → All features(전체 기능)**에서 **Purge** 패널을 엽니다. |
+먼저 dsh-go에서 현재 선택된 호스트를 확인해 주세요. **「로컬」을 선택하면 휴대폰 안의 DSH를, SSH 연결을 선택하면 원격지의 DSH를 조작합니다.** 양쪽에 Purge를 각각 설치해야 하며, 연결을 전환한 후에는 패널에 표시된 호스트와 플러그인 버전을 확인해 주세요.
 
-모바일 로컬 엔진에서는 앱 내 플러그인 관리나 앱 내장 터미널을 사용해 주세요. 시작 시 프로필 읽기 중 `EACCES` 오류가 발생하면 [모바일 파일 권한 점검](docs/INSTALLATION.md#android-profile-access)을 참고하세요.
+| 사용 방식 | 최초 설치 및 패널 열기 | 적용, 업그레이드 또는 롤백 후 |
+| --- | --- | --- |
+| 휴대폰 로컬 엔진 | 「로컬 / This phone」을 선택하고 엔진이 실행될 때까지 기다려 주세요. [Releases](https://github.com/kingcharleslzy-ai/dsh-purge/releases/latest)에서 버전 번호가 포함된 `dsh-purge-community-*.tgz`를 다운로드하세요. 「Chats → 전체 기능 → 플러그인 → 로컬에서 가져오기」에서 해당 파일을 선택하고 활성화를 확인해 주세요. 「전체 기능」으로 돌아가 Purge를 여세요. | 먼저 작업을 저장하고 진행 중인 작업이 끝날 때까지 기다려 주세요. Chats에서 로컬 엔진을 열고 「重启 / Restart」를 누르세요. Running이 표시되면 Purge에 다시 들어가 버전과 상태를 확인해 주세요. |
+| SSH로 컴퓨터에 연결 | 컴퓨터에서 현재 DSH Web 서비스가 사용 중인 profile에 [Purge를 설치](#安装)합니다. dsh-go에서 해당 서비스에 연결한 뒤 「Chats → 전체 기능 → 웹 페이지 / Web」을 열고, 왼쪽 상단의 「Chats and workspaces → Global panels → Purge」를 누르세요. 이전 버전 클라이언트에서는 「Switch to Web」으로 들어갈 수 있습니다. | 연결된 원격 DSH 서비스를 재시작한 다음, 휴대폰에서 패널을 다시 여세요. 다른 인스턴스는 재시작할 필요가 없습니다. |
 
-패널 상단에 호스트와 플러그인 버전이 표시되며, **상태** 페이지 유지보수 영역의 **최근 작업**에서 현재 호스트의 실행 기록을 확인할 수 있습니다.
+**이미 이전 버전을 사용 중이시라면 Purge에서 업데이트해 주세요.** 「상태 → 업데이트 및 백업 → 커뮤니티 버전 업데이트 확인」을 열고 정식 버전을 선택한 뒤 설치를 확인해 주세요. 이전 패널의 유지 관리 영역은 페이지 아래쪽에 있습니다. dsh-go 2.3.3의 [로컬 가져오기는 최초 설치에만 사용](https://github.com/ccch1mneyyy/dsh-Go/blob/v2.3.3/app/lib/state/plugins/plugin_install_queue.dart#L317-L336)되므로, 같은 이름의 패키지가 이미 설치되어 있다는 안내가 표시되더라도 Purge의 「제거」로 데이터를 삭제하지 마세요.
 
-**검증 범위**: Android 15 ARM64 에뮬레이터의 읽기 전용 기능만 검증했습니다(dsh-go 1.0.15, DSH 0.2.2-rc.1 기준 버전·상태·진단·최근 작업 확인; SSH는 Purge 1.6.92, 모바일 로컬 엔진은 1.7.17 재검증). 실기기 및 쓰기 작업(패치 적용·업그레이드·롤백)은 아직 검증되지 않았습니다.
+**업데이트하거나 롤백할 때 패널이 일시적으로 세션 홈으로 돌아갈 수 있습니다.** 중복 제출하지 마세요. 설치가 끝난 후 위 표에서 해당하는 엔진을 재시작한 다음, 로드된 버전을 확인해 주세요. `EACCES`가 발생하면 먼저 [휴대폰 파일 권한](docs/INSTALLATION.md#android-profile-access)을 확인해 주세요.
+
+[dsh-go 2.3.3](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v2.3.3)으로 Android 15 ARM64 에뮬레이터에서 로컬 엔진 및 SSH 연결을 검증했습니다. 지원은 Purge Community에서 관리합니다. 실제 휴대폰, 기타 엔진 및 테스트하지 않은 버전의 범위는 [호환성 매트릭스](docs/compatibility.md#dsh-go)를 참조해 주세요.
 
 ## 자주 쓰는 CLI 명령
 
@@ -262,11 +268,12 @@ macOS에서는 ⌘Q로, Windows에서는 시스템 트레이에서 DSH를 종료
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.8.24 |
+| 플러그인 | `dsh-purge-community` 1.8.28 |
 | 검증된 호스트 | DSH Desktop [0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
-| 0.2.2-rc.2 참고 | 역사적인 macOS 회귀 검증에서 패치 드리프트가 없었습니다. 해당 버전의 Windows는 프리셋 카드와 시작 진단만 검증했습니다. 내장 되돌리기 버튼은 제거되었습니다 |
-| 기타 호스트 | 설치 가능 (자체 점검에 "미검증 버전" 표시 — `diagnose`로 먼저 확인 권장) |
-| Node.js | 18 이상 (데스크톱 앱 내장 런타임 사용 가능). 모의해킹 도구는 `node:sqlite` 지원을 위해 22.5 이상 필요 |
+| 0.2.2-rc.2 | 이전 macOS 버전 패치 회귀 테스트에서 드리프트가 전혀 없었습니다; Windows에서는 프리셋 카드와 시작 진단만 검증했으며, 패치는 다시 테스트하지 않았습니다. |
+| Android | [dsh-go 2.3.3](#dsh-go) · 로컬 기기의 DSH 0.3.0-rc.2 및 SSH로 연결한 원격 DSH Web 0.3.0-rc.5 |
+| 기타 호스트 | 설치는 허용되며, 자체 점검에서 「미검증」으로 표시됩니다. 먼저 `diagnose`를 확인해 주세요 |
+| Node | ≥18(데스크톱 버전은 내장 런타임으로 충분합니다); 레드팀 도구는 ≥22.5 필요(`node:sqlite`) |
 
 ## 문제 해결
 
@@ -294,85 +301,7 @@ AI 에이전트용 작업 규칙은 [AGENTS.md](AGENTS.md)를 따릅니다.
 
 ## 기여자
 
-원작자, 업스트림 유지보수자, 코드 기여자, 그리고 문제 재현·분석·검증에 참여해 주신 모든 분께 감사드립니다. 아바타를 클릭하면 각 GitHub 프로필로 이동하며, 상세 내역은 [기여 기록](CONTRIBUTORS.md)에서, 제3자 출처는 [NOTICE.md](NOTICE.md)에서 확인할 수 있습니다.
-
-<!-- CONTRIBUTORS:START -->
-<table>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/YuJunZhiXue"><img src="https://avatars.githubusercontent.com/u/188421097?s=112" width="56" height="56" alt="YuJunZhiXue" /><br /><sub>YuJunZhiXue</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/kingcharleslzy-ai"><img src="https://avatars.githubusercontent.com/u/260348840?s=112" width="56" height="56" alt="kingcharleslzy-ai" /><br /><sub>kingcharleslzy-ai</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/luowang-ui"><img src="https://avatars.githubusercontent.com/u/62333101?s=112" width="56" height="56" alt="luowang-ui" /><br /><sub>luowang-ui</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/heigit"><img src="https://avatars.githubusercontent.com/u/8845668?s=112" width="56" height="56" alt="heigit" /><br /><sub>heigit</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/OGHong"><img src="https://avatars.githubusercontent.com/u/130678941?s=112" width="56" height="56" alt="OGHong" /><br /><sub>OGHong</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Wangxiaolu0716"><img src="https://avatars.githubusercontent.com/u/110671501?s=112" width="56" height="56" alt="Wangxiaolu0716" /><br /><sub>Wangxiaolu0716</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/wtfsb19"><img src="https://avatars.githubusercontent.com/u/70636030?s=112" width="56" height="56" alt="wtfsb19" /><br /><sub>wtfsb19</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/MingShi350"><img src="https://avatars.githubusercontent.com/u/47762455?s=112" width="56" height="56" alt="MingShi350" /><br /><sub>MingShi350</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/loLollipop"><img src="https://avatars.githubusercontent.com/u/168881978?s=112" width="56" height="56" alt="loLollipop" /><br /><sub>loLollipop</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/youki258"><img src="https://avatars.githubusercontent.com/u/177468176?s=112" width="56" height="56" alt="youki258" /><br /><sub>youki258</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/SimonQvQ"><img src="https://avatars.githubusercontent.com/u/154972131?s=112" width="56" height="56" alt="SimonQvQ" /><br /><sub>SimonQvQ</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/alexopenfan-xiaxin"><img src="https://avatars.githubusercontent.com/u/267281196?s=112" width="56" height="56" alt="alexopenfan-xiaxin" /><br /><sub>alexopenfan-xiaxin</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/Minervaowl7"><img src="https://avatars.githubusercontent.com/u/127482476?s=112" width="56" height="56" alt="Minervaowl7" /><br /><sub>Minervaowl7</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ShiTan-677"><img src="https://avatars.githubusercontent.com/u/91113050?s=112" width="56" height="56" alt="ShiTan-677" /><br /><sub>ShiTan-677</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Minggle"><img src="https://avatars.githubusercontent.com/u/35053182?s=112" width="56" height="56" alt="Minggle" /><br /><sub>Minggle</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Steooenwolf-666"><img src="https://avatars.githubusercontent.com/u/156271754?s=112" width="56" height="56" alt="Steooenwolf-666" /><br /><sub>Steooenwolf-666</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/a320583781-create"><img src="https://avatars.githubusercontent.com/u/234735967?s=112" width="56" height="56" alt="a320583781-create" /><br /><sub>a320583781-create</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/longyanbo1224-debug"><img src="https://avatars.githubusercontent.com/u/334267419?s=112" width="56" height="56" alt="longyanbo1224-debug" /><br /><sub>longyanbo1224-debug</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/0xnuu"><img src="https://avatars.githubusercontent.com/u/113989865?s=112" width="56" height="56" alt="0xnuu" /><br /><sub>0xnuu</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/21hbguo"><img src="https://avatars.githubusercontent.com/u/139569698?s=112" width="56" height="56" alt="21hbguo" /><br /><sub>21hbguo</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/751836594"><img src="https://avatars.githubusercontent.com/u/15062343?s=112" width="56" height="56" alt="751836594" /><br /><sub>751836594</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Akiiia"><img src="https://avatars.githubusercontent.com/u/74829345?s=112" width="56" height="56" alt="Akiiia" /><br /><sub>Akiiia</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/AkiraNyx"><img src="https://avatars.githubusercontent.com/u/176532870?s=112" width="56" height="56" alt="AkiraNyx" /><br /><sub>AkiraNyx</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ankepoipoi"><img src="https://avatars.githubusercontent.com/u/314255825?s=112" width="56" height="56" alt="ankepoipoi" /><br /><sub>ankepoipoi</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/BiaoQingshua1-st4ck"><img src="https://avatars.githubusercontent.com/u/371778133?s=112" width="56" height="56" alt="BiaoQingshua1-st4ck" /><br /><sub>BiaoQingshua1-st4ck</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/brixtonpham"><img src="https://avatars.githubusercontent.com/u/117471232?s=112" width="56" height="56" alt="brixtonpham" /><br /><sub>brixtonpham</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/cracer4869"><img src="https://avatars.githubusercontent.com/u/46320829?s=112" width="56" height="56" alt="cracer4869" /><br /><sub>cracer4869</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/djs11eee-png"><img src="https://avatars.githubusercontent.com/u/357155267?s=112" width="56" height="56" alt="djs11eee-png" /><br /><sub>djs11eee-png</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/dropcake333"><img src="https://avatars.githubusercontent.com/u/291205689?s=112" width="56" height="56" alt="dropcake333" /><br /><sub>dropcake333</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/fomaper"><img src="https://avatars.githubusercontent.com/u/38674512?s=112" width="56" height="56" alt="fomaper" /><br /><sub>fomaper</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/FreeXMelody"><img src="https://avatars.githubusercontent.com/u/25904979?s=112" width="56" height="56" alt="FreeXMelody" /><br /><sub>FreeXMelody</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Gaoshou101"><img src="https://avatars.githubusercontent.com/u/188431084?s=112" width="56" height="56" alt="Gaoshou101" /><br /><sub>Gaoshou101</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/itsgoodday"><img src="https://avatars.githubusercontent.com/u/300702050?s=112" width="56" height="56" alt="itsgoodday" /><br /><sub>itsgoodday</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/junwen-lu"><img src="https://avatars.githubusercontent.com/u/15062343?s=112" width="56" height="56" alt="junwen-lu" /><br /><sub>junwen-lu</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Kilig1058674225"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="Kilig1058674225" /><br /><sub>Kilig1058674225</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Legeo969"><img src="https://avatars.githubusercontent.com/u/79903511?s=112" width="56" height="56" alt="Legeo969" /><br /><sub>Legeo969</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/LinyiAIGC"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="LinyiAIGC" /><br /><sub>LinyiAIGC</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/lvhaojie456"><img src="https://avatars.githubusercontent.com/u/223068026?s=112" width="56" height="56" alt="lvhaojie456" /><br /><sub>lvhaojie456</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/lyufeng000"><img src="https://avatars.githubusercontent.com/u/168790556?s=112" width="56" height="56" alt="lyufeng000" /><br /><sub>lyufeng000</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Musan-34"><img src="https://avatars.githubusercontent.com/u/279201993?s=112" width="56" height="56" alt="Musan-34" /><br /><sub>Musan-34</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/nanirise"><img src="https://avatars.githubusercontent.com/u/222086913?s=112" width="56" height="56" alt="nanirise" /><br /><sub>nanirise</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/polang233"><img src="https://avatars.githubusercontent.com/u/104189797?s=112" width="56" height="56" alt="polang233" /><br /><sub>polang233</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/qianxuno"><img src="https://avatars.githubusercontent.com/u/179305118?s=112" width="56" height="56" alt="qianxuno" /><br /><sub>qianxuno</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/RedContritio"><img src="https://avatars.githubusercontent.com/u/25874478?s=112" width="56" height="56" alt="RedContritio" /><br /><sub>RedContritio</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ShuoweiFu"><img src="https://avatars.githubusercontent.com/u/203367377?s=112" width="56" height="56" alt="ShuoweiFu" /><br /><sub>ShuoweiFu</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/TLcmmmm"><img src="https://avatars.githubusercontent.com/u/167976723?s=112" width="56" height="56" alt="TLcmmmm" /><br /><sub>TLcmmmm</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/uettypi"><img src="https://avatars.githubusercontent.com/u/186441686?s=112" width="56" height="56" alt="uettypi" /><br /><sub>uettypi</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/wnduddld0513"><img src="https://avatars.githubusercontent.com/u/162954470?s=112" width="56" height="56" alt="wnduddld0513" /><br /><sub>wnduddld0513</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/xiaobaifly7"><img src="https://avatars.githubusercontent.com/u/196511160?s=112" width="56" height="56" alt="xiaobaifly7" /><br /><sub>xiaobaifly7</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ZhizhenS"><img src="https://avatars.githubusercontent.com/u/290656878?s=112" width="56" height="56" alt="ZhizhenS" /><br /><sub>ZhizhenS</sub></a></td>
-  </tr>
-</table>
-<!-- CONTRIBUTORS:END -->
-
-GitHub 커밋 작성자와 수동 기여 기록을 합친 목록이며, 기존 업스트림 기여자 이력을 보존한 채 자동으로 갱신됩니다. 표시 순서는 기여도 순위를 뜻하지 않으며, 문제 보고자를 코드 작성자로 오기하지 않습니다.
+원본 프로젝트와 업스트림 기여자 목록은 [dsh-purge 기여자 섹션](https://github.com/kingcharleslzy-ai/dsh-purge#%E8%B4%A1%E7%8C%AE%E8%80%85)에서 확인할 수 있습니다. 이 포크는 기여자 프로필 자동 갱신을 사용하지 않습니다. 제3자 출처는 [NOTICE.md](NOTICE.md)에서 확인할 수 있습니다.
 
 ### DSH Store 등록 정보
 

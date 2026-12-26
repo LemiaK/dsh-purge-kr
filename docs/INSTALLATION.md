@@ -1,6 +1,6 @@
 # 설치, 업그레이드 및 문제 점검 가이드
 
-현재 버전 **1.8.24**. 지원 설치기 환경은 Linux(CLI/Web), macOS Desktop, Windows 11(PowerShell 5.1/7)입니다.
+현재 버전 **1.8.28**. 사용자와 설치를 돕는 Agent를 위한 문서입니다. 지원하는 설치 프로그램 환경: Linux CLI/Web; macOS Desktop; Windows 11의 PowerShell 5.1/7. 전체 Windows 호스트 패치 및 UI 검수는 설치 프로그램 테스트와 별개이므로, 설치가 통과되었다고 해서 모든 기능이 정상이라고 단정해서는 안 됩니다.
 
 ## 설치 전 확인 사항
 

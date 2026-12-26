@@ -2,7 +2,7 @@
 // YuJunZhiXue/dsh-purge 1.1.71 (MIT). Original block: client.js 1.1.71
 // lines 7994-8132: isRedteamPresetId / readSessionAgentPreset /
 // isRedteamModeActive / looksLikeSendControl.
-import { currentSessionId, hostSessions } from "./rewind-draft.js";
+import { legacyDrafts } from "./rewind-draft.js";
 
 export function isRedteamPresetId(value) {
   const text = String(value || "").trim();
@@ -37,7 +37,10 @@ export function readSessionAgentPreset(sess) {
   return "";
 }
 
-export function isRedteamModeActive() {
+export function isRedteamModeActive(
+  { currentSessionId, hostSessions } = legacyDrafts,
+  strict = false,
+) {
   try {
     const sessions = hostSessions();
     const sid = currentSessionId(sessions);
@@ -48,6 +51,7 @@ export function isRedteamModeActive() {
             ? sessions.list.getSnapshot()
             : null;
         const sess = snap && snap.byId ? snap.byId[sid] : null;
+        if (strict) return readSessionAgentPreset(sess) === "redteam";
         if (isRedteamPresetId(readSessionAgentPreset(sess))) return true;
       } catch {
         /* ignore */
@@ -73,8 +77,9 @@ export function isRedteamModeActive() {
   } catch {
     /* ignore */
   }
-  if (typeof document === "undefined" || !document.querySelector) return false;
-  /* 새 세션: 모드 드롭다운의 "레드팀 모드" chip(선택은 했지만 아직 session 에 기록되지 않음)
+  if (strict || typeof document === "undefined" || !document.querySelector)
+    return false;
+  /* 새 세션: 모드 드롭다운의 「레드팀 모드」 chip(선택했지만 아직 session 에 기록되지 않음)
    * 의미론적 data-* 마운트 지점을 우선 쓰고, 그다음 class 부분 문자열 퍼지 매칭 + 텍스트 폴백. */
   try {
     const semantic = document.querySelector(

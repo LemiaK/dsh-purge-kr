@@ -1,6 +1,7 @@
 # 업로드하지 않는다
 node_modules/
 *.tgz
+!vendor/dsh-liangshen-0.4.35.tgz
 npm-debug.log*
 *.log
 .DS_Store

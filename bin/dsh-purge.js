@@ -166,8 +166,8 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
   } else if (mode === "--uninstall") {
     const { uninstallPurge, finishUninstallCleanup } = await import("../lib/uninstall.js");
     const result = await finishUninstallCleanup(await uninstallPurge());
-    if (result.applied) console.log("  적용된 패치가 감지되어 원본으로 되돌렸습니다.");
-    else console.log("  적용된 패치가 감지되지 않았습니다. 그래도 플러그인 파일은 정리합니다.");
+    if (result.reverted) console.log("  적용된 패치가 감지되어 원본으로 되돌렸습니다.");
+    else if (result.ok) console.log("  적용된 패치가 감지되지 않았습니다.");
     if (result.override?.removed) console.log(`  삭제됨 ${result.override.path}`);
     if (result.stripped?.length) console.log(`  profile 에서 제거됨: ${result.stripped.join(", ")}`);
     for (const e of result.errors || []) console.log(`  ⚠ ${e}`);

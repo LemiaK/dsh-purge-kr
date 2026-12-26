@@ -41,6 +41,99 @@ function ScopeRestart({ result, onClose }) {
   );
 }
 
+function LiangShenControl({ active }) {
+  const [state, setState] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const revision = useRef(0);
+  async function load() {
+    const current = ++revision.current;
+    setNotice("");
+    setState(null);
+    try {
+      const result = await apiJson("/dsh-purge/liangshen");
+      if (current === revision.current) setState(result);
+    } catch (e) {
+      if (current === revision.current) setNotice(e.message);
+    }
+  }
+  useEffect(() => {
+    if (active && !busy) load();
+    return () => {
+      ++revision.current;
+    };
+  }, [active]);
+  async function toggle() {
+    if (!state || state.blocked || busy) return;
+    ++revision.current;
+    setBusy(true);
+    setNotice("");
+    try {
+      const next = await apiJson("/dsh-purge/liangshen", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ enabled: !state.installed }),
+      });
+      setState(next);
+      setNotice(
+        next.restartRequired
+          ? "작업이 끝난 뒤 DSH를 완전히 종료하고 다시 열어 주세요."
+          : "",
+      );
+    } catch (e) {
+      setState(null);
+      setNotice(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!state && !notice) return null;
+  const label = !state
+    ? "읽기 실패"
+    : state.state === "unmanaged"
+      ? "Purge에서 관리하지 않음"
+      : state.errorDetail
+        ? "로드 오류"
+        : state.state === "enabled"
+          ? "활성화됨(독립 프리셋)"
+          : state.state === "enabled-restart-pending"
+            ? "설치됨, 완전 재시작 대기 중"
+            : state.state === "disabled-restart-pending"
+              ? "현재 프로세스에 같은 이름의 프리셋이 여전히 로드되어 있습니다"
+              : "비활성화됨";
+  return h(
+    "div",
+    { className: "dshpp-scope-info", style: { marginTop: "16px" } },
+    h("strong", null, "량선 모드(실험, 독립 외부 프리셋)"),
+    h(
+      "p",
+      null,
+      "고정 버전 0.4.35 · Apache-2.0. 독립 프리셋으로만 설치되며 새 세션 드롭다운에서 직접 선택할 수 있습니다. 기본값으로 설정하지 않고 추론 단계/프롬프트를 변경하지 않으며 기존 대화와 표준 모드에도 영향을 주지 않습니다.",
+    ),
+    h(
+      "p",
+      { role: "status" },
+      "상태:" +
+        label +
+        (state?.restartRequired ? "· 완전 종료 후 재시작 필요" : ""),
+    ),
+    state?.errorDetail && h("p", { role: "alert" }, state.errorDetail),
+    state?.blocked && h("p", { role: "status" }, state.blocked),
+    !state || state.blocked
+      ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "다시 확인")
+      : h(
+          Btn,
+          { tiny: true, disabled: busy, onClick: toggle },
+          busy
+            ? "처리 중…"
+            : state.installed
+              ? "량선 모드 비활성화"
+              : "량선 모드 활성화",
+        ),
+    notice && h("p", { className: "dshpp-scope-muted" }, notice),
+  );
+}
+
 export function PresetSettings({ active, onStatus }) {
   const t = useT();
   const modes = modesFor(t);
@@ -148,7 +241,15 @@ export function PresetSettings({ active, onStatus }) {
     setNotice(null);
   }
   const roster = saved?.presets || [];
+  const isInternalPreset = (row) =>
+    /-child-|:child:/.test(String(row.id || ""));
+  const primaryCount = roster.filter((row) => !isInternalPreset(row)).length;
   const idOf = (row) => (allow ? row.id : row.id.toLowerCase());
+  const internalCount = roster.length - primaryCount;
+  const checkedRows = showList
+    ? roster.filter((row) => selected.includes(idOf(row)) && !row.broken)
+    : [];
+  const checkedInternal = checkedRows.filter(isInternalPreset).length;
   const available = new Set(roster.map(idOf));
   const missing = (showList ? selected : [])
     .filter((id) => !available.has(id))
@@ -256,12 +357,17 @@ export function PresetSettings({ active, onStatus }) {
             { className: "dshpp-scope-muted" },
             showList
               ? (allow ? t("scope.selected") : t("scope.excluded")) +
-                  roster.filter(
-                    (row) => selected.includes(idOf(row)) && !row.broken,
-                  ).length +
+                  (checkedRows.length - checkedInternal) +
                   " / " +
-                  roster.length
-              : t("scope.total", { n: roster.length }),
+                  primaryCount
+              : t("scope.total", { n: primaryCount }),
+            internalCount > 0 &&
+              " · " +
+                t("scope.internalCount", {
+                  n: showList
+                    ? checkedInternal + " / " + internalCount
+                    : internalCount,
+                }),
           ),
           h("input", {
             type: "search",
@@ -314,6 +420,8 @@ export function PresetSettings({ active, onStatus }) {
               ),
               row.isDefault &&
                 h("span", { className: "dshpp-chip" }, t("scope.default")),
+              isInternalPreset(row) &&
+                h("span", { className: "dshpp-chip" }, t("scope.internal")),
               row.broken &&
                 h("span", { className: "dshpp-scope-muted" }, row.broken),
             );
@@ -332,6 +440,7 @@ export function PresetSettings({ active, onStatus }) {
             { className: "dshpp-scope-muted" },
             allow ? t("scope.noneAllowed") : t("scope.noneExcluded"),
           ),
+        h(LiangShenControl, { active }),
       ),
   );
 }
