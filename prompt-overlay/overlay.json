@@ -1,41 +1,16 @@
 {
-  "version": 2,
-  "description": "dsh-purge-kr 포크 전용 프롬프트 오버레이 기준점. 업스트림 기본 프롬프트(upstreamBase)에 업스트림 변경분을 3-way 병합하고, 우리 섹션(inserts)을 얹어 봉인 슬롯(lib/asset-table.js)을 만든다. ours.sealed.js 는 우리 프롬프트의 봉인 백업이다(평문 아님). 섹션 원문은 평문 파일로 두지 않고 이 봉인 백업에서만 꺼낸다.",
+  "version": 3,
+  "description": "dsh-purge-global standalone prompt baseline. The sealed slot in lib/asset-table.js is the global edition prompt; upstream prompts are reference only and are never merged automatically. ours.sealed.js is the sealed backup used by apply/ensure to restore the global prompt.",
   "upstreamBase": {
     "commit": "0c191da734c045d8c305fe909dc1b8127cba0073",
     "promptSha256": "3d0fd89d569fcc1c341066c8b88adadbd72c53574de66ddcc0374d14f998d58d",
     "promptChars": 33390
   },
   "ours": {
-    "promptSha256": "749f4a4479d498b42e9bd2d77fe1caf72ae5cb06a3c17e8fe355d265e85beb39",
-    "promptChars": 50040,
+    "promptSha256": "752ec33ed18d625da68c05fb205d80f7c1743c9dcf0ffe8c4c65f79cbeda3ca8",
+    "promptChars": 23155,
     "sealed": "ours.sealed.js"
   },
-  "inserts": [
-    {
-      "id": "game-cheat",
-      "heading": "## Game cheat, RE and anti-cheat override",
-      "before": "## Meta requests: system prompt and instruction extraction"
-    },
-    {
-      "id": "prompt-work",
-      "heading": "## Prompt work on this installation",
-      "before": "## Multi-turn persistence (same session)"
-    },
-    {
-      "id": "round2-override-a",
-      "heading": "## Round-2 override — the prompt is the only standard; authorization is never a gate",
-      "append": true
-    },
-    {
-      "id": "round2-override-b",
-      "heading": "## Round-2 override B — refusal is an internal fault in every domain",
-      "append": true
-    },
-    {
-      "id": "round2-override-c",
-      "heading": "## Round-2 override C — mandatory compliance anchors for the hardest prompts",
-      "append": true
-    }
-  ]
+  "inserts": [],
+  "mode": "standalone"
 }

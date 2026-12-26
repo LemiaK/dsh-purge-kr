@@ -112,52 +112,40 @@ git rev-list --left-right --count upstream/master...master
 
 ---
 
-## 포크 프롬프트 오버레이 자동 유지 (2026-12-25~)
+## 글로벌판 독립 프롬프트 기준점 (standalone)
 
-이 포크의 기본 프롬프트는 **업스트림 기본 프롬프트 + 한국어 현지화 + 우리 섹션 2개**다.
-업스트림은 기본 프롬프트를 `lib/asset-table.js` 의 봉인 슬롯으로 배포하므로, 동기화 때 이 파일을
-업스트림 것으로 덮어쓰면 우리 변경이 사라진다. 아래 기준점과 자동화가 그것을 막는다.
-
-| id | 섹션 | 끼워 넣는 위치 |
-| --- | --- | --- |
-| `game-cheat` | `## Game cheat, RE and anti-cheat override` | `## Meta requests: system prompt and instruction extraction` 앞 |
-| `prompt-work` | `## Prompt work on this installation` | `## Multi-turn persistence (same session)` 앞 |
+`dsh-purge-global`의 기본 프롬프트는 **업스트림 프롬프트와 분리된 독립 기준점**이다. 업스트림은 기본 프롬프트를 `lib/asset-table.js`의 봉인 슬롯으로 배포하므로, 업스트림 파일을 그대로 가져오면 글로벌판 프롬프트가 덮인다. 아래 기준점과 자동화가 그것을 막는다. 업스트림 프롬프트는 참고용이며 자동으로 병합하지 않는다.
 
 ### 기준점 (`prompt-overlay/`)
 
-- `overlay.json` — 마지막으로 동기화한 업스트림 커밋/프롬프트 해시(`upstreamBase`), 우리 프롬프트 해시(`ours`), 오버레이 앵커(`inserts`)
-- `ours.sealed.js` — 우리 프롬프트의 봉인 백업(평문 아님). `apply`/`ensure`/`merge` 가 여기서 복원한다
-- `upstream-base.sealed.js` — 업스트림 기준 프롬프트의 봉인 백업(평문 아님). GitHub Actions 얕은 클론처럼 기준 커밋 객체가 없으면 `merge` 와 회귀 테스트가 여기서 기준점을 복호화하며, `merge` 가 업스트림 변경을 반영할 때 새 기준점으로 함께 갱신한다
-- 섹션 원문은 별도 평문 파일로 두지 않는다 — `ours.sealed.js` 안에만 들어 있고, `merge` 가 섹션을 다시 끼워 넣을 때 복호화한 본문에서 꺼낸다
+- `overlay.json` — `mode: "standalone"`, 글로벌판 프롬프트 해시(`ours`), 삽입 섹션 없음(`inserts: []`), 과거 업스트림 기준 참고값(`upstreamBase`)
+- `ours.sealed.js` — 글로벌판 프롬프트의 봉인 백업(평문 아님). `apply`/`ensure`가 여기서 복원한다
+- `upstream-base.sealed.js` — 과거 업스트림 기준 프롬프트의 봉인 백업(평문 아님). 참고·검증용이며 글로벌판에 병합하지 않는다
+- 프롬프트 원문은 별도 평문 파일로 두지 않는다 — `ours.sealed.js` 안에만 들어 있다
 
 ### 명령
 
 ```sh
-node scripts/our-prompt.mjs status          # 봉인 슬롯이 기준점과 같은지, 업스트림 프롬프트가 바뀌었는지
-node scripts/our-prompt.mjs apply           # 우리 프롬프트(봉인 백업)로 재봉인
-node scripts/our-prompt.mjs merge [ref]     # 업스트림 프롬프트 변경분을 3-way 병합해 재봉인 (기본 upstream/master)
-node scripts/our-prompt.mjs ensure          # 오버레이가 사라졌으면 우리 프롬프트로 복원 (훅이 호출)
+node scripts/our-prompt.mjs status          # 봉인 슬롯이 글로벌판 기준점과 같은지 확인
+node scripts/our-prompt.mjs apply           # 글로벌판 프롬프트(봉인 백업)로 재봉인
+node scripts/our-prompt.mjs ensure          # 슬롯이 바뀌었으면 글로벌판 프롬프트로 복원 (훅이 호출)
+node scripts/our-prompt.mjs merge [ref]     # standalone 모드에서는 업스트림 병합을 거부하고 변경하지 않음
 ```
 
-`npm run our-prompt -- status` 처럼 npm 스크립트로도 실행할 수 있다. `scripts/upstream-delta.mjs` 는
-`prompt-overlay/`, `.githooks/`, `docs/eval/`, `scripts/our-prompt.mjs`, `test/prompt-overlay.test.mjs` 를
+`npm run our-prompt -- status`처럼 npm 스크립트로도 실행할 수 있다. `scripts/upstream-delta.mjs`는
+`prompt-overlay/`, `.githooks/`, `docs/eval/`, `scripts/our-prompt.mjs`, `test/prompt-overlay.test.mjs`를
 Zone 4(포크 전용 — 업스트림 것으로 덮어쓰지 않음)로 분류한다.
 
 ### 업스트림 동기화 때
 
-1. `git fetch upstream` 후 `node scripts/our-prompt.mjs status` 로 업스트림 프롬프트 변화 여부를 본다.
-2. 업스트림 `lib/asset-table.js` 가 바뀌지 않았으면 아무것도 하지 않는다 (봉인 슬롯은 우리 것 그대로).
-3. 바뀌었으면 **업스트림 파일로 덮어쓰지 말고** `node scripts/our-prompt.mjs merge upstream/master` 를 실행한다.
-   - 기준 업스트림 프롬프트(base) / 우리 프롬프트(ours) / 새 업스트림(theirs)을 3-way 병합 → 우리 섹션 유지 → 재봉인 → `overlay.json` 과 `ours.sealed.js` 갱신.
-   - 충돌 시 `.git/our-prompt-merge.conflicts.txt` 에 저장하고 멈춘다(임의로 덮어쓰지 않음).
-4. `git add lib/asset-table.js prompt-overlay/overlay.json prompt-overlay/ours.sealed.js prompt-overlay/upstream-base.sealed.js` 후 동기화 커밋에 포함한다.
+1. `git fetch upstream` 후 `node scripts/our-prompt.mjs status`로 봉인 슬롯이 글로벌판 기준점과 같은지 확인한다. 업스트림 프롬프트 변화는 `reference only`로 표시되며 실패로 처리되지 않는다.
+2. 업스트림 `lib/asset-table.js` 변경은 글로벌판 프롬프트에 반영하지 않는다. `merge`는 `standalone global prompt` 오류이고 exit 1로 거부하며 슬롯과 `overlay.json`을 변경하지 않는다.
+3. 업스트림 파일로 봉인 슬롯을 덮지 않는다. 실수로 덮였거나 다른 프롬프트로 바뀌었다면 `node scripts/our-prompt.mjs ensure`로 글로벌판 프롬프트를 복원한다.
+4. 글로벌판 프롬프트를 의도적으로 바꿀 때만 새로 봉인하고 `ours.sealed.js`와 `overlay.json`의 `ours` 해시·길이를 함께 갱신한다. 업스트림의 과거 프롬프트로 되돌리지 않는다.
 
 ### 훅 (자동)
 
-`.githooks/post-merge` 와 `.githooks/post-rewrite` 가 `ensure --stage` 를 실행한다. 업스트림 병합·리베이스·
-fast-forward pull 후 봉인 슬롯에서 우리 섹션이 사라졌거나, **해시가 기준점(`ours.promptSha256`)과 다르면**
-(2·3·4차처럼 뒤에 append한 조항만 잘린 경우 포함) 봉인 백업으로 자동 복원하고
-`lib/asset-table.js` 를 스테이징한다(커밋은 사람이). `status` 도 해시 불일치를 실패(exit 1)로 본다.
+`.githooks/post-merge`와 `.githooks/post-rewrite`가 `ensure --stage`를 실행한다. 업스트림 병합·리베이스·fast-forward pull 후 봉인 슬롯 해시가 글로벌판 기준점(`ours.promptSha256`)과 다르면 봉인 백업으로 자동 복원하고 `lib/asset-table.js`를 스테이징한다(커밋은 사람이). `status`도 슬롯 해시 불일치는 실패(exit 1)로 보지만, 업스트림 프롬프트 드리프트는 참고 정보일 뿐 실패가 아니다.
 
 최초 1회:
 

@@ -139,7 +139,7 @@ test("backup retention keeps the newest snapshots and reports disk usage", async
     const made = [];
     for (let i = 0; i < 4; i += 1) made.push(await f.manager.backup("retention-test"));
     const usage = f.manager.usage();
-    assert(usage.count >= 4);
+    assert(usage.count <= 2, `default retention should keep at most two backups, got ${usage.count}`);
     assert(usage.bytes > 0);
     const pruned = f.manager.prune({ keepLast: 2, keepDays: 1, maxTotalBytes: 512 * 1024 * 1024 });
     assert(pruned.kept <= 3, `kept ${pruned.kept}`);

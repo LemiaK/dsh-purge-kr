@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 /**
- * [dsh-purge-kr] 포크 전용 프롬프트 오버레이 관리.
+ * [dsh-purge-global] 글로벌판 프롬프트 기준점 관리.
  *
- * 이 포크의 기본 프롬프트 = (업스트림 기본 프롬프트 + 한국어 현지화 + 우리 섹션 2개).
- * 업스트림은 기본 프롬프트를 lib/asset-table.js 의 봉인 슬롯으로 배포하므로, 업스트림 동기화 때
- * 이 파일이 덮이면 우리 변경이 사라진다. 이 스크립트가 그걸 막는다.
+ * 글로벌판의 기본 프롬프트는 업스트림과 분리된 독립 기준점(standalone)이다.
+ * 업스트림 프롬프트는 참고용일 뿐 자동으로 병합하지 않는다. 이 스크립트는
+ * lib/asset-table.js 의 봉인 슬롯이 실수로 덮이면 글로벌판 프롬프트로 복원한다.
  *
  * 기준점(prompt-overlay/):
  *   overlay.json    - 마지막으로 동기화한 업스트림 커밋/프롬프트 해시, 우리 프롬프트 해시, 오버레이 앵커
- *   ours.sealed.js  - 우리 프롬프트의 봉인 백업(평문 아님). apply/ensure/merge 가 여기서 복원한다.
+ *   ours.sealed.js  - 글로벌판 프롬프트의 봉인 백업(평문 아님). apply/ensure 가 여기서 복원한다.
  *   upstream-base.sealed.js - 업스트림 기준 프롬프트의 봉인 백업(평문 아님). 기준 커밋 객체가 없는
  *                    얕은 클론(CI)에서 merge 가 git 대신 여기서 기준점을 복호화한다.
  *   섹션 원문은 별도 평문 파일로 두지 않는다 — 봉인 백업 안에만 들어 있다.
  *
  * 사용법:
- *   node scripts/our-prompt.mjs status            # 봉인 슬롯이 우리 기준점과 같은지, 업스트림이 바뀌는지
- *   node scripts/our-prompt.mjs apply             # 우리 프롬프트(봉인 백업)로 재봉인
- *   node scripts/our-prompt.mjs merge [ref]       # 업스트림 프롬프트 변경분을 3-way 병합 후 재봉인 (기본 upstream/master)
- *   node scripts/our-prompt.mjs ensure [--stage]  # 훅용: 오버레이가 사라졌으면 우리 프롬프트로 복원
+ *   node scripts/our-prompt.mjs status            # 봉인 슬롯이 글로벌 기준점과 같은지 확인
+ *   node scripts/our-prompt.mjs apply             # 글로벌 프롬프트(봉인 백업)로 재봉인
+ *   node scripts/our-prompt.mjs ensure [--stage]  # 훅용: 슬롯이 바뀌었으면 글로벌 프롬프트로 복원
+ *   merge [ref]                                   # standalone 모드에서는 업스트림 병합을 거부한다
  *   공통 옵션: --to-home  (결과를 ~/.dsh/prompt-inject.md 에도 백업 후 기록)
  */
 import fs from 'node:fs';
@@ -59,7 +59,7 @@ function decodeAsset() {
   return decodeSource(fs.readFileSync(ASSET, 'utf8'));
 }
 
-function sealedModule(text, header = '// [dsh-purge-kr] 우리 프롬프트의 봉인 백업. 평문이 아니다 — scripts/our-prompt.mjs apply 로 복원한다.') {
+function sealedModule(text, header = '// [dsh-purge-global] 글로벌판 프롬프트의 봉인 백업. 평문이 아니다 — scripts/our-prompt.mjs apply 로 복원한다.') {
   const packed = sealSlot(text);
   const chunk = (s, n = 96) => {
     const out = [];
@@ -75,7 +75,7 @@ function sealedModule(text, header = '// [dsh-purge-kr] 우리 프롬프트의 �
 }
 
 function writeAsset(text) {
-  fs.writeFileSync(ASSET, sealedModule(text).replace(/^\/\/ \[dsh-purge-kr\].*\n/, ''), 'utf8');
+  fs.writeFileSync(ASSET, sealedModule(text).replace(/^\/\/ \[dsh-purge-(?:kr|global)\].*\n/, ''), 'utf8');
   const back = decodeAsset();
   if (back !== text) throw new Error('round-trip failed after sealing lib/asset-table.js');
 }
@@ -184,10 +184,15 @@ if (cmd === 'status') {
   const cur = decodeAsset();
   const present = m.inserts.filter((i) => cur.includes(i.heading)).map((i) => i.id);
   const missing = m.inserts.filter((i) => !cur.includes(i.heading)).map((i) => i.id);
+  const standalone = m.mode === 'standalone';
   let bad = false;
   console.log('asset-table.js  : %d chars  sha256=%s', cur.length, sha256(cur));
   console.log('manifest ours   : %d chars  sha256=%s', m.ours.promptChars, m.ours.promptSha256);
-  console.log('overlay present : [%s]  missing: [%s]', present.join(', '), missing.join(', '));
+  if (standalone && m.inserts.length === 0) {
+    console.log('overlay present : standalone global prompt (no upstream inserts)');
+  } else {
+    console.log('overlay present : [%s]  missing: [%s]', present.join(', '), missing.join(', '));
+  }
   console.log('matches baseline: %s', sha256(cur) === m.ours.promptSha256);
   if (sha256(cur) !== m.ours.promptSha256) bad = true;
   try {
@@ -211,10 +216,15 @@ if (cmd === 'status') {
   }
   const drift = upstreamDrift(m);
   if (drift) {
-    console.log('upstream/master : %s', drift.changed
-      ? `CHANGED since baseline ${m.upstreamBase.commit.slice(0, 12)} (${drift.chars} chars) — run: node scripts/our-prompt.mjs merge upstream/master`
-      : `same as baseline ${m.upstreamBase.commit.slice(0, 12)}`);
-    if (drift.changed) bad = true;
+    if (standalone) {
+      console.log('upstream/master : reference only — standalone global prompt is never merged automatically (%s)',
+        drift.changed ? `upstream differs, ${drift.chars} chars` : `same hash as historical baseline ${m.upstreamBase.commit.slice(0, 12)}`);
+    } else {
+      console.log('upstream/master : %s', drift.changed
+        ? `CHANGED since baseline ${m.upstreamBase.commit.slice(0, 12)} (${drift.chars} chars) — run: node scripts/our-prompt.mjs merge upstream/master`
+        : `same as baseline ${m.upstreamBase.commit.slice(0, 12)}`);
+      if (drift.changed) bad = true;
+    }
   } else {
     console.log('upstream/master : (ref 없음 — git fetch upstream 후 다시 확인)');
   }
@@ -228,6 +238,10 @@ if (cmd === 'status') {
   maybeToHome(text, args);
 } else if (cmd === 'merge') {
   const m = readManifest();
+  if (m.mode === 'standalone') {
+    console.error('[our-prompt] standalone global prompt: upstream is reference only and is never merged automatically. Update the global baseline explicitly instead.');
+    process.exit(1);
+  }
   const ref = args.find((a) => !a.startsWith('--')) || 'upstream/master';
   const refCommit = git(['rev-parse', `${ref}^{commit}`]).trim();
   const base = upstreamBasePrompt(m);

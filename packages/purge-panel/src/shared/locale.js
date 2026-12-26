@@ -1,6 +1,29 @@
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
+import de from "./locales/de.json";
+import enLocale from "./locales/en.json";
+import es from "./locales/es.json";
+import fr from "./locales/fr.json";
+import ja from "./locales/ja.json";
+import koLocale from "./locales/ko.json";
+import pt from "./locales/pt.json";
+import ru from "./locales/ru.json";
+import zh from "./locales/zh.json";
 
 export const NS = "settings.dsh-purge-panel";
+
+// Selector order requested for the multilingual fork.
+export const PANEL_LANGUAGES = ["ko", "zh", "ja", "en", "es", "fr", "de", "ru", "pt"];
+export const PANEL_LANGUAGE_NAMES = {
+  ko: "한국어", zh: "中文", ja: "日本語", en: "English", es: "Español",
+  fr: "Français", de: "Deutsch", ru: "Русский", pt: "Português",
+};
+let panelLanguage = "en";
+export function setLanguage(language) {
+  panelLanguage = PANEL_LANGUAGES.includes(language) ? language : "en";
+}
+export function getLanguage() {
+  return panelLanguage;
+}
 
 // 패널 문구는 이 번들 안에서만 해석한다.
 // 호스트 locale 카탈로그에 언어를 얹거나(addLanguage) 네임스페이스를 등록하면(register),
@@ -33,7 +56,8 @@ function render(key, vars) {
   if (hit && hit !== key)
     // 호스트가 이미 값을 채워 돌려줬으면 두 번 펼치지 않는다.
     return hit === bound(key) ? interpolate(hit, vars) : hit;
-  return interpolate(ko[key] ?? en[key] ?? key, vars);
+  const dict = panelLocales[panelLanguage] || panelLocales.en;
+  return interpolate(dict[key] ?? panelLocales.en[key] ?? ko[key] ?? en[key] ?? key, vars);
 }
 
 export function translate(key, vars) {
@@ -56,7 +80,8 @@ export function useT() {
 export function compatibilityLevelText(t, level) {
   const key = "compat.level." + (level || "unknown");
   const hit = t(key);
-  return hit && hit !== key ? hit : ko[key] || level || t("unknown");
+  const dict = panelLocales[panelLanguage] || panelLocales.en;
+  return hit && hit !== key ? hit : dict[key] || panelLocales.en[key] || ko[key] || level || t("unknown");
 }
 
 const panelKo = {
@@ -266,7 +291,7 @@ const panelKo = {
   "page.unconfirmed":
     " 패키지 교체가 완료되지 않았습니다. 현재 app/의 수정 사항이 로드되었는지 확인할 수 없으므로 디스크 기록 수만으로 판단하지 마세요.",
   "page.unpacked": "✓ 언팩 디렉터리에서 시작됨 (패키지 교체 완료)",
-  "page.community": "한국어판 ",
+  "page.community": "글로벌판 ",
   "page.authRequired": "모의해킹 콘솔은 최초 1회 사용 동의가 필요합니다.",
   "page.auth": "동의하고 열기",
   "page.credit": "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT",
@@ -498,7 +523,7 @@ const panelKo = {
   "maint.latest": "최신 정식 버전입니다.",
   "maint.timeout":
     "요청 시간이 초과되었습니다. 작업이 아직 진행 중일 수 있으니 상태를 새로고침해 확인해 주세요.",
-  "maint.title": "한국어판 유지보수",
+  "maint.title": "글로벌판 유지보수",
   "overview.backupCount": "로컬 백업 {n}개",
   "maint.local": "로컬 v",
   "maint.current": "현재",
@@ -651,7 +676,7 @@ export const ko = {
   "envGate.skipYes": "도구 없이 계속",
   "envGate.go": "환경 설정 열기",
   "compat.host":
-    "dsh-purge Community {version} · DSH {host} · 호환 등급: {level}",
+    "dsh-purge Global {version} · DSH {host} · 호환 등급: {level}",
   "compat.loading": "호스트 버전 확인 중…",
   "compat.unavailable": "호스트 호환 정보를 불러오지 못했습니다: {error}",
   "compat.level.qualified": "검증됨",
@@ -1270,7 +1295,7 @@ export const ko = {
   "page.unconfirmed":
     " 패키지 교체가 완료되지 않았습니다. 현재 app/의 수정 사항이 로드되었는지 확인할 수 없으므로 디스크 기록 수만으로 판단하지 마세요.",
   "page.unpacked": "✓ 언팩 디렉터리에서 시작됨 (패키지 교체 완료)",
-  "page.community": "한국어판 ",
+  "page.community": "글로벌판 ",
   "page.authRequired": "모의해킹 콘솔은 최초 1회 사용 동의가 필요합니다.",
   "page.auth": "동의하고 열기",
   "page.credit": "YuJunZhiXue/dsh-purge 1.1.71 기반 독립 유지보수 · MIT",
@@ -1490,7 +1515,7 @@ export const ko = {
   "maint.latest": "최신 정식 버전입니다.",
   "maint.timeout":
     "요청 시간이 초과되었습니다. 작업이 아직 진행 중일 수 있으니 상태를 새로고침해 확인해 주세요.",
-  "maint.title": "한국어판 유지보수",
+  "maint.title": "글로벌판 유지보수",
   "maint.heading": "업데이트 및 로컬 백업",
   "maint.local": "로컬 v",
   "maint.current": "현재",
@@ -1848,7 +1873,7 @@ const panelEn = {
   "page.unconfirmed":
     " Switch incomplete. Disk writes cannot confirm that changes in app/ are loaded.",
   "page.unpacked": "✓ Started from the unpacked directory",
-  "page.community": "Community ",
+  "page.community": "Global edition ",
   "page.authRequired": "Authorize the lab before first use.",
   "page.auth": "Review authorization",
   "page.credit":
@@ -2077,7 +2102,7 @@ const panelEn = {
   "maint.latest": "You have the latest stable release",
   "maint.timeout":
     "The request timed out and could still be running. Refresh the status before trying again.",
-  "maint.title": "Community maintenance",
+  "maint.title": "Global edition maintenance",
   "overview.backupCount": "Local backups · {n}",
   "maint.local": "Local v",
   "maint.current": "Current",
@@ -2230,7 +2255,7 @@ export const en = {
   "envGate.skipYes": "Continue without tools",
   "envGate.go": "Open Env adapt",
   "compat.host":
-    "dsh-purge Community {version} · host DSH {host} · compatibility: {level}",
+    "dsh-purge Global {version} · host DSH {host} · compatibility: {level}",
   "compat.loading": "Reading the host version…",
   "compat.unavailable": "Host compatibility is unavailable: {error}",
   "compat.level.qualified": "regression verified",
@@ -2845,11 +2870,48 @@ export const en = {
     "Tauri Desktop: Verified DSH {version} and the CLI entry point in the managed archive. This read-only check inspects the current entry point and does not replace the archive.",
 };
 
+const panelLocales = { en: enLocale, ko: koLocale, ja, zh, de, es, fr, pt, ru };
+
 // 알려진 서버 메시지만 맞춘다. 경로·오류 상세·새 진단 문구는 그대로 둔다.
 const diagnosticKeys = Object.keys(ko).filter((key) =>
   key.startsWith("diagnostic."),
 );
 const exactDiagnostics = new Map();
+// Reverse-map every Korean dictionary string, including the JSON locale keys
+// such as language.* that are not part of the legacy `ko` object.
+const koValueKeys = new Map();
+for (const dict of [ko, koLocale]) {
+  for (const [key, value] of Object.entries(dict)) {
+    if (typeof value !== "string" || !value) continue;
+    const keys = koValueKeys.get(value);
+    if (!keys) koValueKeys.set(value, [key]);
+    else if (!keys.includes(key)) keys.push(key);
+  }
+}
+function bundledLocaleValue(language, key) {
+  const dict = panelLocales[language] || panelLocales.en;
+  return dict[key] ?? panelLocales.en[key] ?? ko[key] ?? en[key] ?? key;
+}
+function sameInEveryLocale(keys) {
+  for (const language of Object.keys(panelLocales)) {
+    const first = bundledLocaleValue(language, keys[0]);
+    if (keys.some((key) => bundledLocaleValue(language, key) !== first))
+      return false;
+  }
+  return true;
+}
+// A Korean value can belong to several keys (for example "읽기 실패" is both
+// diagnostic.readFailed and file.unreadable). Diagnostic keys always win so
+// server messages keep their established wording. Other collisions are mapped
+// only when every candidate renders identically in every bundled locale;
+// ambiguous UI labels stay untouched instead of guessing a wrong key.
+const koValueToKey = new Map();
+for (const [value, keys] of koValueKeys) {
+  const diagnostic = keys.find((key) => key.startsWith("diagnostic."));
+  if (diagnostic) koValueToKey.set(value, diagnostic);
+  else if (keys.length === 1 || sameInEveryLocale(keys))
+    koValueToKey.set(value, keys[0]);
+}
 const diagnosticPatterns = [];
 // 임의 텍스트가 들어갈 수 있는 자리는 불투명 경로와 오류 상세뿐이다.
 const literal = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2943,6 +3005,8 @@ const joinedNotice =
 
 export function diagnosticText(message) {
   if (typeof message !== "string") return message;
+  const exactKey = koValueToKey.get(message);
+  if (exactKey) return render(exactKey);
   const parts = message.split(joinedNotice);
   if (parts.length > 1 && layoutKeys.has(exactDiagnostics.get(parts[0]))) {
     const translated = parts.map(diagnosticPart);

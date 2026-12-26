@@ -210,7 +210,9 @@ test("saved child IDs resolve after host rows move, with the same denied tools",
   const next = migratePresetDefinition(def, { stableChildIds: true });
   assert.equal(next.policies[0].childId,p.childId);
   assert.notDeepEqual(next.policies[0].at,p.at);
-  const definitions = withLegacyChildIds(next,home);
+  const visible = withLegacyChildIds(next,home);
+  assert.ok(!visible.some(x => x.id === oldId), "historical aliases are hidden by default");
+  const definitions = withLegacyChildIds(next,home,console.warn,{includeAliases:true});
   const alias = definitions.find(x => x.id === oldId);
   assert.deepEqual(alias.plugins, next.definitions[0].plugins);
   assert.match(alias.name, /이전 버전 호환/);

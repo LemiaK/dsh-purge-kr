@@ -6,7 +6,7 @@ export async function checkPresetMenu(doc) {
   parent.innerHTML =
     '<button aria-haspopup="menu" aria-expanded="false" class="scope_seat"><span class="scope_seatLabel">일반 노트</span></button>';
   const trigger = parent.firstChild;
-  const name = "노트 · 하위 에이전트";
+  const name = "일반 노트 · 하위 에이전트";
   const rows = [
     { id: "unrestricted-child-aaaaaaaaaa", name, description: "노트" },
     ...["bbbbbbbbbb", "cccccccccc", "dddddddddd"].map((hash) => ({

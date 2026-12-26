@@ -9,13 +9,15 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 플러그인 버전 | `dsh-purge-community` 1.9.0 |
-| 선언 범위 | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1"` |
+| 플러그인 버전 | `dsh-purge-community` 1.9.7 |
+| 선언 범위 | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1 \|\| 0.4.0-alpha.2 \|\| 0.4.0-alpha.3"` |
 | 지원 프로필 | `desktop`, `web` |
 | 버전별 상태 필드 | `dsh.compatibility.dshReleases` |
 
 | 호스트 버전 | 상태 | 비고 |
 | --- | --- | --- |
+| 0.4.0-alpha.3 | `compatible` | 1.9.8부터 지원합니다. npm 공개 `dsh-agent-loop`·`dsh-system-prompt` alpha.3 패키지의 패치 대상 파일을 alpha.2와 대조했고, 분할 레이아웃 판정과 호환 범위에 반영했습니다. 데스크톱 설치 패키지 전체의 재검증은 별도입니다. |
+| 0.4.0-alpha.2 | `compatible` | 1.9.8부터 지원합니다. npm 공개 `dsh-agent-loop`·`dsh-system-prompt` alpha.2 패키지의 패치 대상 파일을 alpha.1과 대조했고, 분할 레이아웃 판정과 호환 범위에 반영했습니다. 데스크톱 설치 패키지 전체의 재검증은 별도입니다. |
 | 0.4.0-alpha.1 | `compatible` | 1.8.24부터 지원합니다. 공식 develop 채널의 macOS arm64 및 Windows x64 격리 사본에서 서명된 네이티브 파일, 교체 거부, 52개 항목 적용, 중복 적용 시 변경 없음, 65개 파일 복원을 검증했습니다. Web에서는 설정 재로드와 프리셋 격리를 확인했습니다. [검증 범위 #596](https://github.com/kingcharleslzy-ai/dsh-purge/pull/596) |
 | 0.3.0-rc.5 | `compatible` | 1.8.23부터 지원합니다. 공식 stable macOS arm64와 Windows x64를 격리 사본에서 검증했습니다: 서명된 네이티브 파일 3개 대조, 교체 거부, 패치 52개 적용, 중복 적용 시 변경 없음, 파일 65개 복원. Web 설정의 양방향 저장과 재로드도 함께 확인했습니다. [검증 범위 #589](https://github.com/kingcharleslzy-ai/dsh-purge/pull/589) |
 | 0.3.0-rc.4 | `compatible` | 1.8.13부터 지원합니다. macOS arm64 공식 stable/develop 서명 패키지에서는 아카이브 헤더, 상대 경로 및 서명 후 전체 SHA-256을 기준으로 네이티브 모듈 3개를 확인하고, 교체 거부, 언팩, 패치 적용, 중복 적용 및 복원(파일 66개)을 검증했습니다. Windows stable/develop에서는 관리 기록의 서명, 런타임 추출·변조 거부 및 복원을 확인했습니다. npm rc.4 Web에서는 56/56 재생, 중복 적용 시 변경 없음, 파일 64개 원상 복구를 확인했습니다. 이후 버전의 호환성은 추정하지 않습니다. |
@@ -30,7 +32,7 @@
 | 0.2.1-rc.3 / rc.2 / rc.1 | `compatible` | 격리 호스트 검증 완료 |
 | 0.2.1-rc.4 | `unknown` | 미검증 |
 | 기타 0.2.x 및 별도 표기 없는 0.3.x(정식 버전 등) | 적용할 수 있으나 `selfcheck`에서 미검증으로 표시됩니다 | 수록되지 않은 데스크톱 아카이브는 서명과 파일 대조를 통과해야 하며, 그 결과로 전체 호환이 입증되지는 않습니다. 먼저 `diagnose`를 확인하고, 디스크 쓰기가 가능하다고 해서 지원 완료로 여기지 마세요 |
-| >=0.4.0-0(0.4.0-alpha.1 제외) / <0.2.1-rc.1 | 선언 범위 외 | README의 범위나 인접 버전을 근거로 추정해 항목을 추가하지 마세요 |
+| 그 밖의 0.4.0 프리릴리스(alpha.1/alpha.2/alpha.3 외) / <0.2.1-rc.1 | 선언 범위 외 | README의 범위나 인접 버전을 근거로 추정해 항목을 추가하지 마세요 |
 
 ### 0.3.0-rc.1 및 rc.2 업그레이드 경계
 

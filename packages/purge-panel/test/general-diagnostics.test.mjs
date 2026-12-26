@@ -4,12 +4,16 @@ import {
   diagnosticText as display,
   en,
   ko,
+  setLanguage,
   setTranslate,
   translate,
   useT,
 } from "../src/shared/locale.js";
 
-afterEach(() => setTranslate(undefined));
+afterEach(() => {
+  setTranslate(undefined);
+  setLanguage("en");
+});
 
 const fill = (template, params = {}) =>
   template?.replace(/\{(\w+)\}/g, (token, name) => params[name] ?? token);
@@ -26,7 +30,7 @@ const archive =
 const changed =
   "비활성화 상태가 변경되었습니다. 새로고침한 뒤 다시 시도해 주세요.";
 const layout =
-  "현재 서비스가 언팩 디렉터리에서 실행 중입니다; 진입 경로만으로는 그 뒤에 기록된 내용이 다시 로드되었다고 볼 수 없습니다.";
+  "현재 서비스가 언팩 디렉터리에서 실행 중입니다. 진입 경로만으로는 그 이후에 기록된 내용이 다시 로드되었다고 볼 수 없습니다.";
 
 test("all diagnostic templates retain their placeholders in both directions", () => {
   const values = {
@@ -77,15 +81,21 @@ test("older hosts returning templates still expand error notices exactly once", 
   assert.ok(translate("err.status", { error: archive }).endsWith(path));
 });
 
-test("missing translations and unbound hosts preserve the diagnostic", () => {
+test("unbound hosts fall back to the bundled default language without partial rewrites", () => {
   for (const host of [undefined, (k) => k, () => undefined, () => ""]) {
     setTranslate(host);
-    assert.equal(display(archive), archive);
+    assert.equal(
+      display(archive),
+      fill(en["diagnostic.directory"], { path }),
+    );
     assert.equal(
       translate("err.action", { error: changed }),
-      "작업 실패: " + changed,
+      fill(en["err.action"], { error: en["diagnostic.changed"] }),
     );
-    assert.equal(translate("err.save", { error: "EIO" }), "저장 실패: EIO");
+    assert.equal(
+      translate("err.save", { error: "EIO" }),
+      fill(en["err.save"], { error: "EIO" }),
+    );
   }
 });
 
@@ -131,7 +141,7 @@ test("nested CLI reasons and version labels are translated only where applicable
   assert.match(display(cli("패키지 이름 불일치")), /Package name mismatch/);
   assert.ok(display(cli(changed)).includes(changed));
   const message =
-    "아카이브 안의 호스트를 찾았습니다; 컴포넌트 버전: agent-loop 누락/미확인, system-prompt 1.0.0. 아직 언팩하지 않았으므로 아카이브에 직접 쓸 수 없습니다; 플러그인 설치가 호스트 변경 적용을 뜻하지는 않습니다.";
+    "아카이브 안의 호스트를 찾았습니다. 컴포넌트 버전: agent-loop 누락/미확인, system-prompt 1.0.0. 아직 언팩하지 않아 아카이브에 직접 쓸 수 없으며, 플러그인 설치만으로 호스트 변경 사항이 적용되지는 않습니다.";
   assert.match(
     display(message),
     /agent-loop missing or unknown and system-prompt 1\.0\.0/,
@@ -145,4 +155,32 @@ test("network failure in the status notice has one sentence terminator", () => {
       "인터페이스에 연결할 수 없습니다. DSH가 실행 중인지 확인한 뒤 Ctrl+F5로 새로고침해 주세요",
   });
   assert.match(notice, /press Ctrl\+F5\. Host/);
+});
+
+test("reverse-mapped server strings prefer diagnostic wording over shared UI labels", () => {
+  setTranslate(undefined);
+  setLanguage("en");
+  assert.equal(display("읽기 실패"), en["diagnostic.readFailed"]);
+  assert.equal(display("읽기 실패"), "Read failed");
+  setLanguage("ko");
+  assert.equal(display("읽기 실패"), ko["diagnostic.readFailed"]);
+  setLanguage("ja");
+  assert.equal(display("읽기 실패"), "読み取りに失敗");
+});
+
+test("language dictionary values reverse-map into the selected language", () => {
+  setTranslate(undefined);
+  setLanguage("en");
+  assert.equal(display("언어를 선택하세요"), "Choose your language");
+  setLanguage("ja");
+  assert.equal(display("언어를 선택하세요"), "言語を選択");
+  setLanguage("ko");
+  assert.equal(display("언어를 선택하세요"), "언어를 선택하세요");
+});
+
+test("unambiguous dictionary values translate while ambiguous UI labels stay untouched", () => {
+  setTranslate(undefined);
+  setLanguage("en");
+  assert.equal(display("규칙 설정"), "Rules");
+  assert.equal(display("적용"), "적용");
 });

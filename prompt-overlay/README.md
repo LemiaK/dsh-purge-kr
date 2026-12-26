@@ -1,24 +1,25 @@
 # prompt-overlay
 
-dsh-purge-kr 포크 전용 프롬프트 오버레이 기준점입니다. 업스트림 기본 프롬프트 위에 우리 섹션 두 개를 얹어 `lib/asset-table.js` 봉인 슬롯을 만듭니다.
+`dsh-purge-global`(글로벌판)의 독립 프롬프트 기준점입니다. 글로벌판 기본 프롬프트는 업스트림 프롬프트와 분리되어 있으며, 업스트림 변경분을 자동으로 병합하지 않습니다.
 
 | 파일 | 내용 |
 | --- | --- |
-| `overlay.json` | 마지막 동기화 업스트림 커밋/해시(`upstreamBase`), 우리 프롬프트 해시(`ours`), 오버레이 앵커(`inserts`: 섹션 제목과 삽입 위치) |
-| `ours.sealed.js` | 우리 프롬프트의 봉인 백업(평문 아님). 섹션 원문도 여기에만 들어 있다 |
-| `upstream-base.sealed.js` | 업스트림 기준 프롬프트의 봉인 백업(평문 아님). GitHub Actions 얕은 클론처럼 기준 커밋 객체가 없을 때 기준점을 복호화하는 폴백 |
+| `overlay.json` | `mode: "standalone"`, 글로벌판 프롬프트 해시(`ours`), 삽입 섹션 없음(`inserts: []`), 과거 업스트림 기준 참고값(`upstreamBase`) |
+| `ours.sealed.js` | 글로벌판 프롬프트의 봉인 백업(평문 아님). `apply`/`ensure`가 여기서 복원한다 |
+| `upstream-base.sealed.js` | 과거 업스트림 기준 프롬프트의 봉인 백업. 참고·검증용이며 글로벌판에 병합하지 않는다 |
 | `README.md` | 이 문서 |
 
-섹션 원문은 평문 파일로 두지 않습니다. `scripts/our-prompt.mjs` 는 복원·병합할 때 봉인 백업을 복호화한 본문에서 섹션 블록을 꺼내 씁니다.
-기준 커밋 객체가 없는 얕은 클론에서는 `merge` 와 회귀 테스트가 `upstream-base.sealed.js` 로 폴백하고, 업스트림 프롬프트 변경을 병합하면 이 백업도 새 기준점으로 함께 갱신합니다.
+프롬프트 원문은 평문 파일로 두지 않습니다. `lib/asset-table.js`의 봉인 슬롯과 `ours.sealed.js`의 복호화 결과가 `overlay.json`의 `ours.promptSha256`과 일치해야 합니다.
 
 ## 명령
 
 ```sh
-node scripts/our-prompt.mjs status          # 기준점 대조 + 업스트림 프롬프트 변화 확인
-node scripts/our-prompt.mjs apply           # 봉인 백업으로 재봉인 (우리 버전 복원)
-node scripts/our-prompt.mjs merge [ref]     # 업스트림 프롬프트 변경분을 3-way 병합해 재봉인
-node scripts/our-prompt.mjs ensure          # 오버레이가 사라졌으면 복원 (git 훅이 호출)
+node scripts/our-prompt.mjs status          # 봉인 슬롯과 글로벌판 기준점 대조
+node scripts/our-prompt.mjs apply           # 글로벌판 프롬프트(봉인 백업)로 재봉인
+node scripts/our-prompt.mjs ensure          # 슬롯이 바뀌었으면 글로벌판 프롬프트로 복원 (git 훅이 호출)
+node scripts/our-prompt.mjs merge [ref]     # standalone 모드에서는 업스트림 병합을 거부하고 변경하지 않음
 ```
 
-절차와 훅 설정은 `docs/UPSTREAM-SYNC.md` 의 "포크 프롬프트 오버레이 자동 유지"를 보세요.
+`status`는 업스트림 프롬프트가 달라도 실패로 처리하지 않고 참고 정보만 표시합니다. `ensure`는 `lib/asset-table.js`가 업스트림 파일 등으로 덮였을 때 글로벌판 프롬프트를 복원합니다.
+
+글로벌판 프롬프트를 의도적으로 바꿀 때만 `lib/asset-table.js`를 새로 봉인하고 `ours.sealed.js`와 `overlay.json`의 `ours` 해시·길이를 함께 갱신합니다. 업스트림 `lib/asset-table.js`나 과거 한국어 포크 프롬프트로 되돌리지 않도록 주의합니다.
