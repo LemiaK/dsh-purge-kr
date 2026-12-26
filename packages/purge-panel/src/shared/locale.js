@@ -1,13 +1,13 @@
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
-import de from "./locales/de.json";
-import enLocale from "./locales/en.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import ja from "./locales/ja.json";
-import koLocale from "./locales/ko.json";
-import pt from "./locales/pt.json";
-import ru from "./locales/ru.json";
-import zh from "./locales/zh.json";
+import de from "./locales/de.json" with { type: "json" };
+import enLocale from "./locales/en.json" with { type: "json" };
+import es from "./locales/es.json" with { type: "json" };
+import fr from "./locales/fr.json" with { type: "json" };
+import ja from "./locales/ja.json" with { type: "json" };
+import koLocale from "./locales/ko.json" with { type: "json" };
+import pt from "./locales/pt.json" with { type: "json" };
+import ru from "./locales/ru.json" with { type: "json" };
+import zh from "./locales/zh.json" with { type: "json" };
 
 export const NS = "settings.dsh-purge-panel";
 

@@ -23,7 +23,7 @@ test("first-run notice carries its own modal CSS and never accepts itself", () =
     console,
     window: {
       localStorage: {
-        getItem: () => null,
+        getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
         setItem: (...args) => writes.push(args),
       },
     },

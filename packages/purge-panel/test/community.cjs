@@ -101,7 +101,7 @@ const responses = {
   },
 };
 const storage = {
-  getItem: () => null,
+  getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
   setItem: () => {},
   removeItem: () => {},
 };

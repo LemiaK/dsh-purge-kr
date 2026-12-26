@@ -31,7 +31,13 @@ function harness(transport, component = "CommunityMaintenance") {
       AbortController,
       setTimeout,
       clearTimeout,
-      window: { location: { origin: "http://test" }, confirm: () => true },
+      window: {
+        location: { origin: "http://test" },
+        confirm: () => true,
+        localStorage: {
+          getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
+        },
+      },
       fetch: async (url, init = {}) => {
         const call = {
           url: String(url),
@@ -221,7 +227,16 @@ test("no-op, backup success and partial update failure keep their own result sem
   await click(tree, "지금 백업");
   assert(text(tree).includes("백업을 생성했습니다: created"));
   await unmount(tree);
-  const context = { module: { exports: {} }, exports: {}, require };
+  const context = {
+    module: { exports: {} },
+    exports: {},
+    require,
+    window: {
+      localStorage: {
+        getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
+      },
+    },
+  };
   context.exports = context.module.exports;
   vm.runInNewContext(bundle, context);
   const { maintenanceNotice, assertMaintenanceResult } = context.module.exports;

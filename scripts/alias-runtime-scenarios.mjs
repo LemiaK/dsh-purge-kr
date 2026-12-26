@@ -68,10 +68,11 @@ for(const alias of ['dsh-purge-community','dsh-purge']){
   assert(rolled.includes('# USER EDIT AFTER BACKUP'));assert(rolled.includes('postPrompt: USER CONFIG SENTINEL'));
   assert(rolled.includes(alias==='dsh-purge'?'name: "dsh-purge"':'name: dsh-purge-community'));
   await m.install(archive);
+  const retrySaved=await m.backup('before-alias-failure');
   const protectedFiles=[config,prompt,path.join(profile,'package.json'),path.join(profile,'pnpm-lock.yaml')];
   const bytes=protectedFiles.map(p=>fs.readFileSync(p));
   const verifier=m.verifier;m.verifier=async()=>{throw Error('injected verification failure')};
-  for(const operation of [()=>m.install(legacy),()=>m.rollback(saved.id)]){
+  for(const operation of [()=>m.install(legacy),()=>m.rollback(retrySaved.id)]){
     await assert.rejects(operation,/복원/);
     protectedFiles.forEach((p,i)=>assert.deepEqual(fs.readFileSync(p),bytes[i]));
     assert.equal(installedCommunityPackage(profile).package.version,candidate.version);

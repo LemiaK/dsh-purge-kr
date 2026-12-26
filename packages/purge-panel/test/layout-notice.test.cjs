@@ -15,7 +15,16 @@ const code = buildSync({
   external: ["react", "react-dom"],
   define: { __PANEL_VERSION__: '"test"', __COMMUNITY__: "true" },
 }).outputFiles[0].text;
-const sandbox = { module: { exports: {} }, require, console };
+const sandbox = {
+  module: { exports: {} },
+  require,
+  console,
+  window: {
+    localStorage: {
+      getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
+    },
+  },
+};
 sandbox.exports = sandbox.module.exports;
 vm.runInNewContext(code, sandbox);
 const { LayoutNotice } = sandbox.module.exports;

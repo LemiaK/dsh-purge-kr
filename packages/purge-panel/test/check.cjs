@@ -55,7 +55,7 @@ const responses = {
   "/dsh-purge/drill-grant": { ok: true, granted: false },
 };
 const storage = {
-  getItem: () => null,
+  getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
   setItem: () => {},
   removeItem: () => {},
 };
@@ -77,6 +77,7 @@ const sandbox = {
   window: win,
   document: doc,
   localStorage: storage,
+  __PURGE_LANGUAGE_OVERRIDE__: "ko",
   console,
   AbortController,
   URL,

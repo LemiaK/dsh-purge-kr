@@ -57,7 +57,7 @@ const responses = {
   "/dsh-purge/drill-grant": { ok: true, granted: false },
 };
 const storage = {
-  getItem: () => null,
+  getItem: (key) => (key === "dsh-purge-language" ? "ko" : null),
   setItem: () => {},
   removeItem: () => {},
 };
