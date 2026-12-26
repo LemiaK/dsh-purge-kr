@@ -10,7 +10,7 @@
 
 호스트 패치 73개 · 계층별 상태 자체 점검 · 사이드바 전체 페이지 설정 · 로컬 백업 및 롤백
 
-현재 버전 **1.9.0** · **DSH Desktop 0.4.0-alpha.1** 지원, **0.3.0-rc.5** 호환 · [호환 범위](docs/compatibility.md) · [English](docs/README.en.md)
+현재 버전 **1.9.1** · **DSH Desktop 0.4.0-alpha.1** 지원, **0.3.0-rc.5** 호환 · [호환 범위](docs/compatibility.md) · [English](docs/README.en.md)
 
 ## 주요 업데이트 · Purge Community, dsh-go 정식 지원
 
@@ -18,9 +18,9 @@
 
 [휴대폰에서 설치, 업그레이드 및 재시작](#dsh-go) · [실제 테스트한 버전 및 제한 사항](docs/compatibility.md#dsh-go)
 
-**1.9.0 새 상태 페이지**　디스크 기록, 현재 프로세스 로드, 허용 목록 일치 여부를 나누어 확인할 수 있습니다. 작업 시간이 초과되면 읽기 전용으로만 대조 확인하고, 이상 항목은 자동으로 펼쳐집니다. 구버전에서 업그레이드한 뒤 패치가 이미 모두 갖춰져 있다면 「적용」을 한 번 눌러 버전을 확인하고 적용 기록만 갱신하면 되며, 먼저 복원할 필요가 없습니다.
+**1.9.1 새 상태 페이지**　디스크 기록, 현재 프로세스 로드, 허용 목록 일치 여부를 나누어 확인할 수 있습니다. 작업 시간이 초과되면 읽기 전용으로만 대조 확인하고, 이상 항목은 자동으로 펼쳐집니다. 구버전에서 업그레이드한 뒤 패치가 이미 모두 갖춰져 있다면 「적용」을 한 번 눌러 버전을 확인하고 적용 기록만 갱신하면 되며, 먼저 복원할 필요가 없습니다.
 
-[1.9.0 릴리스 노트 보기](docs/releases/1.9.0.md) · [정식 설치 패키지 다운로드](https://github.com/wnduddld0513/dsh-purge-kr/releases/latest)
+[1.9.1 릴리스 노트 보기](docs/releases/1.9.1.md) · [정식 설치 패키지 다운로드](https://github.com/wnduddld0513/dsh-purge-kr/releases/latest)
 
 1.8.24는 공식 DSH 0.4.0-alpha.1을 지원하고 기존 구버전 호환 범위를 유지하며, 일부 NEXT 환경에서 「적용」을 클릭할 때 호스트를 찾지 못하던 문제를 수정했습니다. [릴리스 노트](docs/releases/1.8.24.md)
 
@@ -138,10 +138,10 @@ dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr
 
 ### 방법 3: 특정 버전 TGZ 고정 설치 (DSH 공식 CLI)
 
-`dsh` CLI에서 현재 버전(v1.9.0)을 고정해 설치하려면 아래 명령을 사용합니다. `web` 프로필 예시이며 실제로 실행하는 프로필에 맞춰 `<profile>`을 바꿉니다.
+`dsh` CLI에서 현재 버전(v1.9.1)을 고정해 설치하려면 아래 명령을 사용합니다. `web` 프로필 예시이며 실제로 실행하는 프로필에 맞춰 `<profile>`을 바꿉니다.
 
 ```sh
-dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.9.0/dsh-purge-community-1.9.0.tgz"
+dsh plugin --profile <profile> add "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.9.1/dsh-purge-community-1.9.1.tgz"
 ```
 
 `<profile>`은 실제로 실행하는 프로필과 맞춰야 합니다. 이 프로젝트는 GitHub 릴리스로 배포되므로 `add dsh-purge`나 `add dsh-purge-community` 같은 패키지 이름 대신 위 TGZ URL을 사용하세요. SHA256 검증이나 자동 백업·마이그레이션이 필요하면 방법 4를 권장합니다.
@@ -276,7 +276,7 @@ macOS에서는 ⌘Q로 종료하고, Windows에서는 시스템 트레이에서 
 
 | 구성 요소 | 지원 범위 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.9.0 |
+| 플러그인 | `dsh-purge-community` 1.9.1 |
 | 검증된 호스트 | DSH Desktop [0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 | 이전 macOS 버전 패치 회귀 테스트에서 드리프트가 전혀 없었습니다; Windows에서는 프리셋 카드와 시작 진단만 검증했으며, 패치는 다시 테스트하지 않았습니다. |
 | Android | [dsh-go 2.3.3](#dsh-go) · 로컬 기기의 DSH 0.3.0-rc.2 및 SSH로 연결한 원격 DSH Web 0.3.0-rc.5 |

@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-community",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "DeepSeek Harness용 로컬 패치·프롬프트·규칙 관리 플러그인. 25계층 상태 자체 점검, 계층별 주입 제어, 로컬 백업 및 롤백을 지원합니다.",
   "type": "module",
   "main": "lib/index.js",
@@ -104,7 +104,7 @@
     "install": {
       "preferred": "tarball",
       "marketSource": "release",
-      "tarball": "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.9.0/dsh-purge-community-1.9.0.tgz",
+      "tarball": "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.9.1/dsh-purge-community-1.9.1.tgz",
       "git": "https://github.com/wnduddld0513/dsh-purge-kr.git"
     },
     "compatibility": {
