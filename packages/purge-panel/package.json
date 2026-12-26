@@ -53,7 +53,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/wnduddld0513/dsh-purge-kr.git",
+    "url": "https://github.com/wnduddld0513/dsh-purge-global.git",
     "directory": "packages/purge-panel"
   }
 }

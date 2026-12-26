@@ -17392,7 +17392,7 @@ function CommunityMaintenance({
       h(
         "a",
         {
-          href: "https://github.com/wnduddld0513/dsh-purge-kr/releases",
+          href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
           target: "_blank",
           rel: "noreferrer"
         },

@@ -95,7 +95,7 @@ function sealedBaseBackup(m) {
 }
 
 function writeBaseBackup(text) {
-  fs.writeFileSync(BASE_BACKUP, sealedModule(text, '// [dsh-purge-kr] 업스트림 기준 프롬프트의 봉인 백업. 평문이 아니다 — 얕은 클론(CI)처럼 기준 커밋 객체가 없을 때 scripts/our-prompt.mjs 와 test/prompt-overlay.test.mjs 가 여기서 기준점을 복호화한다.'), 'utf8');
+  fs.writeFileSync(BASE_BACKUP, sealedModule(text, '// [dsh-purge-global] 업스트림 기준 프롬프트의 봉인 백업. 평문이 아니다 — 얕은 클론(CI)처럼 기준 커밋 객체가 없을 때 scripts/our-prompt.mjs 와 test/prompt-overlay.test.mjs 가 여기서 기준점을 복호화한다.'), 'utf8');
   const back = decodeSource(fs.readFileSync(BASE_BACKUP, 'utf8'));
   if (back !== text) throw new Error(`round-trip failed after sealing ${path.basename(BASE_BACKUP)}`);
 }

@@ -1,5 +1,5 @@
 > [!NOTE]
-> This repository is a Korean translation fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).<br />
+> This repository is **dsh-purge Global**, a multilingual global edition based on the community fork of **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).<br />
 > 이 저장소는 **dsh-purge Community**의 한국어 번역 포크입니다.
 
 <div align="center">

@@ -1,23 +1,23 @@
 ---
 name: dsh-purge-upstream-sync
-description: Selective zero-behind upstream sync and localization maintenance workflow for the Korean fork wnduddld0513/dsh-purge-kr (avoids naive merges, prevents re-translation churn, preserves English prompts/skills and polite Korean UI/docs)
-whenToUse: When syncing new commits/releases from upstream (kingcharleslzy-ai/dsh-purge) into wnduddld0513/dsh-purge-kr, or when localizing/releasing fork updates without creating behind commits or regression churn
+description: Selective zero-behind upstream sync and localization maintenance workflow for the global edition wnduddld0513/dsh-purge-global (avoids naive merges, prevents re-translation churn, preserves the independent global prompt baseline and multilingual UI/docs)
+whenToUse: When syncing new commits/releases from upstream (kingcharleslzy-ai/dsh-purge) into wnduddld0513/dsh-purge-global, or when localizing/releasing fork updates without creating behind commits or regression churn
 enabled: true
 ---
 
-# Upstream Sync & Fork Maintenance Skill (`dsh-purge-kr`)
+# Upstream Sync & Fork Maintenance Skill (`dsh-purge-global`)
 
-Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge`) into `origin/master` (`wnduddld0513/dsh-purge-kr`) or cutting a fork release. Full Korean reference: `docs/UPSTREAM-SYNC.md`.
+Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge`) into `origin/master` (`wnduddld0513/dsh-purge-global`) or cutting a fork release. Full Korean reference: `docs/UPSTREAM-SYNC.md`.
 
 ## Hard Rules (Never Violate)
 
 1. **NEVER run a plain `git merge upstream/master` directly on `master`.** It triggers massive localization conflicts and causes accidental full-file re-translations.
 2. **NEVER re-translate untouched files or untouched paragraphs.** Only port the actual delta in `$(git merge-base master upstream/master)..upstream/master`.
 3. **NEVER leave `behind commits` on GitHub.** Always use the `-s ours` merge-parent anchor pattern below so `git rev-list --left-right --count upstream/master...master` prints `0 <ahead>` after merging to `master`.
-4. **NEVER overwrite fork-owned files or generated bundles from upstream.** Keep `wnduddld0513/dsh-purge-kr` URLs, Korean refusal detection in `lib/refusal-retry.js`, Korean-adapted `lib/asset-table.js` (our fork adds two overlay sections on top of the localized prompt — never take upstream `lib/asset-table.js` as-is; use `node scripts/our-prompt.mjs merge upstream/master`), and regenerate `client.js` / `packages/purge-panel/client.js` via build scripts.
+4. **NEVER overwrite fork-owned files or generated bundles from upstream.** Keep `wnduddld0513/dsh-purge-global` URLs, Korean refusal detection in `lib/refusal-retry.js`, Korean-adapted `lib/asset-table.js` (our fork adds two overlay sections on top of the localized prompt — never take upstream `lib/asset-table.js` as-is; use `node scripts/our-prompt.mjs merge upstream/master`), and regenerate `client.js` / `packages/purge-panel/client.js` via build scripts.
 5. **NEVER use pre-release version suffixes like `v1.7.26-1`.** Always use strict 3-part SemVer (`vX.Y.Z`).
 6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`) and push it. For an upstream sync, fast-forward `master` onto the sync commit (`git merge --ff-only`). Do **not** add a separate `--no-ff` merge commit: the `-s ours` sync commit already has `upstream/master` as its second parent, so a merge commit on top of it has an identical tree, adds no content, and only doubles the commit count shown in the upstream compare.
-7. **Always pass `-R wnduddld0513/dsh-purge-kr` to `gh` CLI commands** so nothing targets `upstream`.
+7. **Always pass `-R wnduddld0513/dsh-purge-global` to `gh` CLI commands** so nothing targets `upstream`.
 8. **Treat the reviewed Korean translations in current `master` as the baseline.** Do not retranslate existing Korean copy, imports, error messages, or docs. Only localize new upstream hunks; for new Korean wording, call `agy --model gemini-helium-medium` in headless mode (`-p`) on small word/sentence/table-row batches, then apply the reviewed result. Every batch must use a brand-new process, session, and context: never pass prior batch output or full repository context, never use `--continue`/`--conversation`/`--resume`/`--prompt-interactive`, and run from an empty temporary directory outside the repository. Snapshot `agy conversations list --limit 0 --sort age` before the first call, record only conversation IDs created by this run, and after saving the reviewed results delete only those IDs with `agy conversations clean --yes <id...>` after a `--dry-run` check; never blanket-clean existing user conversations. Preserve the established UI terms (프리셋, 허용 목록, 저장 및 적용, 완전 비활성화, 되돌리기, 적용) and update tests only for an intentional wording change.
 9. **Release only through GitHub Actions.** To replace an already published release after a translation-only refresh, use `refresh-release.yml`; never run local tag/release mutation commands.
 
@@ -40,7 +40,7 @@ Run `node scripts/upstream-delta.mjs` first — it computes `BASE = git merge-ba
   - **Leave internal code comments and test comments in their original language** — do not waste commits translating comments.
   - Do not break patch anchors in `lib/patches/**` or fingerprints in `test/bypass-contract.test.mjs`.
 - **Zone 4 — Fork-Owned & Generated Artifacts** (`package.json` repo metadata, `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`, `prompt-overlay/**`, `.githooks/**`, `scripts/our-prompt.mjs`, `test/prompt-overlay.test.mjs`, `docs/eval/**`):
-  - Keep fork repository identity (`wnduddld0513/dsh-purge-kr`).
+  - Keep fork repository identity (`wnduddld0513/dsh-purge-global`).
   - Never hand-merge `client.js` or `packages/purge-panel/client.js`; always regenerate with `npm run build:client` and `npm --prefix packages/purge-panel run build`.
   - Never overwrite `prompt-overlay/` from upstream. The fork prompt overlay is maintained by `scripts/our-prompt.mjs` (see `docs/UPSTREAM-SYNC.md`, "포크 프롬프트 오버레이 자동 유지").
 

@@ -52,7 +52,7 @@ function setup() {
     JSON.stringify({
       name: PACKAGE,
       version: "1.2.0",
-      repository: { url: "https://github.com/wnduddld0513/dsh-purge-kr.git" },
+      repository: { url: "https://github.com/wnduddld0513/dsh-purge-global.git" },
     }),
   );
   const candidate = path.join(home, "candidate.tgz");
@@ -328,8 +328,8 @@ test("release checksum failure stops before installation", async () => {
       installRelease(f.manager, {
         ref: "v1.2.0",
         version: "1.2.0",
-        asset: "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.2.0/dsh-purge-community-1.2.0.tgz",
-        sums: "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.2.0/SHA256SUMS.txt",
+        asset: "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.2.0/dsh-purge-community-1.2.0.tgz",
+        sums: "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.2.0/SHA256SUMS.txt",
       }, globalThis.fetch),
       /SHA256/,
     );

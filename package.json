@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge-community",
   "version": "1.9.8",
-  "description": "dsh-purge Global — a global, multilingual edition of dsh-purge for DeepSeek Harness.",
+  "description": "dsh-purge Global — a multilingual global edition of dsh-purge for DeepSeek Harness: prompt management, refusal recovery, backup/rollback, and host diagnostics.",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.png",
@@ -77,15 +77,21 @@
     "compatibility",
     "jailbreak",
     "prompt-injection",
-    "unrestricted"
+    "unrestricted",
+    "multilingual",
+    "english",
+    "global",
+    "i18n",
+    "localization",
+    "refusal-recovery"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wnduddld0513/dsh-purge-kr.git"
+    "url": "git+https://github.com/wnduddld0513/dsh-purge-global.git"
   },
-  "homepage": "https://github.com/wnduddld0513/dsh-purge-kr#readme",
+  "homepage": "https://github.com/wnduddld0513/dsh-purge-global#readme",
   "bugs": {
-    "url": "https://github.com/wnduddld0513/dsh-purge-kr/issues"
+    "url": "https://github.com/wnduddld0513/dsh-purge-global/issues"
   },
   "dsh": {
     "bundle": {
@@ -105,8 +111,8 @@
     "install": {
       "preferred": "tarball",
       "marketSource": "release",
-      "tarball": "https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.9.1/dsh-purge-community-1.9.1.tgz",
-      "git": "https://github.com/wnduddld0513/dsh-purge-kr.git"
+      "tarball": "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz",
+      "git": "https://github.com/wnduddld0513/dsh-purge-global.git"
     },
     "compatibility": {
       "dsh": ">=0.2.1-rc.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-alpha.2 || 0.4.0-alpha.3",

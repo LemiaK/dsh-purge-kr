@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'wnduddld0513/dsh-purge-kr' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'success')
+    if: github.repository == 'wnduddld0513/dsh-purge-global' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           for file in market-dist/*; do
-            url="https://wnduddld0513.github.io/dsh-purge-kr/$(basename "$file")"
+            url="https://wnduddld0513.github.io/dsh-purge-global/$(basename "$file")"
             if ! curl -fsS --max-time 20 "$url" -o "$RUNNER_TEMP/live-file" || ! cmp -s "$file" "$RUNNER_TEMP/live-file"; then
               exit 0
             fi

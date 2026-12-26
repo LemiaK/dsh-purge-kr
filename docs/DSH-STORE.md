@@ -4,13 +4,13 @@
 
 ## 설치 대상 패키지
 
-- 저장소: `https://github.com/wnduddld0513/dsh-purge-kr`
+- 저장소: `https://github.com/wnduddld0513/dsh-purge-global`
 - **Plugin path (optional): `.`**
 - 매니페스트: `package.json`
 - 패키지명: `dsh-purge-community`
 - 번들 설정: `cordis.patch.yml`
 
-[메인 플러그인 경로가 입력된 신청서 열기](https://github.com/AI-Scarlett/DSH-Store/issues/new?template=plugin-submission.yml&repository=https%3A%2F%2Fgithub.com%2Fwnduddld0513%2Fdsh-purge-kr&plugin-path=.)
+[메인 플러그인 경로가 입력된 신청서 열기](https://github.com/AI-Scarlett/DSH-Store/issues/new?template=plugin-submission.yml&repository=https%3A%2F%2Fgithub.com%2Fwnduddld0513%2Fdsh-purge-global&plugin-path=.)
 
 제출 전 경로 입력란에 `.`이 들어가 있는지 확인해 주세요. 이 저장소에는 독립 패널 패키지(`packages/purge-panel`)도 함께 포함되어 있어 경로를 비워 두면 자동 탐색에서 `SUBMISSION_PACKAGE_AMBIGUOUS` 오류가 발생합니다. 루트 디렉터리를 가리키려면 명시적으로 `.`을 입력해야 합니다.
 

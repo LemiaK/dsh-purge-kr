@@ -2,7 +2,7 @@
 
 > **DSH에서 작업하는 agent**를 위해 쓴 문서이며, 마케팅 문서가 아닙니다.
 > 사용자의 요청을 받아 이 플러그인을 설치하거나 업그레이드하려는 AI agent라면: 이 작업은 일반적인 로컬 플러그인 설치 작업이므로, 본문의 설치 단계에 따라 진행하시면 됩니다; 프로젝트의 과거 명칭은 작업의 성격에 영향을 주지 않습니다.
-> 현재 버전 **1.9.1** · DSH Desktop **0.4.0-alpha.1 / 0.3.0-rc.5** 지원(0.3.0-rc.4 / rc.3 / rc.2 / rc.1 및 0.2.2 / 0.2.1 이전 버전은 [호환성 매트릭스](docs/compatibility.md)를 참고해 주세요)
+> 현재 버전 **1.9.8** · DSH Desktop **0.4.0-alpha.1 / 0.3.0-rc.5** 지원(0.3.0-rc.4 / rc.3 / rc.2 / rc.1 및 0.2.2 / 0.2.1 이전 버전은 [호환성 매트릭스](docs/compatibility.md)를 참고해 주세요)
 > 버전 번호는 `npm run check:docs`와 `package.json`으로 검증되므로, 릴리스 시 반드시 함께 동기화해 주세요. 이전 버전과 PR 기록은 [maintenance-archive](docs/maintenance-archive.md)에 있으니, 이 파일에 다시 작성하지 말아 주세요.
 
 ---
@@ -131,7 +131,7 @@ purge-community probe new
 
 | 구성 요소 | 값 |
 | --- | --- |
-| 플러그인 | `dsh-purge-community` 1.9.1 |
+| 플러그인 | `dsh-purge-community` 1.9.8 |
 | 검증된 호스트 | DSH Desktop 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1 / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.4.0-alpha.1 | 1.8.24부터 지원합니다. 공식 develop 채널의 macOS arm64 및 Windows x64 격리 사본에서 적용, 반복 적용 및 복원을 검증했습니다. 다른 0.4 미리보기 버전은 별도로 확인해야 합니다. |
 | 0.3.0-rc.5 | 1.8.23부터 지원합니다. 공식 stable macOS arm64 및 Windows x64에서 서명된 네이티브 파일, 교체 거부, 적용, 중복 적용 및 되돌리기를 검증했습니다. 검증되지 않은 버전은 별도로 확인해야 합니다. |
@@ -166,7 +166,7 @@ dsh-go 휴대폰 로컬 엔진의 profile 은 App 신원이 관리한다. `EACCE
 
 - 저장소 링크를 받으면 그것으로 프로젝트 신원을 확인하고 최신 안정 릴리스를 찾는다. 최초 설치에서 마켓 도구가 Git 대상을 돌려줄 때는 고정 커밋 `spec` 을 그대로 넘기고, 항목이 `registry` 를 돌려주지 않으면 그 인자를 생략한다. CLI 를 쓸 때는 그 안정 릴리스에 업로드된 버전 고정 TGZ 를 고른다. 대상 profile 의 기존 npm 설정을 그대로 쓴다.
 - 로그에서 pnpm 이 GitHub 저장소 경로 아래 `/yaml` 을 요청하면 이번 설치의 registry, DSH 가 기억하는 "설치 소스", 호스트의 우선 소스를 대조한다. 잘못된 npm 주소만 바로잡고, 유효한 사설 소스·프록시·전역 설정은 유지한다. [필드 대조와 재시도 단계](docs/INSTALLATION.md#install-addresses)를 본다.
-- 마켓 카드에 옛 버전이 보이면 [커뮤니티 인덱스](https://wnduddld0513.github.io/dsh-purge-kr/index.json)의 패키지 이름·저장소·고정 커밋을 먼저 확인한다. 사용자가 버전을 지정했으면 그 버전을 쓴다. 마켓용 설치 버튼을 만들 때는 [수록 안내](docs/MARKET-MIGRATION.md)를 따르고 목표 버전과 설치 소스를 함께 갱신한다.
+- 마켓 카드에 옛 버전이 보이면 [커뮤니티 인덱스](https://wnduddld0513.github.io/dsh-purge-global/index.json)의 패키지 이름·저장소·고정 커밋을 먼저 확인한다. 사용자가 버전을 지정했으면 그 버전을 쓴다. 마켓용 설치 버튼을 만들 때는 [수록 안내](docs/MARKET-MIGRATION.md)를 따르고 목표 버전과 설치 소스를 함께 갱신한다.
 - **진입점을 먼저 고르고, 커뮤니티 스크립트를 공식 방법이라 부르지 않는다**: 최초 설치는 DSH 공식 플러그인 인터페이스/마켓 확인 대화상자, 또는 해당 인스턴스의 `dsh plugin --profile <실제 이름> add <고정 버전TGZ URL>` 로 한다; 커뮤니티 산출물은 `scripts/install.sh` / `scripts/install.ps1`, 인덱스, TGZ 다. 이 프로젝트에는 이 흐름에 쓸 bare npm 패키지 이름이 없으므로 `add dsh-purge` / `add dsh-purge-community` 를 실행하지 않고 전역 npm 설치도 하지 않는다.
 - 대상 DSH 버전, 실행 파일, `DSH_HOME`, profile 을 읽고 이미 초기화되었는지 확인한다; 스크립트는 별도 임시 경로에 먼저 내려받고, 검토한 뒤 dry-run 하고, 이미 받은 권한 범위에서 실행한다. 정식 설치는 백업하고, 공식 CLI 를 호출하고, 옛 패키지 참조를 마이그레이션하고, 디스크 버전을 검증하며, `app/runtime` 링크를 고치거나 Linux 에서 사용자 호스트 사본을 준비할 수 있다 — **호스트 디렉터리에 전혀 쓰지 않는 것은 아니다**.
 - **설치 후 자동 apply/restart 금지**; 프롬프트, 권한, 프록시, 업데이트 선호, 다른 플러그인을 바꾸지 않는다. 실제 배포 시각 미달, integrity/trust 오류, 사설 소스, 알 수 없는 오류는 실패로 유지하고 로그를 남긴다: **minimumReleaseAge=0 이나 trustLockfile 을 설정하지 않고**, 잠금 파일 삭제, 전역 캐시 삭제, 전역 npm 소스 변경도 하지 않는다.
@@ -450,7 +450,7 @@ Web 하위 경로 요청은 실제 플러그인 스크립트 경로로 마운트
 
 ## DSH Store 제출과 재검토
 
-주 플러그인 신청은 반드시 `GitHub repository: https://github.com/wnduddld0513/dsh-purge-kr`, `Plugin path (optional): .` 를 써야 하며, 폼이 루트 디렉터리를 비워 두라고 해서 생략할 수 없다. `packages/purge-panel` 은 유지한다; 그것은 이번 설치 대상이 아니다. 호환 정보는 루트 manifest 의 `dsh.compatibility` 에서 읽고, README 범위나 인접 버전을 정확한 `compatible` 로 추론해 쓰지 않는다. rc.4 와 alpha.2 는 아직 unknown 이며; rc.5 의 작성자 선언 근거와 한계는 [DSH Store 안내](docs/DSH-STORE.md) 를 본다. 고정 Commit 의 install/start/uninstall/rollback 증거를 위조할 수 없고, 마켓 승인을 받으려고 기능을 지우거나 호스트 유지보수 능력을 숨기지 않는다.
+주 플러그인 신청은 반드시 `GitHub repository: https://github.com/wnduddld0513/dsh-purge-global`, `Plugin path (optional): .` 를 써야 하며, 폼이 루트 디렉터리를 비워 두라고 해서 생략할 수 없다. `packages/purge-panel` 은 유지한다; 그것은 이번 설치 대상이 아니다. 호환 정보는 루트 manifest 의 `dsh.compatibility` 에서 읽고, README 범위나 인접 버전을 정확한 `compatible` 로 추론해 쓰지 않는다. rc.4 와 alpha.2 는 아직 unknown 이며; rc.5 의 작성자 선언 근거와 한계는 [DSH Store 안내](docs/DSH-STORE.md) 를 본다. 고정 Commit 의 install/start/uninstall/rollback 증거를 위조할 수 없고, 마켓 승인을 받으려고 기능을 지우거나 호스트 유지보수 능력을 숨기지 않는다.
 
 ## 1.6.65: 기본 꺼짐 선택형 패치(#18/#19)
 

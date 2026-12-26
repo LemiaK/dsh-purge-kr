@@ -1,6 +1,6 @@
 # 업스트림 동기화 및 포크 유지보수 가이드
 
-이 문서는 한국어 포크(`wnduddld0513/dsh-purge-kr`)가 원본 저장소(`kingcharleslzy-ai/dsh-purge`)의 변경 사항을 반영할 때 **기존 한글화·영문화 정비를 날리지 않고, 불필요한 커밋과 재번역 없이, GitHub에 `behind commits`도 남기지 않는** 표준 절차입니다.
+이 문서는 한국어 포크(`wnduddld0513/dsh-purge-global`)가 원본 저장소(`kingcharleslzy-ai/dsh-purge`)의 변경 사항을 반영할 때 **기존 한글화·영문화 정비를 날리지 않고, 불필요한 커밋과 재번역 없이, GitHub에 `behind commits`도 남기지 않는** 표준 절차입니다.
 
 ---
 
@@ -27,7 +27,7 @@
 | **Zone 1: UI·사용자 문서** | `packages/purge-panel/src/**`, `README.md`, `release-notes.md`, `docs/*.md`, `docs/releases/*.md`, `NATIVE-PANEL.md`, `presets/*/preset.yml`, `market/README.md`, `lib/host-layout.js`, `lib/platform-display.js`, `lib/selfcheck.js`, `lib/redteam/platform-config.js` | `git diff $BASE..upstream/master -- <파일>`로 **바뀐 hunk만** 읽어 자연스러운 **존댓말 한국어**(`~합니다 / ~됩니다 / ~해 주세요 / ~할까요?`)로 반영 | 파일 전체 재번역, 반말/명령투 혼용, 불필요한 AI식 면책 패딩, `표적`/`납품`/`으뜸`/`공방`/`드릴 콘솔` 같은 직역체 |
 | **Zone 2: 프롬프트·페르소나·스킬·거부 감지** | `presets/*/agent.cordis.yml`, `presets/redteam/anchor-gate.mjs`, `skills/redteam/*.md`, `lib/redteam/store-core.js`(`COMMON_*`, `DEFAULT_PROMPTS`), `lib/asset-table.js`, `lib/boost.js`, `lib/capability-protocol.js`, `lib/refusal-retry.js` | 기본 **영어** 유지 + 필요한 한국어 지시/거부 표현만 치환. 업스트림 중국어 변경분은 **중국어 원본 diff에서 바로 영어로 직역**(한국어 중역 금지) | 스킬/역할 프롬프트를 한국어로 번역, `unauth-exploit.md`의 `NONCE` SHA256 블록/``static marker``/`<?php` 금지 계약 훼손, `lib/refusal-retry.js`의 한국어 거부 패턴 삭제 |
 | **Zone 3: 코드 로직·내부 주석·테스트** | 그 외 `lib/**`, `bin/**`, `scripts/**`, `test/**` | 순수 로직 변경은 `git diff $BASE..upstream/master -- <파일> \| git apply --3way` 등으로 깔끔하게 이식. **내부 코드 주석·테스트 주석은 원문 그대로 유지(번역 불필요)** | 의미 없는 주석 번역 커밋, `lib/patches/**` 앵커 및 `test/bypass-contract.test.mjs` 지문 훼손 |
-| **Zone 4: 포크 전용 소유·자동 생성 산출물** | `package.json`(repo/homepage/bugs), `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`, `lib/asset-table.js` | 업스트림 파일로 **절대 덮어쓰지 않음**. 포크 URL(`wnduddld0513/dsh-purge-kr`) 유지. 번들·봉인 파일은 소스 반영 후 명령으로 재생성 | `client.js` 수동 충돌 해결, 업스트림 `asset-table.js` 그대로 덮어쓰기 |
+| **Zone 4: 포크 전용 소유·자동 생성 산출물** | `package.json`(repo/homepage/bugs), `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`, `lib/asset-table.js` | 업스트림 파일로 **절대 덮어쓰지 않음**. 포크 URL(`wnduddld0513/dsh-purge-global`) 유지. 번들·봉인 파일은 소스 반영 후 명령으로 재생성 | `client.js` 수동 충돌 해결, 업스트림 `asset-table.js` 그대로 덮어쓰기 |
 
 ---
 
@@ -63,7 +63,7 @@ BASE=$(git merge-base master upstream/master)
    - `git diff --cached` / `git diff`로 기존 한국어 오류 메시지나 테스트 단언(`test/platform-display.test.mjs`, `test/official-installer.test.mjs`, `test/redteam-host.test.mjs`, `test/host-layout.test.mjs` 등)이 중국어로 되돌아가지 않았는지 확인합니다.
 2. **Zone 1 (UI/문서)**:
    - `git diff "$BASE..upstream/master" -- <file>`만 읽고 새로 추가·수정된 항목만 존댓말 한국어로 반영합니다.
-   - `README.md`, `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`, `AGENTS.md`, `release-notes.md`, `docs/releases/<ver>.md`는 포크 URL(`wnduddld0513/dsh-purge-kr`)과 버전을 유지합니다.
+   - `README.md`, `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`, `AGENTS.md`, `release-notes.md`, `docs/releases/<ver>.md`는 포크 URL(`wnduddld0513/dsh-purge-global`)과 버전을 유지합니다.
 3. **Zone 2 (프롬프트/페르소나/스킬)**:
    - `git diff "$BASE..upstream/master" -- <file>`(중국어 원본 diff)에서 바뀐 줄만 영어 기술 문장으로 직역해 반영합니다.
    - `lib/asset-table.js`가 업스트림에서 변경된 경우:
@@ -177,7 +177,7 @@ node --test test/prompt-overlay.test.mjs
 - `README.md`, `docs/README.en.md` (버전 줄 + `vX.Y.Z` TGZ 다운로드 URL)
 - `release-notes.md` (첫 줄 `# X.Y.Z`), `docs/releases/X.Y.Z.md` (8 KiB 이하)
 - `AGENTS.md` (머리말 + §9 버전 표), `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`
-- GitHub Release 발행 시 반드시 `-R wnduddld0513/dsh-purge-kr` 명시 (`upstream`으로 잘못 향하지 않게 주의)
+- GitHub Release 발행 시 반드시 `-R wnduddld0513/dsh-purge-global` 명시 (`upstream`으로 잘못 향하지 않게 주의)
 
 ---
 
@@ -223,7 +223,7 @@ node --test test/prompt-overlay.test.mjs
 버전 번호는 올리지 않고 번역·문서만 갱신해 이미 게시한 릴리스를 교체해야 하면 `.github/workflows/refresh-release.yml`을 GitHub Actions에서 실행합니다.
 
 ```powershell
-gh workflow run refresh-release.yml -R wnduddld0513/dsh-purge-kr --ref master -f version=X.Y.Z -f confirm=true
+gh workflow run refresh-release.yml -R wnduddld0513/dsh-purge-global --ref master -f version=X.Y.Z -f confirm=true
 ```
 
 이 워크플로는 기존 릴리스가 `github-actions[bot]` 소유이고 draft/prerelease가 아닌지 확인한 뒤 전체 검증과 패키지 빌드를 수행합니다. 이어 Actions 안에서 같은 태그를 검증된 `master` 커밋으로 옮기고 `gh release upload --clobber`·`gh release edit`로 TGZ·SHA256SUMS.txt·본문을 교체한 다음, 자산 두 개·체크섬·패키지 신원·발행인을 다시 확인합니다. 로컬에서 태그를 만들거나 `gh release create/upload/edit/delete`를 직접 실행하지 않습니다.

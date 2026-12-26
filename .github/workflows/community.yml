@@ -100,7 +100,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="$(gh release list --repo wnduddld0513/dsh-purge-kr --limit 1 --json tagName --jq '.[0].tagName')"
+          tag="$(gh release list --repo wnduddld0513/dsh-purge-global --limit 1 --json tagName --jq '.[0].tagName')"
           echo "PURGE_RELEASE_VERSION=${tag#v}" >> "$GITHUB_ENV"
       - name: Verify legacy rewind history against the published DSH session runtime
         env: *npm-ci-cache
@@ -234,15 +234,15 @@ jobs:
           node --expose-internals test/fixtures/preset-ownership/run.mjs "$PURGE_TEST_NPM_ROOT"
           export PATH="$PURGE_TEST_NPM_ROOT/node_modules/.bin:$PATH"
           # baseline 은 "이미 공개된 이전 릴리스" 중에서 고른다(하드코딩 금지). 두 번째로 최신, 없으면 최신.
-          tags="$(gh release list --repo wnduddld0513/dsh-purge-kr --limit 10 --json tagName --jq '.[].tagName')"
+          tags="$(gh release list --repo wnduddld0513/dsh-purge-global --limit 10 --json tagName --jq '.[].tagName')"
           baseline_tag="$(printf '%s\n' "$tags" | sed -n '2p')"
           [ -n "$baseline_tag" ] || baseline_tag="$(printf '%s\n' "$tags" | sed -n '1p')"
           baseline_version="${baseline_tag#v}"
           baseline_archive="dsh-purge-community-${baseline_version}.tgz"
-          gh release download "$baseline_tag" --repo wnduddld0513/dsh-purge-kr --pattern "$baseline_archive" --dir "$RUNNER_TEMP/purge-baseline"
+          gh release download "$baseline_tag" --repo wnduddld0513/dsh-purge-global --pattern "$baseline_archive" --dir "$RUNNER_TEMP/purge-baseline"
           npm pack --ignore-scripts
           node scripts/check-npm-install-runtime.mjs "$RUNNER_TEMP/purge-baseline/$baseline_archive" "dsh-purge-community-$(node -p 'require("./package.json").version').tgz"
-          [ -f "$RUNNER_TEMP/purge-baseline/dsh-purge-community-1.7.26.tgz" ] || gh release download v1.7.26 --repo wnduddld0513/dsh-purge-kr --pattern dsh-purge-community-1.7.26.tgz --dir "$RUNNER_TEMP/purge-baseline"
+          [ -f "$RUNNER_TEMP/purge-baseline/dsh-purge-community-1.7.26.tgz" ] || gh release download v1.7.26 --repo wnduddld0513/dsh-purge-global --pattern dsh-purge-community-1.7.26.tgz --dir "$RUNNER_TEMP/purge-baseline"
           node test/fixtures/upgrade-imports.mjs "$RUNNER_TEMP/purge-baseline/dsh-purge-community-1.7.26.tgz" "dsh-purge-community-$(node -p 'require("./package.json").version').tgz"
           PURGE_TEST_HOST="$PURGE_TEST_NPM_ROOT/node_modules/@deepseek-ai" node scripts/check-native-skills-runtime.mjs
           export PURGE_LINK_TEST_CLI="$PURGE_TEST_NPM_ROOT/node_modules/@deepseek-ai/dsh/lib/bin.js"

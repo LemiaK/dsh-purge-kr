@@ -105,7 +105,7 @@ test('missing sealed desktop pnpm fails before mutation, keeps backup and does n
   const source=path.join(home,'package');
   fs.mkdirSync(source);
   fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({
-    name:PACKAGE,version:release.version,repository:{url:'https://github.com/wnduddld0513/dsh-purge-kr.git'},
+    name:PACKAGE,version:release.version,repository:{url:'https://github.com/wnduddld0513/dsh-purge-global.git'},
   }));
   const {execFileSync}=await import('node:child_process');
   const candidate=path.join(home,'candidate.tgz');

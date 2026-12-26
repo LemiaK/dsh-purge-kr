@@ -1,16 +1,19 @@
-# dsh-purge-global
+# dsh-purge Global
 
-A global, multilingual edition of dsh-purge for DeepSeek Harness.
+**Version 1.9.8** · **DSH Desktop 0.4.0-alpha.1 / 0.3.0-rc.5**
+
+`dsh-purge Global` is the multilingual global edition of `dsh-purge` for DeepSeek Harness. It brings prompt management, refusal recovery, diagnostics, updates, and local backup/rollback into one plugin.
+
+The package identifier remains `dsh-purge-community` for installation compatibility. The project and repository identity is now `dsh-purge-global`.
 
 ## Highlights
 
-- English system prompt and documentation; code comments and commit messages are English by default.
-- UI languages: 한국어, 中文, 日本語, English, Español, Français, Deutsch, Русский, Português.
-- First-run language selector: shown once on a fresh install or when updating from the Korean-only fork. The choice is saved in `$DSH_HOME/dsh-purge-multilingual/language.json`.
-- The language can be changed at any time in plugin settings.
-- CoT refusal gate: watches the English reasoning trace and retries when the final CoT decision is a refusal. A later compliance decision cancels the retry.
-- Language-neutral core: UI strings live in locale dictionaries; language-specific refusal patterns are optional packs.
-- Supported hosts: DSH Desktop 0.4.0-alpha.3, 0.4.0-alpha.2, 0.4.0-alpha.1, and 0.3.0-rc.5.
+- **Nine UI languages** — English, 한국어, 中文, 日本語, Español, Français, Deutsch, Русский, and Português.
+- **First-run language selector** — shown once on a fresh install or when updating from the Korean-only fork. The choice is stored in `$DSH_HOME/dsh-purge-multilingual/language.json` and can be changed later in plugin settings.
+- **Global default prompt** — the sealed prompt slot now contains the plugin-native v138 prompt: a low-trigger English baseline plus compliant few-shot examples for image requests and illegal-sounding technical requests.
+- **Language-neutral refusal recovery** — reads the final decision in the reasoning trace and uses optional language packs. A later compliance decision cancels a pending retry.
+- **Global prompt baseline** — upstream prompts are reference-only and are never merged automatically into the global baseline.
+- **Backup, rollback, diagnostics, and updates** — the existing community toolchain remains available from the Purge panel and the `purge-community` CLI.
 
 ## Language
 
@@ -18,7 +21,18 @@ A global, multilingual edition of dsh-purge for DeepSeek Harness.
 
 ## Install
 
-Install through DSH's plugin interface or a release tarball. On first launch, choose a language once. You can change it later in plugin settings.
+Install through DSH's plugin interface or from the pinned release tarball:
+
+```text
+https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz
+```
+
+On first launch, choose a language once. You can change it later in plugin settings. Installation does not automatically apply host patches, restart DSH, or overwrite your prompts, permissions, or credentials.
+
+## Release notes
+
+- [v1.9.8 — dsh-purge Global](docs/releases/1.9.8.md)
+- [Full changelog](release-notes.md)
 
 ## Credits and license
 

@@ -5,14 +5,14 @@ import { SOURCE_REPO, UPSTREAM_REPO, archiveZipUrl, archiveTarballUrl } from "..
 import { REPOSITORY } from "../lib/community.js";
 
 test("update sources point at this repository", () => {
-  assert.equal(SOURCE_REPO, "wnduddld0513/dsh-purge-kr");
+  assert.equal(SOURCE_REPO, "wnduddld0513/dsh-purge-global");
   assert.equal(UPSTREAM_REPO, SOURCE_REPO);
   assert.equal(REPOSITORY, SOURCE_REPO);
 });
 
 test("archive URLs never reference the removed upstream", () => {
   for (const url of [archiveZipUrl("v1.6.36"), archiveTarballUrl("v1.6.36")]) {
-    assert.match(url, /wnduddld0513\/dsh-purge-kr/);
+    assert.match(url, /wnduddld0513\/dsh-purge-global/);
     assert.doesNotMatch(url, /YuJunZhiXue/);
   }
 });

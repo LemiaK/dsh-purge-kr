@@ -105,7 +105,7 @@ try {
     & node --input-type=module -e "import {ensureAppRuntimeLink} from './lib/runtime-layout.js'; import assert from 'node:assert/strict'; const r=ensureAppRuntimeLink(process.argv[1]); assert.equal(r.ok,false); assert.equal(r.inventory,'empty'); console.log(r.error);" $resources
     if ($LASTEXITCODE -or (Get-FileHash $archive).Hash -ne $previousHash) { throw 'Empty runtime did not fail cleanly' }
     $baseline = Join-Path $root 'dsh-purge-community-1.7.26.tgz'
-    curl.exe -fsSL --retry 2 --max-time 120 -o $baseline https://github.com/wnduddld0513/dsh-purge-kr/releases/download/v1.7.26/dsh-purge-community-1.7.26.tgz
+    curl.exe -fsSL --retry 2 --max-time 120 -o $baseline https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.7.26/dsh-purge-community-1.7.26.tgz
     if ($LASTEXITCODE) { throw 'Baseline download failed' }
     $candidate = npm pack --silent --ignore-scripts --pack-destination $root
     if ($LASTEXITCODE) { throw 'Failed to pack candidate' }

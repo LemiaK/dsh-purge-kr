@@ -1,6 +1,6 @@
 # Attribution
 
-dsh-purge Community (KR) (`wnduddld0513/dsh-purge-kr`) is an independently maintained Korean community fork based on **dsh-purge Community** (`kingcharleslzy-ai/dsh-purge`, https://github.com/kingcharleslzy-ai/dsh-purge), which is an independently maintained fork of **dsh-purge**, original author **小杨 / YuJunZhiXue**:
+dsh-purge Global (`wnduddld0513/dsh-purge-global`) is an independently maintained, multilingual global edition based on the Korean community fork of **dsh-purge Community** (`kingcharleslzy-ai/dsh-purge`, https://github.com/kingcharleslzy-ai/dsh-purge), which is an independently maintained fork of **dsh-purge**, original author **小杨 / YuJunZhiXue**:
 https://github.com/YuJunZhiXue/dsh-purge
 
 Original copyright and MIT license remain in LICENSE. The repository preserves upstream history and source attribution. Upstream README text is retained under docs/upstream. This fork is free and not offered for paid resale; it is not endorsed by or an official release of the upstream authors.

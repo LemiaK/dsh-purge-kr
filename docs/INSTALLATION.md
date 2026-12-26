@@ -1,6 +1,6 @@
 # 설치, 업그레이드 및 문제 점검 가이드
 
-현재 버전 **1.9.1**. 사용자와 설치를 돕는 Agent를 위한 문서입니다. 지원하는 설치 프로그램 환경: Linux CLI/Web; macOS Desktop; Windows 11의 PowerShell 5.1/7. 전체 Windows 호스트 패치 및 UI 검수는 설치 프로그램 테스트와 별개이므로, 설치가 통과되었다고 해서 모든 기능이 정상이라고 단정해서는 안 됩니다.
+현재 버전 **1.9.8**. 사용자와 설치를 돕는 Agent를 위한 문서입니다. 지원하는 설치 프로그램 환경: Linux CLI/Web; macOS Desktop; Windows 11의 PowerShell 5.1/7. 전체 Windows 호스트 패치 및 UI 검수는 설치 프로그램 테스트와 별개이므로, 설치가 통과되었다고 해서 모든 기능이 정상이라고 단정해서는 안 됩니다.
 
 ## 설치 전 확인 사항
 
@@ -35,8 +35,8 @@ fi
 
 | 목적 | DSH 입력 필드 | 입력할 값 |
 | --- | --- | --- |
-| "탐색"에서 플러그인 검색 | 인덱스 소스 추가 | `https://wnduddld0513.github.io/dsh-purge-kr/index.json` |
-| "플러그인 추가"에서 직접 설치 | 패키지 이름 또는 주소 | [최신 안정 릴리스](https://github.com/wnduddld0513/dsh-purge-kr/releases/latest) Assets에서 버전이 붙은 `dsh-purge-community-<버전>.tgz` 다운로드 링크 |
+| "탐색"에서 플러그인 검색 | 인덱스 소스 추가 | `https://wnduddld0513.github.io/dsh-purge-global/index.json` |
+| "플러그인 추가"에서 직접 설치 | 패키지 이름 또는 주소 | [최신 안정 릴리스](https://github.com/wnduddld0513/dsh-purge-global/releases/latest) Assets에서 버전이 붙은 `dsh-purge-community-<버전>.tgz` 다운로드 링크 |
 | 플러그인 의존성(`yaml` 등) 다운로드 | 설치 소스 (npm registry) | 기본값 유지 (공식 npm 레지스트리 `https://registry.npmjs.org/` 또는 사용 중인 사설 레지스트리) |
 
 **로그에 `ERR_PNPM_FETCH_404`와 함께 `github.com/…/yaml` 요청이 보인다면** pnpm이 npm 의존성을 GitHub으로 조회하고 있는 상태입니다. **플러그인 → 플러그인 추가**에서 위 TGZ 링크를 입력하고, **설치 소스**를 공식 npm 레지스트리나 사용 중인 사설 레지스트리로 변경해 다시 시도해 주세요.
