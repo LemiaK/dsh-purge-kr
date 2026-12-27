@@ -1,0 +1,364 @@
+name: Restore legacy community release
+
+# Guarded, manual-only recovery path for releases whose original attachments were lost.
+# Build from the immutable historical tag, never move a tag, and publish only from Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Allowlisted historical stable version to rebuild and publish as github-actions[bot]"
+        required: true
+        type: string
+      confirm:
+        description: "Confirm replacing only this allowlisted legacy release with an Actions-built release"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  LEGACY_VERSION: ${{ inputs.version }}
+  npm_config_fetch_retries: "5"
+  npm_config_fetch_retry_mintimeout: "15000"
+  npm_config_fetch_retry_maxtimeout: "60000"
+
+concurrency:
+  group: restore-legacy-community-release-v${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  # 1.8.x release packages contain the Windows update helper compiled from that tag's C# sources.
+  installer:
+    if: github.repository == 'wnduddld0513/dsh-purge-global' && startsWith(inputs.version, '1.8.')
+    runs-on: windows-latest
+    steps:
+      - name: Validate allowlisted Windows worker build
+        id: request
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/master"
+          test "$CONFIRM" = "true"
+          case "$LEGACY_VERSION" in
+            1.8.23) expected=2f65d62563fc19fa4bd69278c85240227895b7b0 ;;
+            1.8.24) expected=d58e1a945457c8ae36d96af30122e97a81abd212 ;;
+            1.8.28) expected=30ae6f67424fdff7803195fa71198e63966fd982 ;;
+            *)
+              echo "::error::Version is not allowlisted for a legacy rebuild: $LEGACY_VERSION"
+              exit 1
+              ;;
+          esac
+          echo "expected_commit=$expected" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+
+      - name: Verify the original 1.8 tag commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ steps.request.outputs.expected_commit }}"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies of the historical 1.8 source
+        run: npm ci --ignore-scripts --legacy-peer-deps
+
+      - name: Build the Windows update worker from that tag
+        run: node scripts/build-official-installer.mjs
+
+      - name: Check the freshly compiled worker and manifest are present
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s lib/official-installer.exe
+          expected="$(node -p "require('./lib/official-installer.json').sha256")"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+          test "$expected" = "$(sha256sum lib/official-installer.exe | cut -d ' ' -f1)"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: legacy-installer-${{ inputs.version }}
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            lib/official-installer.exe
+            lib/official-installer.json
+
+  release:
+    needs: [installer]
+    if: ${{ !cancelled() && (needs.installer.result == 'success' || needs.installer.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate guarded legacy release request
+        id: request
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          WORKER_RESULT: ${{ needs.installer.result }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/master"
+          test "$CONFIRM" = "true"
+          case "$LEGACY_VERSION" in
+            1.6.93)  expected=bd1fe84766e2889359fbd9486ccd2d5f9c4a605e; worker=false ;;
+            1.6.97)  expected=f520ae87de8b3f7fc51b8980ca3b8a8675f68e6b; worker=false ;;
+            1.6.101) expected=a0239304db942c81f3c95092a5c9717a682d8564; worker=false ;;
+            1.7.26)  expected=dfd0b70f51e54003e56b5524b335352d533f2dc7; worker=false ;;
+            1.7.27)  expected=7988019cc50e4041b084a8a40baa6d2074051373; worker=false ;;
+            1.7.33)  expected=70444230b95fd4f4aa9abdf03dabef2a8422ec2a; worker=false ;;
+            1.8.23)  expected=2f65d62563fc19fa4bd69278c85240227895b7b0; worker=true ;;
+            1.8.24)  expected=d58e1a945457c8ae36d96af30122e97a81abd212; worker=true ;;
+            1.8.28)  expected=30ae6f67424fdff7803195fa71198e63966fd982; worker=true ;;
+            *)
+              echo "::error::Version is not allowlisted for a legacy rebuild: $LEGACY_VERSION"
+              exit 1
+              ;;
+          esac
+          if [ "$worker" = "true" ]; then
+            test "$WORKER_RESULT" = "success"
+          else
+            test "$WORKER_RESULT" = "skipped"
+          fi
+          echo "expected_commit=$expected" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the original immutable tag in a disposable worktree
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git worktree add --detach "$RUNNER_TEMP/legacy-source" "refs/tags/v$LEGACY_VERSION"
+          test "$(git -C "$RUNNER_TEMP/legacy-source" rev-parse HEAD)" = "${{ steps.request.outputs.expected_commit }}"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install historical release dependencies
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --legacy-peer-deps
+          npm --prefix packages/purge-panel ci --ignore-scripts --legacy-peer-deps
+
+      - uses: actions/download-artifact@v8
+        if: ${{ startsWith(inputs.version, '1.8.') }}
+        with:
+          name: legacy-installer-${{ inputs.version }}
+          path: ${{ runner.temp }}/legacy-installer
+
+      - name: Install and verify the freshly built Windows worker
+        if: ${{ startsWith(inputs.version, '1.8.') }}
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/legacy-installer/official-installer.exe" lib/official-installer.exe
+          cp "$RUNNER_TEMP/legacy-installer/official-installer.json" lib/official-installer.json
+          expected="$(node -p "require('./lib/official-installer.json').sha256")"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+          test "$expected" = "$(sha256sum lib/official-installer.exe | cut -d ' ' -f1)"
+
+      # Preserve the historical root suite as part of assembling each replacement archive.
+      - name: Run the original root test suite
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: npm test
+
+      - name: Verify historical client build and UI suite
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: |
+          set -euo pipefail
+          npm run check:client
+          npm run test:ui
+
+      - name: Verify historical documentation
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: npm run check:docs
+
+      - name: Run historical panel tests
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: npm --prefix packages/purge-panel test
+
+      - name: Build and smoke-test the release archive from the original tag
+        working-directory: ${{ runner.temp }}/legacy-source
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          test "$version" = "$LEGACY_VERSION"
+          test "$(node -p "require('./package.json').name")" = "dsh-purge-community"
+          if [[ "$LEGACY_VERSION" == 1.8.* ]]; then
+            expected="$(node -p "require('./lib/official-installer.json').sha256")"
+            [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+            test "$expected" = "$(sha256sum lib/official-installer.exe | cut -d ' ' -f1)"
+          fi
+          rm -f dsh-purge-community-*.tgz dsh-purge-community.tgz SHA256SUMS.txt
+          npm pack --ignore-scripts
+          asset="dsh-purge-community-$version.tgz"
+          if [[ "$LEGACY_VERSION" == 1.8.* ]]; then
+            for file in lib/official-installer.{exe,json}; do
+              tar -xOzf "$asset" "package/$file" | cmp - "$file"
+            done
+            node scripts/smoke.mjs --release
+          else
+            node scripts/smoke.mjs
+          fi
+          cp "$asset" dsh-purge-community.tgz
+          sha256sum "$asset" dsh-purge-community.tgz > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          cp "$asset" dsh-purge-community.tgz SHA256SUMS.txt "$RUNNER_TEMP/release-assets/"
+          echo "::notice::Built $asset from original tag v$GITHUB_REF_NAME at commit ${{ steps.request.outputs.expected_commit }}"
+
+      - name: Validate English release notes from the default branch
+        run: |
+          set -euo pipefail
+          notes="docs/releases/$LEGACY_VERSION.md"
+          test -s "$notes"
+          test "$(head -n 1 "$notes")" = "# $LEGACY_VERSION"
+          test "$(grep -cE "^# [0-9]+\.[0-9]+\.[0-9]+" "$notes")" = 1
+          test "$(wc -c < "$notes")" -le 8192
+          NOTES_PATH="$notes" node -e 'const fs=require("node:fs");const text=fs.readFileSync(process.env.NOTES_PATH,"utf8");if (!/[A-Za-z]/.test(text) || /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(text)){console.error("Release notes must be English: "+process.env.NOTES_PATH);process.exit(1);}'
+
+      # The market index finds a package snapshot by the GitHub asset digest. Pin the
+      # newly built archive as a bot-authored child of the current market tip before
+      # exposing that digest on the public release. Retry a concurrent pin safely.
+      - name: Pin the rebuilt archive for the plugin market
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          case "$LEGACY_VERSION" in
+            1.8.23|1.8.24|1.8.28) ;;
+            *)
+              echo "No release-market snapshot is required for v$LEGACY_VERSION"
+              exit 0
+              ;;
+          esac
+          tag="v$LEGACY_VERSION"
+          asset="dsh-purge-community-$LEGACY_VERSION.tgz"
+          staging="$RUNNER_TEMP/release-assets"
+          digest="sha256:$(sha256sum "$staging/$asset" | cut -d ' ' -f1)"
+          package_dir="$RUNNER_TEMP/market-package"
+          rm -rf "$package_dir"
+          mkdir -p "$package_dir"
+          tar -xzf "$staging/$asset" --strip-components=1 -C "$package_dir"
+          ref=refs/heads/market-packages
+          auth=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
+          packed_tree=
+          for attempt in 1 2 3 4 5; do
+            git "${auth[@]}" fetch --no-tags --depth=1 origin "$ref"
+            parent="$(git rev-parse FETCH_HEAD)"
+            if [ "$(git log -1 --format=%s "$parent")" = "$tag $digest" ]; then
+              echo "::notice::$ref already pins $tag $digest"
+              exit 0
+            fi
+            if [ -z "$packed_tree" ]; then
+              export GIT_INDEX_FILE="$RUNNER_TEMP/market-package.index.$attempt"
+              rm -f "$GIT_INDEX_FILE"
+              git read-tree --empty
+              git --work-tree="$package_dir" ls-files --others -z | git --work-tree="$package_dir" update-index --add -z --stdin
+              packed_tree="$(git write-tree)"
+            fi
+            snapshot="$(git -c 'user.name=github-actions[bot]' -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$packed_tree" -p "$parent" -m "$tag $digest")"
+            if git "${auth[@]}" push origin "$snapshot:$ref"; then
+              echo "::notice::$ref pinned to $tag $digest by github-actions[bot]"
+              exit 0
+            fi
+            echo "::warning::Market pin push raced with another update; retrying ($attempt/5)"
+            sleep "$((attempt * 3))"
+          done
+          echo "::error::Could not append the verified market snapshot for $tag"
+          exit 1
+
+      - name: Publish the legacy release as github-actions[bot]
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v$LEGACY_VERSION"
+          asset="dsh-purge-community-$LEGACY_VERSION.tgz"
+          staging="$RUNNER_TEMP/release-assets"
+          existing="$RUNNER_TEMP/existing-release.json"
+          reused=false
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$existing"; then
+            author="$(jq -r .author.login "$existing")"
+            test "$(jq -r .draft "$existing")" = "false"
+            test "$(jq -r .prerelease "$existing")" = "false"
+            if [ "$author" = "github-actions[bot]" ]; then
+              echo "::notice::$tag already has an Actions-published release; keeping it and verifying its assets"
+              reused=true
+            else
+              test "$author" = "wnduddld0513"
+              echo "Replacing the locally restored $tag release record; the Git tag is untouched"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes
+            fi
+          else
+            test "$(jq -r '.message // ""' "$existing")" = "Not Found"
+          fi
+          if [ "$reused" = "false" ]; then
+            gh release create "$tag" \
+              "$staging/$asset" \
+              "$staging/dsh-purge-community.tgz" \
+              "$staging/SHA256SUMS.txt" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --latest=false \
+              --title "dsh-purge Global $LEGACY_VERSION" \
+              --notes-file "docs/releases/$LEGACY_VERSION.md"
+          fi
+          echo "reused=$reused" >> "$GITHUB_OUTPUT"
+
+      - name: Verify publisher, uploaders, English notes, archive and checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REUSED: ${{ steps.publish.outputs.reused }}
+        run: |
+          set -euo pipefail
+          tag="v$LEGACY_VERSION"
+          asset="dsh-purge-community-$LEGACY_VERSION.tgz"
+          alias=dsh-purge-community.tgz
+          notes="docs/releases/$LEGACY_VERSION.md"
+          staging="$RUNNER_TEMP/release-assets"
+          json="$RUNNER_TEMP/published-release.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$json"
+          jq -e --arg tag "$tag" --arg title "dsh-purge Global $LEGACY_VERSION" --arg asset "$asset" --arg alias "$alias" --rawfile notes "$notes" '
+            .tag_name == $tag and .name == $title and .draft == false and .prerelease == false and
+            .author.login == "github-actions[bot]" and
+            ([.assets[].name] | sort) == ([$asset, $alias, "SHA256SUMS.txt"] | sort) and
+            all(.assets[]; .uploader.login == "github-actions[bot]" and .state == "uploaded") and
+            ((.body | rtrimstr("\n")) == ($notes | rtrimstr("\n")))
+          ' "$json"
+          built_digest="sha256:$(sha256sum "$staging/$asset" | cut -d ' ' -f1)"
+          if [ "$REUSED" != "true" ]; then
+            test "$(jq -r --arg name "$asset" '.assets[] | select(.name == $name) | .digest' "$json")" = "$built_digest"
+            test "$(jq -r --arg name "$alias" '.assets[] | select(.name == $name) | .digest' "$json")" = "$built_digest"
+          fi
+          published="$RUNNER_TEMP/published-assets"
+          rm -rf "$published"
+          mkdir -p "$published"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$published"
+          (
+            cd "$published"
+            test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+            sha256sum -c SHA256SUMS.txt
+            cmp "$asset" "$alias"
+            if [ "$REUSED" != "true" ]; then
+              cmp "$staging/$asset" "$asset"
+              cmp "$staging/$alias" "$alias"
+            fi
+            tar -xOf "$asset" package/package.json > "$RUNNER_TEMP/published-package.json"
+          )
+          PUBLISHED_PACKAGE="$RUNNER_TEMP/published-package.json" node -e 'const fs=require("node:fs");const pkg=JSON.parse(fs.readFileSync(process.env.PUBLISHED_PACKAGE,"utf8"));if(pkg.name!=="dsh-purge-community"||pkg.version!==process.argv[1]){console.error(`Unexpected published package identity: ${pkg.name}@${pkg.version}`);process.exit(1);}' "$LEGACY_VERSION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "v1.9.10"
+          echo "::notice::$tag verified: author and uploaders are github-actions[bot], English notes match, TGZ/alias/checksums are intact, v1.9.10 remains Latest"
