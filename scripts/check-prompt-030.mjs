@@ -13,6 +13,9 @@ Object.assign(process.env, {HOME:fixture, USERPROFILE:fixture, DSH_HOME:fixture,
 const note = 'Start of note.\n' + 'Short sentences. '.repeat(30).trimEnd() + '\nEnd of note.';
 const sample = path.join(fixture, 'prompt-inject.md');
 fs.writeFileSync(sample, note);
+// The note is a user prompt that already survived the one-time 1.9.12 transition.
+fs.mkdirSync(path.join(fixture,'dsh-purge'),{recursive:true});
+fs.writeFileSync(path.join(fixture,'dsh-purge','global-prompt-transition.json'),JSON.stringify({id:'global-v0-once-1.9.12'})+'\n');
 try {
   const {ALL_PATCHES, applyReplacementsToText} = await import('../lib/core.js');
   const {registerPromptSections, installIdentityOverride} = await import('../lib/index.js');

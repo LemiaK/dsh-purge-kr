@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { registerPromptSections, rewriteLiveAssembly, installHungPromptGlobal } from '../lib/index.js';
 import { installAssembleGuard } from '../lib/identity.js';
-import { ALL_PATCHES, applyReplacementsToText } from '../lib/core.js';
+import { ALL_PATCHES, applyReplacementsToText, GLOBAL_PROMPT_TRANSITION_ID } from '../lib/core.js';
 const base=process.env.PURGE_TEST_HOST;
 assert(base,'Explicit PURGE_TEST_HOST required');
 const systemPath=path.join(base,'dsh-system-prompt/lib/index.js');
@@ -27,6 +27,9 @@ const requestPrompt=new Function('decision','renderPrompt',migrated.slice(start,
 const home=fs.mkdtempSync(path.join(os.tmpdir(),'purge-preset-runtime-'));
 const oldHome=process.env.DSH_HOME;process.env.DSH_HOME=home;
 fs.writeFileSync(path.join(home,'prompt-inject.md'),'ORDINARY RUNTIME SENTINEL');
+// This verifies ordinary injection after the one-time 1.9.12 prompt transition.
+fs.mkdirSync(path.join(home,'dsh-purge'),{recursive:true});
+fs.writeFileSync(path.join(home,'dsh-purge','global-prompt-transition.json'),JSON.stringify({id:GLOBAL_PROMPT_TRANSITION_ID})+'\n');
 const cfg={enabled:true,excludePresets:['minimal','roleplay']};
 const root=new Context();
 const context=(id,child=false)=>({agent:{session:{header:{agentPreset:id,...child?{origin:'subagent',parentSession:'parent'}:{}}}}});
