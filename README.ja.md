@@ -1,7 +1,7 @@
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 > [!NOTE]
-> このリポジトリは **dsh-purge Community**（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）の多言語翻訳フォークです。README の翻訳と 9 言語の UI を備えたグローバル多言語版 **dsh-purge Global** を公開しています。
+> このリポジトリは **dsh-purge Community**（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）の多言語翻訳フォークです。
 
 <div align="center">
 

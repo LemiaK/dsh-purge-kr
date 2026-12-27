@@ -1,7 +1,7 @@
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 > [!NOTE]
-> Ce dépôt est un fork de traduction multilingue de **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)). Il publie l’édition mondiale et multilingue **dsh-purge Global**, accompagnée de traductions du README et d’une interface en neuf langues.
+> Ce dépôt est un fork de traduction multilingue de **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
 <div align="center">
 

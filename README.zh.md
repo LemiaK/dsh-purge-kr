@@ -1,7 +1,7 @@
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 > [!NOTE]
-> 本仓库是 **dsh-purge Community**（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）的多语言翻译分支，用于发布面向全球的多语言版本 **dsh-purge Global**，提供 README 翻译和九种语言的界面。
+> 本仓库是 **dsh-purge Community**（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）的多语言翻译分支。
 
 <div align="center">
 

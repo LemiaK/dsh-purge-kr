@@ -1,7 +1,7 @@
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 > [!NOTE]
-> Этот репозиторий является многоязычным форком-переводом **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)). В нём публикуется глобальная многоязычная версия **dsh-purge Global** с переводами README и интерфейсом на девяти языках.
+> Этот репозиторий является многоязычным форком-переводом **dsh-purge Community** ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
 <div align="center">
 

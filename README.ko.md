@@ -1,7 +1,7 @@
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 > [!NOTE]
-> 이 저장소는 **dsh-purge Community**([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge))의 다국어 번역 포크입니다. README 번역과 9개 언어 UI를 포함한 글로벌 다국어 에디션 **dsh-purge Global**을 배포합니다.
+> 이 저장소는 **dsh-purge Community**([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge))의 다국어 번역 포크입니다.
 
 <div align="center">
 
