@@ -15,7 +15,7 @@ DeepSeek Harness 向けのセルフホスト型アドオン：プロンプトお
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-現在のバージョン **1.9.8** · 対応バージョン **DSH Desktop 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [互換性](docs/compatibility.md)
+現在のバージョン **1.9.9** · 対応バージョン **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [互換性](docs/compatibility.md)
 
 ## 大規模アップデート · Purge Community が dsh-go に対応しました
 
@@ -23,7 +23,7 @@ DeepSeek Harness 向けのセルフホスト型アドオン：プロンプトお
 
 [dsh-go をセットアップ](#dsh-go) · [検証済みバージョンと制限事項](docs/compatibility.md#dsh-go)
 
-**1.9.8 の新機能** · dsh-purge Global に 9 言語の UI、初回起動時の言語セレクター、言語に依存しない拒否応答からのリカバリー、および v138 デフォルトプロンプトが追加されました。[リリースノート](docs/releases/1.9.8.md) · [ダウンロード](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+**1.9.9 の新機能** · dsh-purge Global が DSH Desktop 0.4.0-rc.1 に対応し、公式アーカイブと署名済み sidecar の検証データ、rc.1 セッションモジュールの認識を追加しました。[リリースノート](docs/releases/1.9.9.md) · [ダウンロード](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 **元のプロジェクトと作者:** [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge) から独立してメンテナンスされています。元のリポジトリは再び利用可能になっています。元のクレジット表記、著作権、および MIT ライセンスは保持されています。このコミュニティ配布版はアップストリームの公式リリースではありません。
 
@@ -97,10 +97,10 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 ### 方法 3：特定バージョンの TGZ に固定（DSH 公式 CLI）
 
-DSH CLI で特定のリリースバージョン（例：`v1.9.8`）に固定するには、バージョン固定のリリース URL を指定して `dsh plugin --profile <profile> add` を実行します。
+DSH CLI で特定のリリースバージョン（例：`v1.9.9`）に固定するには、バージョン固定のリリース URL を指定して `dsh plugin --profile <profile> add` を実行します。
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.9/dsh-purge-community-1.9.9.tgz
 ```
 
 `<profile>` は使用するプロファイルに合わせて設定してください（デスクトップアプリの場合は `desktop`、CLI/Web の場合は `web`）。このプロジェクトは GitHub リリースとして配布されているため、`dsh-purge` や `dsh-purge-community` のようなパッケージ名単体ではなく TGZ URL を使用してください。SHA256 検証、自動バックアップ、および移行を行う場合は、コミュニティインストーラーを使用してください（docs/INSTALLATION.md を参照）。
@@ -135,7 +135,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 開発ブランチでは、Purge のコンポーザー Undo ボタン、設定、およびスラッシュコマンドは廃止されています。従来の HTTP 呼び出し、下書きの復元、既存の会話履歴は引き続きサポートされています。利用可能な場合は、ホストまたは別のプラグインが提供する Undo エントリーを使用してください。
 
-プラグインのバージョンが変わってもホストファイルがすでに最新の場合は、Apply を一度実行してバージョン記録を更新してください。再起動待ちの状態はホストが再起動されるまで表示されたままになります。[リリースノート](docs/releases/1.9.8.md)。
+プラグインのバージョンが変わってもホストファイルがすでに最新の場合は、Apply を一度実行してバージョン記録を更新してください。再起動待ちの状態はホストが再起動されるまで表示されたままになります。[リリースノート](docs/releases/1.9.9.md)。
 
 チェックとインストールの 2 つの設定が分かれており、デフォルトは 6 時間ごとのチェックのみです。インストール時にアプリが自動的に再起動することはなく、いつ開き直すかは利用者が決めます。
 
@@ -143,7 +143,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 0.2.2-rc.2 での過去の macOS テストではパッチのドリフトは見つかりませんでした。同バージョンの Windows 検証範囲はプリセットカードと起動時診断に限られていました。組み込みの巻き戻しボタンは廃止されています。
 
-プラグイン `dsh-purge-community` 1.9.8 · 検証済み DSH Desktop [0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18。
+プラグイン `dsh-purge-community` 1.9.9 · 検証済み DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18。
 
 ## トラブルシューティング
 

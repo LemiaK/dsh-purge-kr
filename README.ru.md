@@ -15,7 +15,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Текущая версия **1.9.8** · поддерживает **DSH Desktop 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Совместимость](docs/compatibility.md)
+Текущая версия **1.9.9** · поддерживает **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Совместимость](docs/compatibility.md)
 
 ## Крупное обновление · Purge Community теперь поддерживает dsh-go
 
@@ -23,7 +23,7 @@
 
 [Настроить dsh-go](#dsh-go) · [Проверенные версии и ограничения](docs/compatibility.md#dsh-go)
 
-**Новое в 1.9.8** · dsh-purge Global добавляет девять языков интерфейса, выбор языка при первом запуске, независимое от языка восстановление после отказов и стандартный промпт v138. [Примечания к выпуску](docs/releases/1.9.8.md) · [Загрузки](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+**Новое в 1.9.9** · dsh-purge Global добавляет поддержку DSH Desktop 0.4.0-rc.1, данные проверки официальных архивов и подписанных sidecar, а также распознавание модулей сеанса rc.1. [Примечания к выпуску](docs/releases/1.9.9.md) · [Загрузки](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 **Исходный проект и автор:** поддерживается независимо от [dsh-purge от 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Исходный репозиторий снова доступен. Оригинальное указание авторства, авторские права и лицензия MIT сохранены; этот дистрибутив сообщества не является официальным выпуском основного проекта.
 
@@ -97,10 +97,10 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 ### Способ 3: Закрепление конкретной версии TGZ (официальный DSH CLI)
 
-Чтобы закрепить конкретную версию релиза с помощью DSH CLI (например, `v1.9.8`), выполните `dsh plugin --profile <profile> add` с URL релиза для нужной версии:
+Чтобы закрепить конкретную версию релиза с помощью DSH CLI (например, `v1.9.9`), выполните `dsh plugin --profile <profile> add` с URL релиза для нужной версии:
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.9/dsh-purge-community-1.9.9.tgz
 ```
 
 Задайте `<profile>` в соответствии с используемым профилем (`desktop` для настольного приложения или `web` для CLI/Web). Поскольку этот проект распространяется как релиз GitHub, используйте URL файла TGZ вместо коротких имён пакетов вроде `dsh-purge` или `dsh-purge-community`. Для проверки SHA256, автоматического резервного копирования и миграции используйте установщик сообщества (см. docs/INSTALLATION.md).
@@ -135,7 +135,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 В ветке разработки кнопка отмены в поле ввода Purge, соответствующая настройка и слэш-команда выведены из эксплуатации. Устаревшие HTTP-вызовы, восстановление черновиков и существующая история переписок по-прежнему поддерживаются. Используйте функцию отмены, предоставляемую вашим хостом или отдельным плагином, если она доступна.
 
-Если версия плагина изменилась, но файлы хоста уже актуальны, нажмите «Применить» один раз, чтобы обновить запись о версии. Уведомление о необходимом перезапуске остаётся видимым, пока хост не будет перезапущен. [Примечания к выпуску](docs/releases/1.9.8.md).
+Если версия плагина изменилась, но файлы хоста уже актуальны, нажмите «Применить» один раз, чтобы обновить запись о версии. Уведомление о необходимом перезапуске остаётся видимым, пока хост не будет перезапущен. [Примечания к выпуску](docs/releases/1.9.9.md).
 
 Две отдельные настройки (проверка / установка), по умолчанию выполняется только проверка каждые шесть часов. Установка никогда не перезапускает приложение — вы сами решаете, когда его снова открыть.
 
@@ -143,7 +143,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 Исторические тесты на macOS для версии 0.2.2-rc.2 не выявили расхождений патчей. Покрытие Windows для этой версии ограничивалось карточками пресетов и диагностикой запуска. Встроенная кнопка перемотки выведена из эксплуатации.
 
-Плагин `dsh-purge-community` 1.9.8 · проверено на DSH Desktop [0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Плагин `dsh-purge-community` 1.9.9 · проверено на DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Устранение неполадок
 

@@ -15,7 +15,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-当前版本 **1.9.8** · 支持 **DSH Desktop 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [兼容性](docs/compatibility.md)
+当前版本 **1.9.9** · 支持 **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [兼容性](docs/compatibility.md)
 
 ## 重大更新 · Purge Community 现已支持 dsh-go
 
@@ -23,7 +23,7 @@
 
 [设置 dsh-go](#dsh-go) · [已测试版本与限制](docs/compatibility.md#dsh-go)
 
-**1.9.8 更新内容** · dsh-purge Global 新增九种界面语言、首次运行语言选择器、语言无关的拒绝恢复机制以及 v138 默认提示词。[发布说明](docs/releases/1.9.8.md) · [下载](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+**1.9.9 更新内容** · dsh-purge Global 新增对 DSH Desktop 0.4.0-rc.1 的支持，并补充官方归档、签名 sidecar 校验数据以及 rc.1 会话模块识别。[发布说明](docs/releases/1.9.9.md) · [下载](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 **原始项目与作者：** 基于 [小杨 / YuJunZhiXue 的 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 独立维护。原仓库现已重新开放访问。本分发版保留原有署名、版权及 MIT 许可证，并非上游官方发布版本。
 
@@ -97,10 +97,10 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 ### 方式三：锁定特定版本 TGZ（DSH 官方 CLI）
 
-如需通过 DSH CLI 锁定特定发布版本（例如 `v1.9.8`），请运行 `dsh plugin --profile <profile> add` 并传入锁定版本的发布 URL：
+如需通过 DSH CLI 锁定特定发布版本（例如 `v1.9.9`），请运行 `dsh plugin --profile <profile> add` 并传入锁定版本的发布 URL：
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.9/dsh-purge-community-1.9.9.tgz
 ```
 
 请根据你使用的配置设置 `<profile>`（桌面端应用为 `desktop`，CLI/Web 为 `web`）。由于本项目以 GitHub Release 形式分发，请使用 TGZ URL，而不要使用 `dsh-purge` 或 `dsh-purge-community` 等裸包名。如需 SHA256 校验、自动备份与迁移，请使用社区安装器（见 docs/INSTALLATION.md）。
@@ -135,7 +135,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 在开发分支上，Purge 输入框撤销按钮、相关设置和斜杠命令已退役。遗留的 HTTP 调用、草稿恢复和现有对话历史仍受支持。可用时请使用宿主或独立插件提供的撤销入口。
 
-如果插件版本已变更，但宿主文件已是最新状态，请执行一次“应用”以刷新版本记录。在宿主重启前，待重启提示会一直保持可见。[发布说明](docs/releases/1.9.8.md)。
+如果插件版本已变更，但宿主文件已是最新状态，请执行一次“应用”以刷新版本记录。在宿主重启前，待重启提示会一直保持可见。[发布说明](docs/releases/1.9.9.md)。
 
 两项独立偏好（检查 / 安装），默认每六小时仅检查一次。安装过程绝不会自动重启应用——何时重新打开由你决定。
 
@@ -143,7 +143,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 历史上在 0.2.2-rc.2 上进行的 macOS 测试未发现补丁漂移。该版本的 Windows 覆盖范围仅限于预设卡片和启动诊断。内置回退按钮已退役。
 
-插件 `dsh-purge-community` 1.9.8 · 已在 DSH Desktop [0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 上验证 · Node ≥ 18。
+插件 `dsh-purge-community` 1.9.9 · 已在 DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 上验证 · Node ≥ 18。
 
 ## 故障排查
 

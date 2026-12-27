@@ -15,7 +15,7 @@ Un complemento autoalojado para DeepSeek Harness: gestión de prompts y configur
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Versión actual **1.9.8** · compatible con **DSH Desktop 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibilidad](docs/compatibility.md)
+Versión actual **1.9.9** · compatible con **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibilidad](docs/compatibility.md)
 
 ## Actualización importante · Purge Community ahora es compatible con dsh-go
 
@@ -23,7 +23,7 @@ Versión actual **1.9.8** · compatible con **DSH Desktop 0.4.0-alpha.3 / 0.4.0-
 
 [Configurar dsh-go](#dsh-go) · [Versiones probadas y límites](docs/compatibility.md#dsh-go)
 
-**Novedades en 1.9.8** · dsh-purge Global añade nueve idiomas de interfaz, un selector de idioma en el primer inicio, recuperación ante rechazos independiente del idioma y el prompt predeterminado v138. [Notas de la versión](docs/releases/1.9.8.md) · [Descargas](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+**Novedades en 1.9.9** · dsh-purge Global añade compatibilidad con DSH Desktop 0.4.0-rc.1, datos de verificación de archivos oficiales y sidecars firmados, y reconocimiento de los módulos de sesión de rc.1. [Notas de la versión](docs/releases/1.9.9.md) · [Descargas](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 **Proyecto y autor originales:** mantenido de forma independiente a partir de [dsh-purge de 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). El repositorio original vuelve a estar disponible. Se conservan la atribución original, los derechos de autor y la licencia MIT; esta distribución comunitaria no es una versión oficial original.
 
@@ -97,10 +97,10 @@ Esta URL apunta al archivo de la última versión de la bifurcación en lugar de
 
 ### Método 3: Fijar el TGZ de una versión específica (CLI oficial de DSH)
 
-Para fijar una versión específica de lanzamiento con la CLI de DSH (por ejemplo, `v1.9.8`), ejecuta `dsh plugin --profile <profile> add` con la URL de la versión fijada:
+Para fijar una versión específica de lanzamiento con la CLI de DSH (por ejemplo, `v1.9.9`), ejecuta `dsh plugin --profile <profile> add` con la URL de la versión fijada:
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.8/dsh-purge-community-1.9.8.tgz
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.9/dsh-purge-community-1.9.9.tgz
 ```
 
 Configura `<profile>` para que coincida con el perfil que usas (`desktop` para la aplicación de escritorio o `web` para CLI/Web). Como este proyecto se distribuye como una versión de GitHub, usa la URL del TGZ en lugar de nombres de paquete simples como `dsh-purge` o `dsh-purge-community`. Para verificación SHA256, respaldo automático y migración, usa el instalador comunitario (consulta docs/INSTALLATION.md).
@@ -135,7 +135,7 @@ Purge Community mantiene esta integración. Las pruebas utilizaron [dsh-go 2.3.3
 
 En la rama de desarrollo, se han retirado el botón de deshacer del redactor de Purge, su ajuste y su comando de barra diagonal. Las llamadas HTTP heredadas, la restauración de borradores y el historial de conversaciones existente siguen siendo compatibles. Usa la entrada de deshacer proporcionada por tu host o un complemento independiente cuando esté disponible.
 
-Si la versión del complemento cambió pero los archivos del host ya están actualizados, usa Apply una vez para actualizar el registro de la versión. Un reinicio pendiente permanece visible hasta que el host se reinicie. [Notas de la versión](docs/releases/1.9.8.md).
+Si la versión del complemento cambió pero los archivos del host ya están actualizados, usa Apply una vez para actualizar el registro de la versión. Un reinicio pendiente permanece visible hasta que el host se reinicie. [Notas de la versión](docs/releases/1.9.9.md).
 
 Dos preferencias separadas (comprobar / instalar), por defecto solo comprobar cada seis horas. Instalar nunca reinicia la aplicación: tú decides cuándo volver a abrirla.
 
@@ -143,7 +143,7 @@ Dos preferencias separadas (comprobar / instalar), por defecto solo comprobar ca
 
 Las pruebas históricas de macOS en 0.2.2-rc.2 no encontraron desviaciones en los parches. La cobertura en Windows para esa versión se limitó a las tarjetas de preajustes y los diagnósticos de inicio. El botón integrado de rebobinado ha sido retirado.
 
-Complemento `dsh-purge-community` 1.9.8 · verificado en DSH Desktop [0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Complemento `dsh-purge-community` 1.9.9 · verificado en DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Solución de problemas
 
