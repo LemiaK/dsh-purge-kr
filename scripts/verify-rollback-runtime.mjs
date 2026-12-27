@@ -44,7 +44,7 @@ if(nextDsh){
   await profilePluginCli(m,m.preflight())(['add','link:'+fs.realpathSync.native(other)]);
   checkStore('v10');
 }
-const snapshot=await m.backup('runtime-acceptance');
+let snapshot=await m.backup('runtime-acceptance');
 if(nextDsh){
   // 일회용 호스트에서만 매니저를 바꾼다. 의존성 트리가 실제로 다른 저장소로 옮겨진 뒤의
   // 실패 복구까지 포함해 비대화형 CLI의 업그레이드와 롤백을 검사한다.
@@ -62,6 +62,9 @@ if(nextDsh){
     await assert.rejects(operation,/injected after store migration.*의존성, 설치, 매니페스트를 복원했습니다/);
   } finally {m.verifier=verify;}
   assert.deepEqual(state(),original);checkStore('v10');await verifyInstalledPackage(profile,a);
+  // 이 포크는 최근 두 스냅샷만 기본 보존하므로, 방금 실패한 시도가 하나를 더 썼습니다.
+  // 성공한 업그레이드 뒤에도 되돌릴 기준본이 남도록, 검증된 현재 베이스라인을 새로 보관합니다.
+  snapshot=await m.backup('runtime-acceptance-baseline');
 }
 if(host)m.aiBase=nested;
 savePreferences(home,{autoCheck:true,autoInstall:true,intervalHours:24});
