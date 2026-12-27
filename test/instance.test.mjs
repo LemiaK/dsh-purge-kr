@@ -290,7 +290,7 @@ test("headless installer executes npm CLI with the exact home and selected profi
   try {
     const p = f.profile("web");
     const manager = new Maintenance({
-      home: f.home,
+      home: process.platform === "win32" ? fs.realpathSync.native(f.home) : f.home,
       profile: p,
       aiBase: f.npm,
     });

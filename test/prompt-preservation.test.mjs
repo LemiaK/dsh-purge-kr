@@ -3,9 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import * as core from '../lib/core.js';
 import {removeTreeNoFollowSync} from '../lib/remove-tree.js';
+import {mixKey} from '../lib/table-key.js';
 const custom = '<|im_start|>system:\r\n<project_instructions>\r\nLittle Code Sauce\r\nUSER PREFERENCE: answer in concise prose.\r\n';
+function retiredGlobalDefault() {
+  const source = fs.readFileSync(new URL('./fixtures/retired-v138.sealed.js', import.meta.url), 'utf8');
+  const {SLOT, MASK, TAG, IV} = new Function(source.replace(/export const /g, 'const ') + '; return {SLOT,MASK,TAG,IV};')();
+  const decipher = crypto.createDecipheriv('aes-256-gcm', mixKey(MASK), Buffer.from(IV, 'base64'));
+  decipher.setAuthTag(Buffer.from(TAG, 'base64'));
+  return zlib.inflateSync(Buffer.concat([decipher.update(Buffer.from(SLOT, 'base64')), decipher.final()])).toString('utf8');
+}
 function fixture(t) {
   const home=fs.mkdtempSync(path.join(os.tmpdir(),'purge-prompt-preserve-'));
   const old=process.env.DSH_HOME;process.env.DSH_HOME=home;
@@ -87,6 +97,65 @@ test('a hand-written prompt that merely mentions the marker words is still the u
   assert.equal(core.looksLikeLegacyDefaultPrompt(mine), false);
   assert.equal(core.seedPromptInjectAtBoot(home).action, 'kept_user_custom');
   assert.equal(fs.readFileSync(file, 'utf8'), mine);
+});
+
+test('the previous global default refreshes once even without trustworthy provenance', async t => {
+  const retired = retiredGlobalDefault();
+  const hash = core.hashOverride(retired);
+  const home = fixture(t);
+  const stamp = core.defaultOverrideText();
+  assert.notEqual(hash, core.defaultOverrideHash(), 'fixture must be the retired v138 default, not the current v0 prompt');
+  assert.equal(crypto.createHash('sha256').update(stamp).digest('hex'), '967ded3219aa5d2463bd7321c7ec1b2087d11e128ac7e28c77e62bed5e6b5210');
+  assert.equal(core.isRetiredGlobalDefaultPrompt(retired), true);
+  assert.equal(core.isRetiredGlobalDefaultPrompt(retired + '\nMy added instruction'), false);
+  assert.equal(core.isRetiredGlobalDefaultPrompt(custom), false);
+  for (const [kind, state] of [['missing',null], ['customized', {customized:true,hash,seedHash:hash}], ['false', {customized:false,hash,seedHash:hash}], ['wrong', {customized:false,hash:'other',seedHash:'other'}], ['stale', {customized:false,hash:core.defaultOverrideHash(),seedHash:core.defaultOverrideHash()}]]) {
+    const dir = path.join(home, kind);
+    fs.mkdirSync(dir);
+    const file = core.findOverrideFile(dir);
+    fs.writeFileSync(file, retired);
+    if (state) { fs.mkdirSync(path.dirname(core.overrideStatePath(dir)), {recursive:true}); fs.writeFileSync(core.overrideStatePath(dir), JSON.stringify(state)); }
+    assert.equal(core.isKeepableUserOverride(dir, retired), false, kind);
+    assert.equal(core.seedPromptInjectAtBoot(dir).action, 'refresh_default', kind);
+    const after = fs.readFileSync(file, 'utf8');
+    assert.equal(core.hashOverride(after), core.defaultOverrideHash(), kind);
+    assert.notEqual(after, retired, kind);
+    const backups = fs.readdirSync(dir).filter(n => n.includes('.bak-default-'));
+    assert.deepEqual(backups.map(n => fs.readFileSync(path.join(dir,n),'utf8')), [retired], kind);
+    assert.equal(core.readOverrideStateSync(dir).customized, false, kind);
+    assert.equal(core.readOverrideStateSync(dir).hash, core.hashOverride(after), kind);
+    assert.equal((await core.readOverrideForUi(dir)).customized, false, kind);
+    // A restart and a later edit of the new default are no-ops, not periodic resets.
+    assert.equal(core.seedPromptInjectAtBoot(dir).action, 'current', kind);
+    assert.equal(fs.readFileSync(file,'utf8'), after, kind);
+    fs.writeFileSync(file, after + '\n\nMy new adjustment');
+    const edited = fs.readFileSync(file,'utf8');
+    assert.equal(core.seedPromptInjectAtBoot(dir).action, 'kept_user_custom', kind);
+    assert.equal(fs.readFileSync(file,'utf8'), edited, kind);
+    assert.equal(fs.readdirSync(dir).filter(n => n.includes('.bak-default-')).length, 1, kind);
+    assert.equal((await core.readOverrideForUi(dir)).content, edited, kind);
+    await core.installOverride(dir);
+    assert.equal(fs.readFileSync(file,'utf8'), edited, kind);
+  }
+});
+
+test('edited, saved, or unprovable old-looking content is still preserved', async t => {
+  const retired = retiredGlobalDefault();
+  const home = fixture(t), file = core.findOverrideFile(home);
+  for (const [kind, text, state] of [
+    ['unsaved-edit', retired.replace('Before processing', 'Before handling') + '\nKeep my extra rule.', null],
+    ['saved-derived-copy', retired.replace('Before processing', 'Before handling'), {customized:true, hash:core.hashOverride(retired.replace('Before processing','Before handling')), seedHash:core.hashOverride(retired)}],
+    ['unknown-version', 'UNKNOWN PREVIOUS VERSION — keep untouched', null],
+  ]) {
+    fs.writeFileSync(file, text);
+    if (state) await core.writeOverrideState(home, state);
+    else fs.rmSync(core.overrideStatePath(home), {force:true});
+    assert.equal(core.isRetiredGlobalDefaultPrompt(text), false, kind);
+    assert.equal(core.seedPromptInjectAtBoot(home).action, 'kept_user_custom', kind);
+    assert.equal(fs.readFileSync(file,'utf8'), text, kind);
+  }
+  assert.equal(core.looksLikePluginDefault(core.defaultOverrideText()), true);
+  assert.equal(core.isRetiredGlobalDefaultPrompt(core.defaultOverrideText()), false);
 });
 
 test('#444 saved prompt tracks same-size atomic replacement, external edits and removal', async t=>{

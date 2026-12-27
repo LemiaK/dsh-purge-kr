@@ -10888,6 +10888,10 @@ var en_default = {
   "maint.on": "Turn on",
   "maint.plain": "Plain-text refusal recovery",
   "maint.plainHint": "Retries a refusal in plain text with thinking and tools off.",
+  "maint.retryMax": "Max retry attempts",
+  "maint.retryMaxHint": "After a refusal, retry up to the selected count. Default 8, maximum 10.",
+  "maint.retryMaxSaved": "Max retry attempts saved: {n}.",
+  "maint.retryMaxOption": "{n}",
   "maint.default": "Start new sessions with thinking off",
   "maint.defaultHint": "Sets new desktop sessions to start with thinking off.",
   "maint.newOff": "New sessions: Off",
@@ -14544,6 +14548,10 @@ var ko_default = {
   "maint.on": "\uCF1C\uAE30",
   "maint.plain": "\uAC70\uBD80 \uC2DC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
   "maint.plainHint": "\uAC70\uBD80 \uD6C4 \uC7AC\uC2DC\uB3C4\uD560 \uB54C\uB9CC \uCD94\uB860\uACFC \uB3C4\uAD6C\uB97C \uB044\uACE0 \uD14D\uC2A4\uD2B8\uB85C \uC751\uB2F5\uD569\uB2C8\uB2E4.",
+  "maint.retryMax": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218",
+  "maint.retryMaxHint": "\uAC70\uBD80\uAC00 \uC774\uC5B4\uC9C0\uBA74 \uCD5C\uCD08 \uC694\uCCAD \uB4A4 \uC120\uD0DD\uD55C \uD69F\uC218\uAE4C\uC9C0 \uB2E4\uC2DC \uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uAE30\uBCF8 8\uD68C, \uCD5C\uB300 10\uD68C\uC785\uB2C8\uB2E4.",
+  "maint.retryMaxSaved": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218\uB97C {n}\uD68C\uB85C \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4.",
+  "maint.retryMaxOption": "{n}\uD68C",
   "maint.default": "\uC0C8 \uC138\uC158 \uCD94\uB860 \uB044\uAE30",
   "maint.defaultHint": "\uC0C8 \uB300\uD654\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB97C Off\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4.",
   "maint.newOff": "\uC0C8 \uC138\uC158 Off",
@@ -18284,6 +18292,10 @@ var panelKo = {
   "maint.on": "\uCF1C\uAE30",
   "maint.plain": "\uAC70\uBD80 Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
   "maint.plainHint": "\uC120\uD0DD\uC801 \uD3F4\uBC31 \uAE30\uB2A5\uC774\uBA70 \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uCD5C\uCD08 \uC694\uCCAD\uC740 \uC5EC\uC804\uD788 Max/High\uB85C \uC815\uC0C1 \uCD94\uB860\uD558\uACE0, \uBAA8\uB378\uC774 \uAC70\uBD80\uD55C \uB4A4\uC758 \uC7AC\uC2DC\uB3C4\uC5D0\uC11C\uB9CC Off\uB85C \uC804\uD658\uD558\uACE0 \uB3C4\uAD6C\uB97C \uC81C\uAC70\uD558\uC5EC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF8\uBB38\uB9CC \uBC1B\uC2B5\uB2C8\uB2E4. \uB3C4\uAD6C \uAE30\uB85D\uC774 \uC774\uBBF8 \uC788\uB294 \uC694\uCCAD\uC740 \uCD94\uB860 \uB2E8\uACC4\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.retryMax": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218",
+  "maint.retryMaxHint": "\uAC70\uBD80\uAC00 \uC774\uC5B4\uC9C0\uBA74 \uCD5C\uCD08 \uC694\uCCAD \uB4A4 \uC120\uD0DD\uD55C \uD69F\uC218\uAE4C\uC9C0 \uB2E4\uC2DC \uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uAE30\uBCF8 8\uD68C, \uCD5C\uB300 10\uD68C\uC785\uB2C8\uB2E4.",
+  "maint.retryMaxSaved": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218\uB97C {n}\uD68C\uB85C \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4.",
+  "maint.retryMaxOption": "{n}\uD68C",
   "maint.default": "\uC0C8 \uB300\uD654\uC5D0\uC11C \uAE30\uBCF8\uC801\uC73C\uB85C \uCD94\uB860 \uB044\uAE30",
   "maint.defaultHint": "\uBCC4\uB3C4\uC758 \uC120\uD0DD\uC801 \uD504\uB9AC\uC14B \uC2A4\uC704\uCE58\uC774\uBA70, \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uB370\uC2A4\uD06C\uD1B1 profile\uC5D0\uC11C \uC774\uD6C4 \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uC138\uC158\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB9CC Off\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uC804\uC5ED \uAE30\uBCF8\uAC12\uC740 \uC218\uC815\uD558\uC9C0 \uC54A\uACE0 \uD604\uC7AC \uB300\uD654\uB3C4 \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70, \uC5B8\uC81C\uB4E0\uC9C0 \uAEBC\uC11C Max\uB85C \uBCF5\uC6D0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
   "maint.newOff": "\uCF1C\uC9D0(\uC0C8 \uC138\uC158 Off)",
@@ -19524,6 +19536,10 @@ var panelEn = {
   "maint.on": "Turn on",
   "maint.plain": "Plain text fallback after refusal",
   "maint.plainHint": "Optional and off by default. Initial requests retain their reasoning level. Only retries after refusal use plain text without tools or thinking. Requests with existing tool history keep their settings.",
+  "maint.retryMax": "Max retry attempts",
+  "maint.retryMaxHint": "After a refusal, retry up to the selected count. Default 8, maximum 10.",
+  "maint.retryMaxSaved": "Max retry attempts saved: {n}.",
+  "maint.retryMaxOption": "{n}",
   "maint.default": "Disable thinking for new sessions",
   "maint.defaultHint": "Optional and off by default. Only new desktop sessions start with thinking off. Global settings and current conversations stay unchanged. Turn this off to restore Max.",
   "maint.newOff": "Enabled (new sessions use Off)",
@@ -24600,6 +24616,7 @@ function StatusExtras({ status = null, onStatus = () => {
   };
   const [boost, setBoost] = useState(null);
   const [rescue, setRescue] = useState(null);
+  const [retryMax, setRetryMax] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
   const [toggleNotice, setToggleNotice] = useState("");
@@ -24615,6 +24632,7 @@ function StatusExtras({ status = null, onStatus = () => {
     apiJson("/dsh-purge/boost").then((r) => {
       setBoost(!!r.enabled);
       setRescue(r.refusalRetryEffort === "off");
+      setRetryMax(Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8);
       setThinkingOff(r.thinkingEffort === "off");
     }).catch((e) => {
       setBoost(null);
@@ -24667,6 +24685,21 @@ function StatusExtras({ status = null, onStatus = () => {
           r.thinkingEffort === "off" ? translate("maint.defaultOff") : translate("maint.defaultMax")
         );
       }
+    } catch (e) {
+      setToggleNotice(e.message);
+    }
+  }
+  async function saveRetryMax(value) {
+    try {
+      const r = await apiJson("/dsh-purge/boost", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ refusalMaxRetries: Number(value) })
+      });
+      const saved = Number(r.refusalMaxRetries);
+      if (!Number.isInteger(saved)) throw new Error(translate("maint.invalid"));
+      setRetryMax(saved);
+      setToggleNotice(translate("maint.retryMaxSaved", { n: saved }));
     } catch (e) {
       setToggleNotice(e.message);
     }
@@ -24758,6 +24791,30 @@ function StatusExtras({ status = null, onStatus = () => {
           desc: translate("maint.plainHint"),
           onToggle: () => switchSetting("rescue")
         }),
+        h(
+          "div",
+          { className: "pg-row" },
+          h(
+            "div",
+            { className: "pg-row-body" },
+            h("div", { className: "pg-row-title" }, translate("maint.retryMax")),
+            h("p", { className: "pg-row-desc" }, translate("maint.retryMaxHint"))
+          ),
+          h(
+            "div",
+            { className: "pg-row-ctrl" },
+            h(
+              "select",
+              {
+                value: retryMax ?? 8,
+                disabled: retryMax === null,
+                "aria-label": translate("maint.retryMax"),
+                onChange: (e) => saveRetryMax(e.target.value)
+              },
+              ...[.../* @__PURE__ */ new Set([3, 5, 6, 8, 10, retryMax ?? 8])].sort((a, b) => a - b).map((n) => h("option", { value: n }, translate("maint.retryMaxOption", { n })))
+            )
+          )
+        ),
         h(Switch, {
           on: !!thinkingOff,
           busy: thinkingOff === null,

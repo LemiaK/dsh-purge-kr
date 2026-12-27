@@ -1,5 +1,6 @@
 // 주입 계약: 슬림화한 prompt-inject 는 강제 문장을 여전히 하나도 빠뜨리지 않고(글자 그대로) 담는다.
 // 픽스처는 옛 주입 본문에서 뽑아냈다. 주입을 고치면 이 테스트가 먼저 실패한다. 다만 규칙을 실제로 지운 경우는 예외다.
+// 사용자 프로필은 테스트 입력이 아니다. 글로벌 판의 새 기본값은 이 과거 한국어 계약과 달라도 정상이다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,12 +22,6 @@ test("shipped inject keeps every mandatory clause", () => {
   const shipped = path.join(here, "../presets/inject-core.md");
   if (!fs.existsSync(shipped)) return; // 슬림화 판은 아직 켜지 않았다
   check(shipped, "presets/inject-core.md");
-});
-
-test("installed inject (if present) keeps every mandatory clause", () => {
-  const user = path.join(os.homedir(), ".dsh/prompt-inject.md");
-  if (!fs.existsSync(user)) return;
-  check(user, "~/.dsh/prompt-inject.md");
 });
 
 test("the boost block asks for a direct artifact and one confirmation line", async () => {

@@ -217,7 +217,7 @@ jobs:
       - uses: actions/setup-node@v5
         env: *npm-ci-cache
         with:
-          node-version: 22
+          node-version: ${{ matrix.os == 'windows-latest' && '22' || '24' }}
           cache: npm
       - run: npm ci --ignore-scripts --legacy-peer-deps
         env: *npm-ci-cache
@@ -225,21 +225,28 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          PURGE_TEST_NEXT_DSH: ${{ matrix.os == 'ubuntu-latest' && '0.4.0-rc.1' || matrix.os == 'macos-15-intel' && '0.3.0-rc.2' || '0.2.1-rc.2' }}
         run: |
           set -euo pipefail
           export PURGE_TEST_NPM_ROOT="$RUNNER_TEMP/purge-npm-official"
           mkdir -p "$PURGE_TEST_NPM_ROOT"
           touch "$PURGE_TEST_NPM_ROOT/.purge-test-only"
           npm install --prefix "$PURGE_TEST_NPM_ROOT" --no-package-lock --no-audit --no-fund @deepseek-ai/dsh@0.2.1-rc.2 pnpm@10.32.1
+          npm install --prefix "$PURGE_TEST_NPM_ROOT/next" --no-package-lock --ignore-scripts --no-audit --no-fund pnpm@11.28.5 "@deepseek-ai/dsh@$PURGE_TEST_NEXT_DSH"
           node --expose-internals test/fixtures/preset-ownership/run.mjs "$PURGE_TEST_NPM_ROOT"
           export PATH="$PURGE_TEST_NPM_ROOT/node_modules/.bin:$PATH"
-          # baseline 은 "이미 공개된 이전 릴리스" 중에서 고른다(하드코딩 금지). 두 번째로 최신, 없으면 최신.
+          # 공개 목록에서 두 번째로 최신인 릴리즈를 기존 버전으로 고른다.
           tags="$(gh release list --repo wnduddld0513/dsh-purge-global --limit 10 --json tagName --jq '.[].tagName')"
           baseline_tag="$(printf '%s\n' "$tags" | sed -n '2p')"
           [ -n "$baseline_tag" ] || baseline_tag="$(printf '%s\n' "$tags" | sed -n '1p')"
           baseline_version="${baseline_tag#v}"
           baseline_archive="dsh-purge-community-${baseline_version}.tgz"
           gh release download "$baseline_tag" --repo wnduddld0513/dsh-purge-global --pattern "$baseline_archive" --dir "$RUNNER_TEMP/purge-baseline"
+          if [ "$RUNNER_OS" = Linux ]; then
+            # Linux에서만 보고된 형식의 이전 호스트에서 새 호스트로의 전환을 검증한다. 다른 기존 fixture는 유지한다.
+            npm install --prefix "$PURGE_TEST_NPM_ROOT/previous" --no-package-lock --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.5
+            export PURGE_TEST_PREVIOUS_CLI="$PURGE_TEST_NPM_ROOT/previous/node_modules/@deepseek-ai/dsh/lib/bin.js"
+          fi
           npm pack --ignore-scripts
           node scripts/check-npm-install-runtime.mjs "$RUNNER_TEMP/purge-baseline/$baseline_archive" "dsh-purge-community-$(node -p 'require("./package.json").version').tgz"
           [ -f "$RUNNER_TEMP/purge-baseline/dsh-purge-community-1.7.26.tgz" ] || gh release download v1.7.26 --repo wnduddld0513/dsh-purge-global --pattern dsh-purge-community-1.7.26.tgz --dir "$RUNNER_TEMP/purge-baseline"

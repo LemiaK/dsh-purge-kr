@@ -1,4 +1,26 @@
-# 1.9.10
+# 1.9.11
+
+This release completes the prompt refresh started in 1.9.10. The Neon panel, v0 default, refusal retries, and existing tuning settings remain in place. It also backports selected upstream 1.9.2–1.9.3 installation fixes.
+
+## Prompt refresh
+
+- **One-time update from v138 to v0.** Users still on the shipped 1.9.8/1.9.9 default now receive the existing v0 default on the next startup, apply, or prompt-panel visit after upgrading. Installation and startup never overwrote arbitrary existing prompt text; that protection for custom prompts remains.
+- **Only the exact shipped default is refreshed.** The normalized full-text SHA-256 is `8ed94a712d733b3969a2d5a5ca98b8590783691035042fe9bfc1928572225665`. A missing, stale, corrupt, or `customized: true` state does not prevent this one-time update. An edited old default, a saved custom copy, unknown defaults, custom prompts, credentials, permissions, and tuning are not overwritten.
+- **Recoverable and idempotent.** The previous text is saved as `prompt-inject.md.bak-default-<timestamp>` before replacing it atomically. Later startups do nothing; subsequent edits are preserved. Manual “Reset default” still selects the current embedded default. No host patch is applied automatically and DSH is not restarted by the installer.
+
+## Selected upstream backports
+
+- **Shared Cordis peer.** `@deepseek-ai/cordis` is optional as a profile peer dependency (`bae5a79`), so DSH can provide the shared instance. The supported range and pinned development copy remain unchanged.
+- **pnpm 10 → 11 store migration and safer rollback.** Ports the profile-scoped migration transaction for newer DSH hosts (`046f383`, `63124ab`, `a91c4c6`, `5d4d6ec`, `7c66426`): verify workspace scope and version, migrate with the original frozen lockfile, check dependency trees and links, and restore files/dependencies with preserved modes on failure. Existing local-profile guards and publication settings stay in place.
+- **Not merged:** upstream default prompts, version/identity replacements, Chinese docs replacing the fork docs, and the contributor-avatar refresh. rc.1 compatibility was already backported in 1.9.9.
+- **Bundle and test hygiene:** the generated standalone panel bundle now matches the existing panel source (including the optional retry-limit control). The old Korean inject-contract test checks only its shipped fixture, not arbitrary text in a user's own profile.
+
+## Upgrade
+
+- Package name: `dsh-purge-community`; global repository: `wnduddld0513/dsh-purge-global`.
+- Version-pinned tarball: `dsh-purge-community-1.9.11.tgz`.
+- Fully quit and reopen DSH manually after installation. For a custom prompt, continue editing it directly; only an unmodified released default is refreshed automatically.
+
 
 This release replaces the previous 1.9.9 package on the global release line. The Neon panel refresh, the v0 default prompt, the expanded refusal retry chain, and multilingual refusal detection are included.
 

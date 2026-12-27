@@ -131,7 +131,7 @@ PURGE_DSH_CLI='/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/nod
 
 ## 10. 프롬프트 주입 및 프리셋·세션 제외
 
-- 사용자가 직접 수정한 프롬프트 본문은 업데이트 시 덮어쓰지 않고 그대로 보존합니다. 이전 기본값과 정확히 일치하는 경우에만 최신 기본값으로 자동 갱신됩니다.
+- 사용자가 직접 수정한 프롬프트 본문은 업데이트 시 덮어쓰지 않고 그대로 보존합니다. 1.9.11은 1.9.8·1.9.9가 출시한 v138 기본값의 전체 본문을 식별해 현재 v0 기본값으로 한 번 갱신하며, 교체 전에 `prompt-inject.md.bak-default-<timestamp>`를 남깁니다. 구 기본값을 한 글자라도 고친 본문, 사용자 저장본, 출처를 모르는 기본값처럼 보이는 본문은 유지합니다. 같은 이유로 매 실행마다 다시 덮어쓰는 동작이 아니며, 현재 v0를 편집한 뒤에는 기본값 복원을 직접 눌러야 합니다.
 - 프리셋별·세션별 제외(`excludePresets`, `excludeSessions`)와 계층별 스위치(`layers`)는 패널의 **프롬프트 → 주입 및 계층 설정** 또는 `cordis.patch.yml`의 `dsh-purge` 항목에서 설정할 수 있습니다([계층별 주입 안내](granular-injection.md)).
 
 <a id="t-interrupt"></a>

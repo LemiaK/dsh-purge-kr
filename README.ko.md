@@ -15,7 +15,7 @@ DeepSeek Harness를 위한 셀프 호스팅 애드온: 프롬프트 및 설정 �
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-현재 버전 **1.9.9** · 지원 버전 **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [호환성](docs/compatibility.md)
+현재 버전 **1.9.11** · 지원 버전 **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [호환성](docs/compatibility.md)
 
 ## 주요 업데이트 · Purge Community가 이제 dsh-go를 지원합니다
 
@@ -23,7 +23,7 @@ DeepSeek Harness를 위한 셀프 호스팅 애드온: 프롬프트 및 설정 �
 
 [dsh-go 설정하기](#dsh-go) · [테스트된 버전 및 제한 사항](docs/compatibility.md#dsh-go)
 
-**1.9.9의 새로운 기능** · dsh-purge Global에 DSH Desktop 0.4.0-rc.1 지원, 공식 아카이브·서명 sidecar 검증 데이터, rc.1 분할 세션 모듈 인식이 추가되었습니다. [릴리스 노트](docs/releases/1.9.9.md) · [다운로드](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+**1.9.11의 새로운 기능** · 1.9.8·1.9.9의 출시 기본값(v138)은 1.9.10에 들어 있던 새 기본값(v0)으로 처음 한 번만 자동 갱신되며, 이전 본문은 백업됩니다. 직접 편집·저장한 프롬프트는 유지됩니다. 업스트림 1.9.3의 선택적 Cordis peer 및 프로필 저장소 이전·롤백 보호도 선별 반영했습니다. [릴리스 노트](docs/releases/1.9.11.md) · [다운로드](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 **원본 프로젝트 및 작성자:** [小杨 / YuJunZhiXue의 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)로부터 독립적으로 유지보수됩니다. 원본 저장소는 다시 이용할 수 있습니다. 원본 저작자 표시, 저작권 및 MIT 라이선스는 그대로 유지되며, 이 커뮤니티 배포판은 공식 업스트림 릴리스가 아닙니다.
 
@@ -135,7 +135,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 개발 브랜치에서는 Purge 입력창 실행 취소 버튼, 설정 및 슬래시 명령어가 지원 종료되었습니다. 레거시 HTTP 호출, 임시 저장 복원 및 기존 대화 기록은 계속 지원됩니다. 호스트나 별도 플러그인이 제공하는 실행 취소 기능을 사용하세요.
 
-플러그인 버전은 변경되었지만 호스트 파일이 이미 최신 상태라면, 적용을 한 번 눌러 버전 기록을 갱신하세요. 대기 중인 재시작 표시는 호스트를 다시 시작할 때까지 유지됩니다. [릴리스 노트](docs/releases/1.9.9.md).
+플러그인 버전은 변경되었지만 호스트 파일이 이미 최신 상태라면, 적용을 한 번 눌러 버전 기록을 갱신하세요. 대기 중인 재시작 표시는 호스트를 다시 시작할 때까지 유지됩니다. [릴리스 노트](docs/releases/1.9.11.md).
 
 두 개의 개별 환경설정(확인 / 설치)이 있으며, 기본값은 6시간마다 확인만 수행하는 것입니다. 설치는 앱을 자동으로 재시작하지 않으며, 다시 열 시점은 여러분이 결정합니다.
 
