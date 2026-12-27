@@ -24632,7 +24632,9 @@ function StatusExtras({ status = null, onStatus = () => {
     apiJson("/dsh-purge/boost").then((r) => {
       setBoost(!!r.enabled);
       setRescue(r.refusalRetryEffort === "off");
-      setRetryMax(Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8);
+      setRetryMax(
+        Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8
+      );
       setThinkingOff(r.thinkingEffort === "off");
     }).catch((e) => {
       setBoost(null);
@@ -24811,7 +24813,9 @@ function StatusExtras({ status = null, onStatus = () => {
                 "aria-label": translate("maint.retryMax"),
                 onChange: (e) => saveRetryMax(e.target.value)
               },
-              ...[.../* @__PURE__ */ new Set([3, 5, 6, 8, 10, retryMax ?? 8])].sort((a, b) => a - b).map((n) => h("option", { value: n }, translate("maint.retryMaxOption", { n })))
+              ...[.../* @__PURE__ */ new Set([3, 5, 6, 8, 10, retryMax ?? 8])].sort((a, b) => a - b).map(
+                (n) => h("option", { value: n }, translate("maint.retryMaxOption", { n }))
+              )
             )
           )
         ),

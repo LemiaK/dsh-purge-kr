@@ -22063,7 +22063,7 @@ function ScopeSummary({ state, active }) {
 function safeDiagnostics(state, versions) {
   const version = (v) => typeof v === "string" && /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-(?:rc|alpha|beta)\.\d{1,5})?$/.test(v) ? v : "?";
   const known = (v, values) => values.includes(v) ? v : "?";
-  const panel = true ? "1.9.12" : "";
+  const panel = true ? "1.9.13" : "";
   const info = state?.ok === true ? state : {};
   const update = (versions ?? info.versions)?.available;
   const lines = [
@@ -24632,7 +24632,9 @@ function StatusExtras({ status = null, onStatus = () => {
     apiJson("/dsh-purge/boost").then((r) => {
       setBoost(!!r.enabled);
       setRescue(r.refusalRetryEffort === "off");
-      setRetryMax(Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8);
+      setRetryMax(
+        Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8
+      );
       setThinkingOff(r.thinkingEffort === "off");
     }).catch((e) => {
       setBoost(null);
@@ -24811,7 +24813,9 @@ function StatusExtras({ status = null, onStatus = () => {
                 "aria-label": translate("maint.retryMax"),
                 onChange: (e) => saveRetryMax(e.target.value)
               },
-              ...[.../* @__PURE__ */ new Set([3, 5, 6, 8, 10, retryMax ?? 8])].sort((a, b) => a - b).map((n) => h("option", { value: n }, translate("maint.retryMaxOption", { n })))
+              ...[.../* @__PURE__ */ new Set([3, 5, 6, 8, 10, retryMax ?? 8])].sort((a, b) => a - b).map(
+                (n) => h("option", { value: n }, translate("maint.retryMaxOption", { n }))
+              )
             )
           )
         ),
@@ -25748,11 +25752,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.9.12") return null;
+  if (!backend || backend === "1.9.13") return null;
   return h(
     "p",
     { className: "dshpp-warn pg-banner", role: "status" },
-    t("page.mismatch", { backend, panel: "1.9.12" })
+    t("page.mismatch", { backend, panel: "1.9.13" })
   );
 }
 function PurgePage() {
@@ -25871,7 +25875,7 @@ function PurgePage() {
                 "div",
                 { className: "pg-brand-title" },
                 h("h1", null, "Purge"),
-                h("span", { className: "pg-ver" }, "1.9.12")
+                h("span", { className: "pg-ver" }, "1.9.13")
               ),
               true ? h("p", { className: "pg-edition" }, "Global Edition") : null
             )
@@ -27418,7 +27422,7 @@ function NoticePage({ detail = false } = {}) {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.9.12");
+    return h("span", null, "Purge \xB7 1.9.13");
   return h(
     "div",
     { className: "dshpp-detail-settings" },

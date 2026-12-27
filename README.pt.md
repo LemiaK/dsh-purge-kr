@@ -15,21 +15,11 @@ Um complemento auto-hospedado para o DeepSeek Harness: gerenciamento de prompts 
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Versão atual **1.9.9** · suporta **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibilidade](docs/compatibility.md)
+Versão atual **1.9.13** · suporta **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Compatibilidade](docs/compatibility.md)
 
-## Atualização importante · Purge Community agora suporta dsh-go
+Após a transição do fork coreano anterior (`dsh-purge-kr`) para um único prompt padrão em inglês, o **dsh-purge Global** agora oferece suporte multilíngue completo. Mantido como um fork independente que amplia o suporte a idiomas, preserva a atribuição, os direitos autorais e as licenças MIT do projeto original ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)) e do fork comunitário upstream ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
-**Use o mecanismo DSH no seu telefone Android ou conecte-se a um computador executando o DSH Web via SSH.**
-
-[Configurar dsh-go](#dsh-go) · [Versões testadas e limites](docs/compatibility.md#dsh-go)
-
-**Novidades na 1.9.9** · o dsh-purge Global adiciona suporte ao DSH Desktop 0.4.0-rc.1, dados de verificação de arquivos oficiais e sidecars assinados, além do reconhecimento dos módulos de sessão do rc.1. [Notas de lançamento](docs/releases/1.9.9.md) · [Downloads](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
-
-**Projeto original e autor:** mantido de forma independente a partir de [dsh-purge de 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). O repositório original está disponível novamente. A atribuição original, os direitos autorais e a licença MIT são mantidos; esta distribuição comunitária não é um lançamento oficial upstream.
-
-[Instalar com um agente ou manualmente](#installation)
-
-[Autenticação e compatibilidade do painel HTTP](docs/http-owner-admission.md)
+[Instalar com um agente ou manualmente](#installation) · [Notas de lançamento](docs/releases/1.9.13.md) · [Downloads](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

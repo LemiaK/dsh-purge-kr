@@ -15,21 +15,11 @@ DeepSeek Harness 向けのセルフホスト型アドオン：プロンプトお
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-現在のバージョン **1.9.9** · 対応バージョン **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [互換性](docs/compatibility.md)
+現在のバージョン **1.9.13** · 対応バージョン **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [互換性](docs/compatibility.md)
 
-## 大規模アップデート · Purge Community が dsh-go に対応しました
+従来の韓国語版フォーク（`dsh-purge-kr`）から新しい英語単一のデフォルトプロンプトへ移行したことで、**dsh-purge Global** は本格的な多言語対応が可能になりました。独立フォークとして言語サポートを広げながら維持し、原作者（[YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)）および既存の上流フォーク（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）のクレジット表記・著作権・MIT ライセンスを引き続き保持します。
 
-**Android スマートフォンで DSH エンジンを使うことも、SSH 経由で DSH Web を実行しているコンピュータに接続することもできます。**
-
-[dsh-go をセットアップ](#dsh-go) · [検証済みバージョンと制限事項](docs/compatibility.md#dsh-go)
-
-**1.9.9 の新機能** · dsh-purge Global が DSH Desktop 0.4.0-rc.1 に対応し、公式アーカイブと署名済み sidecar の検証データ、rc.1 セッションモジュールの認識を追加しました。[リリースノート](docs/releases/1.9.9.md) · [ダウンロード](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
-
-**元のプロジェクトと作者:** [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge) から独立してメンテナンスされています。元のリポジトリは再び利用可能になっています。元のクレジット表記、著作権、および MIT ライセンスは保持されています。このコミュニティ配布版はアップストリームの公式リリースではありません。
-
-[エージェントまたは手動でインストール](#installation)
-
-[HTTP パネル認証と互換性](docs/http-owner-admission.md)
+[エージェントまたは手動でインストール](#installation) · [リリースノート](docs/releases/1.9.13.md) · [ダウンロード](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

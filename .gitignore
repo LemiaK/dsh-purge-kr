@@ -1,33 +1,33 @@
-# 업로드하지 않는다
+# Do not commit
 node_modules/
 *.tgz
-!vendor/dsh-liangshen-0.4.35.tgz
 npm-debug.log*
 *.log
 .DS_Store
 Thumbs.db
 
-# 로컬 Cursor 스킬 확인용이며 저장소에 넣지 않는다
+# Local agent / eval scratch data
 docs/agents/
+docs/eval/
 
-# 로컬 초안이며 저장소에 넣지 않는다
+# Local drafts
 scripts/tmp-*.mjs
 scripts/test-*.mjs
 .scratch/
 dsh-redteam-mode-main/
 /1
 
-# 외부 참고 자료이며 이 플러그인이 아니다
+# External reference material (not part of this plugin)
 choirboy-prompt/
 /choirboy-prompt/
 _archive/
 채널-홍보-매뉴얼/
 
-# 삽입 전 프롬프트 원문
+# Unembedded default prompt source
 lib/default-prompt-inject.md
 default-prompt-inject.md
 
-# 로컬 공식 설치 패키지, 언팩 디렉터리, 풀어낸 압축 파일
+# Local official installers, unpacked payloads, and archives
 /deepseek-harness-*.exe
 /lib/official-installer.exe
 /official-harness-unpacked/
@@ -37,7 +37,7 @@ default-prompt-inject.md
 
 market-dist/
 
-# Local-only notes: the collected patch rules stay on this machine.
+# Local-only notes: collected patch rules stay on this machine.
 docs/patch-rules.md
 SHA256SUMS.txt
 

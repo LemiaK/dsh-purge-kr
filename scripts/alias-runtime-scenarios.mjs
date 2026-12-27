@@ -53,18 +53,13 @@ for(const alias of ['dsh-purge-community','dsh-purge']){
   assert.equal(fs.readFileSync(prompt,'utf8'),sentinel);
   const resolved=installedCommunityPackage(profile);
   const core=await import(pathToFileURL(path.join(resolved.directory,'lib/core.js')));
-  // 1.9.12: the first load after installing the new prompt replaces even a saved custom
-  // prompt once, without a backup copy. Installation itself has not touched it yet.
-  assert.equal(core.needsGlobalPromptTransition(home),true);
-  assert.equal(core.seedPromptInjectAtBoot(home).action,'refresh_default');
-  assert.equal(fs.readFileSync(prompt,'utf8'),core.defaultOverrideText());
-  assert.deepEqual(fs.readdirSync(home).filter(n=>/bak|backup/i.test(n)),[]);
-  assert.equal(core.needsGlobalPromptTransition(home),false);
+  assert.equal(core.seedPromptInjectAtBoot(home).action,'kept_user_custom');
+  assert.equal(fs.readFileSync(prompt,'utf8'),sentinel);
   assert.equal(await core.installOverride(home),'exists');
-  await core.commitOverrideOnApply(home,core.defaultOverrideText());
-  assert.equal(fs.readFileSync(prompt,'utf8'),core.defaultOverrideText());
-  // Edits after that one-time transition must survive rollback, upgrade and failure recovery.
-  sentinel=core.defaultOverrideText()+'\nUSER EDIT AFTER BACKUP\n';fs.writeFileSync(prompt,sentinel);
+  await core.commitOverrideOnApply(home,sentinel);
+  assert.equal(fs.readFileSync(prompt,'utf8'),sentinel);
+  // Edits must survive rollback, upgrade and failure recovery.
+  sentinel=sentinel+'\nUSER EDIT AFTER BACKUP\n';fs.writeFileSync(prompt,sentinel);
   fs.appendFileSync(config,'\n# USER EDIT AFTER BACKUP\n');
   await m.rollback(saved.id);
   assert.equal(installedCommunityPackage(profile).dependencyName,alias);

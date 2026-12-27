@@ -15,21 +15,11 @@
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-当前版本 **1.9.9** · 支持 **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [兼容性](docs/compatibility.md)
+当前版本 **1.9.13** · 支持 **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [兼容性](docs/compatibility.md)
 
-## 重大更新 · Purge Community 现已支持 dsh-go
+从先前的韩语分支（`dsh-purge-kr`）切换为全新的英文单一默认提示词后，**dsh-purge Global** 现已支持多语言使用。本项目作为独立分支持续扩展并维护多语言支持，同时完整保留原作者（[YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)）及上游社区分支（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）的署名、版权与 MIT 许可证。
 
-**在 Android 手机上直接使用 DSH 引擎，或通过 SSH 连接到运行 DSH Web 的电脑。**
-
-[设置 dsh-go](#dsh-go) · [已测试版本与限制](docs/compatibility.md#dsh-go)
-
-**1.9.9 更新内容** · dsh-purge Global 新增对 DSH Desktop 0.4.0-rc.1 的支持，并补充官方归档、签名 sidecar 校验数据以及 rc.1 会话模块识别。[发布说明](docs/releases/1.9.9.md) · [下载](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
-
-**原始项目与作者：** 基于 [小杨 / YuJunZhiXue 的 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 独立维护。原仓库现已重新开放访问。本分发版保留原有署名、版权及 MIT 许可证，并非上游官方发布版本。
-
-[通过智能体或手动安装](#installation)
-
-[HTTP 面板认证与兼容性](docs/http-owner-admission.md)
+[通过智能体或手动安装](#installation) · [发布说明](docs/releases/1.9.13.md) · [下载](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

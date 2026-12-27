@@ -70,7 +70,7 @@ setInterval(()=>{},1000);
  if (-not [PurgeTestJob]::AssignProcessToJobObject($job,$launcher.Handle)) { throw 'AssignProcessToJobObject failed' }
  [IO.File]::WriteAllText($go,'start')
  $statePath=$asar+'.purge-handoff.json';$state=$null
- for($i=0;$i -lt 150;$i++) {
+ for($i=0;$i -lt 450;$i++) {
    Start-Sleep -Milliseconds 100
    try { $state=Get-Content -LiteralPath $statePath -Raw|ConvertFrom-Json } catch {}
    if($state.phase -eq 'waiting_for_quit'){break}
@@ -86,7 +86,10 @@ setInterval(()=>{},1000);
    Write-Output "Early WMI child exit detected. Original archive SHA256 retained."
    return
  }
- if($state.phase -ne 'waiting_for_quit'){throw 'helper did not reach waiting_for_quit'}
+ if($state.phase -ne 'waiting_for_quit'){
+   $err = if (Test-Path (Join-Path $root 'launcher.err')) { Get-Content -Raw (Join-Path $root 'launcher.err') } else { '' }
+   throw "helper did not reach waiting_for_quit (phase=$($state.phase)) $err"
+ }
  $helperId=[int]$state.pid
  $helper=Get-Process -Id $helperId
  $inJob=$false

@@ -15,21 +15,11 @@ Une extension auto-hébergée pour DeepSeek Harness : gestion des prompts et de 
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Version actuelle **1.9.9** · compatible avec **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibilité](docs/compatibility.md)
+Version actuelle **1.9.13** · compatible avec **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Compatibilité](docs/compatibility.md)
 
-## Mise à jour majeure · Purge Community prend désormais en charge dsh-go
+Après être passé de l’ancien fork coréen (`dsh-purge-kr`) à un prompt par défaut unique en anglais, **dsh-purge Global** prend désormais en charge le multilinguisme. Maintenu comme un fork indépendant qui élargit la prise en charge des langues, il conserve l’attribution, le droit d’auteur et les licences MIT du projet d’origine ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)) et du fork communautaire en amont ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
-**Utilisez le moteur DSH sur votre téléphone Android ou connectez-vous à un ordinateur exécutant DSH Web via SSH.**
-
-[Configurer dsh-go](#dsh-go) · [Versions testées et limites](docs/compatibility.md#dsh-go)
-
-**Nouveautés de la 1.9.9** · dsh-purge Global ajoute la prise en charge de DSH Desktop 0.4.0-rc.1, les données de vérification des archives officielles et des sidecars signés, ainsi que la reconnaissance des modules de session rc.1. [Notes de version](docs/releases/1.9.9.md) · [Téléchargements](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
-
-**Projet et auteur d’origine :** maintenu de manière indépendante à partir de [dsh-purge de 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Le dépôt d’origine est de nouveau disponible. L’attribution d’origine, le droit d’auteur et la licence MIT sont conservés ; cette distribution communautaire n’est pas une version officielle en amont.
-
-[Installer avec un agent ou manuellement](#installation)
-
-[Authentification du panneau HTTP et compatibilité](docs/http-owner-admission.md)
+[Installer avec un agent ou manuellement](#installation) · [Notes de version](docs/releases/1.9.13.md) · [Téléchargements](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

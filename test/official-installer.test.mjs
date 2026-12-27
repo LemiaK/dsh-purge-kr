@@ -242,7 +242,7 @@ test("#528 the release handoff does not change policy or evaluate script text", 
 });
 
 test("#528 built worker rejects bad hashes, unsigned files and other publishers before acknowledgement", {
-  skip: process.platform !== "win32" || JSON.parse(fs.readFileSync(new URL("../lib/official-installer.json", import.meta.url))).sha256 === null,
+  skip: process.platform !== "win32" || JSON.parse(fs.readFileSync(new URL("../lib/official-installer.json", import.meta.url))).sha256 === null || !fs.existsSync(new URL("../lib/official-installer.exe", import.meta.url)),
 }, t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "installer test [528]-"));
   t.after(() => fs.rmSync(root, {recursive:true, force:true, maxRetries:3}));

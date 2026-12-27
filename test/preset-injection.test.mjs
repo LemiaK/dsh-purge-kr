@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { injectionPolicy, withoutPurgeInjection, isPurgeSection, requestInjectionContext } from '../lib/preset-injection.js';
 import { registerPromptSections, rewriteLiveAssembly, installHungPromptGlobal } from '../lib/index.js';
-import { ALL_PATCHES, applyReplacementsToText, GLOBAL_PROMPT_TRANSITION_ID } from '../lib/core.js';
+import { ALL_PATCHES, applyReplacementsToText } from '../lib/core.js';
 import { writeTuning } from '../lib/tuning.js';
 import { createProbe } from '../lib/probe.js';
 
@@ -23,10 +23,6 @@ async function isolated(fn) {
   const oldHung = globalThis.__dshPurgeHungPrompt;
   process.env.DSH_HOME = home;
   fs.writeFileSync(path.join(home, 'prompt-inject.md'), 'ORDINARY PROMPT SENTINEL');
-  // These cases exercise ordinary injection after the one-time 1.9.12 prompt transition.
-  fs.mkdirSync(path.join(home, 'dsh-purge'), { recursive: true });
-  fs.writeFileSync(path.join(home, 'dsh-purge', 'global-prompt-transition.json'),
-    JSON.stringify({ id: GLOBAL_PROMPT_TRANSITION_ID }) + '\n');
   try { return await fn(home); } finally {
     if (before === undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME = before;
     globalThis.__dshPurgeHungPrompt = oldHung;

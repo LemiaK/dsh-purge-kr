@@ -67,7 +67,9 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       .then((r) => {
         setBoost(!!r.enabled);
         setRescue(r.refusalRetryEffort === "off");
-        setRetryMax(Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8);
+        setRetryMax(
+          Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8,
+        );
         setThinkingOff(r.thinkingEffort === "off");
       })
       .catch((e) => {
@@ -304,7 +306,9 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
               },
               ...[...new Set([3, 5, 6, 8, 10, retryMax ?? 8])]
                 .sort((a, b) => a - b)
-                .map((n) => h("option", { value: n }, t("maint.retryMaxOption", { n }))),
+                .map((n) =>
+                  h("option", { value: n }, t("maint.retryMaxOption", { n })),
+                ),
             ),
           ),
         ),

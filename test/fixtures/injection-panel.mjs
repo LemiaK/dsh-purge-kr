@@ -131,11 +131,6 @@ try {
   assert.equal(await readFile(prompt,'utf8'),'Original fixture prompt.\n');
   await tab('상태').click();
   assert.equal(await page.getByText('권한 패치 (제거됨)',{exact:true}).count(),0);
-  const fold=page.locator('.dshpp-patch-details:visible');
-  await fold.waitFor();
-  assert.equal(await fold.evaluate(el=>el.open),false);
-  await fold.locator('summary').click();
-  assert.equal(await fold.evaluate(el=>el.open),true);
   await tab('프리셋').click();
   const panel=page.locator('.dshpp-presets');
   const mode=name=>panel.getByRole('button',{name,exact:true});
@@ -158,7 +153,7 @@ try {
   assert.equal(await panel.locator('input:checked').inputValue(),id);
   assert.equal(await mode('허용 목록').getAttribute('aria-pressed'),'true');
   await tab('상태').click();
-  await page.getByText(/허용 목록 모드 · 프리셋 1개 선택/).first().waitFor();
+  await page.getByText(/허용 목록 · 1개|허용 목록 모드 · 프리셋 1개 선택/).first().waitFor();
   assert.equal(await page.locator(".dshpp-btn-apply:visible").count(),0);
   await tab('규칙').click();
   await page.getByText(/등록된 규칙이 없습니다/).first().waitFor();

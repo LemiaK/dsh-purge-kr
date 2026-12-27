@@ -56,12 +56,13 @@ if (!String(pkg.dsh?.install?.tarball || "").includes(`/v${version}/dsh-purge-co
   problems.push("package.json dsh.install.tarball must point to the current release tarball");
 }
 
-const agents = read("AGENTS.md");
-if (!agents.includes(`현재 버전 **${version}**`)) problems.push(`AGENTS.md must show the current version ${version}`);
-if (!agents.includes(`\`dsh-purge-community\` ${version}`)) problems.push(`AGENTS.md version table must show ${version}`);
 for (const file of ["docs/MAINTENANCE.md", "docs/INSTALLATION.md"]) {
   if (!has(file)) problems.push(`${file} is missing`);
-  else if (!read(file).includes(`현재 버전 **${version}**`)) problems.push(`${file} must show the current version ${version}`);
+  else {
+    const content = read(file);
+    if (!content.includes(`Current version **${version}**`)) problems.push(`${file} must show Current version **${version}**`);
+    if (CJK.test(content)) problems.push(`${file} must be written in English (CJK characters found)`);
+  }
 }
 
 if (problems.length) {

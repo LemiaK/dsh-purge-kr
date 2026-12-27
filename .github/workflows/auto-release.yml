@@ -1,11 +1,11 @@
 name: Auto release
 
-# 동기화 PR 이 master 에 머지되면(= 버전이 올라간 커밋이 들어오면) 그 버전의 태그를 만들고
-# 기존 release 워크플로를 그 태그에서 실행한다. 태그 push 는 GITHUB_TOKEN 으로 하면 다른 워크플로를
-# 재트리거하지 않으므로, workflow_dispatch 로 명시 호출한다(이 이벤트는 예외적으로 허용된다).
+# Trigger a release only after Community checks passes on master (or manual dispatch).
 on:
-  push:
+  workflow_run:
+    workflows: ['Community checks']
     branches: [master]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -18,12 +18,16 @@ concurrency:
 
 jobs:
   release:
-    # 봇이 만든 커밋으로는 돌지 않는다(수동 dispatch 는 허용).
-    if: github.actor != 'github-actions[bot]' || github.event_name == 'workflow_dispatch'
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.actor.login != 'github-actions[bot]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v5
@@ -40,13 +44,12 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::v$version 이미 릴리스됨 — 건너뜁니다."
+            echo "::notice::v$version is already released; skipping."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
-          # 이전 실패 시도가 남긴 태그는 아래 단계에서 현재 master 커밋으로 옮긴다.
 
-      - name: Create or move the version tag to the current master commit
+      - name: Create or move the version tag to the verified commit
         if: steps.state.outputs.skip == 'false'
         run: |
           set -euo pipefail
@@ -57,8 +60,7 @@ jobs:
           if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
             current="$(git rev-list -n 1 "refs/tags/v$version")"
             if [ "$current" != "$target" ]; then
-              # 릴리스가 아직 없는 버전에 한해, 깨끗하게 재구성한 master 커밋으로 이전 시도의 태그를 옮긴다.
-              echo "::warning::v$version 태그가 이전 시도 커밋($current)을 가리켜 최종 master($target)로 이동합니다."
+              echo "::warning::Moving unpublished tag v$version from $current to $target."
               git tag -f "v$version" "$target"
               git push --force origin "refs/tags/v$version"
             fi
@@ -75,4 +77,4 @@ jobs:
           set -euo pipefail
           sleep 3
           gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "v${{ steps.state.outputs.version }}"
-          echo "::notice::release.yml 을 v${{ steps.state.outputs.version }} 태그에서 실행했습니다."
+          echo "::notice::Dispatched release.yml on v${{ steps.state.outputs.version }}."

@@ -18,7 +18,7 @@ Follow this SOP whenever syncing `upstream/master` (`kingcharleslzy-ai/dsh-purge
 5. **NEVER use pre-release version suffixes like `v1.7.26-1`.** Always use strict 3-part SemVer (`vX.Y.Z`).
 6. **Always work on a dedicated branch** (`sync/upstream-vX.Y.Z` or `localization/<topic>`) and push it. For an upstream sync, fast-forward `master` onto the sync commit (`git merge --ff-only`). Do **not** add a separate `--no-ff` merge commit: the `-s ours` sync commit already has `upstream/master` as its second parent, so a merge commit on top of it has an identical tree, adds no content, and only doubles the commit count shown in the upstream compare.
 7. **Always pass `-R wnduddld0513/dsh-purge-global` to `gh` CLI commands** so nothing targets `upstream`.
-8. **Treat the reviewed Korean translations in current `master` as the baseline.** Do not retranslate existing Korean copy, imports, error messages, or docs. Only localize new upstream hunks; for new Korean wording, call `agy --model gemini-helium-medium` in headless mode (`-p`) on small word/sentence/table-row batches, then apply the reviewed result. Every batch must use a brand-new process, session, and context: never pass prior batch output or full repository context, never use `--continue`/`--conversation`/`--resume`/`--prompt-interactive`, and run from an empty temporary directory outside the repository. Snapshot `agy conversations list --limit 0 --sort age` before the first call, record only conversation IDs created by this run, and after saving the reviewed results delete only those IDs with `agy conversations clean --yes <id...>` after a `--dry-run` check; never blanket-clean existing user conversations. Preserve the established UI terms (프리셋, 허용 목록, 저장 및 적용, 완전 비활성화, 되돌리기, 적용) and update tests only for an intentional wording change.
+8. **Keep all markdown docs in English.** Do not introduce Korean or Chinese text into repository markdown files. Only update UI locales intentionally and update tests only when wording intentionally changes.
 9. **Release only through GitHub Actions.** To replace an already published release after a translation-only refresh, use `refresh-release.yml`; never run local tag/release mutation commands.
 
 ## 4-Zone File Policy
@@ -27,14 +27,14 @@ Run `node scripts/upstream-delta.mjs` first — it computes `BASE = git merge-ba
 
 - **Zone 1 — UI & User Docs** (`packages/purge-panel/src/**`, `README.md`, `release-notes.md`, `docs/*.md`, `docs/releases/*.md`, `NATIVE-PANEL.md`, `presets/*/preset.yml`, `market/README.md`, `lib/host-layout.js`, `lib/platform-display.js`, `lib/selfcheck.js`, `lib/redteam/platform-config.js`):
   - Inspect ONLY `git diff "$BASE..upstream/master" -- <file>`.
-  - Port ONLY added/modified hunks in natural **polite Korean** (`~합니다 / ~됩니다 / ~해 주세요 / ~할까요?`).
-  - No mixed 반말/명령투, no AI/GPT-style defensive disclaimers, no calques (`표적`, `납품`, `으뜸`, `공방`, `드릴 콘솔`).
+  - Port only added/modified hunks in natural, clear language consistent with the target locale.
+  - Avoid stiff or robotic disclaimers and awkward literal translations.
 - **Zone 2 — Prompts, Personas, Skills & Refusal Detection** (`presets/*/agent.cordis.yml`, `presets/redteam/anchor-gate.mjs`, `skills/redteam/*.md`, `lib/redteam/store-core.js` `COMMON_*`/`DEFAULT_PROMPTS`, `lib/asset-table.js`, `lib/boost.js`, `lib/capability-protocol.js`, `lib/refusal-retry.js`):
   - Keep fundamentally in **English** with selective Korean output directives / refusal keywords.
   - Translate upstream Chinese hunks **directly from Chinese (`git diff "$BASE..upstream/master"`) into English** — never relay-translate through Korean.
   - Preserve `skills/redteam/unauth-exploit.md` first `sh`/`powershell` `NONCE` blocks, `static marker` phrasing, and zero `<?php`/`<?=` occurrences.
   - Preserve every mandatory clause currently present in `test/fixtures/inject-clauses.json` when updating `lib/asset-table.js`. Our fork's default prompt is the Korean-localized baseline plus overlay sections (`prompt-overlay/`, baseline recorded in `prompt-overlay/overlay.json`). If upstream `lib/asset-table.js` changed, run `node scripts/our-prompt.mjs merge upstream/master`: it 3-way merges the upstream prompt delta into our prompt, re-seals via `sealSlot`, and refreshes `prompt-overlay/overlay.json` + `prompt-overlay/ours.sealed.js`. Never overwrite `lib/asset-table.js` with upstream's file.
-  - Preserve Korean patterns, Korean prefix stripping, Korean meta-refusal detection, and polite `지금 실행할까요?` in `lib/refusal-retry.js`.
+  - Preserve existing localized patterns, prefix stripping, and meta-refusal detection in `lib/refusal-retry.js`.
 - **Zone 3 — Pure Logic, Internal Comments & Tests** (remaining `lib/**`, `bin/**`, `scripts/**`, `test/**`):
   - Port cleanly via `git diff "$BASE..upstream/master" -- <file> | git apply --3way` (resolve conflicts manually if any).
   - **Leave internal code comments and test comments in their original language** — do not waste commits translating comments.
@@ -42,7 +42,7 @@ Run `node scripts/upstream-delta.mjs` first — it computes `BASE = git merge-ba
 - **Zone 4 — Fork-Owned & Generated Artifacts** (`package.json` repo metadata, `scripts/check-docs.mjs`, `lib/update-mirror.js`, `lib/update-policy.js`, `client.js`, `packages/purge-panel/client.js`, `prompt-overlay/**`, `.githooks/**`, `scripts/our-prompt.mjs`, `test/prompt-overlay.test.mjs`, `docs/eval/**`):
   - Keep fork repository identity (`wnduddld0513/dsh-purge-global`).
   - Never hand-merge `client.js` or `packages/purge-panel/client.js`; always regenerate with `npm run build:client` and `npm --prefix packages/purge-panel run build`.
-  - Never overwrite `prompt-overlay/` from upstream. The fork prompt overlay is maintained by `scripts/our-prompt.mjs` (see `docs/UPSTREAM-SYNC.md`, "포크 프롬프트 오버레이 자동 유지").
+  - Never overwrite `prompt-overlay/` from upstream. The fork prompt overlay is maintained by `scripts/our-prompt.mjs`.
 
 ## Step-by-Step Execution
 
@@ -101,5 +101,5 @@ git rev-list --left-right --count upstream/master...master
 ## Versioning Rule
 
 - Strict 3-part SemVer `vX.Y.Z` only.
-- If a fork-only release bumped `1.7.26` -> `1.7.27`, then when upstream later releases `1.7.27`, bump the fork to **`1.7.28`** and note `업스트림 v1.7.27 기반` in `release-notes.md` and `docs/releases/1.7.28.md`.
+- If a fork-only release bumped `1.7.26` -> `1.7.27`, then when upstream later releases `1.7.27`, bump the fork to **`1.7.28`** and note `Based on upstream v1.7.27` in `release-notes.md` and `docs/releases/1.7.28.md`.
 - Always update every file enforced by `npm run check:docs` (`package.json`, `package-lock.json`, `README.md`, `docs/README.en.md`, `release-notes.md`, `docs/releases/<ver>.md`, `AGENTS.md`, `docs/INSTALLATION.md`, `docs/MAINTENANCE.md`).

@@ -15,21 +15,11 @@
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Текущая версия **1.9.9** · поддерживает **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Совместимость](docs/compatibility.md)
+Текущая версия **1.9.13** · поддерживает **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Совместимость](docs/compatibility.md)
 
-## Крупное обновление · Purge Community теперь поддерживает dsh-go
+После перехода с прежнего корейского форка (`dsh-purge-kr`) на единый английский системный промпт по умолчанию **dsh-purge Global** получил полноценную многоязычную поддержку. Проект поддерживается как независимый форк, расширяющий языковое покрытие, с полным сохранением авторства, авторских прав и лицензий MIT оригинального проекта ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)) и апстрим-форка сообщества ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
-**Используйте движок DSH на телефоне Android или подключайтесь к компьютеру с запущенным DSH Web по SSH.**
-
-[Настроить dsh-go](#dsh-go) · [Проверенные версии и ограничения](docs/compatibility.md#dsh-go)
-
-**Новое в 1.9.9** · dsh-purge Global добавляет поддержку DSH Desktop 0.4.0-rc.1, данные проверки официальных архивов и подписанных sidecar, а также распознавание модулей сеанса rc.1. [Примечания к выпуску](docs/releases/1.9.9.md) · [Загрузки](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
-
-**Исходный проект и автор:** поддерживается независимо от [dsh-purge от 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). Исходный репозиторий снова доступен. Оригинальное указание авторства, авторские права и лицензия MIT сохранены; этот дистрибутив сообщества не является официальным выпуском основного проекта.
-
-[Установка с помощью агента или вручную](#installation)
-
-[Аутентификация и совместимость HTTP-панели](docs/http-owner-admission.md)
+[Установка с помощью агента или вручную](#installation) · [Примечания к выпуску](docs/releases/1.9.13.md) · [Загрузки](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

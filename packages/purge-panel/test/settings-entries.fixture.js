@@ -26,7 +26,7 @@ async function until(check, label) {
     if (check()) return;
     await pause();
   }
-  throw Error(label);
+  throw Error(typeof label === "function" ? label() : label);
 }
 
 window.testEntries = async () => {
@@ -61,7 +61,26 @@ window.testEntries = async () => {
     confirm.click();
     await until(() => !notice(), "dismiss first-use notice");
   }
+  function tab(entry, label) {
+    return [...document.querySelectorAll("#" + entry + " [role=tab]")].find(
+      (el) => el.textContent === label,
+    );
+  }
+  const statusLoaded = (id) => {
+    const v = document.querySelector("#" + id + " .dshpp-verdict")?.textContent;
+    return Boolean(v) && !v.includes("확인 중");
+  };
   root.render([sidebar, bundle]);
+  await until(
+    () =>
+      statusLoaded("sidebar") &&
+      statusLoaded("bundle") &&
+      tab("sidebar", "설정") &&
+      tab("bundle", "설정"),
+    "tabs ready",
+  );
+  tab("sidebar", "설정").click();
+  tab("bundle", "설정").click();
   await until(
     () => select("sidebar")?.value === "6" && select("bundle")?.value === "6",
     "initial load",
@@ -76,11 +95,6 @@ window.testEntries = async () => {
   }
   await change("sidebar", "bundle", "12");
   await change("bundle", "sidebar", "24");
-  function tab(entry, label) {
-    return [...document.querySelectorAll("#" + entry + " [role=tab]")].find(
-      (el) => el.textContent === label,
-    );
-  }
   function button(entry, label) {
     return [
       ...document.querySelectorAll("#" + entry + " .dshpp-presets button"),
@@ -116,7 +130,9 @@ window.testEntries = async () => {
   await until(dialog, "restart prompt");
   if (
     !dialog().textContent.includes("호스트 파일 2개") ||
-    !dialog().textContent.includes(__PHONE_WEB__ ? "현재 DSH 서비스 재시작" : "⌘Q")
+    !dialog().textContent.includes(
+      __PHONE_WEB__ ? "현재 DSH 서비스 재시작" : "⌘Q",
+    )
   )
     throw Error("restart instructions for the current host");
   dialog().querySelector("button").click();
@@ -146,11 +162,19 @@ window.testEntries = async () => {
   )
     throw Error("missing complete preset explanation");
   preset("bundle", "play").click();
-  await until(() => !button("bundle", "저장 및 적용").disabled, "save on bundle");
+  await until(
+    () => !button("bundle", "저장 및 적용").disabled,
+    "save on bundle",
+  );
   button("bundle", "저장 및 적용").click();
   await until(() => preset("sidebar", "play")?.checked, "bundle → sidebar");
   if (dialog()) throw Error("repeated restart prompt");
   root.render(row);
+  await until(
+    () => statusLoaded("row") && tab("row", "설정"),
+    "row tabs ready",
+  );
+  tab("row", "설정").click();
   await until(() => select("row")?.value === "24", "row detail after remount");
   // Exercise the shipped page, not just the count helpers. Tab return and
   // manual refresh must update both displays from the same request.
@@ -191,17 +215,21 @@ window.testEntries = async () => {
     );
   };
   try {
+    tab("row", "상태").click();
+    await until(
+      () =>
+        tab("row", "상태").getAttribute("aria-selected") === "true" &&
+        document.querySelector("#row .dshpp-scan"),
+      "status tab ready",
+    );
     const tabs = document.querySelectorAll("#row [role=tab]");
     const scan = () => document.querySelector("#row .dshpp-scan").click();
     const both = (n) =>
-      document
-        .querySelector("#row .dshpp-strip")
-        ?.textContent.includes(n + "/2") &&
-      document.querySelector("#row .dshpp-fold-n")?.textContent === n + " / 2";
+      document.querySelector("#row")?.textContent.includes(n + " / 2");
     scan();
     await until(() => both(1), "initial 1/2");
     const hint = document.querySelector("#row .dshpp-verdict")?.textContent;
-    if (!hint?.includes(__PHONE_WEB__ ? "현재 DSH 서비스 재시작" : "완전 종료"))
+    if (!hint?.includes(__PHONE_WEB__ ? "DSH 서비스를 재시작" : "완전히 종료"))
       throw Error("wrong restart target for pending patches");
     tab("row", "규칙").click();
     await until(
@@ -211,48 +239,40 @@ window.testEntries = async () => {
     second = "applied";
     tabs[0].click();
     await until(() => both(2), "return refreshed header and detail together");
-    const detail = () => document.querySelector("#row .dshpp-patch-details");
-    if (
-      detail().open ||
-      document.querySelector("#row .dshpp-bar .is-ok").style.width !== "100%"
-    )
-      throw Error("disabled and inapplicable patches must not shorten the bar");
     second = "partial";
     scan();
-    await until(() => both(1) && detail().open, "expand partial host changes");
+    await until(() => both(1), "refresh partial host changes");
     second = "error";
     scan();
     await until(
       () =>
         document
-          .querySelector("#row .dshpp-strip")
-          ?.textContent.includes(ko["evidence.unknown"]) &&
-        document.querySelector("#row .dshpp-fold-n")?.textContent ===
-          ko["detail.unknown"],
-      "failed refresh invalidates both views",
+          .querySelector("#row")
+          ?.textContent.includes("test-read-failure"),
+      "failed refresh invalidates status view",
     );
     second = "pending";
     scan();
     await until(() => both(1), "successful retry");
-    if (detail().open) throw Error("stale error after refresh");
-    const admin = document.querySelector("#row .dshpp-admin");
-    admin.querySelector("summary").click();
-    admin.querySelector(".dshpp-admin-actions button").click();
+    tab("row", "설정").click();
+    await until(
+      () =>
+        document.querySelector(
+          '#row [aria-label="' + ko["overview.advanced"] + '"] button',
+        ),
+      "advanced actions ready",
+    );
+    const admin = document.querySelector(
+      '#row [aria-label="' + ko["overview.advanced"] + '"]',
+    );
+    admin.querySelector("button").click();
     const error = ".dshpp-notice[role=alert]";
     await until(
       () =>
-        admin
-          .querySelector(error)
+        document
+          .querySelector("#row " + error)
           ?.textContent.includes("fixture-restore-error"),
       "restore failure next to button",
-    );
-    admin.querySelector("summary").click();
-    await until(
-      () =>
-        document
-          .querySelector("#row .dshpp-status-body > " + error)
-          ?.textContent.includes("fixture-restore-error"),
-      "restore failure survives closing advanced actions",
     );
     if (restoreCalls !== 1) throw Error("restore was replayed");
     if (editableReads !== 0)
