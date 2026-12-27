@@ -1,3 +1,28 @@
+# 1.9.12
+
+This corrective release makes the transition to the bundled v0 prompt an explicit **one-time exception** and carries forward the 1.9.11 installation fixes.
+
+## One-time prompt transition
+
+- **Every existing prompt is replaced once.** On the first load, apply, or prompt-panel visit of 1.9.12 for a DSH home, the existing `$DSH_HOME/prompt-inject.md` is atomically replaced with the bundled v0 default. This includes the exact v138 default from 1.9.8/1.9.9, an old default edited by even one character, directly saved user text, unknown default-like text, and content marked `customized: true`. Missing or corrupt override state does not prevent the transition.
+- **No backup copy is made by this transition.** The replaced prompt is not copied to a `.bak-*` file. Existing backups or installation snapshots are neither deleted nor rewritten. This exception applies only to this prompt transition; no other settings, rules, permissions, credentials, or tuning are changed.
+- **Once only.** After the atomic replacement, the plugin records `GLOBAL_PROMPT_TRANSITION_ID` (`global-v0-once-1.9.12`) in `$DSH_HOME/dsh-purge/global-prompt-transition.json` and records v0 as the non-customized current default. Later startups, applies, and installs do not overwrite user edits or saves. The completion marker is separate from `override-state.json`, so loss of that state file does not repeat the transition. Deleting or corrupting the completion marker makes the transition pending again.
+- **Fresh and empty homes** seed v0 and record the same marker. Unreadable prompt paths remain errors and do not mark the transition complete. No host patch is applied automatically and DSH is not restarted by installation.
+- **Supersedes 1.9.11's limited refresh.** The exact-hash-only retired-default rule is removed, so restoring v138 after completion does not trigger another automatic replacement. The published 1.9.11 release and its historical notes remain unchanged.
+
+## Carried forward from 1.9.11
+
+- Optional `@deepseek-ai/cordis` peer metadata and the pnpm 10 → 11 profile-store migration with transactional install/rollback verification from upstream 1.9.3. The fork's backup retention policy is unchanged.
+- Neon panel, v0 embedded prompt, refusal retries, generated bundle consistency, and the hermetic shipped-fixture inject contract.
+
+## Upgrade
+
+- Package: `dsh-purge-community` 1.9.12; repository: `wnduddld0513/dsh-purge-global`.
+- Version-pinned tarball: `dsh-purge-community-1.9.12.tgz`.
+- Install 1.9.12, then fully quit and reopen DSH. The first load performs the one-time replacement. Back up any prompt text you want to keep **before** upgrading: this transition intentionally creates no backup.
+
+Previous release notes remain below for history.
+
 # 1.9.11
 
 This release completes the prompt refresh started in 1.9.10. The Neon panel, v0 default, refusal retries, and existing tuning settings remain in place. It also backports selected upstream 1.9.2–1.9.3 installation fixes.

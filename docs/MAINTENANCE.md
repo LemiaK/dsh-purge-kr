@@ -1,6 +1,6 @@
 # 유지보수, 마이그레이션 및 복구 가이드
 
-현재 버전 **1.9.11**입니다. 패키지 이름은 `dsh-purge-community`이며, 출처는 이 저장소의 공식 GitHub Releases뿐입니다. 내부 Cordis ID `dsh-purge`, HTTP `/dsh-purge/*` 및 사용자 데이터 디렉터리는 그대로 유지됩니다. 주요 설치 절차와 미러 장애 해결 결정 트리는 모두 [설치 가이드](INSTALLATION.md)를 참고해 주세요. [AGENTS.md](../AGENTS.md)는 Agent 작업 설명서입니다.
+현재 버전 **1.9.12**입니다. 패키지 이름은 `dsh-purge-community`이며, 출처는 이 저장소의 공식 GitHub Releases뿐입니다. 내부 Cordis ID `dsh-purge`, HTTP `/dsh-purge/*` 및 사용자 데이터 디렉터리는 그대로 유지됩니다. 주요 설치 절차와 미러 장애 해결 결정 트리는 모두 [설치 가이드](INSTALLATION.md)를 참고해 주세요. [AGENTS.md](../AGENTS.md)는 Agent 작업 설명서입니다.
 
 ## 운영 원칙
 
@@ -13,6 +13,7 @@
 - 보존 정책: 최근 5개 + 하루 1개씩 최대 7일, 총 200MB 상한 (현재 작업 스냅샷은 보호)
 - 포함 항목: 설치된 Purge 패키지, 프로필의 `package.json` / `cordis.patch.yml` / `pnpm-lock.yaml`, Purge 상태, `prompt-inject.md`, 규칙 파일
 - 프로필에 사설 연결 정보가 포함될 수 있으므로 백업 파일 전체를 공개적으로 공유하지 마세요.
+- 1.9.12의 v0 프롬프트 전환은 이번 한 번의 예외이며 이전 본문의 `.bak-*` 사본을 만들지 않습니다. 이는 일반 설치·롤백 스냅샷 정책과 별개이고, 이미 존재하는 스냅샷을 삭제하지 않습니다. 완료 표식은 `$DSH_HOME/dsh-purge/global-prompt-transition.json`입니다.
 
 ## 실패 복구 및 롤백
 

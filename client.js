@@ -22063,7 +22063,7 @@ function ScopeSummary({ state, active }) {
 function safeDiagnostics(state, versions) {
   const version = (v) => typeof v === "string" && /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-(?:rc|alpha|beta)\.\d{1,5})?$/.test(v) ? v : "?";
   const known = (v, values) => values.includes(v) ? v : "?";
-  const panel = true ? "1.9.11" : "";
+  const panel = true ? "1.9.12" : "";
   const info = state?.ok === true ? state : {};
   const update = (versions ?? info.versions)?.available;
   const lines = [
@@ -25748,11 +25748,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.9.11") return null;
+  if (!backend || backend === "1.9.12") return null;
   return h(
     "p",
     { className: "dshpp-warn pg-banner", role: "status" },
-    t("page.mismatch", { backend, panel: "1.9.11" })
+    t("page.mismatch", { backend, panel: "1.9.12" })
   );
 }
 function PurgePage() {
@@ -25871,7 +25871,7 @@ function PurgePage() {
                 "div",
                 { className: "pg-brand-title" },
                 h("h1", null, "Purge"),
-                h("span", { className: "pg-ver" }, "1.9.11")
+                h("span", { className: "pg-ver" }, "1.9.12")
               ),
               true ? h("p", { className: "pg-edition" }, "Global Edition") : null
             )
@@ -27418,7 +27418,7 @@ function NoticePage({ detail = false } = {}) {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.9.11");
+    return h("span", null, "Purge \xB7 1.9.12");
   return h(
     "div",
     { className: "dshpp-detail-settings" },

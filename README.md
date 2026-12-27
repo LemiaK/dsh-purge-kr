@@ -14,7 +14,7 @@ A self-hosted add-on for DeepSeek Harness: prompt and configuration management �
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Current version **1.9.11** · supports **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibility](docs/compatibility.md)
+Current version **1.9.12** · supports **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibility](docs/compatibility.md)
 
 ## Major update · Purge Community now supports dsh-go
 
@@ -22,9 +22,9 @@ Current version **1.9.11** · supports **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.3 
 
 [Set up dsh-go](#dsh-go) · [Tested versions and limits](docs/compatibility.md#dsh-go)
 
-This release replaces 1.9.9 with the Neon panel refresh, v0 default prompt, expanded refusal retries, and multilingual refusal detection.
+This release carries forward the Neon panel, v0 default prompt, refusal retries, and selected upstream 1.9.3 installation fixes.
 
-1.9.11 refreshes the exact v138 default from 1.9.8/1.9.9 to the existing v0 prompt once and keeps a backup; edited and custom prompts stay untouched. See [1.9.11 release notes](docs/releases/1.9.11.md).
+1.9.12 makes the prompt transition an explicit one-time exception: on the first load of the new version, every existing prompt is replaced with the bundled v0 default, without making a backup of the previous text. This includes edited old defaults, saved custom prompts, and unknown default-like text. A completion marker prevents a second automatic replacement, so edits made afterward are preserved. See [1.9.12 release notes](docs/releases/1.9.12.md).
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
@@ -98,10 +98,10 @@ This URL points to the fork's latest release asset rather than the GitHub reposi
 
 ### Method 3: Pin a specific version TGZ (DSH official CLI)
 
-To pin a specific release version with the DSH CLI (for example, `v1.9.11`), run `dsh plugin --profile <profile> add` with the version-pinned release URL:
+To pin a specific release version with the DSH CLI (for example, `v1.9.12`), run `dsh plugin --profile <profile> add` with the version-pinned release URL:
 
 ```sh
-dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.11/dsh-purge-community-1.9.11.tgz
+dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.12/dsh-purge-community-1.9.12.tgz
 ```
 
 Set `<profile>` to match the profile you use (`desktop` for the desktop app or `web` for CLI/Web). Because this project is distributed as a GitHub release, use the TGZ URL rather than bare package names such as `dsh-purge` or `dsh-purge-community`. For SHA256 verification, automatic backup, and migration, use the community installer (see docs/INSTALLATION.md).
@@ -136,7 +136,7 @@ Purge Community maintains this integration. Testing used [dsh-go 2.3.3](https://
 
 On the development branch, the Purge composer undo button, setting, and slash command are retired. Legacy HTTP calls, draft restoration and existing conversation history remain supported. Use the undo entry supplied by your host or a separate plugin when available.
 
-If the plugin version changed but the host files are already up to date, use Apply once to refresh the version record. A pending restart stays visible until the host restarts. [Release notes](docs/releases/1.9.11.md).
+If the plugin version changed but the host files are already up to date, use Apply once to refresh the version record. A pending restart stays visible until the host restarts. [Release notes](docs/releases/1.9.12.md).
 
 Two separate preferences (check / install), default check-only every six hours. Installing never restarts the app — you decide when to reopen it.
 
@@ -144,7 +144,7 @@ Two separate preferences (check / install), default check-only every six hours. 
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-community` 1.9.11 · verified on DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-community` 1.9.12 · verified on DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.3 / 0.4.0-alpha.2 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 
