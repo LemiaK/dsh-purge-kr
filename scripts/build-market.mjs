@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 const repo = "wnduddld0513/dsh-purge-global";
 export function buildMarket(releases, git = (args) => execFileSync("git", args, { encoding: "utf8" }).trim()) {
-  const versions = releases.filter((r) => !r.draft && !r.prerelease && /^v1\.(?:[7-9]|[1-9]\d)\.\d+$|^v1\.6\.(?:[5-9]|[1-9]\d)$|^v[2-9]\d*\.\d+\.\d+$/.test(r.tag_name))
+  const versions = releases.filter((r) => !r.draft && !r.prerelease && /^v1\.(?:[7-9]|[1-9]\d+)\.\d+$|^v1\.6\.(?:[5-9]|[1-9]\d+)$|^v[2-9]\d*\.\d+\.\d+$/.test(r.tag_name))
     .map((r) => {
       const version = r.tag_name.slice(1);
       const asset = r.assets?.find((a) => a.name === `dsh-purge-community-${version}.tgz`);

@@ -10,6 +10,14 @@ test("market includes only published stable qualified bundles, pinned to complet
   assert.equal(index.plugins[0].versions[0].source.commit, "a".repeat(40));
   assert.equal(index.plugins[0].versions[0].publishTimestamp, 1792281600);
 });
+test("market admits three-digit patch versions and later minor series", () => {
+  const index = buildMarket([
+    release("1.6.101"), release("1.6.100", { prerelease: true }), release("1.6.99"),
+    release("1.7.101"), release("1.10.0"), release("2.0.0"),
+  ], git);
+  assert.deepEqual(index.plugins[0].versions.map((v) => v.version).sort(),
+    ["1.10.0", "1.6.101", "1.6.99", "1.7.101", "2.0.0"].sort());
+});
 test("market fails rather than publishing an empty index, mismatched package or invalid commit", () => {
   assert.throws(() => buildMarket([], git), /No published/);
   assert.throws(() => buildMarket([release("1.6.5")], () => "{}"), /Invalid bundle/);
