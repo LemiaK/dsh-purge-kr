@@ -1,8 +1,8 @@
 import { h, useState, useEffect, useRef } from "../shared/react.js";
 import { apiJson } from "../api/client.js";
 import { Btn } from "./primitives.js";
-
 import { useT } from "../shared/locale.js";
+
 const modesFor = (t) => [
   ["all", t("scope.all"), t("scope.allHint")],
   ["allowlist", t("scope.allow"), t("scope.allowHint")],
@@ -46,6 +46,7 @@ function LiangShenControl({ active }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const revision = useRef(0);
+
   async function load() {
     const current = ++revision.current;
     setNotice("");
@@ -57,12 +58,14 @@ function LiangShenControl({ active }) {
       if (current === revision.current) setNotice(e.message);
     }
   }
+
   useEffect(() => {
     if (active && !busy) load();
     return () => {
       ++revision.current;
     };
   }, [active]);
+
   async function toggle() {
     if (!state || state.blocked || busy) return;
     ++revision.current;
@@ -76,9 +79,7 @@ function LiangShenControl({ active }) {
       });
       setState(next);
       setNotice(
-        next.restartRequired
-          ? "작업이 끝난 뒤 DSH를 완전히 종료하고 다시 열어 주세요."
-          : "",
+        next.restartRequired ? "DSH를 완전히 종료하고 다시 열어 주세요." : "",
       );
     } catch (e) {
       setState(null);
@@ -87,50 +88,73 @@ function LiangShenControl({ active }) {
       setBusy(false);
     }
   }
+
   if (!state && !notice) return null;
   const label = !state
     ? "읽기 실패"
     : state.state === "unmanaged"
-      ? "Purge에서 관리하지 않음"
+      ? "외부 관리"
       : state.errorDetail
         ? "로드 오류"
         : state.state === "enabled"
-          ? "활성화됨(독립 프리셋)"
+          ? "활성화됨"
           : state.state === "enabled-restart-pending"
-            ? "설치됨, 완전 재시작 대기 중"
+            ? "재시작 대기"
             : state.state === "disabled-restart-pending"
-              ? "현재 프로세스에 같은 이름의 프리셋이 여전히 로드되어 있습니다"
-              : "비활성화됨";
+              ? "재시작 대기"
+              : "꺼짐";
+  const pillClass =
+    state?.state === "enabled"
+      ? "dshpp-pill is-ok"
+      : state?.errorDetail
+        ? "dshpp-pill is-bad"
+        : state?.restartRequired
+          ? "dshpp-pill is-wait"
+          : "dshpp-pill is-muted";
+
   return h(
     "div",
-    { className: "dshpp-scope-info", style: { marginTop: "16px" } },
-    h("strong", null, "량선 모드(실험, 독립 외부 프리셋)"),
+    { className: "pg-sec" },
     h(
-      "p",
-      null,
-      "고정 버전 0.4.35 · Apache-2.0. 독립 프리셋으로만 설치되며 새 세션 드롭다운에서 직접 선택할 수 있습니다. 기본값으로 설정하지 않고 추론 단계/프롬프트를 변경하지 않으며 기존 대화와 표준 모드에도 영향을 주지 않습니다.",
-    ),
-    h(
-      "p",
-      { role: "status" },
-      "상태:" +
-        label +
-        (state?.restartRequired ? "· 완전 종료 후 재시작 필요" : ""),
-    ),
-    state?.errorDetail && h("p", { role: "alert" }, state.errorDetail),
-    state?.blocked && h("p", { role: "status" }, state.blocked),
-    !state || state.blocked
-      ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "다시 확인")
-      : h(
-          Btn,
-          { tiny: true, disabled: busy, onClick: toggle },
-          busy
-            ? "처리 중…"
-            : state.installed
-              ? "량선 모드 비활성화"
-              : "량선 모드 활성화",
+      "div",
+      { className: "pg-row" },
+      h(
+        "div",
+        { className: "pg-row-body" },
+        h(
+          "div",
+          { className: "pg-row-title" },
+          "량선 모드",
+          h("span", { className: "dshpp-chip" }, "0.4.35"),
+          h("span", { className: pillClass, role: "status" }, label),
         ),
-    notice && h("p", { className: "dshpp-scope-muted" }, notice),
+        h(
+          "p",
+          { className: "pg-row-desc" },
+          "독립 외부 프리셋으로 설치하며 새 세션 드롭다운에서 직접 선택합니다.",
+        ),
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
+        !state || state.blocked
+          ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "다시 확인")
+          : h(
+              Btn,
+              { tiny: true, disabled: busy, onClick: toggle },
+              busy ? "처리 중…" : state.installed ? "비활성화" : "활성화",
+            ),
+      ),
+    ),
+    state?.errorDetail &&
+      h(
+        "p",
+        { className: "pg-banner is-bad", role: "alert" },
+        state.errorDetail,
+      ),
+    state?.blocked &&
+      h("p", { className: "pg-muted", role: "status" }, state.blocked),
+    notice && h("p", { className: "dshpp-notice is-ok" }, notice),
   );
 }
 
@@ -224,6 +248,7 @@ export function PresetSettings({ active, onStatus }) {
       if (id === ticket.current) setBusy(false);
     }
   }
+
   useEffect(() => {
     function reload() {
       if (active && !pending.current) sync();
@@ -240,6 +265,7 @@ export function PresetSettings({ active, onStatus }) {
     setDraft({ ...draft, ...values });
     setNotice(null);
   }
+
   const roster = saved?.presets || [];
   const isInternalPreset = (row) =>
     /-child-|:child:/.test(String(row.id || ""));
@@ -260,6 +286,7 @@ export function PresetSettings({ active, onStatus }) {
     ),
   );
   const chosen = modes.find(([value]) => value === mode);
+
   return h(
     "section",
     { className: "dshpp-panel dshpp-presets", "aria-label": t("scope.agents") },
@@ -271,8 +298,12 @@ export function PresetSettings({ active, onStatus }) {
         "div",
         { className: "dshpp-scope-actions" },
         dirty &&
-          h("span", { className: "dshpp-scope-muted" }, t("scope.unsaved")),
-        h(Btn, { disabled: busy, onClick: refresh }, t("scope.refresh")),
+          h("span", { className: "dshpp-pill is-wait" }, t("scope.unsaved")),
+        h(
+          Btn,
+          { tiny: true, disabled: busy, onClick: refresh },
+          t("scope.refresh"),
+        ),
         h(
           Btn,
           {
@@ -296,11 +327,13 @@ export function PresetSettings({ active, onStatus }) {
         "div",
         {
           role: notice.error ? "alert" : "status",
-          className: notice.error ? "dshpp-warn" : "dshpp-scope-ok",
+          className: notice.error ? "pg-banner is-bad" : "dshpp-scope-ok",
         },
         notice.text,
       ),
-    !saved && busy && h("p", { role: "status" }, t("scope.loading")),
+    !saved &&
+      busy &&
+      h("p", { className: "pg-muted", role: "status" }, t("scope.loading")),
     saved &&
       h(
         "div",
@@ -335,18 +368,20 @@ export function PresetSettings({ active, onStatus }) {
           chosen?.[2] || t("scope.invalid"),
         ),
         saved.config.enabled === false &&
-          h("p", { className: "dshpp-warn" }, t("scope.disabled")),
+          h("p", { className: "pg-banner" }, t("scope.disabled")),
         allow &&
           h(
             "div",
             { className: "dshpp-scope-info" },
-            h("strong", null, t("scope.enable")),
             h("p", null, t("scope.shared")),
-            h("p", null, t("scope.logs")),
             saved.restart_required &&
               h("p", { role: "status" }, t("scope.disk")),
             !dirty &&
-              h(Btn, { tiny: true, onClick: onStatus }, t("scope.status")),
+              h(
+                "div",
+                { className: "pg-actions-row" },
+                h(Btn, { tiny: true, onClick: onStatus }, t("scope.status")),
+              ),
           ),
         h(
           "div",

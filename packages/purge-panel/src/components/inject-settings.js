@@ -1,11 +1,10 @@
 import { h, useEffect, useRef, useState } from "../shared/react.js";
 import { useT } from "../shared/locale.js";
 import { apiJson } from "../api/client.js";
-import { noticeNode } from "./primitives.js";
+import { noticeNode, Btn } from "./primitives.js";
 
 const LAYERS = ["main", "boost", "protocol"];
 
-// 쉼표나 줄바꿈으로 나눈 텍스트 -> 문자열 배열
 function parseList(text) {
   return String(text || "")
     .split(/[\n,，]/)
@@ -17,7 +16,6 @@ function listText(list) {
   return Array.isArray(list) ? list.join(", ") : "";
 }
 
-// 서버가 돌려준 config 를 폼 상태에 채운다
 function applyConfig(cfg, setters) {
   const sessions = listText(cfg.excludeSessions);
   setters.setEnabled(cfg.enabled !== false);
@@ -41,12 +39,6 @@ function applyConfig(cfg, setters) {
   setters.lastSavedSessions.current = sessions;
 }
 
-/**
- * 주입 계층 설정.
- *
- * 저장은 호스트 configEditor(공식 Loader 경로)로만 한다. 파일을 직접 쓰는 대체 경로는 두지 않는다.
- * 호스트가 이 서비스를 제공하지 않으면 조용히 실패하지 않고 분명히 알린다.
- */
 export function InjectSettings() {
   const t = useT();
   const [ready, setReady] = useState(false);
@@ -63,7 +55,6 @@ export function InjectSettings() {
   });
   const [layered, setLayered] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // 마지막으로 저장에 성공한 목록 값을 기억해, 포커스만 옮겨도 Loader 조정이 돌지 않게 한다.
   const lastSavedSessions = useRef("");
   const revision = useRef();
 
@@ -133,11 +124,9 @@ export function InjectSettings() {
       setNotice({ kind: "ok", text: t("inject.saved") });
     } catch (e) {
       const msg = String(e && e.message ? e.message : e);
-      // configEditor 를 쓸 수 없는 것은 호스트 기능 부재이지 사용자 조작 실수가 아니므로 따로 알린다.
       const hint = /configEditor service unavailable/i.test(msg)
         ? " " + t("inject.noHost")
         : "";
-      // Re-read after an ambiguous save. Never retry the POST or guess the value.
       setReady(false);
       setNotice({ kind: "error", text: msg + hint });
     } finally {
@@ -145,32 +134,37 @@ export function InjectSettings() {
     }
   }
 
-  // A disabled checked switch used to imply that injection was on even
-  // when the host rejected the very first read. Only show confirmed values.
   if (!ready)
     return h(
       "section",
       { className: "dshpp-composer-settings" },
-      h("h3", null, t("inject.title")),
+      h("h3", { className: "pg-sec-title" }, t("inject.title")),
       notice.kind === "error"
         ? h(
             "div",
-            { role: "alert" },
+            { className: "pg-banner-stack", role: "alert" },
             noticeNode(notice),
             h(
-              "button",
-              {
-                type: "button",
-                className: "dshpp-btn dshpp-btn-ghost",
-                onClick: () => {
-                  setNotice({ kind: "idle", text: "" });
-                  setAttempt((n) => n + 1);
+              "div",
+              null,
+              h(
+                Btn,
+                {
+                  tiny: true,
+                  onClick: () => {
+                    setNotice({ kind: "idle", text: "" });
+                    setAttempt((n) => n + 1);
+                  },
                 },
-              },
-              t("inject.retry"),
+                t("inject.retry"),
+              ),
             ),
           )
-        : h("p", { role: "status" }, t("inject.loading")),
+        : h(
+            "p",
+            { className: "pg-muted", role: "status" },
+            t("inject.loading"),
+          ),
     );
 
   const disabled = busy;
@@ -178,99 +172,105 @@ export function InjectSettings() {
   return h(
     "section",
     { className: "dshpp-composer-settings" },
-    h("h3", null, t("inject.title")),
-    h("p", { style: { opacity: 0.8, margin: "0 0 10px" } }, t("inject.desc")),
-
     h(
-      "label",
-      { className: "dshpp-setting-row" },
-      t("inject.enabled"),
-      h("input", {
-        type: "checkbox",
-        role: "switch",
-        checked: enabled,
-        disabled,
-        onChange: (e) => save({ enabled: e.target.checked }),
-      }),
+      "div",
+      { className: "pg-sec-head" },
+      h("h3", { className: "pg-sec-title" }, t("inject.title")),
+      notice.text ? noticeNode(notice) : null,
     ),
-
-    notice.text ? noticeNode(notice) : null,
-    !enabled ? h("p", { className: "dshpp-note" }, t("inject.off")) : null,
-    h("h4", { style: { margin: "14px 0 6px" } }, t("inject.layers")),
     h(
-      "p",
-      { style: { opacity: 0.75, margin: "0 0 8px", fontSize: "0.9em" } },
-      layered ? t("inject.layersHint") : t("inject.layersUnset"),
-    ),
-    ...LAYERS.map((layer) =>
+      "div",
+      { className: "pg-list" },
       h(
         "label",
-        { className: "dshpp-setting-row", key: layer },
-        t("inject.layer." + layer),
+        { className: "dshpp-setting-row" },
+        t("inject.enabled"),
         h("input", {
           type: "checkbox",
           role: "switch",
-          checked: layers[layer],
+          checked: enabled,
           disabled,
-          onChange: (e) => save({ layers: { [layer]: e.target.checked } }),
+          onChange: (e) => save({ enabled: e.target.checked }),
         }),
       ),
-    ),
-
-    h("p", { className: "dshpp-hint" }, t("page.selectScope")),
-    h("h4", { style: { margin: "14px 0 6px" } }, t("inject.sessions")),
-    h(
-      "p",
-      { style: { opacity: 0.75, margin: "0 0 6px", fontSize: "0.9em" } },
-      t("inject.sessionsHint"),
-    ),
-    h("textarea", {
-      className: "dshpp-textarea",
-      rows: 2,
-      value: sessionsText,
-      disabled,
-      placeholder: t("inject.sessionsPlaceholder"),
-      onChange: (e) => setSessionsText(e.target.value),
-      onBlur: () => {
-        const next = parseList(sessionsText);
-        if (listText(next) !== lastSavedSessions.current)
-          save({ excludeSessions: next });
-      },
-    }),
-    h("h4", { style: { margin: "14px 0 6px" } }, t("inject.routes")),
-    h("p", { className: "dshpp-hint" }, t("inject.routesHint")),
-    invalidModels &&
-      h(
-        "div",
-        { role: "alert" },
-        t("inject.badModels"),
+      ...LAYERS.map((layer) =>
         h(
-          "button",
-          {
-            type: "button",
-            className: "dshpp-btn dshpp-btn-ghost",
+          "label",
+          { className: "dshpp-setting-row", key: layer },
+          t("inject.layer." + layer),
+          h("input", {
+            type: "checkbox",
+            role: "switch",
+            checked: layers[layer],
             disabled,
-            onClick: () => save({ includeModels: [] }),
-          },
-          t("inject.clearModels"),
+            onChange: (e) => save({ layers: { [layer]: e.target.checked } }),
+          }),
         ),
       ),
-    ...Object.entries(routes).map(([field, value]) =>
+    ),
+    !enabled ? h("p", { className: "pg-muted" }, t("inject.off")) : null,
+    h(
+      "div",
+      { className: "pg-sec" },
       h(
-        "label",
-        { key: field },
-        t("inject." + field),
-        h("textarea", {
-          key: JSON.stringify([field, value]),
-          rows: 2,
-          className: "dshpp-textarea",
-          disabled,
-          defaultValue: value,
-          onBlur: (event) => {
-            const next = parseList(event.target.value);
-            if (listText(next) !== value) save({ [field]: next });
-          },
-        }),
+        "div",
+        { className: "pg-sec-title-group" },
+        h("h4", { className: "pg-sec-title" }, t("inject.routes")),
+        h("p", { className: "pg-muted" }, t("inject.routesHint")),
+      ),
+      invalidModels &&
+        h(
+          "div",
+          { className: "pg-banner is-bad pg-actions-row", role: "alert" },
+          h("span", null, t("inject.badModels")),
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled,
+              onClick: () => save({ includeModels: [] }),
+            },
+            t("inject.clearModels"),
+          ),
+        ),
+      h(
+        "div",
+        { className: "pg-grid-2" },
+        h(
+          "label",
+          { className: "pg-field-group" },
+          t("inject.sessions"),
+          h("textarea", {
+            rows: 2,
+            value: sessionsText,
+            disabled,
+            placeholder: t("inject.sessionsPlaceholder"),
+            onChange: (e) => setSessionsText(e.target.value),
+            onBlur: () => {
+              const next = parseList(sessionsText);
+              if (listText(next) !== lastSavedSessions.current)
+                save({ excludeSessions: next });
+            },
+          }),
+        ),
+        ...Object.entries(routes).map(([field, value]) =>
+          h(
+            "label",
+            { key: field, className: "pg-field-group" },
+            t("inject." + field),
+            h("textarea", {
+              key: JSON.stringify([field, value]),
+              rows: 2,
+              disabled,
+              defaultValue: value,
+              placeholder: field === "includeModels" ? "deepseek-v4*" : "",
+              onBlur: (event) => {
+                const next = parseList(event.target.value);
+                if (listText(next) !== value) save({ [field]: next });
+              },
+            }),
+          ),
+        ),
       ),
     ),
   );

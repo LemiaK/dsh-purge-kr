@@ -232,45 +232,129 @@ win.confirm = () => true;
     button = (text) =>
       root.findAllByType("button").find((x) => x.children.join("") === text);
   assert(
-    root.findAllByType("h1").some((x) => x.children.join("") === "Purge"),
+    root
+      .findAllByType("h1")
+      .some((x) =>
+        x.children.some(
+          (child) => typeof child === "string" && child.trim() === "Purge",
+        ),
+      ),
     "page title renders",
   );
-  assert(root.findAllByProps({ "aria-label": "글로벌판 유지보수" }).length);
+  assert(
+    root
+      .findAllByProps({ className: "pg-edition" })
+      .some((x) => x.children.join("") === "Global Edition"),
+    "shell renders Global Edition as the title subtitle",
+  );
+  assert(
+    root
+      .findAllByProps({ className: "pg-brand-mark" })
+      .some((x) => x.findAllByType("svg").length === 1),
+    "shell renders the clean Purge glyph to the left of the title",
+  );
+  const tablist = root.findByProps({ role: "tablist" });
+  assert(
+    String(tablist.props.className || "").includes("pg-segments"),
+    "segmented pill tablist renders",
+  );
+  assert.equal(
+    tablist.findAllByProps({ className: "pg-segment-pill is-ready" }).length,
+    1,
+    "sliding segmented pill indicator renders inside the tablist",
+  );
+  assert.equal(
+    tablist.props.style["--purge-at"],
+    0,
+    "initial active segment index is 0",
+  );
+  assert(
+    root
+      .findAllByType("button")
+      .some(
+        (x) => x.props.role === "tab" && x.props["data-label"] === "모의해킹",
+      ),
+    "the drill tab keeps the 모의해킹 label",
+  );
+  const navTabs = root
+    .findAllByType("button")
+    .filter((x) => x.props.role === "tab");
+  assert.equal(navTabs.length, 7, "shell renders all seven tabs");
+  for (const tab of navTabs)
+    assert.equal(
+      root.findAllByProps({ id: tab.props["aria-controls"] }).length,
+      1,
+      "every tab points at one existing tabpanel",
+    );
+  assert.equal(
+    root.findAllByType("details").length,
+    0,
+    "status view uses no collapsible details disclosures",
+  );
   assert(
     JSON.stringify(tree.toJSON()).includes("0.2.1-rc.1"),
-    "the status strip reports the host version from the backend",
+    "the top bar reports the host version from the backend",
   );
   assert(
     root
       .findAllByType("button")
       .some((x) => String(x.props.className || "").includes("dshpp-scan")),
-    "original status page renders in the community build",
+    "status page scan action renders in the community build",
   );
   assert(
     JSON.stringify(tree.toJSON()).includes("Hooks 차단"),
-    "original hooks deny section renders in the community build",
+    "hooks deny section renders in the community build",
   );
   const selfcheckTree = JSON.stringify(tree.toJSON());
-  assert(selfcheckTree.includes("탈옥 자체 점검"), "self-check block renders");
+  assert(selfcheckTree.includes("자체 점검"), "self-check block renders");
   assert(
-    selfcheckTree.includes("탈옥 강화 섹션"),
-    "boost toggle renders next to the self-check",
+    selfcheckTree.includes("강화 섹션"),
+    "boost toggle renders directly on the status page",
   );
   assert(
-    selfcheckTree.includes("샌드박스 confine 직통") &&
-      selfcheckTree.includes("파일 시스템 울타리 비활성화"),
-    "self-check renders every layer reported by /dsh-purge/selfcheck",
+    selfcheckTree.includes("파일 시스템 울타리 비활성화"),
+    "failing self-check layer surfaces immediately without clicking",
   );
   assert(
     selfcheckTree.includes("#16") || selfcheckTree.includes("1개 계층 미적용"),
-    "self-check surfaces the failing layer",
+    "self-check surfaces the failing layer summary",
+  );
+  await act(async () => {
+    button("계층 보기").props.onClick();
+    await new Promise((r) => setTimeout(r, 15));
+  });
+  assert(
+    JSON.stringify(tree.toJSON()).includes("샌드박스 confine 직통"),
+    "toggling layer view shows passing layers too",
   );
   assert.equal(writes.length, 0, "opening never writes configuration");
-  for (const label of ["적용", "되돌리기", "제거"])
+  assert.equal(
+    button("적용").props.disabled,
+    false,
+    "community build keeps 적용 usable on status tab",
+  );
+  const click = async (label) =>
+    act(async () => {
+      button(label).props.onClick();
+      await new Promise((r) => setTimeout(r, 15));
+    });
+  await click("설정");
+  assert.equal(
+    root.findByProps({ role: "tablist" }).props.style["--purge-at"],
+    6,
+    "segmented pill index tracks the active tab",
+  );
+  assert.equal(
+    root.findAllByType("details").length,
+    0,
+    "settings tab uses no collapsible details disclosures",
+  );
+  assert(root.findAllByProps({ "aria-label": "글로벌판 유지보수" }).length);
+  for (const label of ["되돌리기", "제거"])
     assert.equal(
       button(label).props.disabled,
       false,
-      "community build keeps " + label + " usable",
+      "community build keeps " + label + " usable on settings tab",
     );
   await act(async () => {
     button("지금 백업").props.onClick();
@@ -316,11 +400,6 @@ win.confirm = () => true;
     }
     return originalFetch(url, init);
   };
-  const click = async (label) =>
-    act(async () => {
-      button(label).props.onClick();
-      await new Promise((r) => setTimeout(r, 15));
-    });
   const injection = () =>
     root
       .findAllByType("label")
@@ -381,7 +460,7 @@ win.confirm = () => true;
     "deepseek-v4.1-flash*, deepseek-v4-pro*",
     "saved allowlist is shown again after the round trip",
   );
-  await click("상태");
+  await click("설정");
   assert.doesNotMatch(JSON.stringify(tree.toJSON()), /상태 읽기 실패/);
   const visible = () => JSON.stringify(tree.toJSON());
   const restore = "/dsh-purge/revert";
@@ -400,6 +479,7 @@ win.confirm = () => true;
   responses[restore] = { ok: true, complete: true, errors: 0 };
   await click("되돌리기");
   assert.match(visible(), /플러그인은 계속 활성화/);
+  await click("상태");
   const beforePause = writes.length;
   win.confirm = () => false;
   await click("완전 비활성화");

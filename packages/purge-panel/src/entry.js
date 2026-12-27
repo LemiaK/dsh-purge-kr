@@ -84,8 +84,8 @@ function useCompactNotice() {
   return compact;
 }
 
-function NoticePage() {
-  if (!useCompactNotice()) return h(PurgePage);
+function NoticePage({ detail = false } = {}) {
+  if (!useCompactNotice()) return h(PurgePage, { detail });
   return h(
     WelcomeNotice,
     {
@@ -94,7 +94,7 @@ function NoticePage() {
         ? "https://github.com/kingcharleslzy-ai/dsh-purge"
         : undefined,
     },
-    h(PurgePage),
+    h(PurgePage, { detail }),
   );
 }
 
@@ -104,51 +104,7 @@ function DetailSettings({ view } = {}) {
   return h(
     "div",
     { className: "dshpp-detail-settings" },
-    h(LanguageSettings),
-    h(NoticePage),
-  );
-}
-
-function LanguageSettings() {
-  const [language, setLocal] = react.useState(() => getLanguage());
-  const change = async (event) => {
-    const next = event.target.value;
-    setLanguage(next);
-    setLocal(next);
-    try {
-      await apiJson("/dsh-purge/language", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ language: next }),
-      });
-    } catch {
-      /* keep the selected UI language for this session */
-    }
-    window.location.reload();
-  };
-  return h(
-    "div",
-    {
-      style: {
-        display: "flex",
-        gap: "8px",
-        alignItems: "center",
-        padding: "8px 12px",
-        borderBottom: "1px solid rgba(127,127,127,.25)",
-      },
-    },
-    h("label", { htmlFor: "dshpp-language" }, translate("language.settings")),
-    h(
-      "select",
-      { id: "dshpp-language", value: language, onChange: change },
-      PANEL_LANGUAGES.map((code) =>
-        h(
-          "option",
-          { key: code, value: code },
-          PANEL_LANGUAGE_NAMES[code] || code,
-        ),
-      ),
-    ),
+    h(NoticePage, { detail: true }),
   );
 }
 

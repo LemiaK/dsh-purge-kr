@@ -1,0 +1,2176 @@
+/* Unified Purge Panel Design System
+   Scoped strictly to .purge.dshpp-page and panel modal overlays.
+   Follows DSH host theme tokens (--dsw-alias-*) with clean dark & light fallbacks. */
+
+.purge.dshpp-page {
+  --p-bg: var(--dsw-alias-bg-base, #141416);
+  --p-surface: var(--dsw-alias-bg-layer-1, #1b1b1f);
+  --p-chip: var(--dsw-alias-bg-layer-2, #25262b);
+  --p-hover: rgb(255 255 255 / 0.04);
+  --p-press: rgb(255 255 255 / 0.075);
+  --p-line: rgb(255 255 255 / 0.13);
+  --p-border: rgb(255 255 255 / 0.24);
+
+  --p-segment: var(--dsw-alias-bg-layer-1, #1e1f23);
+  --p-segment-on: var(--dsw-alias-bg-layer-2, #2b2d33);
+  --p-segment-edge: rgb(255 255 255 / 0.11);
+  --p-segment-shadow: none;
+
+  --p-fg: var(--dsw-alias-label-primary, #f3f4f6);
+  --p-fg-2: var(--dsw-alias-label-secondary, #9ea4b0);
+  --p-fg-3: var(--dsw-alias-label-tertiary, #707683);
+
+  --p-primary: var(--dsw-alias-button-primary-fill, #f3f4f6);
+  --p-primary-fg: var(--dsw-alias-button-primary-label, #141416);
+  --p-primary-hover: rgb(0 0 0 / 0.09);
+  --p-switch-on: var(--dsw-alias-button-primary-fill, #f3f4f6);
+  --p-knob-on: var(--dsw-alias-button-primary-label, #141416);
+  --p-switch-off: #3a3c42;
+  --p-knob-off: #c2c6cf;
+
+  --p-accent: var(--dsw-alias-brand-primary, #7aaaff);
+  --p-ok: var(--dsw-alias-state-success-primary, #4cc38a);
+  --p-warn: var(--dsw-alias-state-warn-primary, #e5a93c);
+  --p-bad: var(--dsw-alias-state-error-primary, #ec6e6e);
+  --p-bad-solid: #c03f3f;
+
+  --p-font: var(
+    --dsh-font-family,
+    "Segoe UI Variable",
+    "Segoe UI",
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    system-ui,
+    sans-serif
+  );
+  --p-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+
+  /* Motion curves */
+  --p-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --p-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+
+  /* Unified spacing & control rhythm tokens */
+  --p-space-section: 26px;
+  --p-space-head: 12px;
+  --p-space-title: 4px;
+  --p-ctrl-h: 32px;
+
+  /* Legacy alias bindings for nested shared components */
+  --dshpp-line: var(--p-line);
+  --dshpp-line-strong: var(--p-border);
+  --dshpp-fg: var(--p-fg);
+  --dshpp-ink: var(--p-fg);
+  --dshpp-mute: var(--p-fg-2);
+  --dshpp-bg: var(--p-surface);
+  --dshpp-bg-2: var(--p-chip);
+  --dshpp-paper: var(--p-bg);
+  --dshpp-fill: var(--p-hover);
+  --dshpp-accent: var(--p-accent);
+  --dshpp-ok: var(--p-ok);
+  --dshpp-warn: var(--p-warn);
+  --dshpp-bad: var(--p-bad);
+
+  container-name: purge purge-page;
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--p-bg);
+  color: var(--p-fg);
+  font-family: var(--p-font);
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
+[data-theme="light"] .purge.dshpp-page {
+  --p-bg: var(--dsw-alias-bg-base, #ffffff);
+  --p-surface: var(--dsw-alias-bg-layer-1, #f6f7f9);
+  --p-chip: var(--dsw-alias-bg-layer-2, #eceef2);
+  --p-hover: rgb(15 23 42 / 0.038);
+  --p-press: rgb(15 23 42 / 0.075);
+  --p-line: rgb(15 23 42 / 0.13);
+  --p-border: rgb(15 23 42 / 0.25);
+
+  --p-segment: #eeeff2;
+  --p-segment-on: #ffffff;
+  --p-segment-edge: rgb(15 23 42 / 0.09);
+  --p-segment-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+
+  --p-fg: var(--dsw-alias-label-primary, #15171c);
+  --p-fg-2: var(--dsw-alias-label-secondary, #555b66);
+  --p-fg-3: var(--dsw-alias-label-tertiary, #7a818e);
+
+  --p-primary: var(--dsw-alias-button-primary-fill, #181a1f);
+  --p-primary-fg: var(--dsw-alias-button-primary-label, #ffffff);
+  --p-primary-hover: rgb(255 255 255 / 0.12);
+  --p-switch-on: var(--dsw-alias-button-primary-fill, #181a1f);
+  --p-knob-on: var(--dsw-alias-button-primary-label, #ffffff);
+  --p-switch-off: #b5bac4;
+  --p-knob-off: #ffffff;
+
+  --p-accent: var(--dsw-alias-brand-primary, #2563eb);
+  --p-ok: var(--dsw-alias-state-success-primary, #15803d);
+  --p-warn: var(--dsw-alias-state-warn-primary, #b45309);
+  --p-bad: var(--dsw-alias-state-error-primary, #dc2626);
+  --p-bad-solid: #c53030;
+}
+
+.purge.dshpp-page *,
+.purge.dshpp-page *::before,
+.purge.dshpp-page *::after {
+  box-sizing: border-box;
+}
+.purge.dshpp-page [hidden] {
+  display: none !important;
+}
+.purge.dshpp-page :where(h1, h2, h3, h4, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.purge.dshpp-page :where(ul, ol) {
+  list-style: none;
+}
+.purge.dshpp-page :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.purge.dshpp-page :focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+.purge.dshpp-page code {
+  font-family: var(--p-mono);
+  font-size: 0.9em;
+}
+.purge.dshpp-page a {
+  color: var(--p-fg-2);
+  text-decoration: none;
+  font-size: 0.9286em;
+  transition: color 120ms;
+}
+.purge.dshpp-page a:hover {
+  color: var(--p-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Detail settings host owns scroll */
+.dshpp-detail-settings .purge.dshpp-page {
+  height: auto;
+  overflow: visible;
+}
+.dshpp-detail-settings .purge .pg-scroll {
+  height: auto;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+.dshpp-detail-settings .purge .pg-shell {
+  max-width: none;
+  padding: 12px 0 24px;
+}
+
+/* ── Shell ─────────────────────────────────────────────── */
+.purge .pg-scroll {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-border) transparent;
+}
+.purge .pg-shell {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 30px 32px 52px;
+}
+
+/* Topbar: balanced icon tile + title + version + Global Edition */
+.purge .pg-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.purge .pg-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.purge .pg-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  background: var(--p-surface);
+  background: color-mix(in srgb, var(--p-fg) 4%, var(--p-bg));
+  color: var(--p-fg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.purge .pg-brand-mark svg {
+  display: block;
+}
+.purge .pg-brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.purge .pg-brand-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.purge .pg-brand h1 {
+  font-size: 1.4286em;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--p-fg);
+}
+.purge .pg-ver {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--p-chip);
+  color: var(--p-fg-2);
+  font-family: var(--p-mono);
+  font-size: 0.7857em;
+  font-weight: 500;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+.purge .pg-edition {
+  color: var(--p-fg-3);
+  font-size: 0.8214em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.005em;
+}
+.purge .pg-host-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid var(--p-border);
+  border-radius: 999px;
+  background: var(--p-surface);
+  color: var(--p-fg-2);
+  font-size: 0.8571em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.purge .pg-host-pill b {
+  color: var(--p-fg);
+  font-weight: 600;
+}
+
+/* Segmented Pill Navigation (Opus-inspired sliding indicator) */
+.purge .pg-nav {
+  margin: 18px -4px 0;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.purge .pg-nav::-webkit-scrollbar {
+  display: none;
+}
+.purge .pg-segments {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: max-content;
+  padding: 3px;
+  border: 1px solid var(--p-border);
+  border-radius: 11px;
+  background: var(--p-segment);
+  isolation: isolate;
+}
+.purge .pg-segments button {
+  position: relative;
+  appearance: none;
+  height: 30px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--p-fg-2);
+  font-size: 0.9286em;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 130ms var(--p-ease);
+}
+.purge .pg-segments button::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+.purge .pg-segments button:hover,
+.purge .pg-segments button[aria-selected="true"] {
+  color: var(--p-fg);
+}
+.purge .pg-segments button[aria-selected="true"] {
+  font-weight: 600;
+}
+.purge .pg-segments button:focus-visible {
+  outline-offset: -1px;
+}
+.purge .pg-segment-pill {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--purge-count, 7));
+  border: 1px solid var(--p-segment-edge);
+  border-radius: 8px;
+  background: var(--p-segment-on);
+  box-shadow: var(--p-segment-shadow);
+  transform: translateX(calc(var(--purge-at, 0) * 100%));
+}
+.purge .pg-segment-pill.is-ready {
+  transition: transform 240ms var(--p-ease);
+}
+
+/* Main Panel Area & Smooth Tab Entrance */
+@keyframes pg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.purge .pg-main {
+  padding-top: 24px;
+  min-width: 0;
+}
+.purge .pg-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-section);
+  min-width: 0;
+  animation: pg-enter 200ms var(--p-ease) backwards;
+}
+.purge .pg-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.purge .pg-notices:empty {
+  display: none;
+}
+.purge .pg-foot {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-line);
+  color: var(--p-fg-3);
+  font-size: 0.8214em;
+}
+
+/* Strip legacy card chrome inside redesigned page */
+.purge.dshpp-page .dshpp-card,
+.purge.dshpp-page section.dshpp-panel,
+.purge.dshpp-page .dshpp-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-width: 0;
+}
+.purge.dshpp-page .dshpp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-head);
+}
+
+/* ── Consistent Typography & Vertical Section Rhythm ───── */
+.purge .pg-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-head);
+  min-width: 0;
+}
+.purge .pg-sec + .pg-sec {
+  padding-top: var(--p-space-section);
+  border-top: 1px solid var(--p-line);
+}
+.purge .pg-sec-head,
+.purge .dshpp-head,
+.purge .dshpp-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0;
+}
+.purge .pg-sec-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-title);
+  min-width: 0;
+}
+.purge .pg-sec-title,
+.purge .dshpp-title,
+.purge .dshpp-head h3,
+.purge .dshpp-sub h4 {
+  font-size: 1.0357em;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--p-fg);
+}
+.purge .pg-sec-sub,
+.purge .dshpp-hint,
+.purge .dshpp-muted,
+.purge .dshpp-block-hint {
+  color: var(--p-fg-2) !important;
+  font-size: 0.8929em !important;
+  line-height: 1.5 !important;
+  margin: 0;
+}
+.purge .pg-muted {
+  color: var(--p-fg-3);
+  font-size: 0.875em;
+  line-height: 1.45;
+}
+.purge .pg-actions-row,
+.purge .dshpp-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ── Status Dots, Pills, Banners & Notices ─────────────── */
+.purge .dshpp-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--p-fg-3);
+  transition: background-color 180ms var(--p-ease);
+}
+.purge .dshpp-dot.is-ok {
+  background: var(--p-ok);
+}
+.purge .dshpp-dot.is-warn {
+  background: var(--p-warn);
+}
+.purge .dshpp-dot.is-bad {
+  background: var(--p-bad);
+}
+
+.purge .dshpp-pill,
+.purge .dshpp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--p-border);
+  border-radius: 999px;
+  background: var(--p-surface);
+  color: var(--p-fg-2);
+  font-size: 0.8em;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.purge .dshpp-pill::before {
+  content: none;
+}
+.purge .dshpp-pill.is-ok {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--p-ok) 14%, transparent);
+  color: var(--p-ok);
+}
+.purge .dshpp-pill.is-wait {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--p-warn) 15%, transparent);
+  color: var(--p-warn);
+}
+.purge .dshpp-pill.is-bad {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--p-bad) 14%, transparent);
+  color: var(--p-bad);
+}
+.purge .dshpp-pill.is-muted,
+.purge .dshpp-pill.is-miss {
+  border-color: transparent;
+  background: var(--p-chip);
+  color: var(--p-fg-3);
+}
+
+.purge .dshpp-notice {
+  display: block;
+  margin: 0;
+  font-size: 0.8929em;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.purge .dshpp-notice.is-ok {
+  color: var(--p-ok);
+}
+.purge .dshpp-notice.is-wait {
+  color: var(--p-warn);
+}
+.purge .dshpp-notice.is-bad {
+  color: var(--p-bad);
+}
+
+.purge .dshpp-warn,
+.purge .pg-banner {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--p-warn) 32%, transparent);
+  background: color-mix(in srgb, var(--p-warn) 8%, transparent);
+  color: var(--p-warn);
+  font-size: 0.9em;
+  line-height: 1.55;
+  margin: 0;
+}
+.purge .pg-banner.is-bad {
+  border-color: color-mix(in srgb, var(--p-bad) 34%, transparent);
+  background: color-mix(in srgb, var(--p-bad) 8%, transparent);
+  color: var(--p-bad);
+}
+.purge .pg-banner.is-info {
+  border-color: var(--p-line);
+  background: var(--p-surface);
+  color: var(--p-fg-2);
+}
+.purge .pg-banner-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Buttons (Opus-style tactile hover/press feedback) ─── */
+.purge .dshpp-btn {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--p-ctrl-h);
+  padding: 0 13px;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--p-fg);
+  font-size: 0.91em;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 110ms var(--p-ease),
+    border-color 120ms,
+    opacity 120ms;
+}
+.purge .dshpp-btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--p-press);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms;
+}
+.purge .dshpp-btn:hover:not(:disabled)::before {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+.purge .dshpp-btn:hover:not(:disabled) {
+  border-color: var(--p-fg-3);
+}
+.purge .dshpp-btn:active:not(:disabled) {
+  transform: scale(0.975);
+  transition-duration: 50ms;
+}
+.purge .dshpp-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.purge .dshpp-btn-primary,
+.purge .dshpp-btn-apply {
+  border-color: transparent;
+  background: var(--p-primary);
+  color: var(--p-primary-fg);
+  font-weight: 600;
+}
+.purge .dshpp-btn-primary::before,
+.purge .dshpp-btn-apply::before {
+  background: var(--p-primary-hover);
+}
+.purge .dshpp-btn-primary:hover:not(:disabled),
+.purge .dshpp-btn-apply:hover:not(:disabled) {
+  border-color: transparent;
+}
+.purge .dshpp-btn-danger {
+  border-color: color-mix(in srgb, var(--p-bad) 36%, transparent);
+  color: var(--p-bad);
+  background: transparent;
+}
+.purge .dshpp-btn-danger::before {
+  background: color-mix(in srgb, var(--p-bad) 10%, transparent);
+}
+.purge .dshpp-btn-danger:hover:not(:disabled) {
+  border-color: var(--p-bad);
+}
+.purge .dshpp-btn-solid-danger {
+  border-color: transparent;
+  background: var(--p-bad-solid);
+  color: #fff;
+  font-weight: 600;
+}
+.purge .dshpp-btn-solid-danger::before {
+  background: rgb(255 255 255 / 0.12);
+}
+.purge .dshpp-btn-solid-danger:hover:not(:disabled) {
+  border-color: transparent;
+}
+.purge .dshpp-btn-tiny {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 0.8571em;
+}
+.purge .pg-text-btn,
+.purge .dshpp-scan {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--p-fg-2);
+  font-size: 0.875em;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms,
+    transform 90ms var(--p-ease);
+}
+.purge .pg-text-btn:hover:not(:disabled),
+.purge .dshpp-scan:hover:not(:disabled) {
+  background: var(--p-hover);
+  color: var(--p-fg);
+}
+.purge .pg-text-btn:active:not(:disabled),
+.purge .dshpp-scan:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.purge .pg-text-btn:disabled,
+.purge .dshpp-scan:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Inputs & Selects (consistent 32px single-line height) ─ */
+.purge
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    .rt-input
+  ),
+.purge select:not(.rt-eng-select),
+.purge textarea:not(.rt-textarea) {
+  max-width: 100%;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--p-fg);
+  font-size: 0.91em;
+  transition:
+    border-color 120ms,
+    background-color 120ms;
+}
+.purge
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    .rt-input
+  ),
+.purge select:not(.rt-eng-select) {
+  height: var(--p-ctrl-h);
+  min-height: var(--p-ctrl-h);
+  padding: 0 10px;
+}
+.purge
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    .rt-input
+  ):hover,
+.purge select:not(.rt-eng-select):hover,
+.purge textarea:not(.rt-textarea):hover {
+  border-color: var(--p-fg-3);
+}
+.purge input::placeholder,
+.purge textarea::placeholder {
+  color: var(--p-fg-3);
+}
+.purge select:not(.rt-eng-select) option {
+  background: var(--p-bg);
+  color: var(--p-fg);
+}
+.purge textarea:not(.rt-textarea),
+.purge .dshpp-area {
+  display: block;
+  width: 100%;
+  min-height: 176px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--p-surface);
+  font-family: var(--p-mono);
+  font-size: 0.8929em;
+  line-height: 1.6;
+  resize: vertical;
+}
+.purge .dshpp-area:disabled {
+  opacity: 0.5;
+}
+
+/* ── Tactile Spring Switch Control (Opus Lever Motion) ─── */
+.purge .dshpp-track,
+.purge input.pg-switch,
+.purge .dshpp-setting-row input[role="switch"],
+.purge label.dshpp-scope-row > input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--p-switch-off);
+  cursor: pointer;
+  transition: background-color 160ms var(--p-ease);
+}
+.purge .dshpp-track .dshpp-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--p-knob-off);
+  transition:
+    transform 240ms var(--p-spring),
+    background-color 160ms;
+}
+.purge .dshpp-track.is-on {
+  background: var(--p-switch-on);
+}
+.purge .dshpp-track.is-on .dshpp-knob {
+  background: var(--p-knob-on);
+  transform: translateX(16px);
+}
+.purge .dshpp-track:active:not(:disabled) .dshpp-knob {
+  transform: scale(0.9);
+  transition-duration: 80ms;
+}
+.purge .dshpp-track.is-on:active:not(:disabled) .dshpp-knob {
+  transform: translateX(16px) scale(0.9);
+  transition-duration: 80ms;
+}
+
+.purge input.pg-switch::before,
+.purge .dshpp-setting-row input[role="switch"]::before,
+.purge label.dshpp-scope-row > input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--p-knob-off);
+  transition:
+    transform 240ms var(--p-spring),
+    background-color 160ms;
+}
+.purge input.pg-switch:checked,
+.purge .dshpp-setting-row input[role="switch"]:checked,
+.purge label.dshpp-scope-row > input[type="checkbox"]:checked {
+  background: var(--p-switch-on);
+  border: 0;
+}
+.purge input.pg-switch:checked::before,
+.purge .dshpp-setting-row input[role="switch"]:checked::before,
+.purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {
+  background: var(--p-knob-on);
+  transform: translateX(16px);
+}
+.purge label:active input.pg-switch:not(:disabled)::before,
+.purge input.pg-switch:active:not(:disabled)::before,
+.purge .dshpp-setting-row:active input[role="switch"]:not(:disabled)::before,
+.purge
+  label.dshpp-scope-row:active
+  > input[type="checkbox"]:not(:disabled)::before {
+  transform: scale(0.9);
+  transition-duration: 80ms;
+}
+.purge label:active input.pg-switch:checked:not(:disabled)::before,
+.purge input.pg-switch:checked:active:not(:disabled)::before,
+.purge
+  .dshpp-setting-row:active
+  input[role="switch"]:checked:not(:disabled)::before,
+.purge
+  label.dshpp-scope-row:active
+  > input[type="checkbox"]:checked:not(:disabled)::before {
+  transform: translateX(16px) scale(0.9);
+  transition-duration: 80ms;
+}
+.purge .dshpp-track:disabled,
+.purge input.pg-switch:disabled,
+.purge .dshpp-setting-row input[role="switch"]:disabled,
+.purge label.dshpp-scope-row > input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Compact secondary switch inside dependent sub-options */
+.purge input.pg-switch.is-sm {
+  width: 32px;
+  height: 18px;
+}
+.purge input.pg-switch.is-sm::before {
+  width: 14px;
+  height: 14px;
+}
+.purge input.pg-switch.is-sm:checked::before {
+  transform: translateX(14px);
+}
+.purge label:active input.pg-switch.is-sm:checked:not(:disabled)::before,
+.purge input.pg-switch.is-sm:checked:active:not(:disabled)::before {
+  transform: translateX(14px) scale(0.9);
+}
+
+/* ── Flat Settings List Rows & Dependent Sub-Options ───── */
+.purge .pg-list {
+  display: flex;
+  flex-direction: column;
+}
+.purge .pg-list > * + * {
+  border-top: 1px solid var(--p-line);
+}
+.purge .pg-list > * > .pg-row:first-child {
+  border-top: 0;
+}
+.purge .pg-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  min-height: 52px;
+  padding: 11px 0;
+  border-top: 1px solid var(--p-line);
+}
+.purge .pg-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: 10px;
+  background: var(--p-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms;
+}
+.purge .pg-row:hover::before {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+.purge label.pg-row {
+  cursor: pointer;
+}
+.purge label.pg-row:active::before {
+  background: var(--p-press);
+}
+.purge .pg-row:first-child {
+  border-top: 0;
+}
+.purge .pg-row-body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.purge .pg-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9643em;
+  font-weight: 550;
+  color: var(--p-fg);
+  line-height: 1.4;
+}
+.purge .pg-row-desc {
+  margin-top: 2px;
+  color: var(--p-fg-2);
+  font-size: 0.875em;
+  line-height: 1.45;
+}
+.purge .pg-row-ctrl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+}
+
+/* Parent + dependent child option grouped visually without a full-width divider */
+.purge .pg-option-group > .pg-row {
+  border-top: 0;
+}
+.purge .pg-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 240ms var(--p-ease),
+    opacity 160ms var(--p-ease),
+    visibility 0s linear 240ms;
+}
+.purge .pg-disclosure.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 260ms var(--p-ease),
+    opacity 220ms var(--p-ease) 30ms,
+    visibility 0s linear 0s;
+}
+.purge .pg-disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.purge .pg-sub-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 0 10px;
+  padding: 2px 0 14px 14px;
+  border-left: 2px solid var(--p-line);
+  transition: border-color 160ms var(--p-ease);
+}
+.purge .pg-sub-group.is-active {
+  border-left-color: var(--p-border);
+}
+.purge .pg-sub-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: opacity 160ms var(--p-ease);
+}
+.purge .pg-sub-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+  border-radius: 8px;
+  background: var(--p-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms;
+}
+.purge .pg-sub-row:hover::before {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+.purge .pg-sub-row:active::before {
+  background: var(--p-press);
+}
+.purge .pg-sub-row.is-muted {
+  opacity: 0.7;
+}
+.purge .pg-sub-row.is-muted:hover {
+  opacity: 1;
+}
+.purge .pg-sub-row .pg-row-title {
+  font-size: 0.9em;
+  font-weight: 500;
+  color: var(--p-fg-2);
+}
+.purge .pg-sub-row.is-active .pg-row-title {
+  color: var(--p-fg);
+}
+.purge .pg-sub-row .pg-row-desc {
+  font-size: 0.835em;
+  color: var(--p-fg-3);
+}
+
+/* ── Status Tab: Hero, Meta Strip, Patch Band ──────────── */
+.purge .dshpp-status-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.purge .dshpp-status-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+.purge .dshpp-verdict {
+  min-width: 0;
+}
+.purge .dshpp-status-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2857em;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--p-fg);
+}
+.purge .dshpp-status-title .dshpp-dot {
+  width: 9px;
+  height: 9px;
+}
+.purge .dshpp-verdict p {
+  margin-top: 4px;
+  color: var(--p-fg-2);
+  font-size: 0.9286em;
+  line-height: 1.5;
+}
+.purge .dshpp-status-ops {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Meta bar (scope + version + copy) */
+.purge .dshpp-snapshot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 11px 0;
+  border-top: 1px solid var(--p-line);
+  border-bottom: 1px solid var(--p-line);
+  font-size: 0.8929em;
+  color: var(--p-fg-2);
+}
+.purge .dshpp-scope {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.purge .dshpp-scope-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.purge .dshpp-scope-title strong {
+  color: var(--p-fg-3);
+  font-weight: 500;
+}
+.purge .dshpp-scope-title b {
+  color: var(--p-fg);
+  font-weight: 600;
+}
+.purge .dshpp-scope-values {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--p-fg-2);
+}
+.purge .dshpp-scope-values b {
+  color: var(--p-fg);
+  font-weight: 500;
+}
+.purge .dshpp-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.purge .dshpp-copy textarea {
+  min-height: 110px;
+  margin-top: 6px;
+}
+.purge .dshpp-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--p-fg-2);
+  font-size: 0.875em;
+}
+.purge .dshpp-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.purge .dshpp-strip-item b {
+  color: var(--p-fg);
+  font-weight: 600;
+}
+.purge .dshpp-versions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+/* Patch Summary Band */
+.purge .pg-band {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--p-surface);
+}
+.purge .pg-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.purge .pg-band-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9643em;
+  font-weight: 600;
+  color: var(--p-fg);
+}
+.purge .dshpp-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+.purge .dshpp-tile {
+  min-width: 0;
+}
+.purge .dshpp-tile-k {
+  color: var(--p-fg-2);
+  font-size: 0.8571em;
+}
+.purge .dshpp-tile-v {
+  margin-top: 2px;
+  color: var(--p-fg);
+  font-size: 1.5714em;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.purge .dshpp-tile.is-wait .dshpp-tile-v {
+  color: var(--p-warn);
+}
+.purge .dshpp-tile.is-bad .dshpp-tile-v {
+  color: var(--p-bad);
+}
+.purge .dshpp-tile.is-off .dshpp-tile-v {
+  color: var(--p-fg-3);
+}
+.purge .dshpp-bar {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--p-chip);
+}
+.purge .dshpp-bar i {
+  display: block;
+  height: 100%;
+  transition: width 320ms var(--p-ease);
+}
+.purge .dshpp-bar .is-ok {
+  background: var(--p-ok);
+}
+.purge .dshpp-bar .is-wait {
+  background: var(--p-warn);
+}
+.purge .dshpp-bar .is-bad {
+  background: var(--p-bad);
+}
+.purge .pg-cat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--p-line);
+  font-size: 0.875em;
+  color: var(--p-fg-2);
+}
+.purge .pg-cat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.purge .pg-cat-item code {
+  color: var(--p-fg);
+  font-variant-numeric: tabular-nums;
+}
+.purge .pg-cat-item.has-issue code {
+  color: var(--p-bad);
+}
+
+/* Filter Bar & Patch Table */
+.purge .dshpp-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.purge .dshpp-fbtn {
+  appearance: none;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--p-fg-2);
+  font-size: 0.875em;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.purge .dshpp-fbtn:hover {
+  color: var(--p-fg);
+  background: var(--p-hover);
+}
+.purge .dshpp-fbtn.is-cur {
+  background: var(--p-chip);
+  color: var(--p-fg);
+  font-weight: 600;
+}
+.purge .dshpp-fbtn-n {
+  margin-left: 5px;
+  color: var(--p-fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.purge .pg-group-block {
+  margin-top: 14px;
+}
+.purge .pg-group-block:first-child {
+  margin-top: 0;
+}
+.purge .pg-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--p-line);
+  font-size: 0.8571em;
+  color: var(--p-fg-2);
+}
+.purge .pg-group-label strong {
+  color: var(--p-fg);
+  font-weight: 600;
+}
+.purge .dshpp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.purge .dshpp-table th,
+.purge .dshpp-table td {
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--p-line);
+  text-align: left;
+  vertical-align: top;
+}
+.purge .dshpp-table tr:last-child td {
+  border-bottom: 0;
+}
+.purge .dshpp-table th {
+  color: var(--p-fg-3);
+  font-size: 0.8571em;
+  font-weight: 500;
+}
+.purge .dshpp-table .dshpp-id {
+  width: 52px;
+  color: var(--p-fg-3);
+  font-family: var(--p-mono);
+  font-size: 0.88em;
+  white-space: nowrap;
+}
+.purge .dshpp-row-en {
+  display: block;
+  color: var(--p-fg-3);
+  font-size: 0.86em;
+  margin-top: 2px;
+}
+.purge .dshpp-row-note {
+  display: block;
+  color: var(--p-fg-2);
+  font-size: 0.86em;
+  margin-top: 3px;
+}
+
+/* Self-Check Grid & Runtime Evidence */
+.purge .dshpp-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 24px;
+  padding: 8px 0 4px;
+}
+.purge .dshpp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 0.8929em;
+}
+.purge .dshpp-check.is-warn {
+  color: var(--p-warn);
+}
+.purge .dshpp-check.is-bad {
+  color: var(--p-bad);
+}
+.purge .dshpp-check-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.purge .dshpp-check-val {
+  margin-left: auto;
+  color: var(--p-fg-3);
+  font-family: var(--p-mono);
+  font-size: 0.88em;
+  white-space: nowrap;
+}
+.purge .pg-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--p-surface);
+  font-size: 0.8571em;
+  color: var(--p-fg-2);
+}
+.purge .pg-evidence span b {
+  color: var(--p-fg);
+  font-weight: 550;
+  margin-left: 5px;
+}
+.purge .pg-log-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--p-surface);
+  font-family: var(--p-mono);
+  font-size: 0.84em;
+  line-height: 1.6;
+  color: var(--p-fg-2);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+/* Inline HelpTip (used only for per-layer dynamic backend notes) */
+.purge .dshpp-help {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.purge .dshpp-help-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--p-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--p-fg-3);
+  font-size: 10px;
+  line-height: 1;
+  cursor: help;
+}
+.purge .dshpp-help-btn:hover,
+.purge .dshpp-help-btn[aria-expanded="true"] {
+  border-color: var(--p-fg-2);
+  color: var(--p-fg);
+}
+.purge .dshpp-tip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: max-content;
+  max-width: min(320px, 70vw);
+  padding: 9px 12px;
+  border: 1px solid var(--p-border);
+  border-radius: 9px;
+  background: var(--p-surface);
+  color: var(--p-fg);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
+  font-size: 0.86em;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+/* ── Presets Tab ───────────────────────────────────────── */
+.purge .dshpp-scope-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.purge .dshpp-scope-head .dshpp-status-title {
+  font-size: 1.0714em;
+}
+.purge .dshpp-scope-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.purge .dshpp-scope-muted {
+  color: var(--p-fg-2);
+  font-size: 0.8929em;
+}
+.purge .dshpp-scope-ok {
+  color: var(--p-ok);
+  font-size: 0.9em;
+}
+.purge .dshpp-scope-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.purge .dshpp-scope-modes {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--p-segment);
+  border: 1px solid var(--p-border);
+}
+.purge .dshpp-scope-modes button {
+  appearance: none;
+  min-width: 106px;
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--p-fg-2);
+  font-size: 0.91em;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--p-ease),
+    border-color 140ms var(--p-ease),
+    color 140ms var(--p-ease);
+}
+.purge .dshpp-scope-modes button:hover {
+  color: var(--p-fg);
+}
+.purge .dshpp-scope-modes button[aria-pressed="true"] {
+  background: var(--p-segment-on);
+  border-color: var(--p-segment-edge);
+  color: var(--p-fg);
+  font-weight: 600;
+  box-shadow: var(--p-segment-shadow);
+}
+.purge .dshpp-scope-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: var(--p-surface);
+  font-size: 0.8929em;
+  color: var(--p-fg-2);
+}
+.purge .dshpp-scope-info strong {
+  color: var(--p-fg);
+  font-weight: 600;
+}
+.purge .dshpp-scope-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.purge .dshpp-scope-toolbar strong {
+  font-size: 0.9643em;
+  font-weight: 600;
+}
+.purge .dshpp-scope-toolbar input {
+  min-width: 210px;
+  margin-left: auto;
+}
+.purge .dshpp-scope-list {
+  display: flex;
+  flex-direction: column;
+}
+.purge .dshpp-scope-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 0;
+  border-top: 1px solid var(--p-line);
+}
+.purge .dshpp-scope-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: 10px;
+  background: var(--p-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms;
+}
+.purge .dshpp-scope-row:hover::before {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+.purge .dshpp-scope-row:first-child {
+  border-top: 0;
+}
+.purge label.dshpp-scope-row {
+  cursor: pointer;
+}
+.purge label.dshpp-scope-row:active::before {
+  background: var(--p-press);
+}
+.purge .dshpp-scope-row > div {
+  position: relative;
+  order: 1;
+  flex: 1;
+  min-width: 0;
+}
+.purge .dshpp-scope-row .dshpp-chip {
+  position: relative;
+  order: 2;
+  flex-shrink: 0;
+}
+.purge label.dshpp-scope-row > input[type="checkbox"] {
+  position: relative;
+  order: 3;
+}
+.purge .dshpp-scope-row strong {
+  color: var(--p-fg);
+  font-weight: 550;
+}
+.purge .dshpp-scope-row code {
+  margin-left: 8px;
+  color: var(--p-fg-3);
+  font-size: 0.85em;
+}
+
+/* ── Prompts Tab & Injection Settings ──────────────────── */
+.purge .dshpp-composer-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-section);
+  padding-top: var(--p-space-section);
+  border-top: 1px solid var(--p-line);
+}
+.purge .dshpp-setting-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 46px;
+  padding: 8px 0;
+  border-top: 1px solid var(--p-line);
+  color: var(--p-fg);
+  font-size: 0.95em;
+  font-weight: 500;
+  cursor: pointer;
+}
+.purge .dshpp-setting-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: 10px;
+  background: var(--p-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms;
+}
+.purge .dshpp-setting-row:hover::before {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+.purge .dshpp-setting-row:active::before {
+  background: var(--p-press);
+}
+.purge .dshpp-setting-row:first-child {
+  border-top: 0;
+}
+.purge .pg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.purge .pg-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.88em;
+  color: var(--p-fg-2);
+}
+.purge .pg-field-group textarea {
+  min-height: 58px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+/* ── Rules & Skills (Consistent Rhythm + Balanced Empty States) ── */
+.purge .dshpp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 20px;
+  margin-top: 8px;
+  border-top: 1px solid var(--p-line);
+}
+.purge .dshpp-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.purge .dshpp-block-head h4 {
+  font-size: 0.9643em;
+  font-weight: 600;
+  color: var(--p-fg);
+}
+.purge .dshpp-policy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.purge .dshpp-policy-row label {
+  font-weight: 550;
+  color: var(--p-fg);
+}
+.purge .dshpp-cwd-path {
+  font-family: var(--p-mono);
+  font-size: 0.83em;
+  color: var(--p-fg-3);
+  line-height: 1.4;
+}
+.purge .dshpp-cwd-list {
+  display: flex;
+  flex-direction: column;
+}
+.purge .dshpp-cwd-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--p-line);
+  cursor: pointer;
+}
+.purge .dshpp-cwd-item:first-child {
+  border-top: 0;
+}
+.purge .dshpp-cwd-item input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--p-accent);
+}
+.purge .dshpp-cwd-main {
+  flex: 1;
+  min-width: 0;
+}
+.purge .dshpp-cwd-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 550;
+}
+.purge .dshpp-cwd-badge,
+.purge .dshpp-cwd-size {
+  font-size: 0.82em;
+  color: var(--p-fg-3);
+}
+.purge .dshpp-cwd-sub,
+.purge .dshpp-cwd-prev {
+  margin-top: 2px;
+  font-size: 0.85em;
+  color: var(--p-fg-2);
+}
+
+/* Compact inline empty state for local workspace files */
+.purge .pg-inline-empty {
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: var(--p-surface);
+  color: var(--p-fg-2);
+  font-size: 0.88em;
+  line-height: 1.45;
+}
+
+/* Balanced single-panel empty state for empty Skills / Rules */
+.purge .pg-empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--p-border);
+  border-radius: 12px;
+  background: var(--p-surface);
+}
+.purge .pg-empty-card.is-centered {
+  align-items: center;
+  text-align: center;
+  padding: 28px 20px;
+}
+.purge .pg-empty-card p {
+  color: var(--p-fg-2);
+  font-size: 0.91em;
+}
+
+/* Master-Detail Split (shown only when items exist or editing) */
+.purge .dshpp-split {
+  display: grid;
+  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.purge .dshpp-rulelist {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--p-bg);
+}
+.purge .dshpp-rulebody {
+  flex: 1;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.purge .dshpp-ruleitem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--p-line);
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+.purge .dshpp-ruleitem:last-child {
+  border-bottom: 0;
+}
+.purge .dshpp-ruleitem:hover {
+  background: var(--p-hover);
+}
+.purge .dshpp-ruleitem.is-edit {
+  background: var(--p-surface);
+}
+.purge .dshpp-rule-main {
+  flex: 1;
+  min-width: 0;
+}
+.purge .dshpp-rule-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.93em;
+  font-weight: 550;
+  color: var(--p-fg);
+}
+.purge .dshpp-rule-meta {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--p-mono);
+  font-size: 0.8em;
+  color: var(--p-fg-3);
+}
+.purge .dshpp-rule-ops {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.purge .dshpp-create {
+  padding: 10px 12px;
+  border-top: 1px solid var(--p-line);
+  background: var(--p-surface);
+}
+/* Uniform 2-column grid for narrow sidebar create form */
+.purge .pg-create-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+.purge .pg-create-grid > * {
+  width: 100%;
+  min-width: 0;
+}
+/* Clean single-row form when rules list is empty */
+.purge .pg-create-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px auto;
+  gap: 8px;
+  align-items: center;
+}
+.purge .pg-create-bar > * {
+  min-width: 0;
+}
+.purge .dshpp-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 220px;
+  padding: 14px;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  background: var(--p-bg);
+}
+.purge .dshpp-editor.is-active {
+  min-height: 280px;
+}
+.purge .dshpp-editor .dshpp-area {
+  flex: 1;
+  min-height: 200px;
+}
+.purge .dshpp-editor-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  color: var(--p-fg-3);
+  font-size: 0.9em;
+  text-align: center;
+}
+.purge .dshpp-empty {
+  padding: 20px 16px;
+  color: var(--p-fg-3);
+  font-size: 0.9em;
+  text-align: center;
+}
+.purge .dshpp-skel {
+  border-radius: 10px;
+  background: var(--p-surface);
+}
+
+/* ── Drill Tab ─────────────────────────────────────────── */
+.purge .pg-drill {
+  min-height: 60vh;
+}
+.purge .pg-drill .rt-dock.rt-embedded {
+  width: 100%;
+  min-width: 0;
+}
+/* 패널의 공통 버튼 글자색 상속이 내장 콘솔의 반전 라벨 버튼을 덮지 않게 합니다. */
+.purge .pg-drill .rt-btn-primary {
+  color: var(
+    --dsw-alias-label-primary-inverted,
+    var(--dsw-alias-bg-layer-1, #fff)
+  );
+}
+.purge .pg-drill-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px !important;
+  border: 1px solid var(--p-border) !important;
+  border-radius: 12px !important;
+  background: var(--p-surface) !important;
+}
+.purge .pg-drill-gate p {
+  color: var(--p-fg-2);
+}
+
+/* ── Danger Zone (Settings Tab) ────────────────────────── */
+.purge .pg-danger-title {
+  color: var(--p-bad);
+}
+
+/* ── Dialogs & Modals ──────────────────────────────────── */
+.purge .dshpp-modal-bg,
+.purge .dshpp-updch-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 12050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 0.56);
+  backdrop-filter: blur(3px);
+}
+.purge .dshpp-modal,
+.purge .dshpp-updch-card {
+  width: min(440px, 100%);
+  max-height: min(88vh, 720px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--p-border);
+  border-radius: 14px;
+  background: var(--p-surface);
+  color: var(--p-fg);
+  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);
+}
+.purge .dshpp-modal h4,
+.purge .dshpp-updch-title {
+  font-size: 1.1429em;
+  font-weight: 600;
+  color: var(--p-fg);
+}
+.purge .dshpp-modal p {
+  color: var(--p-fg-2);
+  font-size: 0.9286em;
+  line-height: 1.55;
+}
+.purge .dshpp-modal-ops,
+.purge .dshpp-updch-ops {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.purge .dshpp-updch-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8929em;
+  color: var(--p-fg-2);
+}
+.purge .dshpp-updch-label span {
+  color: var(--p-fg);
+  font-weight: 500;
+}
+.purge .dshpp-updch-label small {
+  color: var(--p-fg-3);
+  font-size: 0.88em;
+}
+.purge .dshpp-updch-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8929em;
+  color: var(--p-fg-2);
+  cursor: pointer;
+}
+.purge dialog.dshpp-scope-dialog {
+  max-width: 440px;
+  padding: 22px;
+  border: 1px solid var(--p-border);
+  border-radius: 14px;
+  background: var(--p-surface);
+  color: var(--p-fg);
+  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);
+}
+.purge dialog.dshpp-scope-dialog::backdrop {
+  background: rgb(0 0 0 / 0.56);
+}
+.purge dialog.dshpp-scope-dialog h3 {
+  font-size: 1.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.purge dialog.dshpp-scope-dialog p {
+  color: var(--p-fg-2);
+  font-size: 0.9286em;
+  margin-bottom: 10px;
+}
+
+/* ── Responsive Container Queries ──────────────────────── */
+@container purge (max-width: 740px) {
+  .purge .dshpp-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .purge .pg-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .purge .pg-create-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container purge (max-width: 600px) {
+  .purge .pg-shell {
+    padding: 20px 18px 40px;
+  }
+  .purge .pg-segments button {
+    padding: 0 12px;
+  }
+  .purge .dshpp-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .purge .dshpp-status-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .purge .dshpp-scope-toolbar input {
+    width: 100%;
+    margin-left: 0;
+  }
+  .purge .dshpp-scope-modes {
+    width: 100%;
+  }
+  .purge .dshpp-scope-modes button {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+}
+
+/* ── Accessibility: Reduced Motion & High Contrast ─────── */
+@media (prefers-reduced-motion: reduce) {
+  .purge.dshpp-page *,
+  .purge.dshpp-page *::before,
+  .purge.dshpp-page *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .purge .dshpp-btn:active:not(:disabled),
+  .purge .pg-text-btn:active:not(:disabled),
+  .purge .dshpp-scan:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .purge .dshpp-track,
+  .purge input.pg-switch,
+  .purge .dshpp-setting-row input[role="switch"],
+  .purge label.dshpp-scope-row > input[type="checkbox"] {
+    forced-color-adjust: none;
+    background: Canvas;
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+  .purge .dshpp-track .dshpp-knob,
+  .purge input.pg-switch::before,
+  .purge .dshpp-setting-row input[role="switch"]::before,
+  .purge label.dshpp-scope-row > input[type="checkbox"]:before {
+    background: CanvasText;
+  }
+  .purge .dshpp-track.is-on,
+  .purge input.pg-switch:checked,
+  .purge .dshpp-setting-row input[role="switch"]:checked,
+  .purge label.dshpp-scope-row > input[type="checkbox"]:checked {
+    background: Highlight;
+    box-shadow: inset 0 0 0 1px Highlight;
+  }
+  .purge .dshpp-track.is-on .dshpp-knob,
+  .purge input.pg-switch:checked::before,
+  .purge .dshpp-setting-row input[role="switch"]:checked::before,
+  .purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {
+    background: HighlightText;
+  }
+  .purge .dshpp-btn-primary,
+  .purge .dshpp-btn-apply,
+  .purge .dshpp-btn-solid-danger {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonText;
+    color: ButtonFace;
+  }
+  .purge .dshpp-btn-primary::before,
+  .purge .dshpp-btn-apply::before,
+  .purge .dshpp-btn-solid-danger::before {
+    display: none;
+  }
+  .purge .pg-segments button[aria-selected="true"],
+  .purge .dshpp-scope-modes button[aria-pressed="true"],
+  .purge .dshpp-fbtn.is-cur {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .purge .pg-segment-pill {
+    display: none;
+  }
+  .purge .dshpp-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .purge .dshpp-bar i {
+    forced-color-adjust: none;
+  }
+  .purge .dshpp-bar .is-ok {
+    background: Highlight;
+  }
+  .purge .dshpp-bar .is-wait {
+    background: GrayText;
+  }
+  .purge .dshpp-bar .is-bad {
+    background: CanvasText;
+  }
+}

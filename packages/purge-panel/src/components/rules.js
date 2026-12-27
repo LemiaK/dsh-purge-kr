@@ -236,19 +236,86 @@ export function RulesSection({ namespace } = {}) {
     st && Array.isArray(st.workspace_policies) && st.workspace_policies.length
       ? st.workspace_policies
       : ["fallback", "strict", "always"];
+  const policyDescKey = "policy.desc." + policyValue;
+  const policyDesc =
+    t(policyDescKey) !== policyDescKey ? t(policyDescKey) : t("policy.hint");
   const cwdCandidates =
     st && Array.isArray(st.cwd_candidates) ? st.cwd_candidates : [];
   const cwdValue = st && typeof st.cwd === "string" ? st.cwd : "";
+  const isEmptyRules =
+    Boolean(st && st.ok && Array.isArray(st.rules) && st.rules.length === 0) &&
+    !editId;
+
+  const createRule = () => {
+    const id = newId.trim();
+    if (!id) {
+      setNotice({ kind: "error", text: t("need.id") });
+      return;
+    }
+    const name = newName.trim() || id;
+    const target = newTarget;
+    doPost("save", { id, content: "", name, target }, () => {
+      setEditId(id);
+      setEditName(name);
+      setEditTarget(target);
+      setContent("");
+    });
+    setNewId("");
+    setNewName("");
+    setNewTarget("AGENTS.md");
+  };
+
+  const createFields = (gridClass) =>
+    h(
+      "div",
+      { className: gridClass },
+      h("input", {
+        className: "dshpp-field",
+        placeholder: t("ph.id"),
+        value: newId,
+        onChange: (e) => setNewId(e.target.value),
+      }),
+      h("input", {
+        className: "dshpp-field",
+        placeholder: t("ph.alias"),
+        value: newName,
+        onChange: (e) => setNewName(e.target.value),
+      }),
+      h(
+        "select",
+        {
+          className: "dshpp-field",
+          value: newTarget,
+          onChange: (e) => setNewTarget(e.target.value),
+        },
+        TARGETS.map((x) => h("option", { key: x, value: x }, x)),
+      ),
+      h(
+        Btn,
+        {
+          kind: "primary",
+          disabled: busy,
+          onClick: createRule,
+        },
+        t("btn.create"),
+      ),
+    );
+
   return h(
     "section",
     { className: "dshpp-panel", "aria-label": t("rules.title") },
     h(
       "div",
       { className: "dshpp-head" },
-      h("h3", { className: "dshpp-title" }, t("rules.title")),
       h(
         "div",
-        { className: "dshpp-row", style: { margin: 0 } },
+        { className: "pg-sec-title-group" },
+        h("h3", { className: "dshpp-title" }, t("rules.title")),
+        h("p", { className: "pg-muted" }, t("page.rulesInfo")),
+      ),
+      h(
+        "div",
+        { className: "pg-actions-row" },
         noticeNode(notice),
         h(
           Btn,
@@ -266,14 +333,18 @@ export function RulesSection({ namespace } = {}) {
         ),
       ),
     ),
-    h("p", { className: "dshpp-hint" }, t("page.rulesInfo")),
     h(
       "div",
       { className: "dshpp-block" },
       h(
         "div",
         { className: "dshpp-policy-row" },
-        h("label", { htmlFor: "dshpp-policy-select" }, t("policy.title")),
+        h(
+          "div",
+          { className: "pg-sec-title-group" },
+          h("label", { htmlFor: "dshpp-policy-select" }, t("policy.title")),
+          h("p", { className: "pg-muted" }, policyDesc),
+        ),
         h(
           "select",
           {
@@ -288,7 +359,6 @@ export function RulesSection({ namespace } = {}) {
           ),
         ),
       ),
-      h("p", { className: "dshpp-block-hint" }, t("policy.hint")),
     ),
     h(
       "div",
@@ -296,7 +366,12 @@ export function RulesSection({ namespace } = {}) {
       h(
         "div",
         { className: "dshpp-block-head" },
-        h("h4", null, t("cwd.title")),
+        h(
+          "div",
+          { className: "pg-sec-title-group" },
+          h("h4", null, t("cwd.title")),
+          cwdValue ? h("p", { className: "dshpp-cwd-path" }, cwdValue) : null,
+        ),
         h(
           Btn,
           {
@@ -317,11 +392,10 @@ export function RulesSection({ namespace } = {}) {
           t("cwd.rescan"),
         ),
       ),
-      cwdValue ? h("p", { className: "dshpp-cwd-path" }, cwdValue) : null,
       !st || !cwdValue
-        ? h("p", { className: "dshpp-empty" }, t("cwd.no.workspace"))
+        ? h("p", { className: "pg-inline-empty" }, t("cwd.no.workspace"))
         : cwdCandidates.length === 0
-          ? h("p", { className: "dshpp-empty" }, t("cwd.empty"))
+          ? h("p", { className: "pg-inline-empty" }, t("cwd.empty"))
           : h(
               "div",
               { className: "dshpp-cwd-list" },
@@ -369,140 +443,104 @@ export function RulesSection({ namespace } = {}) {
                 ),
               ),
             ),
-      h("p", { className: "dshpp-block-hint" }, t("cwd.hint")),
+      h("p", { className: "pg-muted" }, t("cwd.hint")),
     ),
     h(
       "div",
       { className: "dshpp-block" },
-      h(
-        "div",
-        { className: "dshpp-split" },
-        h(
-          "div",
-          { className: "dshpp-rulelist" },
-          h("div", { className: "dshpp-rulebody" }, list),
-          h(
+      isEmptyRules
+        ? h(
             "div",
-            { className: "dshpp-create" },
+            { className: "pg-empty-card" },
+            h("p", null, t("rules.empty")),
+            createFields("pg-create-bar"),
+          )
+        : h(
+            "div",
+            { className: "dshpp-split" },
             h(
               "div",
-              { className: "dshpp-create-row" },
-              h("input", {
-                className: "dshpp-field",
-                placeholder: t("ph.id"),
-                value: newId,
-                onChange: (e) => setNewId(e.target.value),
-              }),
-              h("input", {
-                className: "dshpp-field",
-                placeholder: t("ph.alias"),
-                value: newName,
-                onChange: (e) => setNewName(e.target.value),
-              }),
+              { className: "dshpp-rulelist" },
+              h("div", { className: "dshpp-rulebody" }, list),
               h(
-                "select",
-                {
-                  className: "dshpp-field",
-                  style: { minWidth: 120, flex: "0 0 auto" },
-                  value: newTarget,
-                  onChange: (e) => setNewTarget(e.target.value),
-                },
-                TARGETS.map((x) => h("option", { key: x, value: x }, x)),
-              ),
-              h(
-                Btn,
-                {
-                  kind: "primary",
-                  tiny: true,
-                  disabled: busy,
-                  onClick: () => {
-                    const id = newId.trim();
-                    if (!id) {
-                      setNotice({ kind: "error", text: t("need.id") });
-                      return;
-                    }
-                    const name = newName.trim() || id;
-                    const target = newTarget;
-                    doPost("save", { id, content: "", name, target }, () => {
-                      setEditId(id);
-                      setEditName(name);
-                      setEditTarget(target);
-                      setContent("");
-                    });
-                    setNewId("");
-                    setNewName("");
-                    setNewTarget("AGENTS.md");
-                  },
-                },
-                t("btn.create"),
+                "div",
+                { className: "dshpp-create" },
+                createFields("pg-create-grid"),
               ),
             ),
+            h(
+              "div",
+              { className: "dshpp-editor" + (editId ? " is-active" : "") },
+              editId
+                ? [
+                    h(
+                      "div",
+                      { key: "meta", className: "dshpp-row" },
+                      h("input", {
+                        className: "dshpp-field",
+                        style: { flex: 1 },
+                        placeholder: t("ph.alias.short"),
+                        value: editName,
+                        onChange: (e) => setEditName(e.target.value),
+                      }),
+                      h(
+                        "select",
+                        {
+                          className: "dshpp-field",
+                          style: { minWidth: 120 },
+                          value: editTarget,
+                          onChange: (e) => setEditTarget(e.target.value),
+                        },
+                        TARGETS.map((x) =>
+                          h("option", { key: x, value: x }, x),
+                        ),
+                      ),
+                    ),
+                    h("textarea", {
+                      key: "body",
+                      className: "dshpp-area",
+                      value: content,
+                      onChange: (e) => setContent(e.target.value),
+                      placeholder: "",
+                    }),
+                    h(
+                      "div",
+                      { key: "save", className: "dshpp-row" },
+                      h(
+                        Btn,
+                        {
+                          kind: "primary",
+                          disabled: busy,
+                          onClick: () => {
+                            if (
+                              st.active === editId &&
+                              !window.confirm(
+                                t("rules.activate.confirm", {
+                                  target: editTarget,
+                                }),
+                              )
+                            )
+                              return;
+                            doPost("save", {
+                              id: editId,
+                              content,
+                              name: editName,
+                              target: editTarget,
+                            });
+                          },
+                        },
+                        t("btn.saveRule"),
+                      ),
+                      noticeNode(notice),
+                    ),
+                  ]
+                : h(
+                    "div",
+                    { className: "dshpp-editor-empty" },
+                    t("rules.pick"),
+                  ),
+            ),
           ),
-        ),
-        h(
-          "div",
-          { className: "dshpp-editor" },
-          editId
-            ? [
-                h(
-                  "div",
-                  { key: "meta", className: "dshpp-row" },
-                  h("input", {
-                    className: "dshpp-field",
-                    placeholder: t("ph.alias.short"),
-                    value: editName,
-                    onChange: (e) => setEditName(e.target.value),
-                  }),
-                  h(
-                    "select",
-                    {
-                      className: "dshpp-field",
-                      style: { minWidth: 120 },
-                      value: editTarget,
-                      onChange: (e) => setEditTarget(e.target.value),
-                    },
-                    TARGETS.map((x) => h("option", { key: x, value: x }, x)),
-                  ),
-                ),
-                h("textarea", {
-                  key: "body",
-                  className: "dshpp-area",
-                  value: content,
-                  onChange: (e) => setContent(e.target.value),
-                  placeholder: "",
-                }),
-                h(
-                  "div",
-                  { key: "save", className: "dshpp-row" },
-                  h(
-                    Btn,
-                    {
-                      kind: "primary",
-                      disabled: busy,
-                      onClick: () => {
-                        if (
-                          st.active === editId &&
-                          !window.confirm(
-                            t("rules.activate.confirm", { target: editTarget }),
-                          )
-                        )
-                          return;
-                        doPost("save", {
-                          id: editId,
-                          content,
-                          name: editName,
-                          target: editTarget,
-                        });
-                      },
-                    },
-                    t("btn.saveRule"),
-                  ),
-                  noticeNode(notice),
-                ),
-              ]
-            : h("div", { className: "dshpp-editor-empty" }, t("rules.pick")),
-        ),
-      ),
     ),
   );
 }

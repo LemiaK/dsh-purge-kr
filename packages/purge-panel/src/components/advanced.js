@@ -3,6 +3,7 @@ import { h, useState, useEffect } from "../shared/react.js";
 import { useT } from "../shared/locale.js";
 import { apiJson } from "../api/client.js";
 import { noticeNode } from "./primitives.js";
+import { Switch } from "./patch-status.js";
 
 export function HooksDenySection({ onSaved }) {
   const t = useT();
@@ -48,35 +49,14 @@ export function HooksDenySection({ onSaved }) {
   if (!cfg) return null;
   return h(
     "div",
-    { className: "dshpp-cr", style: { marginTop: 12 } },
-    h(
-      "div",
-      { className: "dshpp-sub" },
-      h("h4", null, t("hooksDeny.title")),
-      noticeNode(notice),
-    ),
-    h(
-      "p",
-      {
-        className: "dshpp-hint",
-        style: { margin: "0 0 4px", color: "var(--dshpp-mute)", fontSize: 12 },
-      },
-      t("hooksDeny.hint"),
-    ),
-    h(
-      "div",
-      { className: "dshpp-cr-row" },
-      h(
-        "label",
-        null,
-        h("input", {
-          type: "checkbox",
-          checked: cfg.hooksDenyBypass === true,
-          disabled: busy,
-          onChange: (e) => save(e.target.checked),
-        }),
-        t("hooksDeny.bypass"),
-      ),
-    ),
+    null,
+    h(Switch, {
+      on: cfg.hooksDenyBypass === true,
+      busy,
+      label: t("hooksDeny.title"),
+      desc: t("hooksDeny.hint"),
+      onToggle: () => save(!(cfg.hooksDenyBypass === true)),
+    }),
+    notice.text ? noticeNode(notice) : null,
   );
 }

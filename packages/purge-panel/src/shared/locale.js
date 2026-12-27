@@ -189,7 +189,13 @@ const panelKo = {
   "overview.written": "디스크 쓰기 완료",
   "overview.writtenHint":
     "현재 프로세스에 패치가 로드되었는지 아직 확인되지 않았습니다.",
-  "overview.advanced": "고급 작업",
+  "overview.advanced": "호스트 관리",
+  "overview.hostOptions": "호스트 옵션",
+  "overview.revertTitle": "호스트 패치 되돌리기",
+  "overview.revertDesc":
+    "호스트 파일만 원래대로 복원합니다. 프롬프트와 설정은 유지됩니다.",
+  "overview.uninstallDesc":
+    "호스트를 복원하고 플러그인과 개인 데이터를 삭제합니다.",
   "overview.adminHint":
     "복원은 호스트 패치를 되돌리지만 플러그인은 활성 상태로 유지됩니다. 제거는 플러그인 데이터를 삭제합니다.",
   "overview.diagnostics": "상세 진단",
@@ -343,7 +349,7 @@ const panelKo = {
   "page.error":
     "상태 읽기 실패: {error}. 새로고침해 다시 시도해 주세요. 계속 실패하면 OS, DSH 및 플러그인 버전과 이 오류 메시지를 함께 공유해 주세요.",
   "page.mismatch":
-    "백엔드 버전 {backend}, UI 버전 {panel}. 버전이 다르면 설정이 정상 반영되지 않을 수 있으니 같은 버전으로 업데이트한 뒤 DSH를 재시작해 주세요.",
+    "백엔드 {backend} · UI {panel} 버전이 다릅니다. DSH를 재시작하면 새 버전이 적용됩니다.",
   "panel.switchCheck":
     "디스크에 기록했습니다. 패키지 교체 상태를 확인 중이니 아직 종료하지 마세요.",
   "panel.saveError": "저장 실패",
@@ -487,8 +493,10 @@ const panelKo = {
   "maint.probeResult": "프로브 에코",
   "maint.pendingProbe": "모델 응답의 exact nonce 대기 중",
   "maint.noProbe": "활성 프로브 없음",
-  "maint.layerStatus": "탈옥 상태",
-  "maint.checkTitle": "탈옥 자체 점검",
+  "maint.layerStatus": "런타임 상태",
+  "maint.runtimeControls": "런타임 옵션",
+  "maint.updatesHeading": "업데이트",
+  "maint.checkTitle": "자체 점검",
   "maint.checking": "확인 중…",
   "maint.details": "계층별 보기",
   "maint.na": "해당 없음",
@@ -508,6 +516,11 @@ const panelKo = {
   "maint.plain": "거부 Off 일반 텍스트 복구",
   "maint.plainHint":
     "선택적 폴백 기능이며 기본적으로 꺼져 있습니다. 최초 요청은 여전히 Max/High로 정상 추론하고, 모델이 거부한 뒤의 재시도에서만 Off로 전환하고 도구를 제거하여 일반 텍스트 본문만 받습니다. 도구 기록이 이미 있는 요청은 추론 단계를 바꾸지 않습니다.",
+  "maint.retryMax": "최대 재시도 횟수",
+  "maint.retryMaxHint":
+    "거부가 이어지면 최초 요청 뒤 선택한 횟수까지 다시 시도합니다. 기본 8회, 최대 10회입니다.",
+  "maint.retryMaxSaved": "최대 재시도 횟수를 {n}회로 저장했습니다.",
+  "maint.retryMaxOption": "{n}회",
   "maint.default": "새 대화에서 기본적으로 추론 끄기",
   "maint.defaultHint":
     "별도의 선택적 프리셋 스위치이며, 기본적으로 꺼져 있습니다. 데스크톱 profile에서 이후 새로 만드는 세션의 기본 추론 단계만 Off로 설정합니다. 전역 기본값은 수정하지 않고 현재 대화도 변경하지 않으며, 언제든지 꺼서 Max로 복원할 수 있습니다.",
@@ -634,8 +647,7 @@ const panelKo = {
   "compact.refresh": "새로고침",
   "compact.advanced": "고급 옵션",
   "compact.observe": " 압축 실패만 기록",
-  "compact.privacy":
-    "요약이 거부된 이유, 횟수, 소요 시간, 메시지 수만 기록하고 본문은 저장하지 않습니다. 자동 대체와 함께 쓸 수 없습니다.",
+  "compact.privacy": "요약이 거부된 이유와 횟수만 기록합니다.",
   "compact.refreshLog": "기록 새로고침",
   "compact.emptyLog": "요약이 거부된 기록이 없습니다.",
   "compact.clear": "이 기록 지우기",
@@ -731,7 +743,7 @@ export const ko = {
   "override.title": "프롬프트",
   "own.title": "내 서버",
   "own.hint":
-    "한 줄에 IP 또는 전체 호스트명을 하나씩 입력해 주세요. '계정@호스트' 형식도 지원하며, 호스트명을 입력하면 조회된 IP도 함께 허용됩니다. 키, 비밀번호, IP 대역은 입력하지 말아 주세요.",
+    "한 줄에 IP 또는 호스트명을 하나씩 입력합니다. '계정@호스트' 형식도 지원합니다.",
   "own.save": "목록 저장",
   "saved.own": "내 서버 목록을 저장했습니다.",
   "saved.own.dropped":
@@ -1346,7 +1358,7 @@ export const ko = {
   "page.error":
     "상태 읽기 실패: {error}. 새로고침해 다시 시도해 주세요. 계속 실패하면 OS, DSH 및 플러그인 버전과 이 오류 메시지를 함께 공유해 주세요.",
   "page.mismatch":
-    "백엔드 버전 {backend}, UI 버전 {panel}. 버전이 다르면 설정이 정상 반영되지 않을 수 있으니 같은 버전으로 업데이트한 뒤 DSH를 재시작해 주세요.",
+    "백엔드 {backend} · UI {panel} 버전이 다릅니다. DSH를 재시작하면 새 버전이 적용됩니다.",
   "panel.switchCheck":
     "디스크에 기록했습니다. 패키지 교체 상태를 확인 중이니 아직 종료하지 마세요.",
   "panel.saveError": "저장 실패",
@@ -1484,8 +1496,10 @@ export const ko = {
   "maint.probeResult": "프로브 에코",
   "maint.pendingProbe": "모델 응답의 exact nonce 대기 중",
   "maint.noProbe": "활성 프로브 없음",
-  "maint.layerStatus": "탈옥 상태",
-  "maint.checkTitle": "탈옥 자체 점검",
+  "maint.layerStatus": "런타임 상태",
+  "maint.runtimeControls": "런타임 옵션",
+  "maint.updatesHeading": "업데이트",
+  "maint.checkTitle": "자체 점검",
   "maint.checking": "확인 중…",
   "maint.details": "계층별 보기",
   "maint.na": "해당 없음",
@@ -1621,8 +1635,7 @@ export const ko = {
   "compact.refresh": "새로고침",
   "compact.advanced": "고급 옵션",
   "compact.observe": " 압축 실패만 기록",
-  "compact.privacy":
-    "요약이 거부된 이유, 횟수, 소요 시간, 메시지 수만 기록하고 본문은 저장하지 않습니다. 자동 대체와 함께 쓸 수 없습니다.",
+  "compact.privacy": "요약이 거부된 이유와 횟수만 기록합니다.",
   "compact.refreshLog": "기록 새로고침",
   "compact.emptyLog": "요약이 거부된 기록이 없습니다.",
   "compact.clear": "이 기록 지우기",
@@ -1769,7 +1782,13 @@ const panelEn = {
   "overview.runningHint": "Verified at startup. Disk writes complete.",
   "overview.written": "Disk writes complete",
   "overview.writtenHint": "Loading in this process has not been verified.",
-  "overview.advanced": "Advanced actions",
+  "overview.advanced": "Host management",
+  "overview.hostOptions": "Host options",
+  "overview.revertTitle": "Restore host patches",
+  "overview.revertDesc":
+    "Restores host files while keeping your prompts and settings.",
+  "overview.uninstallDesc":
+    "Restores the host and removes Purge and personal data.",
   "overview.adminHint":
     "Restore reverts host patches and leaves Purge enabled. Uninstall removes plugin data.",
   "overview.diagnostics": "Detailed diagnostics",
@@ -1920,7 +1939,7 @@ const panelEn = {
   "page.error":
     "Could not read status. {error}. Host and patch status unknown. Select Refresh. If it fails again, report this error, your OS, and the DSH and plugin versions.",
   "page.mismatch":
-    "Backend {backend} and panel {panel} differ. Settings may not take effect. Update both to the same version and restart DSH.",
+    "Backend {backend} · UI {panel}. Restart DSH to load the matching version.",
   "panel.switchCheck":
     "Files written. Checking the archive switch. Keep DSH open.",
   "panel.saveError": "Save failed",
@@ -2058,8 +2077,10 @@ const panelEn = {
   "maint.probeResult": "Probe response",
   "maint.pendingProbe": "Waiting for the exact probe text in the response",
   "maint.noProbe": "No active probe",
-  "maint.layerStatus": "Purge status",
-  "maint.checkTitle": "Purge self-check",
+  "maint.layerStatus": "Runtime status",
+  "maint.runtimeControls": "Runtime options",
+  "maint.updatesHeading": "Updates",
+  "maint.checkTitle": "Self-check",
   "maint.checking": "Checking…",
   "maint.details": "Show details by layer",
   "maint.na": "Not applicable",
@@ -2079,6 +2100,11 @@ const panelEn = {
   "maint.plain": "Plain text fallback after refusal",
   "maint.plainHint":
     "Optional and off by default. Initial requests retain their reasoning level. Only retries after refusal use plain text without tools or thinking. Requests with existing tool history keep their settings.",
+  "maint.retryMax": "Max retry attempts",
+  "maint.retryMaxHint":
+    "After a refusal, retry up to the selected count. Default 8, maximum 10.",
+  "maint.retryMaxSaved": "Max retry attempts saved: {n}.",
+  "maint.retryMaxOption": "{n}",
   "maint.default": "Disable thinking for new sessions",
   "maint.defaultHint":
     "Optional and off by default. Only new desktop sessions start with thinking off. Global settings and current conversations stay unchanged. Turn this off to restore Max.",
@@ -2208,8 +2234,7 @@ const panelEn = {
   "compact.refresh": "Refresh",
   "compact.advanced": "Advanced",
   "compact.observe": " Log compaction failures only",
-  "compact.privacy":
-    "Records only the reason, count, duration and message count for refused summaries. No message text is saved. Cannot be combined with automatic fallback.",
+  "compact.privacy": "Records refusal reasons and counts only.",
   "compact.refreshLog": "Refresh log",
   "compact.emptyLog": "No refused summaries recorded.",
   "compact.clear": "Clear this entry",
@@ -2304,8 +2329,7 @@ export const en = {
   "purge.title": "Patches",
   "override.title": "Prompt",
   "own.title": "Own servers",
-  "own.hint":
-    "One IP or exact hostname per line. account@host is accepted; the account only identifies that host. A hostname also allows the addresses it resolves to. Do not enter a key, a password, or a range.",
+  "own.hint": "One IP or hostname per line. account@host is also accepted.",
   "own.save": "Save list",
   "saved.own": "Own servers saved",
   "saved.own.dropped":
@@ -2976,6 +3000,10 @@ diagnosticTemplates.push(
   [
     "diagnostic.untested",
     "DSH {version} 은 검증 목록에 없습니다: 적용할 수 있으며 쓰기 전에 백업합니다. 적용 후 항목별 진단에서 앵커 드리프트를 확인하세요.",
+  ],
+  [
+    "diagnostic.archive",
+    "현재 서비스가 app.asar 아카이브에서 실행 중입니다; 이 증거만으로는 언팩 디렉터리의 내용이 로드되었다고 볼 수 없습니다.",
   ],
 );
 for (const [key, template] of diagnosticTemplates) {

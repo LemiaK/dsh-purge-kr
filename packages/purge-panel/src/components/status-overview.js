@@ -2,7 +2,7 @@ import { h, useEffect, useState } from "../shared/react.js";
 import { useT } from "../shared/locale.js";
 import { useCurrentSessionId } from "../state/session-context.js";
 import { apiJson } from "../api/client.js";
-import { Btn, HelpTip } from "./primitives.js";
+import { Btn } from "./primitives.js";
 import { patchEvidence, patchGroupCounts } from "./patch-status.js";
 import { patchStateCategory } from "../../../../lib/patch-state.mjs";
 
@@ -36,18 +36,16 @@ export function VersionSummary({ info }) {
           ),
       ),
     disk?.available
-      ? field("update", disk.available)
-      : h(
+      ? h(
           "span",
-          null,
-          t(
-            disk?.error === "check"
-              ? "overview.checkError"
-              : disk?.available === ""
-                ? "overview.upToDate"
-                : "overview.unchecked",
-          ),
-        ),
+          { className: "dshpp-pill is-wait" },
+          t("overview.update"),
+          " ",
+          disk.available,
+        )
+      : disk?.error === "check"
+        ? h("span", { className: "pg-muted" }, t("overview.checkError"))
+        : null,
   );
 }
 
@@ -115,13 +113,19 @@ function LiveScope({ state, sessionId }) {
       ),
       false,
     ),
-    item("preset", selected.preset, selected.preset_excluded),
-    item(
-      "model",
-      selected.model,
-      selected.model_excluded && !selected.model_unknown,
-    ),
-  ].map((el, i) => h("span", { key: i }, el));
+    selected.preset
+      ? item("preset", selected.preset, selected.preset_excluded)
+      : null,
+    selected.model
+      ? item(
+          "model",
+          selected.model,
+          selected.model_excluded && !selected.model_unknown,
+        )
+      : null,
+  ]
+    .filter(Boolean)
+    .map((el, i) => h("span", { key: i }, el));
 }
 
 export function ScopeSummary({ state, active }) {
@@ -140,49 +144,54 @@ export function ScopeSummary({ state, active }) {
   const off = state.enabled === false || summary?.main === false;
   const selected = active && sessionId && summary && !off;
   return h(
-    "section",
+    "div",
     { className: "dshpp-scope", "aria-label": t("overview.scope") },
     h(
       "div",
       { className: "dshpp-scope-title" },
       h("strong", null, t("overview.scope")),
-      h(HelpTip, { title: t("overview.scope") }, t("overview.scopeHelp")),
       h("b", null, scope),
     ),
     h(
       "div",
       { className: "dshpp-scope-values", "aria-live": "polite" },
       off
-        ? h("span", null, t("overview.policyOff"))
+        ? h(
+            "span",
+            { className: "dshpp-pill is-wait" },
+            t("overview.policyOff"),
+          )
         : selected
           ? h(LiveScope, { key: sessionId, state, sessionId })
-          : h("span", null, t("overview.unselected")),
+          : null,
       !selected &&
-        summary &&
+        summary?.excluded_sessions > 0 &&
         h(
           "span",
           null,
-          summary.excluded_sessions
-            ? t("overview.excludeSessions", { n: summary.excluded_sessions })
-            : t("overview.anySession"),
+          t("overview.excludeSessions", { n: summary.excluded_sessions }),
         ),
       !selected &&
         summary &&
-        h(
-          "span",
-          null,
-          summary.included_models === null
-            ? t("overview.badModels")
-            : summary.included_models ||
-                summary.excluded_models ||
-                summary.excluded_providers
-              ? t("overview.modelFilter", {
+        (summary.included_models === null
+          ? h(
+              "span",
+              { className: "dshpp-pill is-bad" },
+              t("overview.badModels"),
+            )
+          : summary.included_models ||
+              summary.excluded_models ||
+              summary.excluded_providers
+            ? h(
+                "span",
+                null,
+                t("overview.modelFilter", {
                   include: summary.included_models,
                   exclude: summary.excluded_models,
                   providers: summary.excluded_providers,
-                })
-              : t("overview.noModelLimit"),
-        ),
+                }),
+              )
+            : null),
     ),
   );
 }
@@ -318,25 +327,25 @@ export function CopyDiagnostics({ state, versions }) {
       {
         tiny: true,
         disabled: !state,
-        title: t("overview.copyHelp"),
         onClick: copy,
       },
-      t("overview.copy"),
+      feedback?.state === state && feedback.copied
+        ? t("overview.copied")
+        : t("overview.copy"),
     ),
     feedback?.state === state &&
       feedback &&
-      (feedback.copied
-        ? h("span", { role: "status" }, t("overview.copied"))
-        : h(
-            "label",
-            null,
-            t("overview.copyBlocked"),
-            h("textarea", {
-              readOnly: true,
-              rows: 7,
-              value: feedback.text,
-              onFocus: (e) => e.target.select(),
-            }),
-          )),
+      !feedback.copied &&
+      h(
+        "label",
+        { className: "pg-field-group" },
+        t("overview.copyBlocked"),
+        h("textarea", {
+          readOnly: true,
+          rows: 6,
+          value: feedback.text,
+          onFocus: (e) => e.target.select(),
+        }),
+      ),
   );
 }

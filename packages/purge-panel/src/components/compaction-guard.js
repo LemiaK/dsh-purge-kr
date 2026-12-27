@@ -155,9 +155,9 @@ function ActiveSessionInfo({ sessionId }) {
     data?.mode === "fallback" &&
       !data.fallbackAvailable &&
       data.presetSupport === false
-      ? t("compact.native")
+      ? " · " + t("compact.native")
       : null,
-    explanation,
+    explanation ? " · " + explanation : null,
   );
 }
 
@@ -169,6 +169,7 @@ export function CompactionGuardSection({ active, children, namespace }) {
   const mode = data?.mode;
   const fallback = mode === "fallback";
   const observe = mode === "observe";
+  const enabled = fallback || observe;
 
   const save = async (body) => {
     if (busy) return;
@@ -188,109 +189,145 @@ export function CompactionGuardSection({ active, children, namespace }) {
     }
   };
 
-  return h(
-    "div",
-    { className: "dshpp-cg-section" },
-    data &&
-      h(Switch, {
-        on: fallback,
-        busy,
-        label: t("compact.fallback"),
-        hintTitle: t("compact.context"),
-        hint: t("compact.hint"),
-        desc: fallback
-          ? data.fallbackAvailable || data.fallbackPerPreset
-            ? t("compact.detail")
-            : t("compact.unavailable")
-          : t("compact.default"),
-        chip: fallback
-          ? t("compact.on")
-          : observe
-            ? t("compact.recording")
-            : t("compact.off"),
-        onToggle: () =>
-          save({ op: "mode", value: fallback ? "off" : "fallback" }),
-      }),
-    (error || failure || data?.warning) &&
-      h(
-        "p",
-        { role: "alert", className: "dshpp-cg-error" },
-        diagnosticText(failure || error || data.warning),
-        " ",
-        h(
-          Btn,
-          {
-            tiny: true,
-            disabled: busy,
-            onClick: () => {
-              setFailure("");
-              reload();
-            },
-          },
-          t("compact.refresh"),
-        ),
-      ),
-    active &&
-      sessionId &&
-      (fallback || observe) &&
-      h(ActiveSessionInfo, { key: sessionId + mode, sessionId }),
+  return [
     h(
-      "details",
-      null,
-      h("summary", null, t("compact.advanced")),
+      "div",
+      { key: "cg", className: "pg-option-group" },
+      data &&
+        h(Switch, {
+          on: enabled,
+          busy,
+          label: t("compact.fallback"),
+          desc: enabled
+            ? data.fallbackAvailable || data.fallbackPerPreset
+              ? t("compact.detail")
+              : t("compact.unavailable")
+            : t("compact.default"),
+          chip: observe ? t("compact.recording") : null,
+          onToggle: () =>
+            save({ op: "mode", value: enabled ? "off" : "fallback" }),
+        }),
+      (error || failure || data?.warning) &&
+        h(
+          "p",
+          { role: "alert", className: "pg-banner pg-actions-row" },
+          diagnosticText(failure || error || data.warning),
+          " ",
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled: busy,
+              onClick: () => {
+                setFailure("");
+                reload();
+              },
+            },
+            t("compact.refresh"),
+          ),
+        ),
+      active &&
+        sessionId &&
+        (fallback || observe) &&
+        h(ActiveSessionInfo, { key: sessionId + mode, sessionId }),
       data &&
         h(
           "div",
-          { className: "dshpp-cg-diagnostics" },
+          {
+            className: "pg-disclosure" + (enabled ? " is-open" : ""),
+            "aria-hidden": enabled ? "false" : "true",
+          },
           h(
-            "label",
-            null,
-            h("input", {
-              type: "checkbox",
-              checked: observe,
-              disabled: busy,
-              onChange: () =>
-                save({ op: "mode", value: observe ? "off" : "observe" }),
-            }),
-            t("compact.observe"),
-          ),
-          h("p", { className: "dshpp-cg-note" }, t("compact.privacy")),
-          observe &&
+            "div",
+            { className: "pg-disclosure-inner" },
             h(
-              Btn,
-              { tiny: true, disabled: busy, onClick: reload },
-              t("compact.refreshLog"),
-            ),
-          observe &&
-            !data.warning &&
-            !data.sessions?.length &&
-            h("p", null, t("compact.emptyLog")),
-          observe &&
-            data.sessions?.map((row) =>
+              "div",
+              { className: "pg-sub-group" + (observe ? " is-active" : "") },
               h(
-                "div",
-                { className: "dshpp-cg-row", key: row.key },
+                "label",
+                {
+                  className:
+                    "pg-sub-row" + (observe ? " is-active" : " is-muted"),
+                },
                 h(
-                  "strong",
-                  null,
-                  guardFailureLabel(row.failure_class),
-                  t("compact.failures", { n: row.failed_compactions }),
-                  formatGuardDuration(row.failed_duration_ms),
+                  "div",
+                  { className: "pg-row-body" },
+                  h(
+                    "div",
+                    { className: "pg-row-title" },
+                    t("compact.observe").trim(),
+                  ),
+                  h("p", { className: "pg-row-desc" }, t("compact.privacy")),
                 ),
-                h("p", { className: "dshpp-cg-note" }, structureText(row)),
                 h(
-                  Btn,
-                  {
-                    tiny: true,
+                  "div",
+                  { className: "pg-row-ctrl" },
+                  h("input", {
+                    type: "checkbox",
+                    className: "pg-switch is-sm",
+                    checked: observe,
                     disabled: busy,
-                    onClick: () => save({ op: "reset", key: row.key }),
-                  },
-                  t("compact.clear"),
+                    onChange: () =>
+                      save({ op: "mode", value: observe ? "off" : "observe" }),
+                  }),
                 ),
               ),
+              observe &&
+                h(
+                  "div",
+                  { className: "dshpp-cg-diagnostics" },
+                  h(
+                    "div",
+                    { className: "pg-actions-row" },
+                    h(
+                      Btn,
+                      { tiny: true, disabled: busy, onClick: reload },
+                      t("compact.refreshLog"),
+                    ),
+                    !data?.warning &&
+                      !data?.sessions?.length &&
+                      h(
+                        "span",
+                        { className: "pg-muted" },
+                        t("compact.emptyLog"),
+                      ),
+                  ),
+                  data?.sessions?.map((row) =>
+                    h(
+                      "div",
+                      { className: "dshpp-cg-row", key: row.key },
+                      h(
+                        "div",
+                        { className: "pg-sec-head" },
+                        h(
+                          "strong",
+                          null,
+                          guardFailureLabel(row.failure_class),
+                          t("compact.failures", { n: row.failed_compactions }),
+                          formatGuardDuration(row.failed_duration_ms),
+                        ),
+                        h(
+                          Btn,
+                          {
+                            tiny: true,
+                            disabled: busy,
+                            onClick: () => save({ op: "reset", key: row.key }),
+                          },
+                          t("compact.clear"),
+                        ),
+                      ),
+                      h(
+                        "p",
+                        { className: "dshpp-cg-note" },
+                        structureText(row),
+                      ),
+                    ),
+                  ),
+                ),
             ),
+          ),
         ),
-      children,
     ),
-  );
+    children,
+  ];
 }

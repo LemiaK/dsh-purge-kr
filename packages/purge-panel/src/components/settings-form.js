@@ -25,26 +25,18 @@ import {
   bothInjectEmpty,
 } from "../api/client.js";
 import {
-  shimKind,
   patchEvidence,
   patchGroupCounts,
   PatchGroups,
   PatchHealth,
   StatusHeadline,
   PatchGroupSwitches,
-  PatchApplySteps,
 } from "./patch-status.js";
 import { noticeNode, Btn } from "./primitives.js";
 import { ScopeSummary, CopyDiagnostics } from "./status-overview.js";
 import { CompactionGuardSection } from "./compaction-guard.js";
 import { HooksDenySection } from "./advanced.js";
 import { RestartAsk, restartDsh, detectHostTheme } from "./restart.js";
-import {
-  listedCeiling,
-  keepListedVersion,
-  preferListed,
-  versionChoiceLabel,
-} from "../shared/versions.js";
 
 const activeHandoffs = [
   "starting",
@@ -60,17 +52,22 @@ export function PurgifySection({
   active = true,
   community = false,
   onStatus,
+  hostState = null,
+  onHostRefresh,
   displayVersions,
   refreshKey = 0,
 } = {}) {
   const t = useT();
   const tRef = useRef(t);
   tRef.current = t;
-  const [state, setState] = useState(null);
+  const [localState, setState] = useState(null);
+  const state = page === "status" ? localState : (hostState ?? localState);
   const [scannedAt, setScannedAt] = useState(null);
+  const [showPatches, setShowPatches] = useState(false);
   useEffect(() => {
-    if (onStatus) onStatus(state);
-  }, [state, onStatus]);
+    if (onStatus && page === "status") onStatus(localState);
+  }, [localState, onStatus, page]);
+
   const [override, setOverride] = useState("");
   const [defaultOverride, setDefaultOverride] = useState("");
   const [overrideLoaded, setOverrideLoaded] = useState(false);
@@ -85,32 +82,21 @@ export function PurgifySection({
   const [confirmRepair, setConfirmRepair] = useState(false);
   const [pendingAction, setPatchBusy] = useState(false);
   const patchBusy = !!pendingAction;
-  const [updateBusy, setUpdateBusy] = useState(false);
-  const [canApplyUpdate, setCanApplyUpdate] = useState(false);
-  const [updateJob, setUpdateJob] = useState(null);
   const [askRestart, setAskRestart] = useState(false);
   const suppressRestartAsk = useRef(false);
   const [askUninstall, setAskUninstall] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [uninstallBusy, setUninstallBusy] = useState(false);
   const [notice, setNotice] = useState({ kind: "idle", text: "" });
-  // Keep one live result next to its trigger on a long phone page. If the
-  // disclosure closes while a request is running, the result stays visible.
-  const adminNotice =
-    adminOpen &&
-    ["revert", "uninstall"].includes(notice.action ?? notice.source);
-  const [updateNotice, setUpdateNotice] = useState({ kind: "idle", text: "" });
-  const [updateInfo, setUpdateInfo] = useState(null);
-  const [channel, setChannel] = useState("stable");
-  const [pick, setPick] = useState({ stable: "", beta: "" });
   const actionTicket = useRef(0);
   const writing = useRef(false);
+
   useEffect(
     () => () => {
       actionTicket.current++;
     },
     [],
   );
+
   const checkAction = useCallback(
     (action, body, ticket) =>
       hostAction(
@@ -127,6 +113,7 @@ export function PurgifySection({
       ),
     [state],
   );
+
   const overrideRef = useRef("");
   const defaultOverrideRef = useRef("");
   const promptSeededRef = useRef(false);
@@ -143,286 +130,89 @@ export function PurgifySection({
     return overrideRef.current;
   };
 
-  const syncPicks = (d) => {
-    const versions = (d && d.versions) || [];
-    const ceiling = listedCeiling(versions, d && d.localVersion);
-    const next = { stable: "", beta: "" };
-    for (const id of ["stable", "beta"]) {
-      const list = versions.filter(
-        (item) => item.channel === id && keepListedVersion(item, ceiling),
-      );
-      const hit = preferListed(list, d && d.localVersion, d && d.pin);
-      next[id] = (hit && hit.ref) || "";
-    }
-    setPick(next);
-  };
-
-  const updateErrorText = (tr, e) => {
-    const msg = String((e && e.message) || e || "");
-    if (msg === "timeout" || /aborted|abort|타임아웃|시간 ?초과/i.test(msg))
-      return tr("update.timeout");
-    if (/\b404\b/.test(msg) || /non-json/.test(msg))
-      return tr("update.needRestart");
-    return tr("update.fail", { error: msg });
-  };
-
-  const applyUpdateInfo = useCallback((d, tr, kind) => {
-    if (d.channel) setChannel(d.channel);
-    setUpdateInfo((prev) => {
-      const versions =
-        d.versions && d.versions.length
-          ? d.versions
-          : (prev && prev.versions) || [];
-      return Object.assign({}, prev || {}, d, { versions });
-    });
-    if (d.versions && d.versions.length) syncPicks(d);
-    if (kind === "check") setCanApplyUpdate(Boolean(d.hasUpdate) && !d.error);
-    else if (kind === "done" || kind === "switched" || kind === "channel")
-      setCanApplyUpdate(false);
-    const version = d.localVersion || d.localSha || "—";
-    const remote = d.remoteVersion || d.remoteSha || "—";
-    let text = tr("update.latest", { version });
-    if (d.hasUpdate) text = tr("update.available", { remote, local: version });
-    if (d.pinned && d.hasUpdate)
-      text = tr("update.pinned", { version, remote });
-    if (kind === "switched" || kind === "channel")
-      text = tr("update.switched", {
-        version: d.localVersion || d.remoteVersion || "—",
-      });
-    if (kind === "done")
-      text = tr("update.done", {
-        version: d.localVersion || d.remoteVersion || "—",
-      });
-    if (d.error) text = d.error;
-    setUpdateNotice({ kind: d.ok === false || d.error ? "error" : "ok", text });
-  }, []);
-
-  const checkUpdate = useCallback(
-    (id) => {
-      setUpdateBusy(true);
-      setUpdateJob({ id: id || "", kind: "check" });
+  const generation = useRef(0);
+  const refreshStatus = useCallback(
+    (poll = false) => {
+      if (page !== "status") {
+        onHostRefresh?.();
+        return;
+      }
+      const ticket = ++generation.current;
       const tr = tRef.current;
-      setUpdateNotice({ kind: "ok", text: tr("update.checking") });
-      apiJson("/dsh-purge/update")
+      const request = apiJson("/dsh-purge/status")
         .then((d) => {
-          if (!d || (!d.ok && !d.channel))
-            throw new Error((d && d.error) || "check failed");
-          applyUpdateInfo(d, tr, "check");
-        })
-        .catch((e) =>
-          setUpdateNotice({ kind: "error", text: updateErrorText(tr, e) }),
-        )
-        .finally(() => {
-          setUpdateBusy(false);
-          setUpdateJob(null);
-        });
-    },
-    [applyUpdateInfo],
-  );
-
-  const postUpdate = useCallback(
-    (body, kind, id) => {
-      setUpdateBusy(true);
-      setUpdateJob({ id: id || "", kind });
-      const tr = tRef.current;
-      setUpdateNotice({
-        kind: "ok",
-        text:
-          kind === "switched" || kind === "channel"
-            ? tr("update.switching")
-            : tr("update.applying"),
-      });
-      return apiJson("/dsh-purge/update", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body || {}),
-      })
-        .then((d) => {
-          if (!d || (d.ok === false && d.error))
-            throw new Error((d && d.error) || "update failed");
-          applyUpdateInfo(d, tr, kind);
-          if (d.needsFullQuit) {
-            suppressRestartAsk.current = false;
-            setAskRestart(true);
-            setUpdateNotice({ kind: "ok", text: tr("restart.official.body") });
-            return d;
+          if (ticket !== generation.current) return;
+          if (d && d.ok) {
+            setState(d);
+            setRepair(d.runtime_repair || null);
+            if (poll !== true) setConfirmRepair(false);
+            try {
+              setScannedAt(
+                new Date().toLocaleTimeString("ko-KR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                }),
+              );
+            } catch {}
+            setNotice((previous) =>
+              previous?.source === "status" || previous?.source === "handoff"
+                ? { kind: "idle", text: "" }
+                : previous,
+            );
+            const nextPhase = d.asar_handoff?.phase;
+            if (
+              activeHandoffs.includes(nextPhase) ||
+              stoppedHandoffs.includes(nextPhase)
+            ) {
+              setAskRestart(false);
+            } else if (
+              d.boot_full_quit &&
+              !d.paused &&
+              !d.runtime_only &&
+              !d.resume_restart_required &&
+              !suppressRestartAsk.current
+            )
+              setAskRestart(true);
+          } else {
+            setState(unavailableStatus(d?.error || "bad response"));
+            setNotice((previous) =>
+              previous.source === "unconfirmed"
+                ? previous
+                : {
+                    kind: "error",
+                    source: "status",
+                    text: tr("err.status", {
+                      error: (d && d.error) || "bad response",
+                    }),
+                  },
+            );
           }
-          if (d.restartAfter) {
-            setUpdateNotice({ kind: "ok", text: tr("update.restarting") });
-            return d;
-          }
-          if (d.applied && d.reloadClient !== false) {
-            setUpdateNotice({ kind: "ok", text: tr("update.reloading") });
-            setTimeout(() => {
-              try {
-                window.location.reload();
-              } catch {
-                /* ignore */
-              }
-            }, 280);
-          } else if (d.needRestart) {
-            setAskRestart(true);
-          }
-          return d;
         })
         .catch((e) => {
-          setUpdateNotice({ kind: "error", text: updateErrorText(tr, e) });
-          throw e;
-        })
-        .finally(() => {
-          setUpdateBusy(false);
-          setUpdateJob(null);
-        });
-    },
-    [applyUpdateInfo],
-  );
-
-  const doUpdate = useCallback(
-    (id) => {
-      const lane = id === "beta" ? "beta" : "stable";
-      postUpdate(
-        {
-          op: "apply",
-          ref: lane === "beta" ? "beta" : "master",
-          channel: lane,
-        },
-        "done",
-        id,
-      ).catch(() => {});
-    },
-    [postUpdate],
-  );
-
-  const changeChannel = useCallback(
-    (next) => {
-      if (!next) return;
-      const tr = tRef.current;
-      if (
-        !window.confirm(
-          tr("update.confirmChannel", { version: tr("channel." + next) }),
-        )
-      )
-        return;
-      const prevChannel = channel;
-      const prevInfo = updateInfo;
-      setChannel(next);
-      setUpdateInfo((cur) => Object.assign({}, cur || {}, { channel: next }));
-      postUpdate({ op: "channel", channel: next }, "channel", next).catch(
-        () => {
-          setChannel(prevChannel);
-          setUpdateInfo(prevInfo);
-        },
-      );
-    },
-    [channel, postUpdate, updateInfo],
-  );
-
-  const switchSelected = useCallback(
-    (id) => {
-      const tr = tRef.current;
-      const ref = pick[id];
-      const versions = ((updateInfo && updateInfo.versions) || []).filter(
-        (item) => item.channel === id,
-      );
-      const hit = versions.find((item) => item.ref === ref);
-      const label = (hit && (hit.label || hit.version)) || ref;
-      if (!ref) return;
-      if (!window.confirm(tr("update.confirmSwitch", { version: label })))
-        return;
-      const prevChannel = channel;
-      const prevInfo = updateInfo;
-      if (hit && hit.channel) {
-        setChannel(hit.channel);
-        setUpdateInfo((cur) =>
-          Object.assign({}, cur || {}, { channel: hit.channel }),
-        );
-      }
-      postUpdate({ op: "switch", ref }, "switched", id).catch(() => {
-        setChannel(prevChannel);
-        setUpdateInfo(prevInfo);
-      });
-    },
-    [channel, pick, postUpdate, updateInfo],
-  );
-
-  const generation = useRef(0);
-  const refreshStatus = useCallback((poll = false) => {
-    const ticket = ++generation.current;
-    const tr = tRef.current;
-    const request = apiJson("/dsh-purge/status")
-      .then((d) => {
-        if (ticket !== generation.current) return;
-        if (d && d.ok) {
-          setState(d);
-          setRepair(d.runtime_repair || null);
-          if (poll !== true) setConfirmRepair(false);
-          try {
-            setScannedAt(
-              new Date().toLocaleTimeString("ko-KR", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-              }),
-            );
-          } catch {}
-          setNotice((previous) =>
-            previous?.source === "status" || previous?.source === "handoff"
-              ? { kind: "idle", text: "" }
-              : previous,
-          );
-          if (d.channel) setChannel(d.channel);
-          if (d.update && d.update.ok && !d.update.error)
-            setUpdateInfo(d.update);
-          const nextPhase = d.asar_handoff?.phase;
-          if (
-            activeHandoffs.includes(nextPhase) ||
-            stoppedHandoffs.includes(nextPhase)
-          ) {
-            setAskRestart(false);
-          } else if (
-            d.boot_full_quit &&
-            !d.paused &&
-            !d.runtime_only &&
-            !d.resume_restart_required &&
-            !suppressRestartAsk.current
-          )
-            setAskRestart(true);
-        } else {
-          setState(unavailableStatus(d?.error || "bad response"));
+          if (ticket !== generation.current) return;
+          setState(unavailableStatus(e));
           setNotice((previous) =>
             previous.source === "unconfirmed"
               ? previous
               : {
                   kind: "error",
                   source: "status",
-                  text: tr("err.status", {
-                    error: (d && d.error) || "bad response",
-                  }),
+                  text: tr("err.status", { error: e.message }),
                 },
           );
-        }
-      })
-      .catch((e) => {
-        if (ticket !== generation.current) return;
-        setState(unavailableStatus(e));
-        setNotice((previous) =>
-          previous.source === "unconfirmed"
-            ? previous
-            : {
-                kind: "error",
-                source: "status",
-                text: tr("err.status", { error: e.message }),
-              },
-        );
-      });
-    if (poll === true) return request;
-  }, []);
+        });
+      if (poll === true) return request;
+    },
+    [page, onHostRefresh],
+  );
+
   useEffect(() => {
+    if (page !== "status") return;
     if (active) refreshStatus();
-    const events =
-      active && page === "status"
-        ? ["purge-preset-saved", "purge-injection-saved"]
-        : [];
+    const events = active
+      ? ["purge-preset-saved", "purge-injection-saved"]
+      : [];
     for (const name of events)
       globalThis.window?.addEventListener?.(name, refreshStatus);
     return () => {
@@ -431,9 +221,10 @@ export function PurgifySection({
       generation.current++;
     };
   }, [active, refreshStatus, page, refreshKey]);
+
   const repairBusy = !!repair?.running;
   useEffect(() => {
-    if (!repairBusy || !active) return;
+    if (!repairBusy || !active || page !== "status") return;
     let stopped = false;
     let timer;
     const poll = async () => {
@@ -455,7 +246,8 @@ export function PurgifySection({
       stopped = true;
       clearTimeout(timer);
     };
-  }, [active, repairBusy, refreshStatus]);
+  }, [active, repairBusy, refreshStatus, page]);
+
   const beginRepair = async () => {
     setConfirmRepair(false);
     setNotice({ kind: "idle", text: "" });
@@ -478,6 +270,7 @@ export function PurgifySection({
       setPatchBusy(false);
     }
   };
+
   const phase = state?.asar_handoff?.phase;
   useEffect(() => {
     if (page !== "status" || !active || patchBusy || repairBusy) return;
@@ -498,25 +291,18 @@ export function PurgifySection({
     );
     return () => clearInterval(timer);
   }, [page, active, phase, patchBusy, repairBusy, refreshStatus]);
+
   const settingsRequested = useRef(false);
   const readSettings =
     !community ||
     page !== "status" ||
     (state?.ok === true && !state.paused && !state.resume_restart_required);
+
   useEffect(() => {
     if (!readSettings || settingsRequested.current) return;
     settingsRequested.current = true;
     const tr = tRef.current;
-    if (!community)
-      apiJson("/dsh-purge/update")
-        .then((d) => {
-          if (!d) return;
-          if (d.channel) setChannel(d.channel);
-          setUpdateInfo(d);
-          syncPicks(d);
-        })
-        .catch(() => {});
-    if (!community || page === "prompt")
+    if (page === "prompt")
       apiJson("/dsh-purge/override")
         .then((d) => {
           if (d && d.ok) {
@@ -541,7 +327,7 @@ export function PurgifySection({
             text: tr("err.override", { error: e.message }),
           }),
         );
-    if (!community || page === "more")
+    if (page === "more")
       apiJson("/dsh-purge/own-servers")
         .then((d) => {
           if (d && d.ok) {
@@ -553,7 +339,7 @@ export function PurgifySection({
           }
         })
         .catch(() => {});
-  }, [readSettings, community, page]);
+  }, [readSettings, page]);
 
   const rejectNeedPrompt = useCallback((tr) => {
     setAskRestart(false);
@@ -568,157 +354,146 @@ export function PurgifySection({
       writing.current = true;
       const label = tr(actionKey);
       const ticket = ++actionTicket.current;
-      const run = () => {
-        setPatchBusy(action);
-        setAskRestart(false);
-        setNotice({ kind: "idle", text: "" });
-        const resume = action === "apply" && state?.paused;
-        // The Community status tab does not own the editor. Let the server
-        // use the latest saved text, including changes from the other entry.
-        const useEditor = action === "apply" && !resume && !community;
-        // Ignore pre-write status reads. apiJson also invalidates the shared GET.
-        generation.current++;
-        checkAction(
-          action,
-          resume
-            ? { resume: true }
-            : useEditor
-              ? { content: readPromptBox() }
-              : {},
-          ticket,
-        )
-          .then((d) => {
-            if (ticket !== actionTicket.current) return;
-            if (!resume && responseNeedsPrompt(d)) {
-              rejectNeedPrompt(tr);
-              return;
-            }
-            if (action !== "apply") {
-              const failure = restoreFailure(d, tr);
-              if (failure) throw Error(failure);
-              setNotice({
-                kind: "ok",
-                text: hostText(
-                  tr,
-                  action === "pause" ? "pause.requested" : "revert.done",
-                  state?.surface,
-                ),
-                source: action,
-              });
-              refreshStatus();
-              return;
-            }
-            if (!d?.ok) {
-              if (resume) refreshStatus();
-              setNotice({
-                kind: "error",
-                text: tr("err.action", {
-                  action: label,
-                  error: [
-                    d?.error || "bad response",
-                    ...runtimeRepairDetails(d?.cli_repair),
-                  ].join("\n"),
-                }),
-              });
-              return;
-            }
-            if (action === "apply") {
-              if (typeof d.defaultContent === "string")
-                setDefaultOverride(d.defaultContent);
-              if (typeof d.override_content === "string") {
-                setOverride(d.override_content);
-                setOverrideLoaded(true);
-              }
-            }
-            if (
-              action === "apply" &&
-              (d.complete === false ||
-                d.failed > 0 ||
-                d.host_written === false ||
-                d.hook_restore_failed === true)
-            ) {
-              setNotice({
-                kind: "error",
-                text: tr("restart.incomplete", {
-                  detail: incompleteApplyDetail(d, tr),
-                }),
-              });
-              refreshStatus();
-              if (!d.manualQuit && (d.restarting || d.needs_full_quit)) {
-                suppressRestartAsk.current = false;
-                setAskRestart(true);
-              }
-              return;
-            }
-            if (d.resumed && !d.manualQuit) {
-              setNotice({
-                kind: "ok",
-                text: hostText(tr, "pause.resume", state?.surface),
-                source: "resume",
-              });
-              refreshStatus();
-              return;
-            }
-            if (action === "apply") {
-              if (d.manualQuit) {
-                setNotice({
-                  kind: "ok",
-                  source: "handoff",
-                  text: t("panel.switchCheck"),
-                });
-                setAskRestart(false);
-                refreshStatus();
-                return;
-              }
-              setNotice({ kind: "ok", text: tr("ok.done") });
-              refreshStatus();
-              if (d.restarting || d.needs_full_quit) {
-                suppressRestartAsk.current = false;
-                setAskRestart(true);
-              } else {
-                setAskRestart(false);
-              }
-              return;
-            }
-          })
-          .catch((e) => {
-            if (ticket !== actionTicket.current) return;
-            if (e.needPrompt) return rejectNeedPrompt(tr);
-            if (
-              e.status === 409 ||
-              e.unconfirmed ||
-              e.confirmedFailure ||
-              resume ||
-              action !== "apply"
-            )
-              refreshStatus();
-            const text = e.hostBusy
-              ? tr("action.busy")
-              : e.confirmedFailure
-                ? tr("action.failed", { action: label })
-                : e.unconfirmed
-                  ? tr(
-                      e.disconnected && e.message !== "timeout"
-                        ? "action.disconnected"
-                        : "action.timeout",
-                      { action: label, error: e.message },
-                    )
-                  : tr("err.action", { action: label, error: e.message });
+      setPatchBusy(action);
+      setAskRestart(false);
+      setNotice({ kind: "idle", text: "" });
+      const resume = action === "apply" && state?.paused;
+      const useEditor =
+        action === "apply" && !resume && !community && page === "prompt";
+      generation.current++;
+      checkAction(
+        action,
+        resume
+          ? { resume: true }
+          : useEditor
+            ? { content: readPromptBox() }
+            : {},
+        ticket,
+      )
+        .then((d) => {
+          if (ticket !== actionTicket.current) return;
+          if (!resume && responseNeedsPrompt(d)) {
+            rejectNeedPrompt(tr);
+            return;
+          }
+          if (action !== "apply") {
+            const failure = restoreFailure(d, tr);
+            if (failure) throw Error(failure);
+            setNotice({
+              kind: "ok",
+              text: hostText(
+                tr,
+                action === "pause" ? "pause.requested" : "revert.done",
+                state?.surface,
+              ),
+              source: action,
+            });
+            refreshStatus();
+            return;
+          }
+          if (!d?.ok) {
+            if (resume) refreshStatus();
             setNotice({
               kind: "error",
-              text,
-              action,
-              source: e.unconfirmed ? "unconfirmed" : action,
+              text: tr("err.action", {
+                action: label,
+                error: [
+                  d?.error || "bad response",
+                  ...runtimeRepairDetails(d?.cli_repair),
+                ].join("\n"),
+              }),
             });
-          })
-          .finally(() => {
-            writing.current = false;
-            if (ticket === actionTicket.current) setPatchBusy(false);
+            return;
+          }
+          if (typeof d.defaultContent === "string")
+            setDefaultOverride(d.defaultContent);
+          if (typeof d.override_content === "string") {
+            setOverride(d.override_content);
+            setOverrideLoaded(true);
+          }
+          if (
+            d.complete === false ||
+            d.failed > 0 ||
+            d.host_written === false ||
+            d.hook_restore_failed === true
+          ) {
+            setNotice({
+              kind: "error",
+              text: tr("restart.incomplete", {
+                detail: incompleteApplyDetail(d, tr),
+              }),
+            });
+            refreshStatus();
+            if (!d.manualQuit && (d.restarting || d.needs_full_quit)) {
+              suppressRestartAsk.current = false;
+              setAskRestart(true);
+            }
+            return;
+          }
+          if (d.resumed && !d.manualQuit) {
+            setNotice({
+              kind: "ok",
+              text: hostText(tr, "pause.resume", state?.surface),
+              source: "resume",
+            });
+            refreshStatus();
+            return;
+          }
+          if (d.manualQuit) {
+            setNotice({
+              kind: "ok",
+              source: "handoff",
+              text: tr("panel.switchCheck"),
+            });
+            setAskRestart(false);
+            refreshStatus();
+            return;
+          }
+          setNotice({ kind: "ok", text: tr("ok.done") });
+          refreshStatus();
+          if (d.restarting || d.needs_full_quit) {
+            suppressRestartAsk.current = false;
+            setAskRestart(true);
+          } else {
+            setAskRestart(false);
+          }
+        })
+        .catch((e) => {
+          if (ticket !== actionTicket.current) return;
+          if (e.needPrompt) return rejectNeedPrompt(tr);
+          if (
+            e.status === 409 ||
+            e.unconfirmed ||
+            e.confirmedFailure ||
+            resume ||
+            action !== "apply"
+          )
+            refreshStatus();
+          const text = e.hostBusy
+            ? tr("action.busy")
+            : e.confirmedFailure
+              ? tr("action.failed", { action: label })
+              : e.unconfirmed
+                ? tr(
+                    e.disconnected && e.message !== "timeout"
+                      ? "action.disconnected"
+                      : "action.timeout",
+                    { action: label, error: e.message },
+                  )
+                : tr("err.action", { action: label, error: e.message });
+          setNotice({
+            kind: "error",
+            text,
+            action,
+            source: e.unconfirmed ? "unconfirmed" : action,
           });
-      };
-      run();
+        })
+        .finally(() => {
+          writing.current = false;
+          if (ticket === actionTicket.current) setPatchBusy(false);
+        });
     },
-    [checkAction, refreshStatus, rejectNeedPrompt, state, community],
+    [checkAction, refreshStatus, rejectNeedPrompt, state, community, page],
   );
 
   const saveOverride = useCallback(async () => {
@@ -850,9 +625,7 @@ export function PurgifySection({
             try {
               window.localStorage.removeItem("dshpp-theme");
               window.localStorage.removeItem("dshpp-theme-mode");
-            } catch {
-              /* ignore */
-            }
+            } catch {}
             window.location.reload();
             return;
           }
@@ -949,555 +722,70 @@ export function PurgifySection({
   const evidence = patchEvidence(s);
   const counts =
     evidence.kind === "detail" ? patchGroupCounts(evidence.rows) : null;
-  const versions = (updateInfo && updateInfo.versions) || [];
-  const channelNow = (updateInfo && updateInfo.channel) || channel || "stable";
-  const localVer =
-    (s && s.plugin_version) || (updateInfo && updateInfo.localVersion) || "";
-  const renderEdition = (id) => {
-    const lane = (updateInfo && updateInfo.lanes && updateInfo.lanes[id]) || {};
-    const ceiling = listedCeiling(
-      versions,
-      localVer || (updateInfo && updateInfo.localVersion),
-    );
-    const list = versions.filter(
-      (item) => item.channel === id && keepListedVersion(item, ceiling),
-    );
-    const selectedRef = pick[id] || "";
-    const hit =
-      list.find((item) => item.ref === selectedRef) ||
-      preferListed(list, localVer, updateInfo && updateInfo.pin);
-    const onLane = channelNow === id;
-    const noBeta =
-      id === "beta" &&
-      Array.isArray(updateInfo && updateInfo.versions) &&
-      !list.length;
-    const pickedOther = Boolean(hit && selectedRef && !hit.current);
-    const thisJob = updateJob && updateJob.id === id ? updateJob : null;
-    let actionLabel = t("btn.checkUpdate");
-    let actionKind;
-    let actionClick = () => checkUpdate(id);
-    let actionDisabled = updateBusy || Boolean(noBeta);
-    if (noBeta) {
-      actionLabel = t("update.noBeta");
-      actionClick = () => {};
-    } else if (pickedOther) {
-      actionLabel = t("update.switch");
-      actionKind = "primary";
-      actionClick = () => switchSelected(id);
-    } else if (!onLane) {
-      actionLabel =
-        id === "beta" ? t("channel.useBeta") : t("channel.useStable");
-      actionKind = "primary";
-      actionClick = () => changeChannel(id);
-    } else if (canApplyUpdate && lane.hasUpdate) {
-      actionLabel = t("btn.doUpdate");
-      actionKind = "primary";
-      actionClick = () => doUpdate(id);
-    }
-    if (thisJob) {
-      if (thisJob.kind === "check") actionLabel = t("btn.checkUpdate.busy");
-      else if (thisJob.kind === "done") actionLabel = t("btn.doUpdate.busy");
-      else actionLabel = t("update.switching");
-    }
-    return h(
-      "div",
-      {
-        className: "dshpp-edition" + (onLane ? " is-on" : ""),
-        "aria-label": t("channel." + id),
-      },
-      h(
-        "span",
-        { className: "dshpp-edition-name" },
-        t("channel." + id),
-        onLane
-          ? h("em", { className: "dshpp-now-mark" }, t("update.current"))
-          : null,
-      ),
-      h(
-        "select",
-        {
-          className: "dshpp-field dshpp-ver",
-          value: list.length ? (hit && hit.ref) || "" : "",
-          disabled: updateBusy || !list.length,
-          onChange: (e) =>
-            setPick((prev) =>
-              Object.assign({}, prev, { [id]: e.target.value }),
-            ),
-          "aria-label": t("update.pick"),
-        },
-        list.length
-          ? list.map((item) =>
-              h(
-                "option",
-                {
-                  key: item.ref + (item.sha || ""),
-                  value: item.ref,
-                },
-                versionChoiceLabel(item, t),
-              ),
-            )
-          : h(
-              "option",
-              { value: "" },
-              noBeta ? t("update.noBeta") : t("update.pick"),
-            ),
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          kind: actionKind,
-          disabled: actionDisabled,
-          onClick: actionClick,
-        },
-        actionLabel,
-      ),
-    );
-  };
-  return h(
-    "section",
-    { className: "dshpp-panel", "aria-label": t("purge.title") },
-    h(
-      "div",
-      { hidden: page !== "status", className: "dshpp-status-body" },
-      h(
+
+  const uninstallDialog = askUninstall
+    ? h(
         "div",
-        { className: "dshpp-status-head" },
-        h(StatusHeadline, { state: s, counts }),
+        {
+          className: "dshpp-modal-bg",
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-labelledby": "dshpp-uninstall-title",
+          onClick: (e) => {
+            if (e.target === e.currentTarget && !uninstallBusy)
+              setAskUninstall(false);
+          },
+        },
         h(
           "div",
-          { className: "dshpp-status-ops" },
-          (!scoped || paused) &&
-            h(
-              Btn,
-              {
-                kind: "primary",
-                className: "dshpp-btn-apply",
-                disabled:
-                  !s?.ok ||
-                  repairBusy ||
-                  !!s?.runtime_issue ||
-                  patchBusy ||
-                  uninstallBusy ||
-                  !!s?.resume_restart_required ||
-                  !!s?.pause_error ||
-                  (!community && !paused && !overrideLoaded),
-                onClick: () => doAction("apply", "action.apply"),
-              },
-              pendingAction === "apply"
-                ? t("btn.apply.busy")
-                : t("btn.apply") +
-                    (!limited && counts?.pending ? " " + counts.pending : ""),
-            ),
-          community &&
-            typeof s?.paused === "boolean" &&
-            (!limited || incomplete) &&
-            h(
-              Btn,
-              {
-                disabled:
-                  repairBusy ||
-                  !!patchBusy ||
-                  uninstallBusy ||
-                  !!s?.pause_error ||
-                  s?.ok !== true,
-                onClick: () => {
-                  if (window.confirm(hostText(t, "pause.confirm", s?.surface)))
-                    doAction("pause", "btn.pause");
-                },
-              },
-              pendingAction === "pause"
-                ? t("btn.apply.busy")
-                : t(incomplete ? "pause.retry" : "btn.pause"),
-            ),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "dshpp-scan",
-              onClick: refreshStatus,
-              disabled: repairBusy || patchBusy || uninstallBusy,
-              title: t("scan.hint"),
-            },
-            scannedAt ? t("scan.recent", { time: scannedAt }) : t("scan.hint"),
-          ),
-        ),
-      ),
-      s?.ok && sealedReady
-        ? h("p", { className: "dshpp-status-note" }, t("panel.sealed"))
-        : null,
-      limited &&
-        h(
-          "p",
-          {
-            className: "dshpp-status-note",
-            role: incomplete ? "alert" : "status",
-          },
-          s.pause_error ||
-            hostText(
-              t,
-              incomplete
-                ? "pause.incomplete"
-                : s.pause_restart_required
-                  ? "pause.requested"
-                  : s.resume_restart_required
-                    ? "pause.resume"
-                    : "pause.stopped",
-              s.surface,
-            ),
-        ),
-      !adminNotice &&
-        !(limited && ["pause", "resume"].includes(notice.source)) &&
-        noticeNode(notice),
-      (s?.runtime_issue || repair) &&
-        h(
-          "section",
-          {
-            className: "dshpp-fold is-open",
-            "aria-live": "polite",
-            style: { overflowWrap: "anywhere" },
-          },
-          repairBusy
-            ? h("p", null, repair.step || t("runtime.busy"))
-            : h(
-                "div",
-                null,
-                repair?.error && h("p", { role: "alert" }, repair.error),
-                repair?.result &&
-                  !s.runtime_issue &&
-                  h(
-                    "p",
-                    null,
-                    t("runtime.done"),
-                    repair.result.backup &&
-                      h(
-                        "span",
-                        null,
-                        " ",
-                        t("runtime.backup"),
-                        " ",
-                        repair.result.backup,
-                      ),
-                    ...(repair.result.warnings || []),
-                  ),
-                s?.runtime_issue &&
-                  h(
-                    "div",
-                    null,
-                    h("p", { role: "alert" }, s.runtime_issue.error),
-                    h(
-                      "details",
-                      null,
-                      h("summary", null, t("runtime.details")),
-                      h(
-                        "p",
-                        null,
-                        "DSH ",
-                        s.runtime_issue.version,
-                        " · ",
-                        s.runtime_issue.code,
-                      ),
-                      h(
-                        "code",
-                        null,
-                        s.runtime_issue.path,
-                        s.runtime_issue.target &&
-                          " → " + s.runtime_issue.target,
-                      ),
-                    ),
-                    s.runtime_issue.repairable &&
-                      (confirmRepair
-                        ? h(
-                            "div",
-                            null,
-                            h("p", null, t("runtime.help")),
-                            h(
-                              Btn,
-                              {
-                                kind: "primary",
-                                onClick: beginRepair,
-                                disabled: patchBusy || uninstallBusy,
-                              },
-                              t("runtime.confirm"),
-                            ),
-                            h(
-                              Btn,
-                              { onClick: () => setConfirmRepair(false) },
-                              t("runtime.cancel"),
-                            ),
-                          )
-                        : h(
-                            Btn,
-                            {
-                              kind: "primary",
-                              onClick: () => setConfirmRepair(true),
-                              disabled: patchBusy || uninstallBusy,
-                            },
-                            t("runtime.repair"),
-                          )),
-                    h(
-                      Btn,
-                      {
-                        onClick: refreshStatus,
-                        disabled: patchBusy || uninstallBusy,
-                      },
-                      t("runtime.check"),
-                    ),
-                  ),
-              ),
-        ),
-      page === "status" &&
-        h(
-          "div",
-          { className: "dshpp-snapshot" },
-          !limited && s?.ok && h(ScopeSummary, { state: s, active }),
-          h(CopyDiagnostics, { state: s, versions: displayVersions }),
-        ),
-      !limited &&
-        scoped &&
-        h(
-          "details",
-          {
-            className: "dshpp-fold dshpp-shared",
-            open: !!(
-              s.shared_patch_error ||
-              s.shared_patch_detected ||
-              s.preset_restart_required ||
-              s.preset_mode === "invalid" ||
-              s.session_log_exclusion === false
-            ),
-          },
-          h(
-            "summary",
-            null,
-            s.preset_mode === "invalid"
-              ? t("panel.invalidScope")
-              : t("overview.isolation"),
-          ),
-          h(
-            "p",
-            null,
-            s.shared_patch_error ||
-              (s.shared_patch_detected
-                ? t("panel.legacy")
-                : s.preset_restart_required
-                  ? hostText(t, "panel.restart", s.surface)
-                  : hostText(t, "panel.native", s.surface)),
-          ),
-          h(
-            "p",
-            null,
-            s.session_log_exclusion ? t("panel.logs") : t("panel.noLogs"),
-          ),
-          s.shell_patches?.length > 0 &&
-            h(
-              "p",
-              null,
-              t("panel.shell", {
-                patches: s.shell_patches
-                  .map((id) => "#" + id)
-                  .join(t("panel.shellSeparator")),
-              }),
-            ),
-        ),
-
-      !limited && !scoped && h(PatchHealth, { state: s }),
-
-      !limited &&
-        h(
-          "details",
-          {
-            className: "dshpp-fold dshpp-patch-details",
-            open: !scoped && !!counts?.issues,
-          },
-          h(
-            "summary",
-            { className: "dshpp-fold-t" },
-            t("detail.title"),
-            h(
-              "span",
-              { className: "dshpp-fold-n" },
-              !s
-                ? t("detail.reading")
-                : s.ok === false
-                  ? t("detail.unknown")
-                  : scoped
-                    ? t("overview.diskOnly")
-                    : s.ai_base
-                      ? counts
-                        ? `${counts.applied} / ${counts.denom}`
-                        : t("evidence." + evidence.kind)
-                      : t("detail.unlocated"),
-            ),
-          ),
-          h(PatchGroups, {
-            state: s,
-            key: !scoped && counts?.issues ? "issues" : "normal",
-            focusIssues: !scoped,
-          }),
-        ),
-      page === "status" &&
-        !limited &&
-        h(
-          "div",
-          {
-            className:
-              "dshpp-options" + (readSettings && !scoped ? " is-pair" : ""),
-          },
-          readSettings &&
-            !scoped &&
-            h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
-          h(
-            CompactionGuardSection,
-            { active, namespace: s?.draft_namespace ?? null },
-            readSettings &&
-              !scoped &&
-              h(HooksDenySection, { onSaved: refreshStatus }),
-          ),
-        ),
-
-      page === "status" &&
-        h(
-          "details",
-          {
-            className: "dshpp-fold dshpp-admin",
-            onToggle: (e) => setAdminOpen(e.currentTarget.open),
-          },
-          h("summary", null, t("overview.advanced")),
+          { className: "dshpp-modal" },
+          h("h4", { id: "dshpp-uninstall-title" }, t("uninstall.title")),
+          h("p", null, t("uninstall.body")),
           h(
             "div",
-            { className: "dshpp-admin-actions" },
-            !limited &&
-              h(
-                Btn,
-                {
-                  kind: "danger",
-                  disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
-                  onClick: () => doAction("revert", "action.revert"),
-                },
-                pendingAction === "revert"
-                  ? t("btn.apply.busy")
-                  : t("btn.revert"),
-              ),
+            { className: "dshpp-modal-ops" },
+            h(
+              Btn,
+              {
+                disabled: uninstallBusy,
+                onClick: () => setAskUninstall(false),
+              },
+              t("uninstall.cancel"),
+            ),
             h(
               Btn,
               {
                 kind: "solid-danger",
-                disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
-                onClick: () => setAskUninstall(true),
+                disabled: uninstallBusy,
+                onClick: doUninstall,
               },
-              uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall"),
+              t("uninstall.confirm"),
             ),
           ),
-          adminNotice && noticeNode(notice),
-          h("p", { className: "dshpp-hint" }, t("overview.adminHint")),
-          !limited && !scoped && h(PatchApplySteps, { surface: s?.surface }),
-          !limited &&
-            !scoped &&
-            h("p", { className: "dshpp-hint" }, t("apply.hint")),
         ),
-      askUninstall
-        ? h(
-            "div",
-            {
-              className: "dshpp-modal-bg",
-              role: "dialog",
-              "aria-modal": "true",
-              "aria-labelledby": "dshpp-uninstall-title",
-              onClick: (e) => {
-                if (e.target === e.currentTarget && !uninstallBusy)
-                  setAskUninstall(false);
-              },
-            },
-            h(
-              "div",
-              { className: "dshpp-modal" },
-              h("h4", { id: "dshpp-uninstall-title" }, t("uninstall.title")),
-              h("p", null, t("uninstall.body")),
-              h(
-                "div",
-                { className: "dshpp-modal-ops" },
-                h(
-                  Btn,
-                  {
-                    disabled: uninstallBusy,
-                    onClick: () => setAskUninstall(false),
-                  },
-                  t("uninstall.cancel"),
-                ),
-                h(
-                  Btn,
-                  {
-                    kind: "solid-danger",
-                    disabled: uninstallBusy,
-                    onClick: doUninstall,
-                  },
-                  t("uninstall.confirm"),
-                ),
-              ),
-            ),
-          )
-        : null,
-      s?.ok === true && !s.ai_base
-        ? h(
-            "p",
-            {
-              className: "dshpp-hint",
-              style: {
-                margin: "8px 0 0",
-                color: "var(--dshpp-danger, #c44)",
-                fontSize: 12,
-              },
-            },
-            hostText(t, "warn.noRoot", hostSurface),
-          )
-        : null,
-      !limited && s && s.ai_base && s.override_status === "missing"
-        ? h(
-            "p",
-            {
-              className: "dshpp-hint",
-              style: {
-                margin: "8px 0 0",
-                color: "var(--dshpp-mute)",
-                fontSize: 12,
-              },
-            },
-            t("warn.noInject"),
-          )
-        : null,
-      askRestart
-        ? h(RestartAsk, {
-            t: t,
-            theme: detectHostTheme(),
-            onLater: () => {
-              suppressRestartAsk.current = true;
-              setAskRestart(false);
-            },
-            onRestart: () => {
-              suppressRestartAsk.current = true;
-              setAskRestart(false);
-              restartDsh(
-                setNotice,
-                function () {},
-                t,
-                hostSurface,
-                refreshStatus,
-              );
-            },
-          })
-        : null,
-    ),
-    h(
-      "div",
-      { hidden: page !== "prompt" },
+      )
+    : null;
+
+  if (page === "prompt") {
+    return h(
+      "section",
+      { className: "pg-sec", "aria-label": t("override.title") },
       h(
         "div",
-        { className: "dshpp-sub" },
-        h("h4", null, t("override.title")),
+        { className: "pg-sec-head" },
+        h("h3", { className: "pg-sec-title" }, t("override.title")),
         h(
           "div",
-          { className: "dshpp-row", style: { margin: 0 } },
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled: patchBusy || !overrideLoaded || !defaultOverride,
+              onClick: restoreOverride,
+            },
+            t("btn.restoreInject"),
+          ),
           h(
             Btn,
             {
@@ -1507,15 +795,6 @@ export function PurgifySection({
               onClick: saveOverride,
             },
             t("btn.saveInject"),
-          ),
-          h(
-            Btn,
-            {
-              tiny: true,
-              disabled: patchBusy || !overrideLoaded || !defaultOverride,
-              onClick: restoreOverride,
-            },
-            t("btn.restoreInject"),
           ),
         ),
       ),
@@ -1534,30 +813,27 @@ export function PurgifySection({
       }),
       noticeNode(notice),
       promptBoxEmpty(override)
-        ? h(
-            "p",
-            {
-              className: "dshpp-hint",
-              style: {
-                margin: "8px 0 0",
-                color: "var(--dshpp-danger, #c44)",
-                fontSize: 12,
-              },
-            },
-            t("need.prompt"),
-          )
+        ? h("p", { className: "pg-banner is-bad" }, t("need.prompt"))
         : null,
-    ),
-    h(
+    );
+  }
+
+  if (page === "more") {
+    return h(
       "div",
-      { hidden: page !== "more" },
+      { className: "pg-sec" },
       h(
-        "div",
-        { className: "dshpp-sub" },
-        h("h4", null, t("own.title")),
+        "section",
+        { className: "pg-sec", "aria-label": t("own.title") },
         h(
           "div",
-          { className: "dshpp-row", style: { margin: 0 } },
+          { className: "pg-sec-head" },
+          h(
+            "div",
+            { className: "pg-sec-title-group" },
+            h("h3", { className: "pg-sec-title" }, t("own.title")),
+            h("p", { className: "pg-muted" }, t("own.hint")),
+          ),
           h(
             Btn,
             {
@@ -1569,33 +845,419 @@ export function PurgifySection({
             t("own.save"),
           ),
         ),
+        h("textarea", {
+          className: "dshpp-area",
+          "aria-label": t("panel.servers"),
+          disabled: !ownLoaded,
+          value: ownServers,
+          onChange: (e) => {
+            ownRef.current = e.target.value;
+            setOwnServers(e.target.value);
+          },
+          spellCheck: false,
+          rows: 3,
+          style: { minHeight: 84 },
+        }),
+        notice.source !== "revert" && notice.source !== "uninstall"
+          ? noticeNode(notice)
+          : null,
       ),
-      h("textarea", {
-        className: "dshpp-area",
-        "aria-label": t("panel.servers"),
-        disabled: !ownLoaded,
-        value: ownServers,
-        onChange: (e) => {
-          ownRef.current = e.target.value;
-          setOwnServers(e.target.value);
-        },
-        spellCheck: false,
-        rows: 4,
-        style: { minHeight: 96 },
-      }),
+      h(
+        "section",
+        { className: "pg-sec", "aria-label": t("overview.advanced") },
+        h(
+          "h3",
+          { className: "pg-sec-title pg-danger-title" },
+          t("overview.advanced"),
+        ),
+        h(
+          "div",
+          { className: "pg-list" },
+          !limited &&
+            h(
+              "div",
+              { className: "pg-row" },
+              h(
+                "div",
+                { className: "pg-row-body" },
+                h(
+                  "div",
+                  { className: "pg-row-title" },
+                  t("overview.revertTitle"),
+                ),
+                h("p", { className: "pg-row-desc" }, t("overview.revertDesc")),
+              ),
+              h(
+                "div",
+                { className: "pg-row-ctrl" },
+                h(
+                  Btn,
+                  {
+                    kind: "danger",
+                    disabled:
+                      !s?.ok || repairBusy || patchBusy || uninstallBusy,
+                    onClick: () => doAction("revert", "action.revert"),
+                  },
+                  pendingAction === "revert"
+                    ? t("btn.apply.busy")
+                    : t("btn.revert"),
+                ),
+              ),
+            ),
+          h(
+            "div",
+            { className: "pg-row" },
+            h(
+              "div",
+              { className: "pg-row-body" },
+              h("div", { className: "pg-row-title" }, t("uninstall.title")),
+              h("p", { className: "pg-row-desc" }, t("overview.uninstallDesc")),
+            ),
+            h(
+              "div",
+              { className: "pg-row-ctrl" },
+              h(
+                Btn,
+                {
+                  kind: "solid-danger",
+                  disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+                  onClick: () => setAskUninstall(true),
+                },
+                uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall"),
+              ),
+            ),
+          ),
+        ),
+        (notice.source === "revert" ||
+          notice.source === "uninstall" ||
+          notice.action === "revert" ||
+          notice.action === "uninstall") &&
+          noticeNode(notice),
+      ),
+      uninstallDialog,
+    );
+  }
+
+  const patchesVisible =
+    !limited && (showPatches || (!scoped && !!counts?.issues));
+
+  return h(
+    "section",
+    { className: "dshpp-status-body", "aria-label": t("purge.title") },
+    h(
+      "div",
+      { className: "dshpp-status-head" },
+      h(StatusHeadline, { state: s, counts }),
+      h(
+        "div",
+        { className: "dshpp-status-ops" },
+        (!scoped || paused) &&
+          h(
+            Btn,
+            {
+              kind: "primary",
+              className: "dshpp-btn-apply",
+              disabled:
+                !s?.ok ||
+                repairBusy ||
+                !!s?.runtime_issue ||
+                patchBusy ||
+                uninstallBusy ||
+                !!s?.resume_restart_required ||
+                !!s?.pause_error,
+              onClick: () => doAction("apply", "action.apply"),
+            },
+            pendingAction === "apply"
+              ? t("btn.apply.busy")
+              : t("btn.apply") +
+                  (!limited && counts?.pending ? " " + counts.pending : ""),
+          ),
+        community &&
+          typeof s?.paused === "boolean" &&
+          (!limited || incomplete) &&
+          h(
+            Btn,
+            {
+              disabled:
+                repairBusy ||
+                !!patchBusy ||
+                uninstallBusy ||
+                !!s?.pause_error ||
+                s?.ok !== true,
+              onClick: () => {
+                if (window.confirm(hostText(t, "pause.confirm", s?.surface)))
+                  doAction("pause", "btn.pause");
+              },
+            },
+            pendingAction === "pause"
+              ? t("btn.apply.busy")
+              : t(incomplete ? "pause.retry" : "btn.pause"),
+          ),
+        limited &&
+          h(
+            Btn,
+            {
+              kind: "solid-danger",
+              disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+              onClick: () => setAskUninstall(true),
+            },
+            uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall"),
+          ),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "dshpp-scan",
+            onClick: refreshStatus,
+            disabled: repairBusy || patchBusy || uninstallBusy,
+            title: t("scan.hint"),
+          },
+          scannedAt ? t("scan.recent", { time: scannedAt }) : t("scan.hint"),
+        ),
+      ),
+    ),
+    s?.ok && sealedReady
+      ? h("p", { className: "pg-banner" }, t("panel.sealed"))
+      : null,
+    limited &&
       h(
         "p",
         {
-          className: "dshpp-hint",
-          style: {
-            margin: "8px 0 0",
-            color: "var(--dshpp-mute)",
-            fontSize: 12,
-          },
+          className: "pg-banner" + (incomplete ? " is-bad" : " is-info"),
+          role: incomplete ? "alert" : "status",
         },
-        t("own.hint"),
+        s.pause_error ||
+          hostText(
+            t,
+            incomplete
+              ? "pause.incomplete"
+              : s.pause_restart_required
+                ? "pause.requested"
+                : s.resume_restart_required
+                  ? "pause.resume"
+                  : "pause.stopped",
+            s.surface,
+          ),
       ),
-      noticeNode(notice),
+    !(
+      limited &&
+      notice.kind !== "error" &&
+      ["pause", "resume"].includes(notice.source)
+    ) && noticeNode(notice),
+    (s?.runtime_issue || repair) &&
+      h(
+        "section",
+        {
+          className:
+            "pg-banner pg-banner-stack" +
+            (repair?.error || s?.runtime_issue ? " is-bad" : " is-info"),
+          "aria-live": "polite",
+        },
+        repairBusy
+          ? h("p", null, repair.step || t("runtime.busy"))
+          : h(
+              "div",
+              { className: "pg-banner-stack" },
+              repair?.error && h("p", { role: "alert" }, repair.error),
+              repair?.result &&
+                !s.runtime_issue &&
+                h(
+                  "p",
+                  null,
+                  t("runtime.done"),
+                  repair.result.backup &&
+                    h(
+                      "span",
+                      null,
+                      " · ",
+                      t("runtime.backup"),
+                      " ",
+                      repair.result.backup,
+                    ),
+                  ...(repair.result.warnings || []),
+                ),
+              s?.runtime_issue &&
+                h(
+                  "div",
+                  { className: "pg-banner-stack" },
+                  h("p", { role: "alert" }, s.runtime_issue.error),
+                  h(
+                    "code",
+                    null,
+                    `DSH ${s.runtime_issue.version} · ${s.runtime_issue.code} · ${s.runtime_issue.path}${s.runtime_issue.target ? " → " + s.runtime_issue.target : ""}`,
+                  ),
+                  h(
+                    "div",
+                    { className: "pg-actions-row" },
+                    s.runtime_issue.repairable &&
+                      (confirmRepair
+                        ? [
+                            h(
+                              Btn,
+                              {
+                                key: "ok",
+                                tiny: true,
+                                kind: "primary",
+                                onClick: beginRepair,
+                                disabled: patchBusy || uninstallBusy,
+                              },
+                              t("runtime.confirm"),
+                            ),
+                            h(
+                              Btn,
+                              {
+                                key: "cancel",
+                                tiny: true,
+                                onClick: () => setConfirmRepair(false),
+                              },
+                              t("runtime.cancel"),
+                            ),
+                          ]
+                        : h(
+                            Btn,
+                            {
+                              tiny: true,
+                              kind: "primary",
+                              onClick: () => setConfirmRepair(true),
+                              disabled: patchBusy || uninstallBusy,
+                            },
+                            t("runtime.repair"),
+                          )),
+                    h(
+                      Btn,
+                      {
+                        tiny: true,
+                        onClick: refreshStatus,
+                        disabled: patchBusy || uninstallBusy,
+                      },
+                      t("runtime.check"),
+                    ),
+                  ),
+                ),
+            ),
+      ),
+    h(
+      "div",
+      { className: "dshpp-snapshot" },
+      !limited && s?.ok && h(ScopeSummary, { state: s, active }),
+      h(CopyDiagnostics, { state: s, versions: displayVersions }),
     ),
+    !limited &&
+      scoped &&
+      h(
+        "div",
+        {
+          className:
+            "pg-banner pg-banner-stack" +
+            (s.shared_patch_error || s.preset_mode === "invalid"
+              ? " is-bad"
+              : s.shared_patch_detected || s.preset_restart_required
+                ? ""
+                : " is-info"),
+        },
+        h(
+          "strong",
+          null,
+          s.preset_mode === "invalid"
+            ? t("panel.invalidScope")
+            : t("overview.isolation"),
+        ),
+        h(
+          "p",
+          null,
+          s.shared_patch_error ||
+            (s.shared_patch_detected
+              ? t("panel.legacy")
+              : s.preset_restart_required
+                ? hostText(t, "panel.restart", s.surface)
+                : hostText(t, "panel.native", s.surface)),
+        ),
+        s.session_log_exclusion === false && h("p", null, t("panel.noLogs")),
+        s.shell_patches?.length > 0 &&
+          h(
+            "p",
+            null,
+            t("panel.shell", {
+              patches: s.shell_patches
+                .map((id) => "#" + id)
+                .join(t("panel.shellSeparator")),
+            }),
+          ),
+      ),
+    !limited &&
+      !scoped &&
+      h(PatchHealth, {
+        state: s,
+        action:
+          s?.ai_base && evidence.kind !== "unknown"
+            ? h(
+                "button",
+                {
+                  type: "button",
+                  className: "pg-text-btn",
+                  onClick: () => setShowPatches((v) => !v),
+                },
+                patchesVisible ? t("compact.collapse") : t("detail.title"),
+              )
+            : null,
+      }),
+    patchesVisible &&
+      h(PatchGroups, {
+        state: s,
+        key: !scoped && counts?.issues ? "issues" : "normal",
+        focusIssues: !scoped && !showPatches,
+      }),
+    !limited &&
+      h(
+        "div",
+        { className: "pg-sec" },
+        h("h3", { className: "pg-sec-title" }, t("overview.hostOptions")),
+        h(
+          "div",
+          { className: "pg-list" },
+          readSettings &&
+            !scoped &&
+            h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
+          h(
+            CompactionGuardSection,
+            { active, namespace: s?.draft_namespace ?? null },
+            readSettings &&
+              !scoped &&
+              h(HooksDenySection, { onSaved: refreshStatus }),
+          ),
+        ),
+      ),
+    s?.ok === true && !s.ai_base
+      ? h(
+          "p",
+          { className: "pg-banner is-bad" },
+          hostText(t, "warn.noRoot", hostSurface),
+        )
+      : null,
+    !limited && s && s.ai_base && s.override_status === "missing"
+      ? h("p", { className: "pg-muted" }, t("warn.noInject"))
+      : null,
+    uninstallDialog,
+    askRestart
+      ? h(RestartAsk, {
+          t: t,
+          theme: detectHostTheme(),
+          onLater: () => {
+            suppressRestartAsk.current = true;
+            setAskRestart(false);
+          },
+          onRestart: () => {
+            suppressRestartAsk.current = true;
+            setAskRestart(false);
+            restartDsh(
+              setNotice,
+              function () {},
+              t,
+              hostSurface,
+              refreshStatus,
+            );
+          },
+        })
+      : null,
   );
 }

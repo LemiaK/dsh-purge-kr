@@ -178,7 +178,7 @@ const test = async () => {
       target: { value: "UNSAVED prompt" },
     }),
   );
-  await act(async () => btn("더 보기").props.onClick());
+  await act(async () => btn("설정").props.onClick());
   await act(async () =>
     area("서버 목록").props.onChange({
       target: { value: "unsaved.example.test" },
@@ -199,7 +199,7 @@ const test = async () => {
   assert(
     root
       .findAll((x) => x.props.role === "status")
-      .some((x) => x.children.join("").includes("백엔드 버전 2.0.0")),
+      .some((x) => x.children.join("").includes("백엔드 2.0.0")),
     "Compatibility banner must follow refreshed status",
   );
   assert.equal(
@@ -268,7 +268,7 @@ const test = async () => {
     assert(
       tree.root
         .findAll((x) => x.props.role === "status")
-        .some((x) => x.children.join("").includes("백엔드 버전 2.0.0")),
+        .some((x) => x.children.join("").includes("백엔드 2.0.0")),
     );
     await act(async () => tree.unmount());
     responses["/dsh-purge/status"] = { ok: false, error: "unavailable" };

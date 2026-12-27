@@ -330,12 +330,7 @@ test("update switches save separate preferences without invoking install or rest
   assert(
     h.calls.every((c) => c.method === "GET" || c.body.op === "preferences"),
   );
-  await act(async () => {
-    tree.root
-      .findByProps({ "aria-label": "자동 업데이트 설치 (설명 보기)" })
-      .props.onMouseEnter();
-  });
-  assert(text(tree).includes("DSH를 직접 재시작해 주세요"));
+  assert(text(tree).includes("백업 후 자동으로 설치합니다"));
   await unmount(tree);
 });
 
@@ -425,7 +420,7 @@ test("selfcheck distinguishes a negative verdict from an unreadable report", asy
       "미확인",
     ],
     [{ ok: false, error: "read failed" }, "read failed"],
-    [{ ok: true, layers: [{}] }, "자체 점검 읽기 실패"],
+    [{ ok: true, layers: [{}] }, "자체 점검 실패"],
   ]) {
     const h = harness(
       ({ url }) => reply(url.endsWith("/boost") ? { enabled: true } : result),
@@ -435,8 +430,7 @@ test("selfcheck distinguishes a negative verdict from an unreadable report", asy
     const rendered = text(tree);
     assert(rendered.includes(expected), expected);
     assert(!rendered.includes("모두 정상 위치"));
-    if (result.layers?.[0]?.title)
-      assert(!rendered.includes("자체 점검 읽기 실패"));
+    if (result.layers?.[0]?.title) assert(!rendered.includes("자체 점검 실패"));
     await unmount(tree);
   }
 });
@@ -504,7 +498,7 @@ test("update status distinguishes loaded code, pending disk version and independ
     error: "network timeout",
     installError: "web rollback failed",
   });
-  assert(text(tree).includes("설치 상태 확인이 필요해"));
+  assert(text(tree).includes("설치 상태를 확인해야 해"));
   assert(text(tree).includes("package unreadable"));
   assert(text(tree).includes("network timeout"));
   assert(text(tree).includes("web rollback failed"));

@@ -1,16 +1,19 @@
-// Full-page shell for the left sidebar entry. Replaces the old right-sidebar
-// drawer: same components, but laid out like a DSH settings page (host font,
-// host tokens, one column, explanations in "?" tips instead of paragraphs).
-import { h, useState, useCallback } from "../shared/react.js";
+// Full-page shell for Purge. Flat layout, clear hierarchy, no disclosure soup.
+import { h, useState, useCallback, useRef } from "../shared/react.js";
 import { PURGE_CSS, NATIVE_CSS, PAGE_CSS } from "../styles/index.js";
 import {
   compatibilityLevelText,
   diagnosticText,
   useT,
+  setLanguage,
+  getLanguage,
+  PANEL_LANGUAGES,
+  PANEL_LANGUAGE_NAMES,
 } from "../shared/locale.js";
+import { apiJson } from "../api/client.js";
 import { PresetSettings } from "./preset-settings.js";
 import { InjectSettings } from "./inject-settings.js";
-import { Btn, HelpTip } from "./primitives.js";
+import { Btn } from "./primitives.js";
 import {
   plainWebLayout,
   patchEvidence,
@@ -23,19 +26,24 @@ import { RulesSection } from "./rules.js";
 import { SkillsSection } from "./skills.js";
 import { CommunityMaintenance, StatusExtras } from "./maintenance.js";
 import { __dshPurgeDrill } from "../vendor/drill.js";
-import { readDrillAuth, setDock, requestDrill } from "../state/dock.js";
+import {
+  readDrillAuth,
+  setDock,
+  requestDrill,
+  useDock,
+} from "../state/dock.js";
 
 const tabsFor = (t) => [
-  ["status", t("page.tab.status"), t("page.description.status")],
-  ["presets", t("page.tab.presets"), t("page.description.presets")],
-  ["prompt", t("page.tab.prompt"), t("page.description.prompt")],
-  ["rules", t("page.tab.rules"), t("page.description.rules")],
-  ["skills", t("page.tab.skills"), t("page.description.skills")],
-  ["drill", t("page.tab.drill"), t("page.description.drill")],
-  ["more", t("page.tab.more"), t("page.description.more")],
+  ["status", t("page.tab.status")],
+  ["presets", t("page.tab.presets")],
+  ["prompt", t("page.tab.prompt")],
+  ["rules", t("page.tab.rules")],
+  ["skills", t("page.tab.skills")],
+  ["drill", t("page.tab.drill")],
+  ["more", t("page.tab.more")],
 ];
 
-function PurgeGlyph({ size = 18 } = {}) {
+function PurgeGlyph({ size = 20 } = {}) {
   return h(
     "svg",
     {
@@ -44,11 +52,101 @@ function PurgeGlyph({ size = 18 } = {}) {
       viewBox: "0 0 24 24",
       fill: "none",
       stroke: "currentColor",
-      strokeWidth: 1.6,
+      strokeWidth: 1.65,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
       "aria-hidden": true,
     },
     h("path", { d: "M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z" }),
     h("path", { d: "M9.5 12.2l1.8 1.8 3.4-3.6" }),
+  );
+}
+
+function PanelLanguageSetting() {
+  const t = useT();
+  const [language, setLocal] = useState(() => getLanguage());
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const change = async (event) => {
+    const next = event.target.value;
+    if (next === language || busy) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const saved = await apiJson("/dsh-purge/language", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ language: next }),
+      });
+      if (!saved?.ok || !PANEL_LANGUAGES.includes(saved.language))
+        throw new Error(saved?.error || t("inject.invalid"));
+      setLanguage(saved.language);
+      setLocal(saved.language);
+      setNotice({ text: t("inject.saved") });
+      if (typeof window !== "undefined" && window.location?.reload)
+        window.location.reload();
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: t("err.action", {
+          error: (error && error.message) || String(error),
+        }),
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return h(
+    "section",
+    {
+      className: "pg-sec",
+      "aria-labelledby": "pg-language-title",
+      "aria-busy": busy ? "true" : "false",
+    },
+    h(
+      "div",
+      { className: "pg-row" },
+      h(
+        "div",
+        { className: "pg-row-body" },
+        h(
+          "div",
+          { className: "pg-row-title", id: "pg-language-title" },
+          t("language.settings"),
+        ),
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
+        h(
+          "select",
+          {
+            id: "dshpp-language-main",
+            value: language,
+            disabled: busy,
+            "aria-label": t("language.settings"),
+            onChange: change,
+          },
+          PANEL_LANGUAGES.map((code) =>
+            h(
+              "option",
+              { key: code, value: code },
+              PANEL_LANGUAGE_NAMES[code] || code,
+            ),
+          ),
+        ),
+      ),
+    ),
+    notice
+      ? h(
+          "p",
+          {
+            className: "dshpp-notice " + (notice.error ? "is-bad" : "is-ok"),
+            role: notice.error ? "alert" : "status",
+          },
+          notice.text,
+        )
+      : null,
   );
 }
 
@@ -80,7 +178,6 @@ export function StatusStrip({ info }) {
     h(
       "span",
       { className: "dshpp-strip-item" },
-      t("page.compatibility"),
       h(
         "b",
         null,
@@ -90,15 +187,11 @@ export function StatusStrip({ info }) {
             ? t("page.readError")
             : t("page.checking"),
       ),
-      h(
-        HelpTip,
-        { title: t("page.compatHelp") },
-        diagnosticText(compat.message) || t("page.compatHint"),
-      ),
     ),
     !info?.runtime_only &&
       !info?.paused &&
       !info?.resume_restart_required &&
+      counts &&
       h(
         "span",
         { className: "dshpp-strip-item" },
@@ -106,12 +199,19 @@ export function StatusStrip({ info }) {
         h(
           "b",
           null,
-          counts
-            ? `${counts.applied}/${counts.denom}`
-            : t("evidence." + evidence.kind),
-          counts?.na > 0 ? t("page.notApplicable", { n: counts.na }) : "",
+          `${counts.applied}/${counts.denom}`,
+          counts.na > 0 ? t("page.notApplicable", { n: counts.na }) : "",
         ),
-        h(HelpTip, { title: t("page.hostPatches") }, t("page.writtenHint")),
+      ),
+    !info?.runtime_only &&
+      !info?.paused &&
+      !info?.resume_restart_required &&
+      !counts &&
+      h(
+        "span",
+        { className: "dshpp-strip-item" },
+        t("page.written"),
+        h("b", null, t("evidence." + evidence.kind)),
       ),
     info?.versions
       ? h(VersionSummary, { info })
@@ -125,11 +225,11 @@ export function StatusStrip({ info }) {
   );
 }
 
-/** 디스크 아카이브와 프로세스 진입점은 따로 표시한다. 디스크 기록만으로 런타임 로드를 추론하면 안 된다. */
+/** Flat notice for Liangshen prompt filter issues; quiet when healthy. */
 export function LiangshenNotice({ info }) {
   const t = useT();
   const result = info?.liangshen_prompt;
-  if (!result?.files?.length) return null;
+  if (!result?.files?.length || result.status === "already") return null;
   const labels = {
     already: t("page.filterApplied"),
     pending: t("page.filterPending"),
@@ -137,22 +237,17 @@ export function LiangshenNotice({ info }) {
     error: t("page.filterError"),
   };
   return h(
-    "details",
+    "div",
     {
       className:
-        result.status === "already" ? "dshpp-layout-details" : "dshpp-warn",
-      open: result.ok === false,
+        "pg-banner pg-banner-stack" + (result.ok === false ? " is-bad" : ""),
+      role: result.ok === false ? "alert" : "status",
     },
-    h(
-      "summary",
-      null,
-      t("page.filter"),
-      labels[result.status] || result.status,
-    ),
+    h("strong", null, t("page.filter"), labels[result.status] || result.status),
     result.files.map((row) =>
       h(
         "p",
-        { className: "dshpp-note", key: row.file },
+        { key: row.file },
         [labels[row.status] || row.status, row.file, row.error]
           .filter(Boolean)
           .join(" · "),
@@ -161,6 +256,7 @@ export function LiangshenNotice({ info }) {
   );
 }
 
+/** Quiet when healthy (unpacked or plain web). Direct banner when attention is needed. */
 export function LayoutNotice({ info }) {
   const t = useT();
   if (
@@ -171,7 +267,7 @@ export function LayoutNotice({ info }) {
   if (info.host_layout?.family === "tauri") {
     return h(
       "p",
-      { className: "dshpp-note", role: "status" },
+      { className: "pg-banner is-info", role: "status" },
       diagnosticText(info.host_layout.note),
     );
   }
@@ -210,21 +306,8 @@ export function LayoutNotice({ info }) {
         : "")
     : "";
   const layout = info.host_layout;
-  if (phase === "unknown_target" && plainWebLayout(info)) {
-    return h(
-      "details",
-      { className: "dshpp-layout-details" },
-      h("summary", null, t("page.web")),
-      h(
-        "p",
-        { className: "dshpp-note" },
-        t("page.webDetail"),
-        layout.state,
-        " / ",
-        info.asar_handoff.phase,
-      ),
-    );
-  }
+  if (phase === "unknown_target" && plainWebLayout(info)) return null;
+
   const confirmed =
     info.host_layout?.state === "unpacked_entry" &&
     info.host_layout?.process?.matches_target === true &&
@@ -254,7 +337,10 @@ export function LayoutNotice({ info }) {
   ) {
     return h(
       "p",
-      { className: "dshpp-warn", role: "status" },
+      {
+        className: "dshpp-warn pg-banner" + (failed ? " is-bad" : ""),
+        role: "status",
+      },
       handoff,
       note,
       diskNote,
@@ -262,23 +348,15 @@ export function LayoutNotice({ info }) {
       detail,
     );
   }
-  // 패키지 교체가 정상이면 확인 한 줄만 남기고 설명은 details 로 접는다. "진입점이 곧 재로드"는
-  // 상시 설명이라 매번 한 줄을 차지할 이유가 없다.
-  return h(
-    "details",
-    { className: "dshpp-layout-details" },
-    h("summary", null, t("page.unpacked")),
-    h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail),
-  );
+  return null;
 }
 
-/** UI 와 백엔드가 같은 패키지가 아니면 눈에 띄게 알린다. 그렇지 않으면 사용자는 설정이 적용되지 않았다고 여긴다. */
 export function VersionNotice({ info }) {
   const t = useT();
   if (info && info.ok === false) {
     return h(
       "p",
-      { className: "dshpp-warn", role: "status" },
+      { className: "dshpp-warn pg-banner is-bad", role: "status" },
       t("page.error", { error: info.error || t("page.unavailable") }),
     );
   }
@@ -286,18 +364,26 @@ export function VersionNotice({ info }) {
   if (!backend || backend === __PANEL_VERSION__) return null;
   return h(
     "p",
-    { className: "dshpp-warn", role: "status" },
+    { className: "dshpp-warn pg-banner", role: "status" },
     t("page.mismatch", { backend, panel: __PANEL_VERSION__ }),
   );
 }
 
 export function PurgePage() {
   const t = useT();
+  useDock();
   const [tab, setTab] = useState("status");
-  const [visited, setVisited] = useState({ status: true });
+  const [visited, setVisited] = useState(() => ({
+    status: true,
+    prompt: !__COMMUNITY__,
+    more: !__COMMUNITY__,
+  }));
   const [info, setInfo] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastCheck, setLastCheck] = useState(null);
+  const tabRefs = useRef(new Map());
+  const scrollRef = useRef(null);
+
   const installed = info?.versions?.installed;
   const manual =
     installed &&
@@ -315,6 +401,7 @@ export function PurgePage() {
         },
       }
     : info;
+
   function recordCheck(result) {
     const remote = result?.remoteVersion;
     const available =
@@ -330,176 +417,286 @@ export function PurgePage() {
       available,
     });
   }
+
   const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
   const limited = info?.paused || info?.resume_restart_required;
   const select = (id) => {
+    if (id !== tab && scrollRef.current) scrollRef.current.scrollTop = 0;
     setTab(id);
     setVisited((v) => Object.assign({}, v, { [id]: true }));
   };
+
   const mergeInfo = useCallback((s) => {
     if (!s) return;
     setInfo(s);
     if (s.paused || s.resume_restart_required) {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
       setTab("status");
       setVisited({ status: true });
     }
   }, []);
+
   const TABS = tabsFor(t);
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
+  const visibleTabs = limited ? TABS.slice(0, 1) : TABS;
+  const activeIndex = Math.max(
+    0,
+    visibleTabs.findIndex((row) => row[0] === active[0]),
+  );
+
+  const focusTab = (id) => {
+    requestAnimationFrame(() => {
+      const node = tabRefs.current.get(id);
+      if (node) node.focus();
+    });
+  };
+  const onTabKey = (event, index) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    let next;
+    if (event.key === "ArrowRight") next = (index + 1) % visibleTabs.length;
+    else if (event.key === "ArrowLeft")
+      next = (index - 1 + visibleTabs.length) % visibleTabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = visibleTabs.length - 1;
+    else return;
+    event.preventDefault();
+    const id = visibleTabs[next][0];
+    select(id);
+    focusTab(id);
+  };
+
+  const viewProps = (id) => ({
+    hidden: tab !== id,
+    id: "dshpp-panel-" + id,
+    role: "tabpanel",
+    "aria-labelledby": "dshpp-tab-" + id,
+    className: "pg-view",
+  });
+
+  const compat = header?.compatibility || {};
+  const level = compat.level || "";
+  const hostOk = level === "qualified";
+
   return h(
     "div",
-    { className: "dshpp-page" },
+    { className: "purge dshpp-page" },
     h("style", null, PURGE_CSS + NATIVE_CSS + PAGE_CSS),
     h(
-      "header",
-      { className: "dshpp-page-head" },
-      h("span", { className: "dshpp-page-glyph" }, h(PurgeGlyph, { size: 20 })),
-      h(
-        "div",
-        { className: "dshpp-page-title" },
-        h("h1", null, "Purge"),
-        h(
-          "p",
-          null,
-          active[2],
-          __COMMUNITY__
-            ? h(
-                "span",
-                { className: "dshpp-page-ver" },
-                t("page.community") +
-                  (tab === "status" && info?.plugin_version
-                    ? ""
-                    : __PANEL_VERSION__),
-              )
-            : null,
-        ),
-      ),
-    ),
-    h(VersionNotice, { info }),
-    h(LayoutNotice, { info }),
-    !limited && tab === "status" && h(LiangshenNotice, { info }),
-    h(
-      "nav",
-      { className: "dshpp-page-tabs", role: "tablist" },
-      (limited ? TABS.slice(0, 1) : TABS).map(([id, label]) =>
-        h(
-          "button",
-          {
-            key: id,
-            type: "button",
-            role: "tab",
-            "aria-selected": tab === id ? "true" : "false",
-            className: tab === id ? "is-on" : "",
-            onClick: () => select(id),
-          },
-          label,
-        ),
-      ),
-    ),
-    h(
       "div",
-      { className: "dshpp-page-body" },
+      { className: "pg-scroll", ref: scrollRef },
       h(
         "div",
-        { hidden: tab !== "status", className: "dshpp-sec" },
-        h(StatusStrip, { info: header }),
-        h(PurgifySection, {
-          page: "status",
-          community: __COMMUNITY__,
-          active: tab === "status",
-          onStatus: mergeInfo,
-          displayVersions: manual ? header.versions : undefined,
-          refreshKey,
-        }),
-        info?.ok &&
-          !limited &&
-          !info?.runtime_only &&
-          h(StatusExtras, {
-            key: info.draft_namespace,
-            status: info,
-            onStatus: refresh,
-          }),
-        info?.ok &&
-          !limited &&
-          h(CommunityMaintenance, {
-            key: info.draft_namespace,
-            namespace: info.draft_namespace,
-            surface: info.surface,
-            onRefresh: refresh,
-            onCheck: recordCheck,
-          }),
-      ),
-      !limited &&
-        visited.presets &&
+        { className: "pg-shell" },
+        h(
+          "header",
+          { className: "pg-topbar" },
+          h(
+            "div",
+            { className: "pg-brand" },
+            h(
+              "span",
+              { className: "pg-brand-mark", "aria-hidden": "true" },
+              h(PurgeGlyph, { size: 20 }),
+            ),
+            h(
+              "div",
+              { className: "pg-brand-copy" },
+              h(
+                "div",
+                { className: "pg-brand-title" },
+                h("h1", null, "Purge"),
+                h("span", { className: "pg-ver" }, __PANEL_VERSION__),
+              ),
+              __COMMUNITY__
+                ? h("p", { className: "pg-edition" }, "Global Edition")
+                : null,
+            ),
+          ),
+          h(
+            "div",
+            { className: "pg-host-pill" },
+            h("i", {
+              className:
+                "dshpp-dot " + (hostOk ? "is-ok" : level ? "is-warn" : ""),
+            }),
+            "DSH ",
+            h("b", null, compat.host_version || "…"),
+            level ? " · " + compatibilityLevelText(t, level) : null,
+          ),
+        ),
+        h(
+          "nav",
+          { className: "pg-nav", "aria-label": "Purge" },
+          h(
+            "div",
+            {
+              className: "pg-segments",
+              role: "tablist",
+              style: {
+                "--purge-count": visibleTabs.length,
+                "--purge-at": activeIndex,
+              },
+            },
+            h("span", {
+              className: "pg-segment-pill is-ready",
+              "aria-hidden": "true",
+            }),
+            visibleTabs.map(([id, label], index) =>
+              h(
+                "button",
+                {
+                  key: id,
+                  id: "dshpp-tab-" + id,
+                  ref: (node) => {
+                    if (node) tabRefs.current.set(id, node);
+                    else tabRefs.current.delete(id);
+                  },
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": active[0] === id ? "true" : "false",
+                  "aria-controls": "dshpp-panel-" + id,
+                  tabIndex: active[0] === id ? 0 : -1,
+                  "data-label": label,
+                  onClick: () => select(id),
+                  onKeyDown: (event) => onTabKey(event, index),
+                },
+                label,
+              ),
+            ),
+          ),
+        ),
         h(
           "div",
-          { hidden: tab !== "presets", className: "dshpp-sec" },
-          h(PresetSettings, {
-            active: tab === "presets",
-            onStatus: () => select("status"),
-          }),
+          { className: "pg-notices" },
+          h(VersionNotice, { info }),
+          h(LayoutNotice, { info }),
+          !limited && tab === "status" && h(LiangshenNotice, { info }),
         ),
-      h(
-        "div",
-        { hidden: tab !== "prompt", className: "dshpp-sec" },
-        visited.prompt
-          ? h(PurgifySection, { page: "prompt", community: __COMMUNITY__ })
-          : null,
-        visited.prompt ? h(InjectSettings) : null,
-      ),
-      h(
-        "div",
-        { hidden: tab !== "rules", className: "dshpp-sec" },
-        visited.rules
-          ? h(RulesSection, {
-              namespace: __COMMUNITY__ ? info?.draft_namespace : undefined,
-            })
-          : null,
-      ),
-      h(
-        "div",
-        { hidden: tab !== "skills", className: "dshpp-sec" },
-        visited.skills ? h(SkillsSection) : null,
-      ),
-      h(
-        "div",
-        { hidden: tab !== "more", className: "dshpp-sec" },
-        visited.more
-          ? h(PurgifySection, { page: "more", community: __COMMUNITY__ })
-          : null,
-      ),
-      tab === "drill"
-        ? h(
+        h(
+          "main",
+          { className: "pg-main" },
+          h(
             "div",
-            { className: "dshpp-sec dshpp-page-drill" },
-            __dshPurgeDrill && __dshPurgeDrill.CSS
-              ? h("style", { "data-dsh-purge-drill": "1" }, __dshPurgeDrill.CSS)
+            viewProps("status"),
+            h(PurgifySection, {
+              page: "status",
+              community: __COMMUNITY__,
+              active: tab === "status",
+              onStatus: mergeInfo,
+              displayVersions: manual ? header.versions : undefined,
+              refreshKey,
+            }),
+            info?.ok &&
+              !limited &&
+              !info?.runtime_only &&
+              h(StatusExtras, {
+                key: info.draft_namespace,
+                status: info,
+                onStatus: refresh,
+              }),
+          ),
+          !limited &&
+            h(
+              "div",
+              viewProps("presets"),
+              visited.presets
+                ? h(PresetSettings, {
+                    active: tab === "presets",
+                    onStatus: () => select("status"),
+                  })
+                : null,
+            ),
+          h(
+            "div",
+            viewProps("prompt"),
+            visited.prompt
+              ? h(PurgifySection, { page: "prompt", community: __COMMUNITY__ })
               : null,
-            readDrillAuth()
-              ? h(__dshPurgeDrill.Panel, { embedded: true })
-              : h(
-                  "div",
-                  { className: "dshpp-card" },
-                  h("p", { className: "dshpp-muted" }, t("page.authRequired")),
-                  h(
-                    Btn,
-                    {
-                      kind: "primary",
-                      onClick: () => {
-                        setDock({ tab: "drill", authOpen: true });
-                        requestDrill("auth");
-                      },
-                    },
-                    t("page.auth"),
-                  ),
-                ),
-          )
-        : null,
-    ),
-    h(
-      "footer",
-      { className: "dshpp-page-foot" },
-      __COMMUNITY__ ? t("page.credit") : t("page.panelCredit"),
+            visited.prompt ? h(InjectSettings) : null,
+          ),
+          h(
+            "div",
+            viewProps("rules"),
+            visited.rules
+              ? h(RulesSection, {
+                  namespace: __COMMUNITY__ ? info?.draft_namespace : undefined,
+                })
+              : null,
+          ),
+          h(
+            "div",
+            viewProps("skills"),
+            visited.skills ? h(SkillsSection) : null,
+          ),
+          h(
+            "div",
+            viewProps("more"),
+            visited.more &&
+              info?.ok &&
+              !limited &&
+              h(CommunityMaintenance, {
+                key: info.draft_namespace,
+                namespace: info.draft_namespace,
+                surface: info.surface,
+                onRefresh: refresh,
+                onCheck: recordCheck,
+              }),
+            visited.more ? h(PanelLanguageSetting) : null,
+            visited.more
+              ? h(PurgifySection, {
+                  page: "more",
+                  community: __COMMUNITY__,
+                  hostState: info,
+                  onHostRefresh: refresh,
+                })
+              : null,
+          ),
+          h(
+            "div",
+            Object.assign(viewProps("drill"), {
+              className: "pg-view pg-drill",
+            }),
+            tab === "drill"
+              ? [
+                  __dshPurgeDrill && __dshPurgeDrill.CSS
+                    ? h(
+                        "style",
+                        { key: "css", "data-dsh-purge-drill": "1" },
+                        __dshPurgeDrill.CSS,
+                      )
+                    : null,
+                  readDrillAuth()
+                    ? h(__dshPurgeDrill.Panel, {
+                        key: "panel",
+                        embedded: true,
+                      })
+                    : h(
+                        "section",
+                        { key: "gate", className: "pg-drill-gate" },
+                        h("p", null, t("page.authRequired")),
+                        h(
+                          Btn,
+                          {
+                            kind: "primary",
+                            onClick: () => {
+                              setDock({ tab: "drill", authOpen: true });
+                              requestDrill("auth");
+                            },
+                          },
+                          t("page.auth"),
+                        ),
+                      ),
+                ]
+              : null,
+          ),
+        ),
+        h(
+          "footer",
+          { className: "pg-foot" },
+          __COMMUNITY__ ? t("page.credit") : t("page.panelCredit"),
+        ),
+      ),
     ),
   );
 }

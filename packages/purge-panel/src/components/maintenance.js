@@ -8,10 +8,8 @@ import {
 import { apiJson, hostText } from "../api/client.js";
 import { useT, translate as t } from "../shared/locale.js";
 import { Btn, HelpTip } from "./primitives.js";
-/**
- * 항목이 등록되지 않으면 t() 가 key 를 그대로 돌려준다. 여기서 한국어 기본값을 한 겹 받쳐
- * 패널에 "updch.open" 같은 문자열이 그대로 노출되지 않게 한다.
- */
+import { Switch } from "./patch-status.js";
+
 function useText() {
   const t = useT();
   return (key, fallback) => {
@@ -19,19 +17,19 @@ function useText() {
     return hit && hit !== key ? hit : fallback;
   };
 }
+
 /**
- * 상태 페이지 위쪽의 정보 두 가지: 탈옥 자체 점검(기본 접힘) + 탈옥 강화 섹션 스위치.
- * 따로 떼어 둔 이유는 "적용" 버튼을 페이지 맨 위에 두고, 자체 점검이 한 화면을 차지하지 않게 하기 위함이다.
+ * Status tab runtime controls (boost / rescue / thinkingOff) and flat self-check view.
+ * No nested disclosures: failing layers surface immediately, and full layer details toggle inline.
  */
 export function StatusExtras({ status = null, onStatus = () => {} }) {
   const [check, setCheck] = useState(null);
+  const [showAllLayers, setShowAllLayers] = useState(false);
   const checkRequest = useRef(0);
   const readCheck = async () => {
     const id = ++checkRequest.current;
     try {
       const result = await apiJson("/dsh-purge/selfcheck");
-      // selfCheck.ok is the aggregate verdict. A complete pending, broken or
-      // uncertain report legitimately returns false on an HTTP 200 response.
       if (
         !Array.isArray(result?.layers) ||
         !result.layers.length ||
@@ -50,29 +48,35 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
   };
   const [boost, setBoost] = useState(null);
   const [rescue, setRescue] = useState(null);
+  const [retryMax, setRetryMax] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [toggleNotice, setToggleNotice] = useState("");
+  const [probeNotice, setProbeNotice] = useState("");
   const patchStates = JSON.stringify(status?.patch_status);
+
   useEffect(() => {
     readCheck();
     return () => {
       checkRequest.current++;
     };
   }, [patchStates]);
+
   useEffect(() => {
     apiJson("/dsh-purge/boost")
       .then((r) => {
         setBoost(!!r.enabled);
         setRescue(r.refusalRetryEffort === "off");
+        setRetryMax(Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8);
         setThinkingOff(r.thinkingEffort === "off");
       })
       .catch((e) => {
         setBoost(null);
-        setNotice(e.message);
+        setToggleNotice(e.message);
       });
   }, []);
-  async function toggle() {
+
+  async function toggleBoost() {
     try {
       const r = await apiJson("/dsh-purge/boost", {
         method: "POST",
@@ -80,24 +84,26 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         body: JSON.stringify({ enabled: !boost }),
       });
       setBoost(!!r.enabled);
-      setNotice(
+      setToggleNotice(
         r.enabled ? t("maint.enabledRestart") : t("maint.disabledRestart"),
       );
     } catch (e) {
-      setNotice(e.message);
+      setToggleNotice(e.message);
     }
   }
+
   async function rerun() {
     setBusy(true);
     try {
       await readCheck();
       onStatus();
     } catch (e) {
-      setNotice(e.message);
+      setProbeNotice(e.message);
     } finally {
       setBusy(false);
     }
   }
+
   async function switchSetting(field) {
     try {
       const r = await apiJson("/dsh-purge/boost", {
@@ -109,26 +115,41 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       });
       if (field === "rescue") {
         setRescue(r.refusalRetryEffort === "off");
-        setNotice(
+        setToggleNotice(
           r.refusalRetryEffort === "off"
             ? t("maint.rescueOn")
             : t("maint.rescueOff"),
         );
       } else {
         setThinkingOff(r.thinkingEffort === "off");
-        setNotice(
+        setToggleNotice(
           r.thinkingEffort === "off"
             ? t("maint.defaultOff")
             : t("maint.defaultMax"),
         );
       }
     } catch (e) {
-      setNotice(e.message);
+      setToggleNotice(e.message);
     }
   }
+
+  async function saveRetryMax(value) {
+    try {
+      const r = await apiJson("/dsh-purge/boost", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ refusalMaxRetries: Number(value) }),
+      });
+      const saved = Number(r.refusalMaxRetries);
+      if (!Number.isInteger(saved)) throw new Error(t("maint.invalid"));
+      setRetryMax(saved);
+      setToggleNotice(t("maint.retryMaxSaved", { n: saved }));
+    } catch (e) {
+      setToggleNotice(e.message);
+    }
+  }
+
   const layers = check && Array.isArray(check.layers) ? check.layers : [];
-  // A user-selected permission policy is a configuration difference. It
-  // cannot be repaired by applying host patches. Keep its raw note visible.
   const permissionDiff = (layer) =>
     layer.kind === "config" &&
     layer.state === "broken" &&
@@ -153,6 +174,7 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
   const unconfirmed =
     check &&
     (check.ok === false || !total || (check.state && check.state !== "ok"));
+
   function verdict() {
     if (!check) return t("maint.checking");
     if (check.readError) return t("overview.checkFailed");
@@ -165,7 +187,13 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
     if (unconfirmed) return t("maint.unverified");
     return t("maint.all", { n: total });
   }
+
   const checkSummary = verdict();
+  const flaggedLayers = layers.filter(
+    (l) => warning(l) || (!l.ok && l.applicable !== false),
+  );
+  const visibleLayers = showAllLayers ? layers : flaggedLayers;
+
   const evidence = status?.runtime_evidence;
   const evidenceRows = evidence
     ? [
@@ -208,236 +236,215 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         ],
       ]
     : [];
+
+  const dotClass =
+    "dshpp-dot " +
+    (check
+      ? check.readError || failed.length
+        ? "is-bad"
+        : pendingLayers.length || uncertain.length || permission || unconfirmed
+          ? "is-warn"
+          : "is-ok"
+      : "");
+
   return h(
-    "details",
-    {
-      className: "dshpp-fold dshpp-tools",
-      open: !!(check?.readError || failed.length),
-      "aria-label": t("maint.layerStatus"),
-    },
-    h(
-      "summary",
-      null,
-      t("overview.diagnostics"),
-      h("b", null, t("maint.checkTitle"), " · ", checkSummary),
-    ),
-    check?.readError && h("p", { role: "alert" }, check.readError),
-    permission &&
-      h("p", { className: "dshpp-hint" }, t("maint.permissionHint")),
+    "div",
+    { className: "pg-sec", "aria-label": t("maint.layerStatus") },
     h(
       "div",
-      { className: "dshpp-line" },
+      { className: "pg-sec" },
       h(
-        "span",
-        { className: "dshpp-line-main" },
-        h("i", {
-          className:
-            "dshpp-dot " +
-            (check
-              ? check.readError || failed.length
-                ? "is-bad"
-                : pendingLayers.length ||
-                    uncertain.length ||
-                    permission ||
-                    unconfirmed
-                  ? "is-warn"
-                  : "is-ok"
-              : ""),
+        "div",
+        { className: "pg-sec-head" },
+        h("h3", { className: "pg-sec-title" }, t("maint.runtimeControls")),
+        toggleNotice
+          ? h(
+              "span",
+              { className: "dshpp-notice is-ok", role: "status" },
+              toggleNotice,
+            )
+          : null,
+      ),
+      h(
+        "div",
+        { className: "pg-list" },
+        h(Switch, {
+          on: !!boost,
+          busy: boost === null,
+          label: t("maint.reinforce"),
+          desc: t("maint.reinforceHint"),
+          onToggle: toggleBoost,
         }),
-        t("maint.checkTitle"),
-        h("b", null, checkSummary),
-      ),
-      h(
-        "details",
-        { className: "dshpp-fold-inline" },
-        h("summary", null, t("maint.details")),
+        h(Switch, {
+          on: !!rescue,
+          busy: rescue === null,
+          label: t("maint.plain"),
+          desc: t("maint.plainHint"),
+          onToggle: () => switchSetting("rescue"),
+        }),
         h(
           "div",
-          { className: "dshpp-checks" },
-          check && Array.isArray(check.layers)
-            ? check.layers.map((layer) =>
-                h(
-                  "div",
-                  {
-                    key: layer.title,
-                    className:
-                      "dshpp-check" +
-                      (warning(layer) ? " is-warn" : layer.ok ? "" : " is-bad"),
-                  },
-                  h("i", {
-                    className:
-                      "dshpp-dot " +
-                      (warning(layer)
-                        ? "is-warn"
-                        : layer.ok
-                          ? "is-ok"
-                          : "is-bad"),
-                  }),
-                  h("span", { className: "dshpp-check-name" }, layer.title),
-                  h(
-                    "span",
-                    { className: "dshpp-check-val" },
-                    layer.applicable === false
-                      ? t("maint.na")
-                      : permissionDiff(layer)
-                        ? t("maint.permissionDifference")
-                        : layer.state === "pending"
-                          ? layer.pending?.length
-                            ? t("maint.pendingIds", {
-                                ids: layer.pending.join("/#"),
-                              })
-                            : t("health.pending")
-                          : layer.state === "inferred"
-                            ? t("maint.inferred")
-                            : layer.state === "unknown"
-                              ? t("maint.unverified")
-                              : `${layer.applied}/${layer.required ?? layer.total}`,
-                  ),
-                  layer.note
-                    ? h(HelpTip, { title: layer.title }, layer.note)
-                    : null,
-                ),
-              )
-            : h(
-                "div",
-                { className: "dshpp-muted" },
-                t(check?.readError ? "overview.checkFailed" : "maint.checking"),
-              ),
-        ),
-      ),
-      h(
-        Btn,
-        { tiny: true, disabled: busy, onClick: rerun },
-        busy ? "…" : t("maint.recheck"),
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          title: t("maint.probeHelp"),
-          onClick: async () => {
-            if (busy) return;
-            setBusy(true);
-            try {
-              const r = await apiJson("/dsh-purge/probe", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: "{}",
-              });
-              setNotice(r.message || "");
-              onStatus();
-            } catch (e) {
-              setNotice(e.message);
-            } finally {
-              setBusy(false);
-            }
-          },
-        },
-        t("maint.probe"),
-      ),
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        t("maint.reinforce"),
-        h(HelpTip, { title: t("maint.reinforce") }, t("maint.reinforceHint")),
-        h(
-          "b",
-          null,
-          boost === null
-            ? "…"
-            : boost
-              ? t("maint.enabled")
-              : t("maint.disabled"),
-        ),
-      ),
-      h(
-        Btn,
-        { tiny: true, disabled: boost === null, onClick: toggle },
-        boost ? t("maint.off") : t("maint.on"),
-      ),
-      notice ? h("span", { className: "dshpp-muted" }, notice) : null,
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        t("maint.plain"),
-        h(HelpTip, { title: t("maint.plain") }, t("maint.plainHint")),
-        h(
-          "b",
-          null,
-          rescue === null
-            ? "…"
-            : rescue
-              ? t("maint.enabled")
-              : t("maint.disabled"),
-        ),
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          disabled: rescue === null,
-          onClick: () => switchSetting("rescue"),
-        },
-        rescue ? t("maint.off") : t("maint.on"),
-      ),
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        t("maint.default"),
-        h(HelpTip, { title: t("maint.default") }, t("maint.defaultHint")),
-        h(
-          "b",
-          null,
-          thinkingOff === null
-            ? "…"
-            : thinkingOff
-              ? t("maint.newOff")
-              : t("maint.newMax"),
-        ),
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          disabled: thinkingOff === null,
-          onClick: () => switchSetting("thinkingOff"),
-        },
-        thinkingOff ? t("maint.off") : t("maint.on"),
-      ),
-    ),
-    evidence
-      ? h(
-          "div",
-          { className: "dshpp-checks", "aria-label": t("maint.runtime") },
-          evidenceRows.map(([label, value]) =>
-            h(
-              "div",
-              { className: "dshpp-check", key: label },
-              h("span", { className: "dshpp-check-name" }, label),
-              h("span", { className: "dshpp-check-val" }, value),
-            ),
+          { className: "pg-row" },
+          h(
+            "div",
+            { className: "pg-row-body" },
+            h("div", { className: "pg-row-title" }, t("maint.retryMax")),
+            h("p", { className: "pg-row-desc" }, t("maint.retryMaxHint")),
           ),
           h(
             "div",
-            { className: "dshpp-muted" },
-            evidence.host_patches?.note || "",
-            " ",
-            evidence.probe?.note || "",
+            { className: "pg-row-ctrl" },
+            h(
+              "select",
+              {
+                value: retryMax ?? 8,
+                disabled: retryMax === null,
+                "aria-label": t("maint.retryMax"),
+                onChange: (e) => saveRetryMax(e.target.value),
+              },
+              ...[...new Set([3, 5, 6, 8, 10, retryMax ?? 8])]
+                .sort((a, b) => a - b)
+                .map((n) => h("option", { value: n }, t("maint.retryMaxOption", { n }))),
+            ),
           ),
-        )
-      : null,
+        ),
+        h(Switch, {
+          on: !!thinkingOff,
+          busy: thinkingOff === null,
+          label: t("maint.default"),
+          desc: t("maint.defaultHint"),
+          chip:
+            thinkingOff === null
+              ? null
+              : thinkingOff
+                ? t("maint.newOff")
+                : t("maint.newMax"),
+          onToggle: () => switchSetting("thinkingOff"),
+        }),
+      ),
+    ),
+    h(
+      "div",
+      { className: "pg-sec" },
+      h(
+        "div",
+        { className: "pg-sec-head" },
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h("i", { className: dotClass }),
+          h("h3", { className: "pg-sec-title" }, t("maint.checkTitle")),
+          h("span", { className: "pg-muted" }, checkSummary),
+        ),
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled: busy,
+              onClick: async () => {
+                if (busy) return;
+                setBusy(true);
+                try {
+                  const r = await apiJson("/dsh-purge/probe", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: "{}",
+                  });
+                  setProbeNotice(r.message || "");
+                  onStatus();
+                } catch (e) {
+                  setProbeNotice(e.message);
+                } finally {
+                  setBusy(false);
+                }
+              },
+            },
+            t("maint.probe"),
+          ),
+          h(
+            Btn,
+            { tiny: true, disabled: busy, onClick: rerun },
+            busy ? "…" : t("maint.recheck"),
+          ),
+          layers.length > 0 &&
+            h(
+              "button",
+              {
+                type: "button",
+                className: "pg-text-btn",
+                onClick: () => setShowAllLayers((v) => !v),
+              },
+              showAllLayers ? t("compact.collapse") : t("maint.details"),
+            ),
+        ),
+      ),
+      check?.readError &&
+        h(
+          "p",
+          { className: "pg-banner is-bad", role: "alert" },
+          check.readError,
+        ),
+      permission &&
+        h("p", { className: "pg-muted" }, t("maint.permissionHint")),
+      probeNotice &&
+        h("p", { className: "pg-log-box", role: "status" }, probeNotice),
+      visibleLayers.length > 0 &&
+        h(
+          "div",
+          { className: "dshpp-checks" },
+          visibleLayers.map((layer) =>
+            h(
+              "div",
+              {
+                key: layer.title,
+                className:
+                  "dshpp-check" +
+                  (warning(layer) ? " is-warn" : layer.ok ? "" : " is-bad"),
+              },
+              h("i", {
+                className:
+                  "dshpp-dot " +
+                  (warning(layer) ? "is-warn" : layer.ok ? "is-ok" : "is-bad"),
+              }),
+              h("span", { className: "dshpp-check-name" }, layer.title),
+              h(
+                "span",
+                { className: "dshpp-check-val" },
+                layer.applicable === false
+                  ? t("maint.na")
+                  : permissionDiff(layer)
+                    ? t("maint.permissionDifference")
+                    : layer.state === "pending"
+                      ? layer.pending?.length
+                        ? t("maint.pendingIds", {
+                            ids: layer.pending.join("/#"),
+                          })
+                        : t("health.pending")
+                      : layer.state === "inferred"
+                        ? t("maint.inferred")
+                        : layer.state === "unknown"
+                          ? t("maint.unverified")
+                          : `${layer.applied}/${layer.required ?? layer.total}`,
+              ),
+              layer.note
+                ? h(HelpTip, { title: layer.title }, layer.note)
+                : null,
+            ),
+          ),
+        ),
+      showAllLayers &&
+        evidence &&
+        h(
+          "div",
+          { className: "pg-evidence", "aria-label": t("maint.runtime") },
+          evidenceRows.map(([label, value]) =>
+            h("span", { key: label }, label, h("b", null, value)),
+          ),
+        ),
+    ),
   );
 }
 
@@ -452,6 +459,7 @@ export function assertMaintenanceResult(result) {
     throw new Error((result.error || errors || t("maint.error")) + partial);
   }
 }
+
 export function maintenanceNotice(op, result) {
   if (op === "backup") {
     if (!result.id) throw new Error(t("maint.missingId"));
@@ -493,10 +501,11 @@ export function UpdatePreferences({
   onOpenChannel,
 }) {
   const tr = useText();
-  const [saving, setSaving] = useState(false),
-    [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const locked = useRef(false);
   if (!value) return null;
+
   async function save(patch) {
     if (locked.current) return;
     locked.current = true;
@@ -517,81 +526,82 @@ export function UpdatePreferences({
       setSaving(false);
     }
   }
+
   return h(
-    "section",
-    { "aria-label": t("maint.preferences"), className: "dshpp-card" },
+    "div",
+    { "aria-label": t("maint.preferences"), className: "pg-list" },
     h(
       "div",
-      { className: "dshpp-row" },
+      { className: "pg-row" },
       h(
-        "label",
-        null,
+        "div",
+        { className: "pg-row-body" },
+        h("div", { className: "pg-row-title" }, t("maint.auto")),
+        h("p", { className: "pg-row-desc" }, t("maint.autoHint")),
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
+        h(
+          "select",
+          {
+            "aria-label": t("maint.interval"),
+            value: value.intervalHours,
+            disabled: saving || !value.autoCheck,
+            onChange: (e) => save({ intervalHours: Number(e.target.value) }),
+          },
+          [...new Set([1, 6, 12, 24, value.intervalHours])]
+            .sort((a, b) => a - b)
+            .map((v) =>
+              h("option", { key: v, value: v }, t("maint.every", { n: v })),
+            ),
+        ),
+        onOpenChannel
+          ? h(
+              Btn,
+              {
+                tiny: true,
+                disabled: saving,
+                onClick: () => onOpenChannel(),
+              },
+              tr("updch.open", "업데이트 채널"),
+            )
+          : null,
         h("input", {
           type: "checkbox",
+          className: "pg-switch",
           checked: value.autoCheck,
           disabled: saving,
           onChange: (e) => save({ autoCheck: e.target.checked }),
           "aria-label": t("maint.auto"),
         }),
-        t("maint.auto"),
       ),
-      h(HelpTip, {
-        title: t("maint.auto"),
-        children: t("maint.autoHint"),
-      }),
-      h(
-        "select",
-        {
-          "aria-label": t("maint.interval"),
-          value: value.intervalHours,
-          disabled: saving || !value.autoCheck,
-          onChange: (e) => save({ intervalHours: Number(e.target.value) }),
-        },
-        [...new Set([1, 6, 12, 24, value.intervalHours])]
-          .sort((a, b) => a - b)
-          .map((v) =>
-            h("option", { key: v, value: v }, t("maint.every", { n: v })),
-          ),
-      ),
-      // "업데이트 채널"은 위 두 컨트롤과 같은 줄에 나란히 두고 크기를 select 에 맞춘다.
-      // 이 버튼이 설정하는 것이 바로 이 업데이트 확인이 쓰는 프록시/키이므로, 제목 맨 오른쪽으로 밀리면 안 된다.
-      onOpenChannel
-        ? h(
-            Btn,
-            {
-              tiny: true,
-              className: "dshpp-updch-open",
-              disabled: saving,
-              onClick: () => onOpenChannel(),
-              title: tr("updch.title", "업데이트 채널 설정"),
-            },
-            tr("updch.open", "업데이트 채널"),
-          )
-        : null,
     ),
     h(
       "div",
-      { className: "dshpp-row" },
+      { className: "pg-row" },
       h(
-        "label",
-        null,
+        "div",
+        { className: "pg-row-body" },
+        h("div", { className: "pg-row-title" }, t("maint.install")),
+        h("p", { className: "pg-row-desc" }, t("maint.installHint")),
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
         h("input", {
           type: "checkbox",
+          className: "pg-switch",
           checked: value.autoInstall,
           disabled: saving,
           onChange: (e) => save({ autoInstall: e.target.checked }),
           "aria-label": t("maint.install"),
         }),
-        t("maint.install"),
       ),
-      h(HelpTip, {
-        title: t("maint.install"),
-        children: t("maint.installHint"),
-      }),
     ),
     h(
       "p",
-      { className: "dshpp-hint" },
+      { className: "pg-muted" },
       status.reconciliationError
         ? t("maint.paused")
         : status.restartRequired
@@ -619,18 +629,16 @@ export function UpdatePreferences({
           error,
         ].filter(Boolean),
       ),
-    ].map((message) => h("p", { key: message, role: "alert" }, message)),
+    ].map((message) =>
+      h(
+        "p",
+        { key: message, className: "pg-banner is-bad", role: "alert" },
+        message,
+      ),
+    ),
   );
 }
 
-/**
- * 업데이트 채널: 프록시 주소 + GitHub 키.
- * GET /dsh-purge/community 가 돌려주는 update_preferences 의 githubToken 은 항상 빈 문자열이고,
- * hasGithubToken 만으로 이 컴퓨터에 설정돼 있는지 알 수 있다. 그래서 입력창은 항상 비어 있고 평문을 되돌려 채우지 않는다.
- * 저장 규칙: value.proxyUrl 은 항상 보낸다(빈 문자열 = 상속). 키를 실제로 입력했을 때만 githubToken 을 보내고,
- * 비워 두면 기존 키를 유지한다. 지우려면 clearGithubToken:true 를 보낸다.
- * 패널에는 믿을 만한 react-dom portal 이 없어 고정 위치 + 오버레이 div 로 대화상자를 직접 구현한다.
- */
 export function UpdateChannelDialog({ value, onClose, onSaved }) {
   const tr = useText();
   const [proxy, setProxy] = useState(value?.proxyUrl || "");
@@ -641,13 +649,13 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
   const [error, setError] = useState("");
   const proxyRef = useRef(null);
   const hasToken = !!value?.hasGithubToken;
+
   useEffect(() => {
     try {
       proxyRef.current?.focus?.();
-    } catch {
-      /* 호스트 환경에 실제 DOM 이 없을 수 있다. 포커스 실패는 저장에 영향이 없다 */
-    }
+    } catch {}
   }, []);
+
   useEffect(() => {
     if (typeof document === "undefined" || !document.addEventListener)
       return undefined;
@@ -659,13 +667,13 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
   }, [onClose]);
+
   async function save() {
     if (saving) return;
     const next = {};
     if (mirror.trim() !== (value?.mirrorUrl || ""))
       next.mirrorUrl = mirror.trim();
     if (proxy.trim() !== (value?.proxyUrl || "")) next.proxyUrl = proxy.trim();
-    // 지우기를 체크했다면 입력창 내용을 보내지 않는다. 두 동작이 서로를 덮지 않게 하기 위함이다.
     if (clearToken) next.clearGithubToken = true;
     else if (token.trim()) next.githubToken = token.trim();
     setSaving(true);
@@ -685,6 +693,7 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
       setSaving(false);
     }
   }
+
   return h(
     "div",
     {
@@ -707,10 +716,7 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
       h(
         "p",
         { className: "dshpp-hint" },
-        tr(
-          "updch.scope",
-          "이 설정은 플러그인 업데이트 확인 및 다운로드에만 적용됩니다. 비워 두면 기본 프록시 환경을 따릅니다.",
-        ),
+        tr("updch.scope", "플러그인 업데이트 확인과 다운로드에만 사용합니다."),
       ),
       h(
         "label",
@@ -732,7 +738,6 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
         h("input", {
           ref: proxyRef,
           type: "text",
-          className: "dshpp-field dshpp-updch-field",
           "aria-label": tr("updch.proxy", "프록시 주소"),
           value: proxy,
           disabled: saving,
@@ -741,13 +746,13 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
           autoComplete: "off",
           onChange: (e) => setProxy(e.target.value),
         }),
-      ),
-      h(
-        "p",
-        { className: "dshpp-hint" },
-        tr(
-          "updch.proxy.hint",
-          "http://, https://, socks5:// 형식을 지원합니다 (예: http://127.0.0.1:7890). 비워 두면 시스템 프록시 환경을 사용합니다.",
+        h(
+          "small",
+          null,
+          tr(
+            "updch.proxy.hint",
+            "http://, https://, socks5:// 지원. 비워 두면 시스템 프록시를 사용합니다.",
+          ),
         ),
       ),
       h(
@@ -756,31 +761,16 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
         h("span", null, tr("updch.token", "GitHub 토큰")),
         h("input", {
           type: "password",
-          className: "dshpp-field dshpp-updch-field",
           "aria-label": tr("updch.token", "GitHub 토큰"),
           value: token,
           disabled: saving || clearToken,
-          placeholder: tr(
-            "updch.token.ph",
-            "선택 사항: GitHub API 요청 한도를 높입니다. 비워 두면 기존 값을 유지합니다.",
-          ),
+          placeholder: hasToken
+            ? tr("updch.token.set", "저장됨 · 비워 두면 기존 토큰 유지")
+            : tr("updch.token.ph", "선택 사항 (API 한도 확장)"),
           spellCheck: false,
           autoComplete: "off",
           onChange: (e) => setToken(e.target.value),
         }),
-      ),
-      h(
-        "p",
-        { className: "dshpp-hint" },
-        hasToken
-          ? tr(
-              "updch.token.set",
-              "GitHub 토큰이 저장되어 있습니다. 입력란을 비운 채 저장하면 기존 토큰이 유지됩니다.",
-            )
-          : tr(
-              "updch.token.unset",
-              "저장된 GitHub 토큰이 없습니다. 필요할 때만 입력해 주세요.",
-            ),
       ),
       hasToken
         ? h(
@@ -796,7 +786,9 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
             h("span", null, tr("updch.token.clear", "저장된 토큰 삭제")),
           )
         : null,
-      error ? h("p", { role: "alert" }, error) : null,
+      error
+        ? h("p", { className: "pg-banner is-bad", role: "alert" }, error)
+        : null,
       h(
         "div",
         { className: "dshpp-updch-ops" },
@@ -815,8 +807,8 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
   );
 }
 
-// A successful save updates any other mounted settings entry in this client.
 const preferenceListeners = new Set();
+
 export function CommunityMaintenance({
   namespace,
   surface,
@@ -826,20 +818,22 @@ export function CommunityMaintenance({
   const publishPreferences = (next) => {
     for (const receive of preferenceListeners) receive(next, namespace);
   };
-  const [value, setValue] = useState(null),
-    [notice, setNotice] = useState(""),
-    [busy, setBusy] = useState(false),
-    [selected, setSelected] = useState(""),
-    [releases, setReleases] = useState(null),
-    [release, setRelease] = useState("");
-  const [listState, setListState] = useState("loading"),
-    [listError, setListError] = useState("");
+  const [value, setValue] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [historyLog, setHistoryLog] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState("");
+  const [releases, setReleases] = useState(null);
+  const [release, setRelease] = useState("");
+  const [listState, setListState] = useState("loading");
+  const [listError, setListError] = useState("");
   const [channelOpen, setChannelOpen] = useState(false);
   const tr = useText();
-  const mounted = useRef(false),
-    generation = useRef(0),
-    running = useRef(false);
+  const mounted = useRef(false);
+  const generation = useRef(0);
+  const running = useRef(false);
   const latestSave = useRef(null);
+
   const load = useCallback(async () => {
     const previousSave = latestSave.current;
     const request = ++generation.current;
@@ -865,6 +859,7 @@ export function CommunityMaintenance({
       setListState("error");
     }
   }, []);
+
   useEffect(() => {
     mounted.current = true;
     const receive = (next, owner) => {
@@ -882,13 +877,12 @@ export function CommunityMaintenance({
       generation.current++;
     };
   }, [load, namespace]);
+
   async function run(op) {
     if (running.current) return;
     if (op === "rollback" || op === "update") {
       const key =
         op === "rollback" ? "maint.confirmRollback" : "maint.confirmInstall";
-      // On a Web host the panel can disappear while its files are replaced.
-      // Explain recovery before the write, while the user can still see it.
       const message = hostText(t, key, surface);
       const recovery = surface === "web" ? "\n\n" + t("maint.webRestart") : "";
       if (!window.confirm(message + recovery)) return;
@@ -896,6 +890,7 @@ export function CommunityMaintenance({
     running.current = true;
     setBusy(true);
     setNotice(t("maint.busy"));
+    setHistoryLog("");
     try {
       const r = await apiJson("/dsh-purge/community", {
         method: "POST",
@@ -931,169 +926,205 @@ export function CommunityMaintenance({
         setNotice(e.message === "timeout" ? t("maint.timeout") : e.message);
       }
     } finally {
-      // A failed write may already have created a recovery snapshot. Read once;
-      // never replay the mutation to discover whether it succeeded.
       if (op !== "check" && mounted.current) await load();
       if (mounted.current && ["update", "rollback"].includes(op)) onRefresh?.();
       running.current = false;
       if (mounted.current) setBusy(false);
     }
   }
+
   return h(
-    "details",
-    {
-      className: "dshpp-fold dshpp-tools",
-      "aria-label": t("maint.title"),
-      open: !!(
-        listState === "error" ||
-        value?.update_status?.installError ||
-        value?.update_status?.error ||
-        value?.update_status?.reconciliationError
-      ),
-    },
+    "div",
+    { className: "pg-sec", "aria-label": t("maint.title") },
     h(
-      "summary",
-      null,
-      t("overview.maintenance"),
-      listState === "ready" &&
-        h("b", null, t("overview.backupCount", { n: value.backups.length })),
-    ),
-    // 채널 현황 요약: 프록시가 직결인지, 키가 설정돼 있는지(키 평문은 절대 되풀이하지 않는다).
-    // 진입 버튼은 여기 있지 않고 "자동 업데이트 확인"과 같은 줄에 있다.
-    value
-      ? h(
+      "div",
+      { className: "pg-sec" },
+      h(
+        "div",
+        { className: "pg-sec-head" },
+        h("h3", { className: "pg-sec-title" }, t("maint.updatesHeading")),
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            { tiny: true, disabled: busy, onClick: () => run("check") },
+            t("maint.check"),
+          ),
+          h(
+            "a",
+            {
+              href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
+              target: "_blank",
+              rel: "noreferrer",
+            },
+            t("maint.releases"),
+          ),
+        ),
+      ),
+      value &&
+        h(
           "p",
-          { className: "dshpp-hint" },
+          { className: "pg-muted" },
           (value.update_preferences?.proxyUrl
             ? tr("updch.state.proxy", "업데이트 프록시: ") +
               value.update_preferences.proxyUrl
-            : tr("updch.state.direct", "업데이트 채널: 시스템 프록시 사용")) +
+            : tr("updch.state.direct", "시스템 프록시 사용")) +
             " · " +
             (value.update_preferences?.hasGithubToken
               ? tr("updch.state.token.on", "GitHub 토큰 설정됨")
               : tr("updch.state.token.off", "GitHub 토큰 미설정")),
-        )
-      : null,
-    h(UpdatePreferences, {
-      value: value?.update_preferences,
-      status: value?.update_status,
-      onSaved: publishPreferences,
-      onOpenChannel: () => setChannelOpen(true),
-    }),
+        ),
+      releases?.length
+        ? h(
+            "div",
+            { className: "pg-actions-row" },
+            h(
+              "select",
+              {
+                "aria-label": t("maint.chooseRelease"),
+                value: release,
+                onChange: (e) => setRelease(e.target.value),
+                disabled: busy,
+              },
+              releases.map((r) =>
+                h("option", { key: r.ref, value: r.ref }, r.label),
+              ),
+            ),
+            h(
+              Btn,
+              {
+                tiny: true,
+                kind: "primary",
+                disabled: busy || !release,
+                onClick: () => run("update"),
+              },
+              t("maint.installSelected"),
+            ),
+          )
+        : null,
+      h(UpdatePreferences, {
+        value: value?.update_preferences,
+        status: value?.update_status,
+        onSaved: publishPreferences,
+        onOpenChannel: () => setChannelOpen(true),
+      }),
+    ),
     h(
       "div",
-      { className: "dshpp-row" },
-      h(Btn, { disabled: busy, onClick: () => run("check") }, t("maint.check")),
+      { className: "pg-sec" },
       h(
-        Btn,
-        {
-          disabled: busy,
-          onClick: async () => {
-            try {
-              const r = await apiJson("/dsh-purge/audit?limit=10");
-              const lines = (r.entries || []).map(
-                (x) =>
-                  `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
-                    Object.fromEntries(
-                      Object.entries(x).filter(
-                        ([k]) => !["at", "event", "pid"].includes(k),
-                      ),
-                    ),
-                  )}`,
-              );
-              setNotice(lines.length ? lines.join("\n") : t("maint.noHistory"));
-            } catch (e) {
-              setNotice(e.message);
-            }
-          },
-        },
-        t("maint.history"),
-      ),
-      h(
-        "a",
-        {
-          href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
-          target: "_blank",
-          rel: "noreferrer",
-        },
-        t("maint.releases"),
-      ),
-    ),
-    releases?.length
-      ? h(
+        "div",
+        { className: "pg-sec-head" },
+        h(
           "div",
-          { className: "dshpp-row" },
-          h(
-            "select",
-            {
-              "aria-label": t("maint.chooseRelease"),
-              value: release,
-              onChange: (e) => setRelease(e.target.value),
-              disabled: busy,
-            },
-            releases.map((r) =>
-              h("option", { key: r.ref, value: r.ref }, r.label),
+          { className: "pg-actions-row" },
+          h("h3", { className: "pg-sec-title" }, t("maint.backups")),
+          listState === "ready" &&
+            h(
+              "span",
+              { className: "dshpp-chip" },
+              String(value.backups.length),
             ),
+        ),
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            { tiny: true, disabled: busy, onClick: () => run("backup") },
+            t("maint.backup"),
           ),
           h(
             Btn,
-            { disabled: busy || !release, onClick: () => run("update") },
-            t("maint.installSelected"),
+            {
+              tiny: true,
+              disabled: busy || listState === "loading",
+              onClick: load,
+            },
+            t("maint.refresh"),
           ),
-        )
-      : null,
-    h("h3", { style: { marginTop: 20 } }, t("maint.backups")),
-    h(
-      Btn,
-      { disabled: busy || listState === "loading", onClick: load },
-      t("maint.refresh"),
-    ),
-    listState === "loading"
-      ? h("p", { role: "status" }, t("maint.loading"))
-      : null,
-    listState === "error"
-      ? h("p", { role: "alert" }, t("maint.listFailed", { error: listError }))
-      : null,
-    listState === "ready" && !value.backups.length
-      ? h("p", { role: "status" }, t("maint.empty"))
-      : null,
-    h(
-      "div",
-      { className: "dshpp-row" },
-      h(
-        Btn,
-        { disabled: busy, onClick: () => run("backup") },
-        t("maint.backup"),
-      ),
-      h(
-        "select",
-        {
-          "aria-label": t("maint.choose"),
-          value: selected,
-          onChange: (e) => setSelected(e.target.value),
-          disabled: busy || listState !== "ready",
-        },
-        h("option", { value: "" }, t("maint.select")),
-        ...(value?.backups || []).map((b) =>
           h(
-            "option",
-            { key: b.id, value: b.id },
-            `${new Date(b.created_at).toLocaleString()} · ${b.plugins.map((p) => p.version).join(" / ")}`,
+            Btn,
+            {
+              tiny: true,
+              disabled: busy,
+              onClick: async () => {
+                try {
+                  const r = await apiJson("/dsh-purge/audit?limit=10");
+                  const lines = (r.entries || []).map(
+                    (x) =>
+                      `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
+                        Object.fromEntries(
+                          Object.entries(x).filter(
+                            ([k]) => !["at", "event", "pid"].includes(k),
+                          ),
+                        ),
+                      )}`,
+                  );
+                  setHistoryLog(
+                    lines.length ? lines.join("\n") : t("maint.noHistory"),
+                  );
+                } catch (e) {
+                  setNotice(e.message);
+                }
+              },
+            },
+            t("maint.history"),
           ),
         ),
       ),
+      listState === "loading"
+        ? h("p", { className: "pg-muted", role: "status" }, t("maint.loading"))
+        : null,
+      listState === "error"
+        ? h(
+            "p",
+            { className: "pg-banner is-bad", role: "alert" },
+            t("maint.listFailed", { error: listError }),
+          )
+        : null,
+      listState === "ready" && !value.backups.length
+        ? h("p", { className: "pg-muted", role: "status" }, t("maint.empty"))
+        : null,
       h(
-        Btn,
-        {
-          disabled: busy || !selected || listState !== "ready",
-          onClick: () => run("rollback"),
-        },
-        t("maint.rollback"),
+        "div",
+        { className: "pg-actions-row" },
+        h(
+          "select",
+          {
+            "aria-label": t("maint.choose"),
+            value: selected,
+            onChange: (e) => setSelected(e.target.value),
+            disabled: busy || listState !== "ready",
+          },
+          h("option", { value: "" }, t("maint.select")),
+          ...(value?.backups || []).map((b) =>
+            h(
+              "option",
+              { key: b.id, value: b.id },
+              `${new Date(b.created_at).toLocaleString()} · ${b.plugins.map((p) => p.version).join(" / ")}`,
+            ),
+          ),
+        ),
+        h(
+          Btn,
+          {
+            tiny: true,
+            disabled: busy || !selected || listState !== "ready",
+            onClick: () => run("rollback"),
+          },
+          t("maint.rollback"),
+        ),
       ),
+      h("p", { className: "pg-muted" }, t("maint.backupHelp")),
+      notice
+        ? h("p", { className: "dshpp-notice is-ok", role: "status" }, notice)
+        : null,
+      historyLog
+        ? h("pre", { className: "pg-log-box", role: "status" }, historyLog)
+        : null,
     ),
-    h("p", { className: "dshpp-hint" }, t("maint.backupHelp")),
-    notice ? h("p", { role: "status" }, notice) : null,
-    // 대화상자는 패널 안에 붙지만 고정 위치로 컨테이너를 벗어나며 portal 에 의존하지 않는다.
     channelOpen && value
       ? h(UpdateChannelDialog, {
           value: value.update_preferences,
@@ -1103,7 +1134,7 @@ export function CommunityMaintenance({
             setNotice(
               tr(
                 "updch.saved",
-                "업데이트 채널을 저장했습니다. 다음 업데이트 확인부터 적용됩니다.",
+                "업데이트 채널을 저장했습니다. 다음 확인부터 적용됩니다.",
               ),
             );
           },

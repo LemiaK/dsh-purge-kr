@@ -66,7 +66,7 @@ test("host language switches refresh the compatibility tip and layout notices", 
     const english = lang === locale.en;
     assert.match(
       render(StatusStrip, compat),
-      english ? /0\.3\.0-rc\.4 passed regression/ : /항목별 패치 앵커/,
+      english ? /regression verified/ : /검증됨/,
     );
     assert.match(
       render(LayoutNotice, electron),

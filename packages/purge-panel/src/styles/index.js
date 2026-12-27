@@ -4,5 +4,5 @@ import compaction from "./compaction-guard.css";
 export const PURGE_CSS = base + "\n" + compaction;
 import NATIVE_CSS from "./native.css";
 export { NATIVE_CSS };
-import PAGE_CSS from "./page.css";
-export { PAGE_CSS };
+import PANEL_CSS from "./panel.css";
+export const PAGE_CSS = PANEL_CSS;

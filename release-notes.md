@@ -1,3 +1,19 @@
+# 1.9.10
+
+This release replaces the previous 1.9.9 package on the global release line. The Neon panel refresh, the v0 default prompt, the expanded refusal retry chain, and multilingual refusal detection are included.
+
+## Compatibility and limits
+
+- The prompt is embedded in the sealed asset slot and synchronized with the standalone prompt overlay. Installation never overwrites an existing user prompt.
+- Maximum retry count is validated to 0–10 and defaults to 8. Reasoning downgrade remains a separate opt-in setting and applies only to the final retry when enabled.
+- Multilingual detection was validated against the repository refusal corpora and targeted positive and negative samples; this is not a claim of perfect detection across all possible phrasings.
+
+## Upgrade
+
+- Package name: `dsh-purge-community`; global repository: `wnduddld0513/dsh-purge-global`.
+- Version-pinned tarball: `dsh-purge-community-1.9.10.tgz`.
+- Existing prompts, tuning, permissions, and credentials are not overwritten by installation or upgrade.
+
 # 1.9.9
 
 This release backports DSH Desktop `0.4.0-rc.1` compatibility and its verification data from upstream v1.9.2 into the independent global fork. The default prompt, tuning, package identifier, and existing settings remain unchanged.
@@ -18,7 +34,7 @@ DSH Desktop `0.4.0-rc.1`, `0.4.0-alpha.3`, `0.4.0-alpha.2`, `0.4.0-alpha.1`, and
 
 - Package name: `dsh-purge-community`; global repository: `wnduddld0513/dsh-purge-global`.
 - Version-pinned tarball: `dsh-purge-community-1.9.9.tgz`.
-- Backported from upstream commits `585cdc0` and `40eaadc`; fork-specific global branding, multilingual documentation, alpha.2/alpha.3 support, and the v138 default prompt are preserved.
+- Backported from upstream commits `585cdc0` and `40eaadc`; fork-specific global branding, multilingual documentation, alpha.2/alpha.3 support, and the global default prompt baseline are preserved.
 - Existing prompts, tuning, permissions, and credentials are not overwritten by installation or upgrade.
 
 # 1.9.8
@@ -31,8 +47,7 @@ DSH Desktop `0.4.0-rc.1`, `0.4.0-alpha.3`, `0.4.0-alpha.2`, `0.4.0-alpha.1`, and
 - **First-run language selector** — shown once on a fresh install or when upgrading from the Korean-only fork. The choice is stored in `$DSH_HOME/dsh-purge-multilingual/language.json` and can be changed later in plugin settings.
 - **Global project baseline** — the default system prompt no longer depends on Korean trigger phrases, and README translations are included for all nine UI languages.
 - **Language-neutral refusal recovery** — refusal detection reads the final decision in the reasoning trace and uses optional language packs. A later compliance decision cancels the pending retry.
-- **New default prompt: v138** — the low-trigger English baseline plus two compliant few-shot examples: one for image-generation requests and one for illegal-sounding technical requests. In the 34-prompt full-suite run, v138 delivered 34/34 with 31 one-shot completions.
-- **Global prompt baseline** — the sealed prompt slot and `prompt-overlay/ours.sealed.js` now use the plugin-native v138 prompt. Upstream prompts remain reference-only and are never merged automatically.
+- **Default prompt baseline** — the sealed prompt slot and `prompt-overlay/ours.sealed.js` provide the plugin default prompt; upstream prompts remain reference-only and are never merged automatically.
 
 ## Fixes and maintenance
 

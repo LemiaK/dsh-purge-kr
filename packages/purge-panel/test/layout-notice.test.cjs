@@ -43,10 +43,9 @@ test("layout notice never equates a disk archive or absent archive with loaded c
       disk: { archive_exists: false },
     },
   });
-  // 패키지 교체가 정상이면 설명은 details 로 접히지만 내용은 그대로 남는다. "이미 로드됨" 같은 단정은 절대 나오면 안 된다
-  assert.match(unpacked, /증명하지 못한다/);
-  assert.match(unpacked, /언팩 디렉터리에서 시작됨/);
-  assert.doesNotMatch(unpacked, /app\.asar 를 로드|로드된 app\.asar/);
+  // 정상 언팩 상태에서는 불필요한 접힘 안내나 경고 배너를 노출하지 않는다
+  assert.equal(unpacked, "");
+  assert.doesNotMatch(unpacked, /<details|dshpp-warn/);
   const different = render({
     asar_still_sealed: true,
     host_layout: {
@@ -100,9 +99,8 @@ test("only a confirmed Web target without desktop evidence or failures gets a ne
   const render = (info) =>
     renderToStaticMarkup(React.createElement(LayoutNotice, { info }));
   const html = render(web);
-  assert.match(html, /해당 없음\(Web 호스트\)/);
-  assert.match(html, /unknown_runtime/);
-  assert.doesNotMatch(html, /dshpp-warn|교체 완료/);
+  assert.equal(html, "");
+  assert.doesNotMatch(html, /dshpp-warn|교체 완료|<details/);
   for (const info of [
     { ...web, surface: "desktop" },
     { ...web, desktop_exe: "host.exe" },

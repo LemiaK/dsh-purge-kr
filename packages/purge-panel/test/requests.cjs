@@ -240,7 +240,7 @@ const body = pageSeat.body;
   );
   assert(JSON.stringify(tree.toJSON()).includes("500 Error"));
   await act(async () => {
-    btn("더 보기").props.onClick();
+    btn("설정").props.onClick();
     area("서버 목록").props.onChange({
       target: { value: "first.example.test" },
     });

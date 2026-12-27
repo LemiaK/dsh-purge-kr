@@ -250,12 +250,20 @@ const visible = (tree) => textOf(tree.toJSON());
   const tree = await mount(React.createElement(overlay.body));
   const page = await mount(React.createElement(pageSeat.body));
   const fallback = () =>
-    page.root.findByProps({ "aria-label": "자동 대체(로컬)", role: "switch" });
+    page.root.findByProps({ "aria-label": "압축 자동 대체", role: "switch" });
   const observe = () =>
     page.root
       .findAllByType("label")
       .find((x) => textOf(x).includes("압축 실패만 기록"))
       .findByType("input");
+  const disclosure = () =>
+    page.root
+      .findAll(
+        (node) =>
+          typeof node.props?.className === "string" &&
+          node.props.className.split(" ").includes("pg-disclosure"),
+      )
+      .at(0);
   const toggle = async (control) => {
     await act(async () => {
       (control.props.onClick || control.props.onChange)();
@@ -265,32 +273,63 @@ const visible = (tree) => textOf(tree.toJSON());
   assert.equal(writes.length, 0);
   assert.equal(fallback().props["aria-checked"], "false");
   assert.equal(observe().props.checked, false);
+  assert(
+    !disclosure().props.className.includes("is-open") &&
+      disclosure().props["aria-hidden"] === "true",
+    "dependent option starts collapsed and hidden while fallback is off",
+  );
   assert(!visible(tree).includes("차단"));
   assert(!visible(page).includes("HANDOFF"));
-  const advanced = page.root
-    .findAllByType("details")
-    .find((el) => textOf(el).includes("압축 실패만 기록"));
-  assert(
-    advanced && !advanced.props.open && textOf(advanced).includes("고급 옵션"),
+  assert.equal(
+    page.root.findAllByType("details").length,
+    0,
+    "compaction guard renders directly without a collapsible details wrapper",
   );
+  assert.equal(
+    page.root.findAllByProps({ className: "pg-option-group" }).length,
+    1,
+    "compaction guard groups parent and dependent sub-option together",
+  );
+  assert(
+    page.root
+      .findAll((node) =>
+        String(node.props?.className || "").includes("pg-sub-group"),
+      )
+      .some((node) => textOf(node).includes("압축 실패만 기록")),
+    "dependent sub-option renders inside the indented branch group",
+  );
+  guardState.pressure = { used: 9200, limit: 10000 };
+  await toggle(fallback());
+  assert.equal(guardState.mode, "fallback");
+  assert.equal(fallback().props["aria-checked"], "true");
+  assert.equal(observe().props.checked, false);
+  assert(
+    disclosure().props.className.includes("is-open") &&
+      disclosure().props["aria-hidden"] === "false",
+    "turning fallback on reveals its dependent option",
+  );
+  assert(visible(tree).includes("92% 사용"));
   await toggle(observe());
   assert.equal(guardState.mode, "observe");
+  assert.equal(fallback().props["aria-checked"], "true");
   assert(visible(page).includes("content_filter"));
   assert(visible(page).includes("1.5 s"));
   assert(visible(page).includes("단계 3"));
   await toggle(button(page.root, "이 기록 지우기"));
   assert.equal(guardState.sessions.length, 0);
-  guardState.pressure = { used: 9200, limit: 10000 };
-  await toggle(fallback());
-  assert.equal(guardState.mode, "fallback");
-  assert.equal(observe().props.checked, false);
-  assert(visible(tree).includes("92% 사용"));
   await toggle(fallback());
   assert.equal(guardState.mode, "off");
+  assert.equal(fallback().props["aria-checked"], "false");
+  assert.equal(observe().props.checked, false);
+  assert(
+    !disclosure().props.className.includes("is-open") &&
+      disclosure().props["aria-hidden"] === "true",
+    "turning fallback off collapses and hides the dependent option again",
+  );
   assert(!visible(tree).includes("92% 사용"));
   assert.deepEqual(
     writes.map((x) => x.body.op),
-    ["mode", "reset", "mode", "mode"],
+    ["mode", "mode", "reset", "mode"],
   );
   assert.equal(anchors.length + clipboardWrites.length + startCalls.length, 0);
   await act(async () => {

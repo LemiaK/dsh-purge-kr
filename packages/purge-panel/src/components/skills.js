@@ -248,7 +248,7 @@ export function SkillsSection() {
   };
 
   if (!onBeta && st?.ok !== false)
-    return h("p", { className: "dshpp-hint" }, t("page.skillLoading"));
+    return h("p", { className: "pg-muted" }, t("page.skillLoading"));
 
   let list;
   if (!st) {
@@ -257,7 +257,11 @@ export function SkillsSection() {
       style: { height: 80, margin: 12 },
     });
   } else if (!st.ok) {
-    list = h(Btn, { onClick: loadStatus }, t("page.reloadSkills"));
+    list = h(
+      "div",
+      { className: "dshpp-empty" },
+      h(Btn, { tiny: true, onClick: loadStatus }, t("page.reloadSkills")),
+    );
   } else if (!st.skills || st.skills.length === 0) {
     list = h("p", { className: "dshpp-empty" }, t("skills.empty"));
   } else {
@@ -328,147 +332,148 @@ export function SkillsSection() {
     });
   }
 
+  const isEmptySkills =
+    Boolean(
+      st && st.ok && Array.isArray(st.skills) && st.skills.length === 0,
+    ) && !editId;
+
   return h(
     "section",
     { className: "dshpp-panel", "aria-label": t("skills.title") },
     h(
       "div",
       { className: "dshpp-head" },
-      h("h3", { className: "dshpp-title" }, t("skills.title")),
       h(
         "div",
-        { className: "dshpp-row", style: { margin: 0 } },
-        noticeNode(notice),
+        { className: "pg-sec-title-group" },
+        h("h3", { className: "dshpp-title" }, t("skills.title")),
+        h(
+          "p",
+          { className: "pg-muted" },
+          t("page.skillSource") +
+            (Number.isInteger(st?.dedicated_skill_count)
+              ? t("page.skillFiles", { n: st.dedicated_skill_count })
+              : ""),
+          st?.dedicated_skills_error &&
+            h(
+              "span",
+              { role: "alert" },
+              " · " + t("page.countError") + st.dedicated_skills_error,
+            ),
+        ),
+      ),
+      h(
+        "div",
+        { className: "pg-actions-row" },
+        h("input", {
+          ref: zipRef,
+          type: "file",
+          accept: ".zip,.tgz,.tar.gz,.tar,.skill",
+          style: { display: "none" },
+          onChange: (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = "";
+            importZip(file);
+          },
+        }),
+        h("input", {
+          ref: (el) => {
+            folderRef.current = el;
+            if (!el) return;
+            el.setAttribute("webkitdirectory", "");
+            el.setAttribute("directory", "");
+            el.multiple = true;
+          },
+          type: "file",
+          multiple: true,
+          style: { display: "none" },
+          onChange: (e) => {
+            const files = Array.from((e.target && e.target.files) || []);
+            e.target.value = "";
+            importFolder(files);
+          },
+        }),
+        h(
+          Btn,
+          {
+            tiny: true,
+            disabled: busy,
+            onClick: () => folderRef.current && folderRef.current.click(),
+          },
+          t("btn.importFolder"),
+        ),
+        h(
+          Btn,
+          {
+            kind: "primary",
+            tiny: true,
+            disabled: busy,
+            onClick: () => zipRef.current && zipRef.current.click(),
+          },
+          t("btn.importZip"),
+        ),
       ),
     ),
-    h(
-      "p",
-      {
-        className: "dshpp-hint",
-        style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 },
-      },
-      t("page.skillSource") +
-        (Number.isInteger(st?.dedicated_skill_count)
-          ? t("page.skillFiles", { n: st.dedicated_skill_count })
-          : "") +
-        t("page.separate"),
-      st?.dedicated_skills_error &&
-        h(
-          "span",
-          { role: "alert" },
-          t("page.countError") + st.dedicated_skills_error,
-        ),
-      h("br"),
-      hostText(t, "skills.hint", hostSurfaceOf()),
-    ),
-    h(
-      "div",
-      { className: "dshpp-split" },
-      h(
-        "div",
-        { className: "dshpp-rulelist" },
-        h("div", { className: "dshpp-rulebody" }, list),
-        h(
+    noticeNode(notice),
+    isEmptySkills
+      ? h(
           "div",
-          { className: "dshpp-create" },
+          { className: "pg-empty-card is-centered" },
+          h("p", null, t("skills.empty")),
+        )
+      : h(
+          "div",
+          { className: "dshpp-split" },
           h(
             "div",
-            { className: "dshpp-create-row" },
-            h("input", {
-              ref: zipRef,
-              type: "file",
-              accept: ".zip,.tgz,.tar.gz,.tar,.skill",
-              style: { display: "none" },
-              onChange: (e) => {
-                const file = e.target.files && e.target.files[0];
-                e.target.value = "";
-                importZip(file);
-              },
-            }),
-            h("input", {
-              ref: (el) => {
-                folderRef.current = el;
-                if (!el) return;
-                el.setAttribute("webkitdirectory", "");
-                el.setAttribute("directory", "");
-                el.multiple = true;
-              },
-              type: "file",
-              multiple: true,
-              style: { display: "none" },
-              onChange: (e) => {
-                const files = Array.from((e.target && e.target.files) || []);
-                e.target.value = "";
-                importFolder(files);
-              },
-            }),
-            h(
-              Btn,
-              {
-                kind: "primary",
-                tiny: true,
-                disabled: busy,
-                onClick: () => zipRef.current && zipRef.current.click(),
-              },
-              t("btn.importZip"),
-            ),
-            h(
-              Btn,
-              {
-                tiny: true,
-                disabled: busy,
-                onClick: () => folderRef.current && folderRef.current.click(),
-              },
-              t("btn.importFolder"),
-            ),
+            { className: "dshpp-rulelist" },
+            h("div", { className: "dshpp-rulebody" }, list),
+          ),
+          h(
+            "div",
+            { className: "dshpp-editor" + (editId ? " is-active" : "") },
+            editId
+              ? [
+                  h(
+                    "div",
+                    { key: "meta", className: "dshpp-row" },
+                    h("input", {
+                      className: "dshpp-field",
+                      style: { flex: 1 },
+                      placeholder: t("ph.skill.desc"),
+                      value: editDesc,
+                      onChange: (e) => setEditDesc(e.target.value),
+                    }),
+                  ),
+                  h("textarea", {
+                    key: "body",
+                    className: "dshpp-area",
+                    value: content,
+                    onChange: (e) => setContent(e.target.value),
+                    spellCheck: false,
+                    placeholder: "",
+                  }),
+                  h(
+                    "div",
+                    { key: "save", className: "pg-actions-row" },
+                    h(
+                      Btn,
+                      {
+                        kind: "primary",
+                        disabled: busy,
+                        onClick: () =>
+                          doPost("save", {
+                            id: editId,
+                            content,
+                            description: editDesc,
+                          }),
+                      },
+                      t("btn.saveSkill"),
+                    ),
+                  ),
+                ]
+              : h("div", { className: "dshpp-editor-empty" }, t("skills.pick")),
           ),
         ),
-      ),
-      h(
-        "div",
-        { className: "dshpp-editor" },
-        editId
-          ? [
-              h(
-                "div",
-                { key: "meta", className: "dshpp-row" },
-                h("input", {
-                  className: "dshpp-field",
-                  placeholder: t("ph.skill.desc"),
-                  value: editDesc,
-                  onChange: (e) => setEditDesc(e.target.value),
-                }),
-              ),
-              h("textarea", {
-                key: "body",
-                className: "dshpp-area",
-                value: content,
-                onChange: (e) => setContent(e.target.value),
-                spellCheck: false,
-                placeholder: "",
-              }),
-              h(
-                "div",
-                { key: "save", className: "dshpp-row" },
-                h(
-                  Btn,
-                  {
-                    kind: "primary",
-                    disabled: busy,
-                    onClick: () =>
-                      doPost("save", {
-                        id: editId,
-                        content,
-                        description: editDesc,
-                      }),
-                  },
-                  t("btn.saveSkill"),
-                ),
-                noticeNode(notice),
-              ),
-            ]
-          : h("div", { className: "dshpp-editor-empty" }, t("skills.pick")),
-      ),
-    ),
   );
 }

@@ -341,11 +341,12 @@ var compaction_guard_default = "/* Compaction guard notice (global shell overlay
 // src/styles/native.css
 var native_default = '.dshpp-native.dshpp-root {\n  --dshpp-display: inherit;\n  --dshpp-sans: inherit;\n  --dshpp-paper: var(--dsw-alias-bg-base, transparent);\n  --dshpp-bg: transparent;\n  --dshpp-line: var(--dsw-alias-border-l1, #ddd);\n  --dshpp-ink: var(--dsw-alias-label-primary, #171717);\n  --dshpp-mute: var(--dsw-alias-label-secondary, #777);\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4775ed);\n  --dshpp-fill: var(--dsw-alias-interactive-bg-hover, #f3f3f3);\n  container: purge-settings / inline-size;\n  font: inherit;\n  font-size: var(--dsh-content-font-size, 14px);\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  max-width: none;\n  padding: 0;\n  gap: 0;\n  border-radius: 0;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.dshpp-native * {\n  box-sizing: border-box;\n}\n.dshpp-native [hidden] {\n  display: none !important;\n}\n.dshpp-native-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 20px 20px 12px;\n  gap: 12px;\n  flex: none;\n}\n.dshpp-native-head h2 {\n  font: inherit;\n  font-size: 1.3em;\n  font-weight: 600;\n  margin: 0;\n}\n.dshpp-native-head p {\n  margin: 4px 0 0;\n  font-size: 0.85em;\n  color: var(--dshpp-mute);\n}\n.dshpp-native-badge {\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n.dshpp-native-nav {\n  display: flex;\n  gap: 4px;\n  padding: 0 16px;\n  border-bottom: 1px solid var(--dshpp-line);\n  flex: none;\n  overflow-x: auto;\n}\n.dshpp-native-nav button {\n  font: inherit;\n  font-size: 0.92em;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: none;\n  color: var(--dshpp-mute);\n  padding: 10px 8px;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.dshpp-native-nav button[aria-pressed="true"] {\n  color: var(--dshpp-ink);\n  border-bottom-color: var(--dshpp-accent);\n}\n.dshpp-native-content {\n  min-height: 0;\n  flex: 1;\n  overflow: auto;\n  padding: 16px 20px;\n  scrollbar-gutter: stable;\n  overscroll-behavior: contain;\n}\n.dshpp-native .dshpp-panel {\n  border: 0;\n  border-radius: 0;\n  padding: 0;\n  background: transparent;\n  min-width: 0;\n}\n.dshpp-native\n  :is(\n    h3,\n    h4,\n    .dshpp-title,\n    .dshpp-group-h strong,\n    .dshpp-metric b,\n    .dshpp-now-ver,\n    .dshpp-edition-name\n  ) {\n  font-family: inherit;\n  font-size: 1em;\n  letter-spacing: normal;\n  font-weight: 550;\n}\n.dshpp-native .dshpp-metric b {\n  font-size: 1.12em;\n}\n.dshpp-native .dshpp-head {\n  margin-bottom: 12px;\n}\n.dshpp-native .dshpp-sub {\n  margin-top: 0;\n  flex-wrap: wrap;\n}\n.dshpp-native :is(button, input, select, textarea) {\n  font-family: inherit;\n  box-shadow: none;\n  background-image: none;\n  max-width: 100%;\n}\n.dshpp-native .dshpp-btn {\n  font-size: 0.9em;\n  min-height: 32px;\n  border-radius: 7px;\n  padding: 6px 10px;\n  transform: none;\n  box-shadow: none;\n}\n.dshpp-native .dshpp-btn:hover:not(:disabled) {\n  background: var(--dshpp-fill);\n  box-shadow: none;\n  transform: none;\n}\n.dshpp-native .dshpp-btn-primary {\n  background: var(--dsw-alias-label-primary, #171717);\n  color: var(\n    --dsw-alias-label-primary-inverted,\n    var(--dsw-alias-bg-layer-1, #fff)\n  );\n  border-color: transparent;\n}\n.dshpp-native .dshpp-btn-primary:hover:not(:disabled) {\n  opacity: 0.85;\n  background: var(--dsw-alias-label-primary, #171717);\n}\n.dshpp-native :is(button, input, select, textarea):focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 2px;\n  box-shadow: none;\n}\n.dshpp-native .dshpp-area {\n  font-family: inherit;\n  font-size: 0.92em;\n  line-height: 1.6;\n  min-height: 260px;\n  width: 100%;\n  border-radius: 8px;\n  background: transparent;\n  color: inherit;\n}\n.dshpp-native .dshpp-field {\n  font-size: 0.92em;\n  background: transparent;\n  color: inherit;\n}\n.dshpp-native .dshpp-metrics {\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.dshpp-native .dshpp-metric:nth-child(2) {\n  display: none;\n}\n.dshpp-native .dshpp-metric {\n  min-height: 60px;\n  padding: 12px;\n  background: var(--dshpp-fill);\n  border: 0;\n}\n.dshpp-native .dshpp-metric span {\n  font-size: 0.85em;\n}\n.dshpp-native .dshpp-editions {\n  margin: 10px 0;\n  border: 0;\n}\n.dshpp-native summary {\n  cursor: pointer;\n  color: var(--dshpp-mute);\n  padding: 8px 0;\n  font-size: 0.9em;\n}\n.dshpp-native .dshpp-edition {\n  grid-template-columns: 1fr auto;\n  gap: 8px;\n}\n.dshpp-native .dshpp-edition-name {\n  grid-column: 1/-1;\n}\n.dshpp-native .dshpp-edition .dshpp-btn {\n  min-width: 0;\n}\n.dshpp-native .dshpp-table {\n  table-layout: fixed;\n  font-size: 0.83em;\n}\n.dshpp-native .dshpp-table td {\n  word-break: break-word;\n  padding: 8px;\n}\n.dshpp-native .dshpp-table th {\n  padding: 8px;\n}\n.dshpp-native .dshpp-group-h {\n  flex-wrap: wrap;\n  gap: 6px;\n}\n.dshpp-native .dshpp-group-h em {\n  font-size: 0.85em;\n}\n.dshpp-native .dshpp-row {\n  gap: 8px;\n}\n.dshpp-native .dshpp-hint {\n  font-size: 0.85em !important;\n  line-height: 1.6;\n  color: var(--dshpp-mute);\n}\n.dshpp-native .dshpp-more {\n  border-top: 1px solid var(--dshpp-line);\n  padding-top: 20px;\n  margin-top: 24px;\n}\n.dshpp-native .dshpp-more p {\n  font-size: 0.9em;\n  line-height: 1.6;\n  color: var(--dshpp-mute);\n}\n.dshpp-native .dshpp-attribution {\n  margin-top: 32px;\n  font-size: 0.78em !important;\n}\n\n/* \uB4DC\uB9B4 \uCF58\uC194: \uC61B \uBC84\uC804\uC740 \uB4DC\uB798\uADF8 \uAC00\uB2A5\uD55C \uD50C\uB85C\uD305 \uCC3D\uC5D0\uC11C \uB3CC\uC558\uC9C0\uB9CC, \uC9C0\uAE08\uC740 \uC624\uB978\uCABD \uC0AC\uC774\uB4DC\uBC14\uC5D0 \uB0B4\uC7A5\uB418\uBBC0\uB85C \uC2A4\uC2A4\uB85C \uB192\uC774\uB97C \uC7A1\uACE0 \uC2A4\uD06C\uB864\uC744 \uD5C8\uC6A9\uD574\uC57C \uD55C\uB2E4 */\n.dshpp-native-drill {\n  width: 100%;\n  min-width: 0;\n  min-height: 72vh;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding-bottom: 24px;\n  box-sizing: border-box;\n}\n.dshpp-native-drill > .rt-dock.rt-embedded {\n  flex: 1 1 auto;\n  min-height: 0;\n  min-width: 0;\n  width: 100%;\n  height: auto;\n  overflow: visible;\n}\n/* \uC624\uB978\uCABD \uC0AC\uC774\uB4DC\uBC14\uB294 \uC544\uC8FC \uC881\uB2E4: \uC548\uCABD\uC758 \uBAA8\uB4E0 flex \uD589\uC774 \uC904\uBC14\uAFC8\uB420 \uC218 \uC788\uC5B4\uC57C \uD558\uACE0, \uC785\uB825\uCC3D\uC774 \uD615\uC81C \uC694\uC18C\uB97C 1ch \uD3ED\uC73C\uB85C \uBC00\uC5B4\uB0B4\uBA74 \uC548 \uB41C\uB2E4 */\n.dshpp-native-drill .rt-dock,\n.dshpp-native-drill .rt-dock * {\n  box-sizing: border-box;\n  min-width: 0;\n  word-break: normal;\n  overflow-wrap: anywhere;\n}\n.dshpp-native-drill .rt-dock input,\n.dshpp-native-drill .rt-dock textarea,\n.dshpp-native-drill .rt-dock select {\n  width: 100%;\n  max-width: 100%;\n}\n\n/* "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110"\uACFC "\uC790\uB3D9 \uD655\uC778 / N\uC2DC\uAC04\uB9C8\uB2E4"\uB97C \uD55C \uC904\uC5D0 \uB098\uB780\uD788: \uB192\uC774, \uBAA8\uC11C\uB9AC \uBC18\uACBD, \uAE00\uC790 \uD06C\uAE30\uB97C select \uC5D0 \uB9DE\uCD98\uB2E4.\n   \uAC19\uC740 \uCEF4\uD3EC\uB10C\uD2B8\uAC00 \uD50C\uB7EC\uADF8\uC778 \uC124\uC815 \uD398\uC774\uC9C0(.dshpp-native)\uC640 \uC67C\uCABD Purge \uC804\uCCB4 \uD398\uC774\uC9C0(.dshpp-page)\uC5D0 \uB3D9\uC2DC\uC5D0 \uBD99\uACE0,\n   \uB450 \uACF3\uC758 \uB8E8\uD2B8 class \uAC00 \uB2EC\uB77C \uC120\uD0DD\uC790\uAC00 \uC591\uCABD\uC744 \uBAA8\uB450 \uB36E\uC5B4\uC57C \uD55C\uB2E4. */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-open {\n  min-height: 32px;\n  padding: 4px 12px;\n  border-radius: 7px;\n  font-size: 0.9em;\n  white-space: nowrap;\n}\n/* \uC61B \uBC84\uC804\uC758 \uC81C\uBAA9 \uD589 \uC624\uB978\uCABD \uC815\uB82C \uB808\uC774\uC544\uC6C3\uC740 \uC678\uBD80 \uD638\uCD9C \uAC00\uB2A5\uC131\uC744 \uC704\uD574 \uB0A8\uACA8 \uB450\uC9C0\uB9CC, \uC8FC \uC9C4\uC785\uC810\uC740 \uC774\uBBF8 \uC124\uC815 \uD589\uC73C\uB85C \uC62E\uACBC\uB2E4. */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-head h3 {\n  margin: 0;\n}\n/* \uC5C5\uB370\uC774\uD2B8 \uCC44\uB110 \uB300\uD654\uC0C1\uC790: \uD328\uB110\uC5D0\uB294 \uBBFF\uC744 \uB9CC\uD55C react-dom portal \uC774 \uC5C6\uC5B4 \uACE0\uC815 \uC704\uCE58 + \uC624\uBC84\uB808\uC774\uB85C \uC9C1\uC811 \uAD6C\uD604\uD55C\uB2E4 */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 12050;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgba(0, 0, 0, 0.55);\n  pointer-events: auto;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-card {\n  width: min(440px, 100%);\n  max-height: min(88vh, 720px);\n  overflow: auto;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 18px;\n  border-radius: 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-layer-1, #fffcf7);\n  color: var(--dshpp-ink);\n  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-title {\n  margin: 0 0 2px;\n  font-family: inherit;\n  font-size: 1em;\n  font-weight: 600;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-label {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 0.88em;\n  color: var(--dshpp-mute);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-field {\n  width: 100%;\n  min-width: 0;\n  font-size: 0.92em;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.88em;\n  color: var(--dshpp-mute);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-ops {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n:is(.dshpp-native, .dshpp-page) .dshpp-composer-settings {\n  padding-block: 2px 8px;\n  margin-bottom: 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-composer-settings h3 {\n  margin: 0;\n  font: inherit;\n  font-weight: 600;\n}\n.dshpp-setting-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 44px;\n  cursor: pointer;\n}\n.dshpp-setting-row input[role="switch"] {\n  appearance: none;\n  flex: none;\n  box-sizing: border-box;\n  width: 32px;\n  height: 20px;\n  margin: 0 2px;\n  padding: 2px;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.23));\n  cursor: pointer;\n}\n.dshpp-setting-row input::before {\n  content: "";\n  display: block;\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: var(--dsw-alias-label-secondary, #777);\n}\n.dshpp-setting-row input:checked {\n  background: var(--dshpp-accent);\n  border-color: var(--dshpp-accent);\n}\n.dshpp-setting-row input:checked::before {\n  transform: translateX(12px);\n  background: white;\n}\n.dshpp-setting-row input:focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 3px;\n}\n.dshpp-setting-row input:disabled {\n  opacity: 0.6;\n}\n@media (forced-colors: active) {\n  .dshpp-setting-row input[role="switch"] {\n    appearance: auto;\n  }\n  .dshpp-setting-row input::before {\n    content: none;\n  }\n}\n@container purge-settings (max-width: 520px) {\n  .dshpp-native-head {\n    padding: 14px 12px 8px;\n  }\n  .dshpp-native-nav {\n    padding-inline: 8px;\n    gap: 0;\n  }\n  .dshpp-native-nav button {\n    flex: 1 0 auto;\n    min-height: 44px;\n  }\n  .dshpp-native-content {\n    padding: 12px;\n    scrollbar-gutter: auto;\n  }\n}\n';
 
-// src/styles/page.css
-var page_default = '/* \uC804\uCCB4 \uD398\uC774\uC9C0(\uC67C\uCABD \uC0AC\uC774\uB4DC\uBC14 \uC9C4\uC785\uC810) \uC2A4\uD0C0\uC77C: DSH \uC790\uCCB4\uC758 \uD3F0\uD2B8, \uAC04\uACA9, \uD14C\uB9C8 \uBCC0\uC218\uB97C \uADF8\uB300\uB85C \uC4F0\uACE0 \uBCC4\uB3C4 \uD3F0\uD2B8\uB97C \uB4E4\uC774\uC9C0 \uC54A\uB294\uB2E4. */\n.dshpp-page {\n  --dshpp-line: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.22));\n  --dshpp-line-strong: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.4));\n  --dshpp-fg: var(--dsw-alias-label-primary, currentColor);\n  --dshpp-mute: var(\n    --dsw-alias-label-secondary,\n    color-mix(in srgb, currentColor 62%, transparent)\n  );\n  --dshpp-bg: var(--dsw-alias-bg-layer-1, transparent);\n  --dshpp-bg-2: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.06));\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4d6bfe);\n  --dshpp-ok: var(--dsw-alias-state-success-primary, #1f9d55);\n  --dshpp-warn: var(--dsw-alias-state-warn-primary, #b7791f);\n  --dshpp-bad: var(--dsw-alias-state-error-primary, #d14343);\n  box-sizing: border-box;\n  container: purge-page / inline-size;\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  padding: 20px clamp(12px, 3%, 32px) 32px;\n  color: var(--dshpp-fg);\n  font: inherit;\n  font-size: var(--dsh-content-font-size, 14px);\n  line-height: 1.55;\n  -webkit-font-smoothing: antialiased;\n}\n.dshpp-page *,\n.dshpp-page *::before,\n.dshpp-page *::after {\n  box-sizing: border-box;\n}\n\n.dshpp-page-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n.dshpp-page-glyph {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  border-radius: 10px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-accent);\n  flex: none;\n}\n.dshpp-page-title {\n  min-width: 0;\n}\n.dshpp-page-title h1 {\n  margin: 0;\n  font-size: 1.3em;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n}\n.dshpp-page-title p {\n  margin: 2px 0 0;\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-page-ver {\n  padding: 1px 6px;\n  border-radius: 999px;\n  border: 1px solid var(--dshpp-line);\n  font-size: 0.92em;\n}\n\n/* \uC0C1\uB2E8 \uD55C \uC904 \uC0C1\uD0DC \uC694\uC57D: \uCE74\uB4DC \uB300\uC2E0 DSH \uC758 subtitle \uD589\uACFC \uB9DE\uCD98\uB2E4 */\n.dshpp-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 18px;\n  margin: 0;\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n}\n.dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 0;\n}\n.dshpp-strip-item b {\n  color: var(--dshpp-fg);\n  font-weight: 600;\n}\n.dshpp-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--dshpp-mute);\n  flex: none;\n}\n.dshpp-dot.is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-dot.is-warn {\n  background: var(--dshpp-warn);\n}\n.dshpp-dot.is-bad {\n  background: var(--dshpp-bad);\n}\n\n/* \uD0ED: \uBC11\uC904\uD615\uC774\uB77C DSH \uC124\uC815 \uD398\uC774\uC9C0\uC758 tab \uACFC \uAC19\uC740 \uBAA8\uC591\uC774\uB2E4 */\n.dshpp-page-tabs {\n  display: flex;\n  gap: 2px;\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--dshpp-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.dshpp-page-tabs::-webkit-scrollbar {\n  display: none;\n}\n.dshpp-page-tabs button {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 1em;\n  padding: 10px 12px;\n  border-bottom: 2px solid transparent;\n  margin-bottom: -1px;\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page-tabs button:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-page-tabs button[aria-selected="true"] {\n  color: var(--dshpp-fg);\n  border-bottom-color: var(--dshpp-accent);\n  font-weight: 600;\n}\n\n.dshpp-page-body {\n  padding-top: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec[hidden] {\n  display: none;\n}\n\n/* \uCE74\uB4DC: DSH \uC758 layer-1 \uD328\uB110 */\n.dshpp-page .dshpp-card,\n.dshpp-page section.dshpp-panel {\n  border: 1px solid var(--dshpp-line);\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  margin: 0;\n  min-width: 0;\n}\n.dshpp-page .dshpp-card > h3:first-child,\n.dshpp-page section.dshpp-panel > h3:first-child {\n  margin: 0 0 12px;\n  font-size: 1em;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n\n/* \uD544\uB4DC \uD589: \uC67C\uCABD \uC81C\uBAA9, \uC624\uB978\uCABD \uCEE8\uD2B8\uB864. \uC881\uC740 \uD654\uBA74\uC5D0\uC11C\uB294 \uC790\uB3D9\uC73C\uB85C \uC904\uBC14\uAFC8\uD55C\uB2E4 */\n.dshpp-page .dshpp-field {\n  display: grid;\n  grid-template-columns: minmax(120px, 190px) 1fr;\n  gap: 8px 14px;\n  align-items: center;\n}\n.dshpp-page .dshpp-field > .dshpp-field-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n}\n.dshpp-page .dshpp-field > .dshpp-field-body {\n  min-width: 0;\n}\n@container purge-page (max-width: 640px) {\n  .dshpp-page .dshpp-field {\n    grid-template-columns: 1fr;\n  }\n}\n\n.dshpp-page .dshpp-muted,\n.dshpp-page .dshpp-hint {\n  color: var(--dshpp-mute) !important;\n  font-size: 0.86em !important;\n  line-height: 1.6;\n  margin: 0;\n}\n\n.dshpp-page .dshpp-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  align-items: center;\n  min-width: 0;\n}\n.dshpp-page input,\n.dshpp-page select,\n.dshpp-page textarea {\n  font: inherit;\n  color: var(--dshpp-fg);\n  background: var(--dshpp-bg-2);\n  border: 1px solid var(--dshpp-line);\n  border-radius: 8px;\n  padding: 7px 10px;\n  max-width: 100%;\n}\n.dshpp-page input:focus-visible,\n.dshpp-page select:focus-visible,\n.dshpp-page textarea:focus-visible {\n  outline: 2px solid color-mix(in srgb, var(--dshpp-accent) 55%, transparent);\n  outline-offset: 1px;\n}\n.dshpp-page textarea {\n  width: 100%;\n  min-height: 320px;\n  resize: vertical;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 0.86em;\n  line-height: 1.6;\n}\n\n.dshpp-page .dshpp-btn {\n  font: inherit;\n  font-size: 0.9em;\n  border-radius: 8px;\n  padding: 6px 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-fg);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--dshpp-line-strong);\n}\n.dshpp-page .dshpp-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n/* \uC8FC \uBC84\uD2BC: brand-primary \uB97C \uBC30\uACBD\uC73C\uB85C \uC4F0\uC9C0 \uC54A\uB294\uB2E4. \uB2E4\uD06C \uBAA8\uB4DC\uC5D0\uC11C \uADF8 \uD1A0\uD070\uC740 \uAC15\uC870 \uAE00\uC790\uC0C9\uC774\uB77C\n   \uADF8\uB300\uB85C \uBC30\uACBD\uC73C\uB85C \uAE54\uBA74 "\uD770 \uBC14\uD0D5\uC5D0 \uD770 \uAE00\uC790" \uC0AC\uAC01\uD615\uC774 \uB41C\uB2E4. \uC5EC\uAE30\uC11C\uB294 \uACE0\uC815\uB41C \uC2E4\uC0C9 \uB179\uC0C9 + \uD770 \uAE00\uC790\uB97C \uC4F4\uB2E4. */\n.dshpp-page {\n  --dshpp-solid: #2f6b4f;\n  --dshpp-solid-hover: #3a8260;\n  --dshpp-solid-danger: #a63b3b;\n  --dshpp-solid-danger-hover: #bd4747;\n}\n.dshpp-page .dshpp-btn-primary {\n  background: var(--dshpp-solid);\n  border-color: var(--dshpp-solid);\n  color: #fff;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-btn-primary:hover:not(:disabled) {\n  background: var(--dshpp-solid-hover);\n  border-color: var(--dshpp-solid-hover);\n}\n.dshpp-page .dshpp-btn-solid-danger {\n  background: var(--dshpp-solid-danger);\n  border-color: var(--dshpp-solid-danger);\n  color: #fff;\n}\n.dshpp-page .dshpp-btn-solid-danger:hover:not(:disabled) {\n  background: var(--dshpp-solid-danger-hover);\n  border-color: var(--dshpp-solid-danger-hover);\n}\n.dshpp-page .dshpp-btn-danger {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n.dshpp-page .dshpp-btn-tiny {\n  padding: 3px 8px;\n  font-size: 0.82em;\n}\n\n.dshpp-page .dshpp-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-size: 0.8em;\n  border: 1px solid var(--dshpp-line);\n  color: var(--dshpp-mute);\n}\n.dshpp-page .dshpp-pill.is-ok {\n  color: var(--dshpp-ok);\n  border-color: color-mix(in srgb, var(--dshpp-ok) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-wait {\n  color: var(--dshpp-warn);\n  border-color: color-mix(in srgb, var(--dshpp-warn) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-bad {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n\n.dshpp-page .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-table th,\n.dshpp-page .dshpp-table td {\n  text-align: left;\n  padding: 7px 10px;\n  border-bottom: 1px solid var(--dshpp-line);\n  vertical-align: top;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-table th {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 0.95em;\n}\n.dshpp-page .dshpp-group-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  padding: 8px 0;\n  cursor: pointer;\n}\n.dshpp-page .dshpp-count {\n  color: var(--dshpp-mute);\n  font-size: 0.85em;\n}\n\n/* \uB4DC\uB9B4 \uCF58\uC194\uC774 \uB0A8\uC740 \uB192\uC774\uB97C \uC804\uBD80 \uCC28\uC9C0\uD55C\uB2E4 */\n.dshpp-page-drill {\n  min-height: 60vh;\n}\n.dshpp-page-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n\n.dshpp-page-foot {\n  margin-top: 28px;\n  padding-top: 14px;\n  border-top: 1px solid var(--dshpp-line);\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n\n/* \uC774\uB984 \uC124\uBA85: \uC81C\uBAA9 \uB4A4\uC758 \uC791\uC740 \uBB3C\uC74C\uD45C */\n.dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.dshpp-help-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 0.85em;\n  line-height: 1;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  border: 1px solid var(--dshpp-line);\n  cursor: help;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n}\n.dshpp-help-btn:hover,\n.dshpp-help-btn[aria-expanded="true"] {\n  color: var(--dshpp-fg);\n  border-color: var(--dshpp-line-strong);\n  background: var(--dshpp-bg-2);\n}\n.dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  width: max-content;\n  max-width: min(340px, 70vw);\n  padding: 9px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-overlay, canvas);\n  color: var(--dshpp-fg);\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);\n  font-size: 0.82em;\n  line-height: 1.6;\n  white-space: normal;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.dshpp-tip b {\n  font-weight: 600;\n}\n\n.dshpp-page .dshpp-warn {\n  margin: 10px 0 0;\n  padding: 8px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-warn) 45%, transparent);\n  color: var(--dshpp-warn);\n  background: color-mix(in srgb, var(--dshpp-warn) 10%, transparent);\n  font-size: 0.86em;\n}\n\n/* \uC561\uC158 \uBC14: \uAC00\uC7A5 \uC790\uC8FC \uC4F0\uB294 "\uC801\uC6A9"\uC744 \uCF58\uD150\uCE20 \uC601\uC5ED \uB9E8 \uC704\uC5D0 \uACE0\uC815\uD55C\uB2E4 */\n.dshpp-page .dshpp-actions {\n  position: sticky;\n  top: 0;\n  z-index: 5;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 0 12px;\n  margin: -4px 0 6px;\n  background: linear-gradient(\n    var(--dsw-alias-bg-base, canvas) 78%,\n    transparent\n  );\n  backdrop-filter: blur(2px);\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-actions .dshpp-pill {\n  margin-left: auto;\n}\n\n/* \uC9C0\uD45C: \uC138 \uC5F4\uB85C \uCD18\uCD18\uD558\uAC8C */\n.dshpp-page .dshpp-metrics {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));\n  gap: 10px;\n  margin: 4px 0 2px;\n}\n.dshpp-page .dshpp-metric {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  padding: 10px 12px;\n  background: var(--dshpp-bg-2);\n  min-width: 0;\n}\n.dshpp-page .dshpp-metric b {\n  display: block;\n  font-size: 1.05em;\n  font-weight: 600;\n  margin-bottom: 2px;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-metric span {\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n\n/* \uC811\uC774\uC2DD \uBE14\uB85D: \uD328\uCE58 \uC0C1\uC138 / \uC720\uC9C0\uBCF4\uC218 / \uC790\uCCB4 \uC810\uAC80 */\n.dshpp-page .dshpp-fold,\n.dshpp-page .dshpp-fold-inline {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  background: var(--dshpp-bg);\n  padding: 0 12px;\n}\n.dshpp-page .dshpp-fold > summary,\n.dshpp-page .dshpp-fold-inline > summary {\n  cursor: pointer;\n  padding: 10px 0;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n  list-style: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-fold > summary::-webkit-details-marker,\n.dshpp-page .dshpp-fold-inline > summary::-webkit-details-marker {\n  display: none;\n}\n.dshpp-page .dshpp-fold > summary::before,\n.dshpp-page .dshpp-fold-inline > summary::before {\n  content: "\u25B8";\n  color: var(--dshpp-mute);\n  font-size: 0.9em;\n  transition: transform 0.12s ease;\n}\n.dshpp-page .dshpp-fold[open] > summary::before,\n.dshpp-page .dshpp-fold-inline[open] > summary::before {\n  transform: rotate(90deg);\n}\n.dshpp-page .dshpp-fold > summary b,\n.dshpp-page .dshpp-fold-inline > summary b {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  margin-left: auto;\n}\n\n/* \uC0C1\uD0DC \uD589(\uC790\uCCB4 \uC810\uAC80 / \uAC15\uD654 \uC139\uC158) */\n.dshpp-page .dshpp-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  padding: 6px 0;\n}\n.dshpp-page .dshpp-line + .dshpp-line {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-line-main {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.92em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-line-main b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-fold-inline {\n  border: 0;\n  padding: 0;\n  background: transparent;\n}\n.dshpp-page .dshpp-fold-inline > summary {\n  padding: 2px 0;\n  color: var(--dshpp-mute);\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-fold-inline[open] {\n  flex-basis: 100%;\n}\n\n/* \uACC4\uCE35\uBCC4 \uC790\uCCB4 \uC810\uAC80: 2\uC5F4/\uB2E4\uC5F4 \uADF8\uB9AC\uB4DC\uB85C \uBC14\uAFD4 \uB354 \uC774\uC0C1 \uD55C \uC904\uC5D0 \uD558\uB098\uC529 \uB450\uC9C0 \uC54A\uB294\uB2E4 */\n.dshpp-page .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n  gap: 2px 14px;\n  padding: 6px 0 10px;\n}\n.dshpp-page .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.84em;\n  min-width: 0;\n  padding: 2px 0;\n}\n.dshpp-page .dshpp-check.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-page .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.dshpp-page .dshpp-check-val {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-variant-numeric: tabular-nums;\n}\n\n/* \uC0C1\uD0DC \uD398\uC774\uC9C0 hero: "\uC9C0\uAE08 \uC5B4\uB5A4 \uC0C1\uD0DC\uC774\uACE0 \uB2E4\uC74C\uC5D0 \uC5B4\uB514\uB97C \uB204\uB974\uB294\uC9C0"\uB97C \uD55C\uB208\uC5D0 \uBCF4\uC5EC\uC900\uB2E4 */\n.dshpp-page .dshpp-hero {\n  border: 1px solid var(--dshpp-line);\n  border-radius: var(--dsw-radius-md, 10px);\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.dshpp-page .dshpp-hero-state {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 1.02em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-hero-state b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-hero-sub {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n.dshpp-page .dshpp-hero-actions {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-btn-lead {\n  padding: 9px 20px;\n  font-size: 0.98em;\n  font-weight: 600;\n  border-radius: 10px;\n}\n.dshpp-page .dshpp-hero-hint {\n  margin: 0;\n  color: var(--dshpp-mute);\n  font-size: 0.84em;\n  line-height: 1.6;\n}\n.dshpp-check.is-warn {\n  color: var(--dshpp-warn);\n}\n\n.dshpp-page .dshpp-probe-msg {\n  margin: 6px 0 0;\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px dashed var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  font-size: 0.82em;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n@container purge-page (max-width: 520px) {\n  .dshpp-page-head {\n    gap: 8px;\n  }\n  .dshpp-page-tabs {\n    gap: 0;\n  }\n  .dshpp-page-tabs button {\n    flex: 1 0 auto;\n    padding-inline: 6px;\n    min-height: 44px;\n  }\n  .dshpp-page-body {\n    padding-top: 12px;\n  }\n  .dshpp-sec {\n    gap: 12px;\n  }\n  .dshpp-page :is(.dshpp-card, section.dshpp-panel, .dshpp-hero) {\n    padding: 12px;\n  }\n  .dshpp-strip {\n    column-gap: 12px;\n  }\n  .dshpp-page :is(.dshpp-row, .dshpp-sub, .dshpp-hero-state) {\n    flex-wrap: wrap;\n  }\n  .dshpp-page :is(input, select, textarea) {\n    max-width: 100%;\n    min-width: 0;\n  }\n  .dshpp-page .dshpp-table {\n    table-layout: fixed;\n    overflow-wrap: anywhere;\n  }\n}\n\n/* The detail route owns scrolling; the sidebar owns its own viewport. */\n.dshpp-detail-settings .dshpp-page {\n  height: auto;\n  overflow: visible;\n  padding-inline: 0;\n}\n\n/* \u2500\u2500 \uC0C1\uD0DC \uD398\uC774\uC9C0 \uC7AC\uBC30\uCE58(1.7.18): \uC0C1\uD0DC \uC694\uC57D / \uD56D\uBAA9 \uADF8\uB8F9 \uC2A4\uC704\uCE58 / \uD544\uD130 / \uAE30\uB85D \uC808\uCC28 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n\n.dshpp-scan {\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 12px;\n  padding: 6px 2px;\n  cursor: pointer;\n  text-decoration: underline;\n  text-underline-offset: 2px;\n  white-space: nowrap;\n}\n.dshpp-scan:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-scan:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n\n.dshpp-health {\n  min-width: 0;\n  margin: 16px 0 12px;\n}\n.dshpp-verdict p,\n.dshpp-scope-values,\n.dshpp-versions,\n.dshpp-copy {\n  color: var(--dshpp-mute);\n  font-size: 12.5px;\n}\n.dshpp-verdict p {\n  margin: 3px 0 0;\n}\n.dshpp-status-title,\n.dshpp-versions,\n.dshpp-admin-actions,\n.dshpp-copy,\n.dshpp-scope-title,\n.dshpp-scope-values {\n  display: flex;\n  align-items: center;\n  gap: 6px 12px;\n  flex-wrap: wrap;\n}\n.dshpp-status-title .dshpp-dot {\n  width: 10px;\n  height: 10px;\n}\n.dshpp-status-title .dshpp-dot.is-ok {\n  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dshpp-ok) 12%, transparent);\n}\n.dshpp-versions {\n  font-size: inherit;\n  gap: 6px 18px;\n}\n.dshpp-strip-item,\n.dshpp-versions,\n.dshpp-copy,\n.dshpp-scope,\n.dshpp-status-body,\n.dshpp-tools {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.dshpp-strip-item {\n  flex-wrap: wrap;\n}\n.dshpp-snapshot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 18px;\n  padding: 12px 0;\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-scope {\n  flex: 1 1 320px;\n}\n.dshpp-shared {\n  margin-bottom: 10px;\n}\n.dshpp-shared p {\n  font-size: 13px;\n  margin: 6px 0 12px;\n  line-height: 1.6;\n}\n.dshpp-scope-title {\n  gap: 6px;\n  font-size: 13px;\n}\n.dshpp-scope-title b {\n  margin-left: 4px;\n  font-weight: 500;\n  color: var(--dshpp-mute);\n}\n.dshpp-scope-values {\n  margin-top: 4px;\n  column-gap: 20px;\n}\n.dshpp-scope-values b {\n  color: var(--dshpp-fg);\n  font-weight: 500;\n}\n.dshpp-status-body .dshpp-notice {\n  display: block;\n  white-space: pre-wrap;\n  margin: 10px 0;\n}\n.dshpp-notice.is-wait {\n  color: var(--dshpp-warn);\n}\n.dshpp-copy:has(textarea) {\n  flex-basis: 100%;\n}\n.dshpp-copy label,\n.dshpp-copy textarea {\n  display: block;\n  width: 100%;\n}\n.dshpp-copy textarea {\n  margin-top: 6px;\n  font:\n    12px/1.6 ui-monospace,\n    monospace;\n  color: var(--dshpp-fg);\n  background: var(--dshpp-bg-2);\n  padding: 10px;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 8px;\n}\n.dshpp-admin {\n  margin-top: 12px;\n}\n.dshpp-page .dshpp-tools[open],\n.dshpp-page .dshpp-admin[open] {\n  padding-bottom: 14px;\n}\n.dshpp-tools > :not(summary) {\n  margin-top: 10px;\n}\n.dshpp-scope-values > span,\n.dshpp-status-ops {\n  min-width: 0;\n}\n.dshpp-page :is(.dshpp-tools, .dshpp-admin, .dshpp-patch-details) > summary {\n  min-height: 42px;\n  font-weight: 550;\n}\n.dshpp-admin-actions {\n  margin: 5px 0;\n}\n.dshpp-page .dshpp-table .dshpp-id {\n  padding-inline: 7px;\n  white-space: nowrap;\n  width: 52px;\n}\n.dshpp-options > * {\n  min-width: 0;\n}\n@container purge-page (min-width: 740px) {\n  .dshpp-options.is-pair {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 12px;\n  }\n  .dshpp-options.is-pair:has(.dshpp-cg-section details[open]) {\n    display: block;\n  }\n  .dshpp-options.is-pair .dshpp-sw {\n    min-height: 128px;\n  }\n}\n.dshpp-page .dshpp-status-body :is(button, summary):focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 3px;\n}\n.dshpp-bar {\n  display: flex;\n  height: 5px;\n  border-radius: 99px;\n  overflow: hidden;\n  background: var(--dshpp-bg-2);\n  margin: 10px 0 12px;\n}\n.dshpp-bar i {\n  display: block;\n  height: 100%;\n}\n.dshpp-bar .is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-bar .is-wait {\n  background: var(--dshpp-warn);\n}\n.dshpp-bar .is-bad {\n  background: var(--dshpp-bad);\n}\n.dshpp-tile.is-bad .dshpp-tile-v {\n  color: var(--dshpp-bad);\n}\n.dshpp-tiles {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 10px;\n}\n.dshpp-tile {\n  padding: 6px 10px;\n  background: var(--dshpp-bg-2);\n  border-radius: 8px;\n  min-width: 0;\n}\n.dshpp-tile-k {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n  white-space: nowrap;\n}\n.dshpp-tile-v {\n  margin-top: 2px;\n  font-size: 18px;\n  font-weight: 640;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-tile.is-ok .dshpp-tile-v {\n  color: var(--dshpp-ok);\n}\n.dshpp-tile.is-wait .dshpp-tile-v {\n  color: var(--dshpp-warn);\n}\n.dshpp-tile.is-off .dshpp-tile-v {\n  color: var(--dshpp-mute);\n}\n\n.dshpp-switches {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 12px;\n  margin-top: 12px;\n}\n.dshpp-sw {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 12px 14px;\n  background: var(--dshpp-bg);\n  min-width: 0;\n}\n.dshpp-sw.is-on {\n  box-shadow: inset 3px 0 0 var(--dshpp-accent);\n}\n.dshpp-sw-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n.dshpp-sw-t {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-weight: 600;\n  min-width: 0;\n}\n.dshpp-sw-d {\n  margin: 6px 0 8px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  color: var(--dshpp-mute);\n}\n.dshpp-sw-f {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n.dshpp-chip {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  padding: 2px 8px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-chip.is-on {\n  color: var(--dshpp-accent);\n  border-color: currentColor;\n}\n.dshpp-track {\n  position: relative;\n  width: 42px;\n  height: 24px;\n  flex: none;\n  padding: 0;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  background: var(--dshpp-bg-2);\n  cursor: pointer;\n}\n.dshpp-track.is-on {\n  background: var(--dshpp-accent);\n  border-color: var(--dshpp-accent);\n}\n.dshpp-track:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n.dshpp-knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 18px;\n  height: 18px;\n  border-radius: 99px;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);\n  transition: transform 0.15s ease;\n}\n.dshpp-track.is-on .dshpp-knob {\n  transform: translateX(18px);\n}\n.dshpp-sw-note {\n  margin: 6px 0 0;\n  font-size: 12.5px;\n  color: var(--dshpp-ok);\n}\n.dshpp-sw-note.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-sw-hint {\n  margin: 6px 2px 0;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-filter {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n  margin: 10px 0 8px;\n}\n.dshpp-fbtn {\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--dshpp-mute);\n  border-radius: 99px;\n  padding: 4px 10px;\n  min-height: 32px;\n  font: inherit;\n  font-size: 12.5px;\n  cursor: pointer;\n}\n.dshpp-fbtn:hover {\n  background: var(--dshpp-bg-2);\n}\n.dshpp-fbtn.is-cur {\n  color: var(--dshpp-accent);\n  border-color: currentColor;\n  background: color-mix(in srgb, var(--dshpp-accent) 10%, transparent);\n}\n.dshpp-fbtn-n {\n  margin-left: 5px;\n  opacity: 0.7;\n  font-variant-numeric: tabular-nums;\n}\n.dshpp-filter-hint {\n  margin-left: auto;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-caret {\n  width: 12px;\n  flex: none;\n  color: var(--dshpp-mute);\n  font-size: 10px;\n}\n.dshpp-group-chips {\n  margin-left: auto;\n  display: flex;\n  gap: 4px;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n}\n.dshpp-group-notes {\n  margin: 0;\n  padding: 0 12px 8px 30px;\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-row-note {\n  display: block;\n  margin-top: 1px;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n\n.dshpp-flow {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  padding: 13px 15px;\n  margin-top: 12px;\n  background: var(--dshpp-bg);\n}\n.dshpp-flow h4 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.dshpp-steps {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 12px;\n}\n.dshpp-step {\n  display: flex;\n  gap: 9px;\n  min-width: 0;\n}\n.dshpp-step-no {\n  width: 20px;\n  height: 20px;\n  flex: none;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 99px;\n  display: grid;\n  place-items: center;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n.dshpp-step b {\n  display: block;\n  font-size: 12.5px;\n  font-weight: 600;\n}\n.dshpp-step span {\n  font-size: 11.5px;\n  color: var(--dshpp-mute);\n}\n.dshpp-flow-foot {\n  margin: 10px 0 0;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n}\n\n/* \uC881\uC740 \uD654\uBA74: \uB450 \uC5F4 \u2192 \uD55C \uC5F4, \uB124 \uCE78 \u2192 2\xD72, \uC2A4\uC704\uCE58\uB294 \uD130\uCE58 \uBAA9\uD45C\uB97C \uD0A4\uC6B4\uB2E4 */\n@container purge-page (max-width: 640px) {\n  .dshpp-page .dshpp-status-ops :is(button, .dshpp-scan),\n  .dshpp-page .dshpp-copy button {\n    min-height: 40px;\n  }\n  .dshpp-status-ops {\n    width: 100%;\n  }\n  .dshpp-tiles {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .dshpp-switches {\n    grid-template-columns: 1fr;\n  }\n  .dshpp-steps {\n    grid-template-columns: 1fr;\n  }\n  .dshpp-filter-hint {\n    display: none;\n  }\n  .dshpp-track {\n    width: 46px;\n    height: 26px;\n  }\n  .dshpp-knob {\n    width: 20px;\n    height: 20px;\n  }\n  .dshpp-track.is-on .dshpp-knob {\n    transform: translateX(20px);\n  }\n  .dshpp-group-notes {\n    padding-left: 12px;\n  }\n  /* \uC881\uC740 \uD654\uBA74: \uADF8\uB8F9 \uBA38\uB9AC\uB294 \uC904\uBC14\uAFC8\uC744 \uD5C8\uC6A9\uD558\uACE0 \uC0C1\uD0DC \uBC30\uC9C0\uB294 \uB530\uB85C \uD55C \uC904\uC744 \uC4F4\uB2E4. \uADF8\uB7EC\uC9C0 \uC54A\uC73C\uBA74 \uCCAB \uBC30\uC9C0\uB9CC \uBCF4\uC778\uB2E4 */\n  .dshpp-group-h {\n    flex-wrap: wrap;\n    row-gap: 4px;\n  }\n  .dshpp-group-chips {\n    flex: 1 0 100%;\n    margin-left: 0;\n    justify-content: flex-start;\n  }\n  .dshpp-group-h {\n    justify-content: flex-start;\n    column-gap: 8px;\n  }\n  .dshpp-group-h .dshpp-count {\n    margin-left: auto;\n  }\n  /* 360px \uC5D0\uC11C 3\uC5F4 \uD45C\uAC00 \uCEE8\uD14C\uC774\uB108\uB97C \uB6AB\uB294\uB2E4. \uC5F4 \uB108\uBE44\uB97C \uACE0\uC815\uD558\uACE0 \uC0C1\uD0DC \uB0B1\uB9D0\uC758 \uC904\uBC14\uAFC8\uC744 \uD5C8\uC6A9\uD55C\uB2E4 */\n  .dshpp-page .dshpp-table {\n    width: 100%;\n    table-layout: fixed;\n  }\n  .dshpp-page .dshpp-table :is(th, td):first-child {\n    width: 44px;\n  }\n  .dshpp-page .dshpp-table :is(th, td):last-child {\n    width: 88px;\n  }\n  .dshpp-page .dshpp-table .dshpp-pill {\n    white-space: normal;\n    text-align: center;\n  }\n  .dshpp-sw-d,\n  .dshpp-sw-hint,\n  .dshpp-group-notes {\n    overflow-wrap: anywhere;\n  }\n}\n\n@container purge-page (max-width: 400px) {\n  .dshpp-tile-k {\n    white-space: normal;\n  }\n  .dshpp-fbtn {\n    padding: 4px 8px;\n    font-size: 12px;\n  }\n  .dshpp-sw {\n    padding: 11px 12px;\n  }\n}\n\n/* \uD328\uCE58 \uC0C1\uC138 */\n.dshpp-patch-details {\n  display: block;\n}\n.dshpp-fold-t {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  margin: 0;\n  font-size: 13px;\n  font-weight: 600;\n}\n.dshpp-fold-n {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n}\n\n/* \u2500\u2500 \uC2DC\uC548\uC5D0 \uB9DE\uCD98 \uC2DC\uAC01 \uC815\uB9AC(1.7.18): \uC22B\uC790, \uAC04\uACA9, \uBAA8\uC11C\uB9AC, \uC0C9\uC744 \uAC19\uC740 \uB208\uAE08\uC73C\uB85C \uD1B5\uC77C\uD55C\uB2E4 \u2500\u2500\u2500\u2500\u2500\u2500\n   DSH \uC790\uCCB4 brand \uC0C9\uC740 \uB2E8\uC0C9 \uD751\uBC31\uC774\uC9C0\uB9CC \uC2DC\uC548\uC740 \uBE0C\uB79C\uB4DC \uD30C\uB791/\uCD08\uB85D\uC744 \uC4F4\uB2E4. \uC5EC\uAE30\uC11C\uB294\n   \uC774 \uD398\uC774\uC9C0 \uC548\uC5D0\uC11C\uB9CC \uB36E\uC5B4\uC368 \uD328\uB110\uC758 \uB2E4\uB978 \uBE14\uB85D\uC5D0 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uAC8C \uD55C\uB2E4. */\n.dshpp-page {\n  --pg-accent: #2563eb;\n  --pg-ok: #15803d;\n  --pg-warn: #b45309;\n}\n\n/* \uC81C\uBAA9 \uC904: \uD398\uC774\uC9C0 \uC774\uB984 + \uB3D9\uC791 \uBB36\uC74C + \uC2A4\uCE94 \uC2DC\uAC01 */\n.dshpp-status-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px;\n  flex-wrap: wrap;\n  margin: 2px 0 16px;\n}\n.dshpp-status-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 650;\n  letter-spacing: -0.2px;\n}\n.dshpp-status-ops {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-status-note {\n  margin: -8px 0 12px;\n  font-size: 12.5px;\n  color: var(--dshpp-mute);\n}\n\n/* \uAE30\uBCF8 \uBC84\uD2BC\uC740 \uC704\uC758 \uB2E8\uC0C9 \uBC30\uC0C9\uC744 \uADF8\uB300\uB85C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uD398\uC774\uC9C0 \uBC30\uACBD\uC774 \uD22C\uBA85\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. */\n.dshpp-page .dshpp-btn {\n  font-size: 13px;\n  padding: 7px 13px;\n  border-radius: 9px;\n  line-height: 1.2;\n}\n\n.dshpp-tile-k {\n  font-size: 11.5px;\n}\n.dshpp-tile-v {\n  font-size: 19px;\n  font-weight: 640;\n}\n\n/* \uC2A4\uC704\uCE58: \uB2E8\uC0C9 \uAC80\uC815\uC774 \uC544\uB2C8\uB77C \uBE0C\uB79C\uB4DC \uD30C\uB791 */\n.dshpp-sw {\n  padding: 15px 17px;\n  border-radius: 12px;\n}\n.dshpp-sw-t {\n  font-size: 14px;\n}\n.dshpp-sw-d {\n  font-size: 12.5px;\n}\n.dshpp-chip {\n  font-size: 11.5px;\n  padding: 2px 8px;\n}\n.dshpp-track.is-on {\n  background: var(--pg-accent);\n  border-color: var(--pg-accent);\n}\n\n/* \uD544\uD130 \uC904: \uC120\uD0DD \uC0C1\uD0DC\uB294 \uC2DC\uC548\uC758 \uD30C\uB780 \uD14C\uB450\uB9AC + \uC605\uC740 \uBC30\uACBD */\n.dshpp-fbtn {\n  font-size: 12.5px;\n}\n.dshpp-fbtn.is-cur {\n  color: var(--pg-accent);\n  border-color: var(--pg-accent);\n  background: color-mix(in srgb, var(--pg-accent) 10%, transparent);\n}\n\n/* \uC0C1\uC138 \uD45C: \uBCF8\uBB38 13px, \uC0C1\uD0DC \uBC30\uC9C0 11.5px */\n.dshpp-page .dshpp-table {\n  font-size: 13px;\n}\n.dshpp-page .dshpp-table th {\n  font-size: 11.5px;\n  letter-spacing: 0.03em;\n  padding: 7px 15px;\n}\n.dshpp-page .dshpp-table td {\n  padding: 7px 15px;\n}\n.dshpp-page .dshpp-pill {\n  font-size: 11.5px;\n  padding: 2px 8px;\n}\n.dshpp-caret {\n  font-size: 10px;\n}\n.dshpp-group-notes {\n  font-size: 11.5px;\n}\n\n/* \uAE30\uB85D \uC808\uCC28 */\n.dshpp-flow {\n  padding: 16px 18px;\n  border-radius: 12px;\n}\n.dshpp-flow h4 {\n  font-size: 13.5px;\n}\n.dshpp-step b {\n  font-size: 13px;\n}\n.dshpp-step span {\n  font-size: 12.5px;\n}\n\n/* \uC0C1\uC138 \uD45C \uB450 \uBC88\uC9F8 \uC904: \uC601\uBB38 \uC2DD\uBCC4\uC790(\uC2DC\uC548\uC758 \uB450 \uC904 \uAD6C\uC870\uC5D0 \uB9DE\uCDA4) */\n.dshpp-row-en {\n  display: block;\n  margin-top: 1px;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 11px;\n  color: var(--dshpp-mute);\n  letter-spacing: 0.01em;\n}\n\n.dshpp-scope-head,\n.dshpp-scope-toolbar,\n.dshpp-scope-actions {\n  display: flex;\n  gap: 10px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.dshpp-scope-head {\n  justify-content: space-between;\n  margin-bottom: 18px;\n}\n.dshpp-scope-body {\n  min-width: 0;\n}\n.dshpp-scope-muted {\n  color: var(--dshpp-mute);\n  font-size: 13px;\n}\n.dshpp-scope-ok {\n  color: var(--dshpp-ok);\n  margin: 0 0 10px;\n}\n.dshpp-scope-info {\n  border-radius: 12px;\n  padding: 14px 16px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-accent) 22%, transparent);\n  background: color-mix(in srgb, var(--dshpp-accent) 5%, transparent);\n  margin: 12px 0;\n}\n.dshpp-scope-info p {\n  margin: 4px 0;\n  font-size: 13px;\n  line-height: 1.65;\n}\n.dshpp-scope-info button {\n  margin-top: 6px;\n}\n.dshpp-scope-modes {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 3px;\n  background: var(--dshpp-bg-2);\n  padding: 4px;\n  border-radius: 12px;\n  border: 1px solid var(--dshpp-line);\n}\n.dshpp-scope-modes button {\n  border: 0;\n  border-radius: 8px;\n  background: none;\n  color: var(--dshpp-mute);\n  font: inherit;\n  padding: 8px 2px;\n  cursor: pointer;\n}\n.dshpp-scope-modes button:hover,\n.dshpp-scope-row:hover {\n  background: var(--dshpp-bg-2);\n}\n.dshpp-scope-modes button[aria-pressed="true"] {\n  font-weight: 600;\n  color: var(--dshpp-accent);\n  background: color-mix(in srgb, var(--dshpp-accent) 10%, transparent);\n}\n.dshpp-scope-toolbar {\n  margin: 22px 0 10px;\n}\n.dshpp-scope-toolbar input {\n  margin-left: auto;\n  color: inherit;\n  font: inherit;\n  padding: 7px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--dshpp-line);\n  background: transparent;\n  min-width: 0;\n}\n.dshpp-scope-list {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  overflow: hidden;\n}\n.dshpp-scope-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 13px 16px;\n  overflow-wrap: anywhere;\n}\nlabel.dshpp-scope-row {\n  cursor: pointer;\n}\n.dshpp-scope-row + .dshpp-scope-row {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-scope-row input {\n  flex: none;\n  width: 17px;\n  height: 17px;\n  margin: 0;\n  accent-color: var(--dshpp-accent);\n}\n.dshpp-scope-row code {\n  display: block;\n  font-size: 12px;\n  color: var(--dshpp-mute);\n  margin-top: 2px;\n}\n.dshpp-scope-row .dshpp-chip {\n  margin-left: auto;\n  flex-shrink: 0;\n}\n.dshpp-scope-row.is-checked {\n  background: color-mix(in srgb, var(--dshpp-accent) 5%, transparent);\n}\n.dshpp-presets :focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 1px;\n}\n@container purge-page (max-width: 520px) {\n  .dshpp-scope-toolbar input {\n    width: 100%;\n  }\n  .dshpp-scope-row {\n    padding: 12px;\n  }\n  .dshpp-scope-head {\n    gap: 14px;\n  }\n  .dshpp-scope-modes button {\n    font-size: 13px;\n  }\n}\n\n.dshpp-scope-dialog {\n  width: min(420px, calc(100vw - 32px));\n  max-height: calc(100dvh - 48px);\n  overflow: auto;\n  border-radius: 18px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-layer-1, Canvas);\n  color: var(--dsw-alias-label-primary, CanvasText);\n  box-shadow: 0 16px 68px #0003;\n  padding: 24px;\n  margin: auto;\n  text-align: left;\n  font: inherit;\n}\n.dshpp-scope-dialog::backdrop {\n  background: rgb(0 0 0 / 36%);\n}\n.dshpp-scope-dialog h3 {\n  font-size: 18px;\n  margin: 0 0 12px;\n}\n.dshpp-scope-dialog p {\n  font-size: 14px;\n  line-height: 1.65;\n  margin: 8px 0;\n}\n.dshpp-scope-dialog .dshpp-scope-actions {\n  justify-content: flex-end;\n  margin-top: 20px;\n}\n';
+// src/styles/panel.css
+var panel_default = '/* Unified Purge Panel Design System\n   Scoped strictly to .purge.dshpp-page and panel modal overlays.\n   Follows DSH host theme tokens (--dsw-alias-*) with clean dark & light fallbacks. */\n\n.purge.dshpp-page {\n  --p-bg: var(--dsw-alias-bg-base, #141416);\n  --p-surface: var(--dsw-alias-bg-layer-1, #1b1b1f);\n  --p-chip: var(--dsw-alias-bg-layer-2, #25262b);\n  --p-hover: rgb(255 255 255 / 0.04);\n  --p-press: rgb(255 255 255 / 0.075);\n  --p-line: rgb(255 255 255 / 0.13);\n  --p-border: rgb(255 255 255 / 0.24);\n\n  --p-segment: var(--dsw-alias-bg-layer-1, #1e1f23);\n  --p-segment-on: var(--dsw-alias-bg-layer-2, #2b2d33);\n  --p-segment-edge: rgb(255 255 255 / 0.11);\n  --p-segment-shadow: none;\n\n  --p-fg: var(--dsw-alias-label-primary, #f3f4f6);\n  --p-fg-2: var(--dsw-alias-label-secondary, #9ea4b0);\n  --p-fg-3: var(--dsw-alias-label-tertiary, #707683);\n\n  --p-primary: var(--dsw-alias-button-primary-fill, #f3f4f6);\n  --p-primary-fg: var(--dsw-alias-button-primary-label, #141416);\n  --p-primary-hover: rgb(0 0 0 / 0.09);\n  --p-switch-on: var(--dsw-alias-button-primary-fill, #f3f4f6);\n  --p-knob-on: var(--dsw-alias-button-primary-label, #141416);\n  --p-switch-off: #3a3c42;\n  --p-knob-off: #c2c6cf;\n\n  --p-accent: var(--dsw-alias-brand-primary, #7aaaff);\n  --p-ok: var(--dsw-alias-state-success-primary, #4cc38a);\n  --p-warn: var(--dsw-alias-state-warn-primary, #e5a93c);\n  --p-bad: var(--dsw-alias-state-error-primary, #ec6e6e);\n  --p-bad-solid: #c03f3f;\n\n  --p-font: var(\n    --dsh-font-family,\n    "Segoe UI Variable",\n    "Segoe UI",\n    "Apple SD Gothic Neo",\n    "Malgun Gothic",\n    system-ui,\n    sans-serif\n  );\n  --p-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;\n\n  /* Motion curves */\n  --p-ease: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --p-spring: cubic-bezier(0.3, 1.35, 0.5, 1);\n\n  /* Unified spacing & control rhythm tokens */\n  --p-space-section: 26px;\n  --p-space-head: 12px;\n  --p-space-title: 4px;\n  --p-ctrl-h: 32px;\n\n  /* Legacy alias bindings for nested shared components */\n  --dshpp-line: var(--p-line);\n  --dshpp-line-strong: var(--p-border);\n  --dshpp-fg: var(--p-fg);\n  --dshpp-ink: var(--p-fg);\n  --dshpp-mute: var(--p-fg-2);\n  --dshpp-bg: var(--p-surface);\n  --dshpp-bg-2: var(--p-chip);\n  --dshpp-paper: var(--p-bg);\n  --dshpp-fill: var(--p-hover);\n  --dshpp-accent: var(--p-accent);\n  --dshpp-ok: var(--p-ok);\n  --dshpp-warn: var(--p-warn);\n  --dshpp-bad: var(--p-bad);\n\n  container-name: purge purge-page;\n  container-type: inline-size;\n  position: relative;\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  padding: 0;\n  overflow: hidden;\n  background: var(--p-bg);\n  color: var(--p-fg);\n  font-family: var(--p-font);\n  font-size: var(--dsh-content-font-size, 14px);\n  line-height: 1.5;\n  word-break: keep-all;\n  overflow-wrap: anywhere;\n  -webkit-font-smoothing: antialiased;\n}\n\nhtml:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,\n[data-theme="light"] .purge.dshpp-page {\n  --p-bg: var(--dsw-alias-bg-base, #ffffff);\n  --p-surface: var(--dsw-alias-bg-layer-1, #f6f7f9);\n  --p-chip: var(--dsw-alias-bg-layer-2, #eceef2);\n  --p-hover: rgb(15 23 42 / 0.038);\n  --p-press: rgb(15 23 42 / 0.075);\n  --p-line: rgb(15 23 42 / 0.13);\n  --p-border: rgb(15 23 42 / 0.25);\n\n  --p-segment: #eeeff2;\n  --p-segment-on: #ffffff;\n  --p-segment-edge: rgb(15 23 42 / 0.09);\n  --p-segment-shadow: 0 1px 2px rgb(15 23 42 / 0.06);\n\n  --p-fg: var(--dsw-alias-label-primary, #15171c);\n  --p-fg-2: var(--dsw-alias-label-secondary, #555b66);\n  --p-fg-3: var(--dsw-alias-label-tertiary, #7a818e);\n\n  --p-primary: var(--dsw-alias-button-primary-fill, #181a1f);\n  --p-primary-fg: var(--dsw-alias-button-primary-label, #ffffff);\n  --p-primary-hover: rgb(255 255 255 / 0.12);\n  --p-switch-on: var(--dsw-alias-button-primary-fill, #181a1f);\n  --p-knob-on: var(--dsw-alias-button-primary-label, #ffffff);\n  --p-switch-off: #b5bac4;\n  --p-knob-off: #ffffff;\n\n  --p-accent: var(--dsw-alias-brand-primary, #2563eb);\n  --p-ok: var(--dsw-alias-state-success-primary, #15803d);\n  --p-warn: var(--dsw-alias-state-warn-primary, #b45309);\n  --p-bad: var(--dsw-alias-state-error-primary, #dc2626);\n  --p-bad-solid: #c53030;\n}\n\n.purge.dshpp-page *,\n.purge.dshpp-page *::before,\n.purge.dshpp-page *::after {\n  box-sizing: border-box;\n}\n.purge.dshpp-page [hidden] {\n  display: none !important;\n}\n.purge.dshpp-page :where(h1, h2, h3, h4, p, ul, ol, dl, dd) {\n  margin: 0;\n  padding: 0;\n}\n.purge.dshpp-page :where(ul, ol) {\n  list-style: none;\n}\n.purge.dshpp-page :where(button, input, select, textarea) {\n  font: inherit;\n  color: inherit;\n}\n.purge.dshpp-page :focus-visible {\n  outline: 2px solid var(--p-accent);\n  outline-offset: 2px;\n}\n.purge.dshpp-page code {\n  font-family: var(--p-mono);\n  font-size: 0.9em;\n}\n.purge.dshpp-page a {\n  color: var(--p-fg-2);\n  text-decoration: none;\n  font-size: 0.9286em;\n  transition: color 120ms;\n}\n.purge.dshpp-page a:hover {\n  color: var(--p-fg);\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n\n/* Detail settings host owns scroll */\n.dshpp-detail-settings .purge.dshpp-page {\n  height: auto;\n  overflow: visible;\n}\n.dshpp-detail-settings .purge .pg-scroll {\n  height: auto;\n  overflow: visible;\n  scrollbar-gutter: auto;\n}\n.dshpp-detail-settings .purge .pg-shell {\n  max-width: none;\n  padding: 12px 0 24px;\n}\n\n/* \u2500\u2500 Shell \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-scroll {\n  height: 100%;\n  overflow-y: auto;\n  scrollbar-gutter: stable;\n  scrollbar-width: thin;\n  scrollbar-color: var(--p-border) transparent;\n}\n.purge .pg-shell {\n  max-width: 920px;\n  margin: 0 auto;\n  padding: 30px 32px 52px;\n}\n\n/* Topbar: balanced icon tile + title + version + Global Edition */\n.purge .pg-topbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px 20px;\n}\n.purge .pg-brand {\n  display: flex;\n  align-items: center;\n  gap: 13px;\n  min-width: 0;\n}\n.purge .pg-brand-mark {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 38px;\n  height: 38px;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  background: var(--p-surface);\n  background: color-mix(in srgb, var(--p-fg) 4%, var(--p-bg));\n  color: var(--p-fg);\n  box-shadow:\n    0 1px 2px rgb(0 0 0 / 0.08),\n    inset 0 1px 0 rgb(255 255 255 / 0.04);\n}\n.purge .pg-brand-mark svg {\n  display: block;\n}\n.purge .pg-brand-copy {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 2px;\n  min-width: 0;\n}\n.purge .pg-brand-title {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n}\n.purge .pg-brand h1 {\n  font-size: 1.4286em;\n  font-weight: 650;\n  line-height: 1.15;\n  letter-spacing: -0.025em;\n  color: var(--p-fg);\n}\n.purge .pg-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 19px;\n  padding: 0 6px;\n  border-radius: 5px;\n  background: var(--p-chip);\n  color: var(--p-fg-2);\n  font-family: var(--p-mono);\n  font-size: 0.7857em;\n  font-weight: 500;\n  line-height: 1;\n  transform: translateY(-1px);\n}\n.purge .pg-edition {\n  color: var(--p-fg-3);\n  font-size: 0.8214em;\n  font-weight: 500;\n  line-height: 1.25;\n  letter-spacing: 0.005em;\n}\n.purge .pg-host-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 5px 11px;\n  border: 1px solid var(--p-border);\n  border-radius: 999px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.8571em;\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.purge .pg-host-pill b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n\n/* Segmented Pill Navigation (Opus-inspired sliding indicator) */\n.purge .pg-nav {\n  margin: 18px -4px 0;\n  padding: 4px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.purge .pg-nav::-webkit-scrollbar {\n  display: none;\n}\n.purge .pg-segments {\n  position: relative;\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  width: max-content;\n  padding: 3px;\n  border: 1px solid var(--p-border);\n  border-radius: 11px;\n  background: var(--p-segment);\n  isolation: isolate;\n}\n.purge .pg-segments button {\n  position: relative;\n  appearance: none;\n  height: 30px;\n  padding: 0 18px;\n  border: 0;\n  border-radius: 8px;\n  background: none;\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  font-weight: 500;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: color 130ms var(--p-ease);\n}\n.purge .pg-segments button::after {\n  content: attr(data-label);\n  display: block;\n  height: 0;\n  overflow: hidden;\n  visibility: hidden;\n  font-weight: 600;\n}\n.purge .pg-segments button:hover,\n.purge .pg-segments button[aria-selected="true"] {\n  color: var(--p-fg);\n}\n.purge .pg-segments button[aria-selected="true"] {\n  font-weight: 600;\n}\n.purge .pg-segments button:focus-visible {\n  outline-offset: -1px;\n}\n.purge .pg-segment-pill {\n  position: absolute;\n  z-index: -1;\n  top: 3px;\n  bottom: 3px;\n  left: 3px;\n  width: calc((100% - 6px) / var(--purge-count, 7));\n  border: 1px solid var(--p-segment-edge);\n  border-radius: 8px;\n  background: var(--p-segment-on);\n  box-shadow: var(--p-segment-shadow);\n  transform: translateX(calc(var(--purge-at, 0) * 100%));\n}\n.purge .pg-segment-pill.is-ready {\n  transition: transform 240ms var(--p-ease);\n}\n\n/* Main Panel Area & Smooth Tab Entrance */\n@keyframes pg-enter {\n  from {\n    opacity: 0;\n    transform: translateY(5px);\n  }\n}\n\n.purge .pg-main {\n  padding-top: 24px;\n  min-width: 0;\n}\n.purge .pg-view {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-section);\n  min-width: 0;\n  animation: pg-enter 200ms var(--p-ease) backwards;\n}\n.purge .pg-notices {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  margin-top: 14px;\n}\n.purge .pg-notices:empty {\n  display: none;\n}\n.purge .pg-foot {\n  margin-top: 40px;\n  padding-top: 16px;\n  border-top: 1px solid var(--p-line);\n  color: var(--p-fg-3);\n  font-size: 0.8214em;\n}\n\n/* Strip legacy card chrome inside redesigned page */\n.purge.dshpp-page .dshpp-card,\n.purge.dshpp-page section.dshpp-panel,\n.purge.dshpp-page .dshpp-panel {\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  min-width: 0;\n}\n.purge.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n}\n\n/* \u2500\u2500 Consistent Typography & Vertical Section Rhythm \u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-sec {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n  min-width: 0;\n}\n.purge .pg-sec + .pg-sec {\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-sec-head,\n.purge .dshpp-head,\n.purge .dshpp-sub {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 16px;\n  margin: 0;\n}\n.purge .pg-sec-title-group {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-title);\n  min-width: 0;\n}\n.purge .pg-sec-title,\n.purge .dshpp-title,\n.purge .dshpp-head h3,\n.purge .dshpp-sub h4 {\n  font-size: 1.0357em;\n  font-weight: 600;\n  line-height: 1.35;\n  letter-spacing: -0.01em;\n  color: var(--p-fg);\n}\n.purge .pg-sec-sub,\n.purge .dshpp-hint,\n.purge .dshpp-muted,\n.purge .dshpp-block-hint {\n  color: var(--p-fg-2) !important;\n  font-size: 0.8929em !important;\n  line-height: 1.5 !important;\n  margin: 0;\n}\n.purge .pg-muted {\n  color: var(--p-fg-3);\n  font-size: 0.875em;\n  line-height: 1.45;\n}\n.purge .pg-actions-row,\n.purge .dshpp-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* \u2500\u2500 Status Dots, Pills, Banners & Notices \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-dot {\n  display: inline-block;\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--p-fg-3);\n  transition: background-color 180ms var(--p-ease);\n}\n.purge .dshpp-dot.is-ok {\n  background: var(--p-ok);\n}\n.purge .dshpp-dot.is-warn {\n  background: var(--p-warn);\n}\n.purge .dshpp-dot.is-bad {\n  background: var(--p-bad);\n}\n\n.purge .dshpp-pill,\n.purge .dshpp-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 2px 8px;\n  border: 1px solid var(--p-border);\n  border-radius: 999px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.8em;\n  font-weight: 500;\n  line-height: 1.45;\n  white-space: nowrap;\n}\n.purge .dshpp-pill::before {\n  content: none;\n}\n.purge .dshpp-pill.is-ok {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-ok) 14%, transparent);\n  color: var(--p-ok);\n}\n.purge .dshpp-pill.is-wait {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-warn) 15%, transparent);\n  color: var(--p-warn);\n}\n.purge .dshpp-pill.is-bad {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-bad) 14%, transparent);\n  color: var(--p-bad);\n}\n.purge .dshpp-pill.is-muted,\n.purge .dshpp-pill.is-miss {\n  border-color: transparent;\n  background: var(--p-chip);\n  color: var(--p-fg-3);\n}\n\n.purge .dshpp-notice {\n  display: block;\n  margin: 0;\n  font-size: 0.8929em;\n  line-height: 1.5;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.purge .dshpp-notice.is-ok {\n  color: var(--p-ok);\n}\n.purge .dshpp-notice.is-wait {\n  color: var(--p-warn);\n}\n.purge .dshpp-notice.is-bad {\n  color: var(--p-bad);\n}\n\n.purge .dshpp-warn,\n.purge .pg-banner {\n  padding: 11px 14px;\n  border-radius: 10px;\n  border: 1px solid color-mix(in srgb, var(--p-warn) 32%, transparent);\n  background: color-mix(in srgb, var(--p-warn) 8%, transparent);\n  color: var(--p-warn);\n  font-size: 0.9em;\n  line-height: 1.55;\n  margin: 0;\n}\n.purge .pg-banner.is-bad {\n  border-color: color-mix(in srgb, var(--p-bad) 34%, transparent);\n  background: color-mix(in srgb, var(--p-bad) 8%, transparent);\n  color: var(--p-bad);\n}\n.purge .pg-banner.is-info {\n  border-color: var(--p-line);\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n}\n.purge .pg-banner-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* \u2500\u2500 Buttons (Opus-style tactile hover/press feedback) \u2500\u2500\u2500 */\n.purge .dshpp-btn {\n  position: relative;\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: var(--p-ctrl-h);\n  padding: 0 13px;\n  border: 1px solid var(--p-border);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--p-fg);\n  font-size: 0.91em;\n  font-weight: 500;\n  line-height: 1.2;\n  white-space: nowrap;\n  cursor: pointer;\n  transition:\n    transform 110ms var(--p-ease),\n    border-color 120ms,\n    opacity 120ms;\n}\n.purge .dshpp-btn::before {\n  content: "";\n  position: absolute;\n  inset: -1px;\n  border-radius: inherit;\n  background: var(--p-press);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 140ms;\n}\n.purge .dshpp-btn:hover:not(:disabled)::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--p-fg-3);\n}\n.purge .dshpp-btn:active:not(:disabled) {\n  transform: scale(0.975);\n  transition-duration: 50ms;\n}\n.purge .dshpp-btn:disabled {\n  opacity: 0.42;\n  cursor: not-allowed;\n}\n.purge .dshpp-btn-primary,\n.purge .dshpp-btn-apply {\n  border-color: transparent;\n  background: var(--p-primary);\n  color: var(--p-primary-fg);\n  font-weight: 600;\n}\n.purge .dshpp-btn-primary::before,\n.purge .dshpp-btn-apply::before {\n  background: var(--p-primary-hover);\n}\n.purge .dshpp-btn-primary:hover:not(:disabled),\n.purge .dshpp-btn-apply:hover:not(:disabled) {\n  border-color: transparent;\n}\n.purge .dshpp-btn-danger {\n  border-color: color-mix(in srgb, var(--p-bad) 36%, transparent);\n  color: var(--p-bad);\n  background: transparent;\n}\n.purge .dshpp-btn-danger::before {\n  background: color-mix(in srgb, var(--p-bad) 10%, transparent);\n}\n.purge .dshpp-btn-danger:hover:not(:disabled) {\n  border-color: var(--p-bad);\n}\n.purge .dshpp-btn-solid-danger {\n  border-color: transparent;\n  background: var(--p-bad-solid);\n  color: #fff;\n  font-weight: 600;\n}\n.purge .dshpp-btn-solid-danger::before {\n  background: rgb(255 255 255 / 0.12);\n}\n.purge .dshpp-btn-solid-danger:hover:not(:disabled) {\n  border-color: transparent;\n}\n.purge .dshpp-btn-tiny {\n  min-height: 28px;\n  padding: 0 10px;\n  border-radius: 7px;\n  font-size: 0.8571em;\n}\n.purge .pg-text-btn,\n.purge .dshpp-scan {\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-height: 28px;\n  padding: 0 8px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  font-weight: 500;\n  white-space: nowrap;\n  text-decoration: none;\n  cursor: pointer;\n  transition:\n    background-color 120ms,\n    color 120ms,\n    transform 90ms var(--p-ease);\n}\n.purge .pg-text-btn:hover:not(:disabled),\n.purge .dshpp-scan:hover:not(:disabled) {\n  background: var(--p-hover);\n  color: var(--p-fg);\n}\n.purge .pg-text-btn:active:not(:disabled),\n.purge .dshpp-scan:active:not(:disabled) {\n  transform: scale(0.98);\n}\n.purge .pg-text-btn:disabled,\n.purge .dshpp-scan:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n/* \u2500\u2500 Inputs & Selects (consistent 32px single-line height) \u2500 */\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ),\n.purge select:not(.rt-eng-select),\n.purge textarea:not(.rt-textarea) {\n  max-width: 100%;\n  border: 1px solid var(--p-border);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--p-fg);\n  font-size: 0.91em;\n  transition:\n    border-color 120ms,\n    background-color 120ms;\n}\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ),\n.purge select:not(.rt-eng-select) {\n  height: var(--p-ctrl-h);\n  min-height: var(--p-ctrl-h);\n  padding: 0 10px;\n}\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ):hover,\n.purge select:not(.rt-eng-select):hover,\n.purge textarea:not(.rt-textarea):hover {\n  border-color: var(--p-fg-3);\n}\n.purge input::placeholder,\n.purge textarea::placeholder {\n  color: var(--p-fg-3);\n}\n.purge select:not(.rt-eng-select) option {\n  background: var(--p-bg);\n  color: var(--p-fg);\n}\n.purge textarea:not(.rt-textarea),\n.purge .dshpp-area {\n  display: block;\n  width: 100%;\n  min-height: 176px;\n  padding: 11px 13px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-family: var(--p-mono);\n  font-size: 0.8929em;\n  line-height: 1.6;\n  resize: vertical;\n}\n.purge .dshpp-area:disabled {\n  opacity: 0.5;\n}\n\n/* \u2500\u2500 Tactile Spring Switch Control (Opus Lever Motion) \u2500\u2500\u2500 */\n.purge .dshpp-track,\n.purge input.pg-switch,\n.purge .dshpp-setting-row input[role="switch"],\n.purge label.dshpp-scope-row > input[type="checkbox"] {\n  appearance: none;\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 999px;\n  background: var(--p-switch-off);\n  cursor: pointer;\n  transition: background-color 160ms var(--p-ease);\n}\n.purge .dshpp-track .dshpp-knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--p-knob-off);\n  transition:\n    transform 240ms var(--p-spring),\n    background-color 160ms;\n}\n.purge .dshpp-track.is-on {\n  background: var(--p-switch-on);\n}\n.purge .dshpp-track.is-on .dshpp-knob {\n  background: var(--p-knob-on);\n  transform: translateX(16px);\n}\n.purge .dshpp-track:active:not(:disabled) .dshpp-knob {\n  transform: scale(0.9);\n  transition-duration: 80ms;\n}\n.purge .dshpp-track.is-on:active:not(:disabled) .dshpp-knob {\n  transform: translateX(16px) scale(0.9);\n  transition-duration: 80ms;\n}\n\n.purge input.pg-switch::before,\n.purge .dshpp-setting-row input[role="switch"]::before,\n.purge label.dshpp-scope-row > input[type="checkbox"]::before {\n  content: "";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--p-knob-off);\n  transition:\n    transform 240ms var(--p-spring),\n    background-color 160ms;\n}\n.purge input.pg-switch:checked,\n.purge .dshpp-setting-row input[role="switch"]:checked,\n.purge label.dshpp-scope-row > input[type="checkbox"]:checked {\n  background: var(--p-switch-on);\n  border: 0;\n}\n.purge input.pg-switch:checked::before,\n.purge .dshpp-setting-row input[role="switch"]:checked::before,\n.purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {\n  background: var(--p-knob-on);\n  transform: translateX(16px);\n}\n.purge label:active input.pg-switch:not(:disabled)::before,\n.purge input.pg-switch:active:not(:disabled)::before,\n.purge .dshpp-setting-row:active input[role="switch"]:not(:disabled)::before,\n.purge\n  label.dshpp-scope-row:active\n  > input[type="checkbox"]:not(:disabled)::before {\n  transform: scale(0.9);\n  transition-duration: 80ms;\n}\n.purge label:active input.pg-switch:checked:not(:disabled)::before,\n.purge input.pg-switch:checked:active:not(:disabled)::before,\n.purge\n  .dshpp-setting-row:active\n  input[role="switch"]:checked:not(:disabled)::before,\n.purge\n  label.dshpp-scope-row:active\n  > input[type="checkbox"]:checked:not(:disabled)::before {\n  transform: translateX(16px) scale(0.9);\n  transition-duration: 80ms;\n}\n.purge .dshpp-track:disabled,\n.purge input.pg-switch:disabled,\n.purge .dshpp-setting-row input[role="switch"]:disabled,\n.purge label.dshpp-scope-row > input[type="checkbox"]:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n/* Compact secondary switch inside dependent sub-options */\n.purge input.pg-switch.is-sm {\n  width: 32px;\n  height: 18px;\n}\n.purge input.pg-switch.is-sm::before {\n  width: 14px;\n  height: 14px;\n}\n.purge input.pg-switch.is-sm:checked::before {\n  transform: translateX(14px);\n}\n.purge label:active input.pg-switch.is-sm:checked:not(:disabled)::before,\n.purge input.pg-switch.is-sm:checked:active:not(:disabled)::before {\n  transform: translateX(14px) scale(0.9);\n}\n\n/* \u2500\u2500 Flat Settings List Rows & Dependent Sub-Options \u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .pg-list > * + * {\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-list > * > .pg-row:first-child {\n  border-top: 0;\n}\n.purge .pg-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px 24px;\n  min-height: 52px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .pg-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge label.pg-row {\n  cursor: pointer;\n}\n.purge label.pg-row:active::before {\n  background: var(--p-press);\n}\n.purge .pg-row:first-child {\n  border-top: 0;\n}\n.purge .pg-row-body {\n  position: relative;\n  flex: 1;\n  min-width: 0;\n}\n.purge .pg-row-title {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 0.9643em;\n  font-weight: 550;\n  color: var(--p-fg);\n  line-height: 1.4;\n}\n.purge .pg-row-desc {\n  margin-top: 2px;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  line-height: 1.45;\n}\n.purge .pg-row-ctrl {\n  position: relative;\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n  gap: 8px;\n  flex: none;\n}\n\n/* Parent + dependent child option grouped visually without a full-width divider */\n.purge .pg-option-group > .pg-row {\n  border-top: 0;\n}\n.purge .pg-disclosure {\n  display: grid;\n  grid-template-rows: 0fr;\n  opacity: 0;\n  visibility: hidden;\n  pointer-events: none;\n  transition:\n    grid-template-rows 240ms var(--p-ease),\n    opacity 160ms var(--p-ease),\n    visibility 0s linear 240ms;\n}\n.purge .pg-disclosure.is-open {\n  grid-template-rows: 1fr;\n  opacity: 1;\n  visibility: visible;\n  pointer-events: auto;\n  transition:\n    grid-template-rows 260ms var(--p-ease),\n    opacity 220ms var(--p-ease) 30ms,\n    visibility 0s linear 0s;\n}\n.purge .pg-disclosure-inner {\n  min-height: 0;\n  overflow: hidden;\n}\n.purge .pg-sub-group {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 0 0 0 10px;\n  padding: 2px 0 14px 14px;\n  border-left: 2px solid var(--p-line);\n  transition: border-color 160ms var(--p-ease);\n}\n.purge .pg-sub-group.is-active {\n  border-left-color: var(--p-border);\n}\n.purge .pg-sub-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px 20px;\n  padding: 6px 0;\n  cursor: pointer;\n  transition: opacity 160ms var(--p-ease);\n}\n.purge .pg-sub-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -8px;\n  border-radius: 8px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .pg-sub-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .pg-sub-row:active::before {\n  background: var(--p-press);\n}\n.purge .pg-sub-row.is-muted {\n  opacity: 0.7;\n}\n.purge .pg-sub-row.is-muted:hover {\n  opacity: 1;\n}\n.purge .pg-sub-row .pg-row-title {\n  font-size: 0.9em;\n  font-weight: 500;\n  color: var(--p-fg-2);\n}\n.purge .pg-sub-row.is-active .pg-row-title {\n  color: var(--p-fg);\n}\n.purge .pg-sub-row .pg-row-desc {\n  font-size: 0.835em;\n  color: var(--p-fg-3);\n}\n\n/* \u2500\u2500 Status Tab: Hero, Meta Strip, Patch Band \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-status-body {\n  display: flex;\n  flex-direction: column;\n  gap: 22px;\n  min-width: 0;\n}\n.purge .dshpp-status-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 14px 20px;\n}\n.purge .dshpp-verdict {\n  min-width: 0;\n}\n.purge .dshpp-status-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 1.2857em;\n  font-weight: 600;\n  line-height: 1.35;\n  letter-spacing: -0.015em;\n  color: var(--p-fg);\n}\n.purge .dshpp-status-title .dshpp-dot {\n  width: 9px;\n  height: 9px;\n}\n.purge .dshpp-verdict p {\n  margin-top: 4px;\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  line-height: 1.5;\n}\n.purge .dshpp-status-ops {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n\n/* Meta bar (scope + version + copy) */\n.purge .dshpp-snapshot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 20px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n  border-bottom: 1px solid var(--p-line);\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 14px;\n  flex: 1 1 320px;\n  min-width: 0;\n}\n.purge .dshpp-scope-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .dshpp-scope-title strong {\n  color: var(--p-fg-3);\n  font-weight: 500;\n}\n.purge .dshpp-scope-title b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-scope-values {\n  display: inline-flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px 12px;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope-values b {\n  color: var(--p-fg);\n  font-weight: 500;\n}\n.purge .dshpp-copy {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.purge .dshpp-copy textarea {\n  min-height: 110px;\n  margin-top: 6px;\n}\n.purge .dshpp-strip {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n}\n.purge .dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .dshpp-strip-item b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-versions {\n  display: inline-flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 14px;\n}\n\n/* Patch Summary Band */\n.purge .pg-band {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  padding: 16px 20px;\n  border-radius: 12px;\n  background: var(--p-surface);\n}\n.purge .pg-band-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 8px 16px;\n}\n.purge .pg-band-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.9643em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-tiles {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px 20px;\n}\n.purge .dshpp-tile {\n  min-width: 0;\n}\n.purge .dshpp-tile-k {\n  color: var(--p-fg-2);\n  font-size: 0.8571em;\n}\n.purge .dshpp-tile-v {\n  margin-top: 2px;\n  color: var(--p-fg);\n  font-size: 1.5714em;\n  font-weight: 600;\n  line-height: 1.25;\n  font-variant-numeric: tabular-nums lining-nums;\n}\n.purge .dshpp-tile.is-wait .dshpp-tile-v {\n  color: var(--p-warn);\n}\n.purge .dshpp-tile.is-bad .dshpp-tile-v {\n  color: var(--p-bad);\n}\n.purge .dshpp-tile.is-off .dshpp-tile-v {\n  color: var(--p-fg-3);\n}\n.purge .dshpp-bar {\n  display: flex;\n  gap: 2px;\n  height: 4px;\n  border-radius: 999px;\n  overflow: hidden;\n  background: var(--p-chip);\n}\n.purge .dshpp-bar i {\n  display: block;\n  height: 100%;\n  transition: width 320ms var(--p-ease);\n}\n.purge .dshpp-bar .is-ok {\n  background: var(--p-ok);\n}\n.purge .dshpp-bar .is-wait {\n  background: var(--p-warn);\n}\n.purge .dshpp-bar .is-bad {\n  background: var(--p-bad);\n}\n.purge .pg-cat-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 20px;\n  padding-top: 12px;\n  border-top: 1px solid var(--p-line);\n  font-size: 0.875em;\n  color: var(--p-fg-2);\n}\n.purge .pg-cat-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .pg-cat-item code {\n  color: var(--p-fg);\n  font-variant-numeric: tabular-nums;\n}\n.purge .pg-cat-item.has-issue code {\n  color: var(--p-bad);\n}\n\n/* Filter Bar & Patch Table */\n.purge .dshpp-filter {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 12px;\n}\n.purge .dshpp-fbtn {\n  appearance: none;\n  height: 28px;\n  padding: 0 11px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  font-weight: 500;\n  cursor: pointer;\n  transition:\n    background-color 120ms,\n    color 120ms;\n}\n.purge .dshpp-fbtn:hover {\n  color: var(--p-fg);\n  background: var(--p-hover);\n}\n.purge .dshpp-fbtn.is-cur {\n  background: var(--p-chip);\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-fbtn-n {\n  margin-left: 5px;\n  color: var(--p-fg-3);\n  font-variant-numeric: tabular-nums;\n}\n.purge .pg-group-block {\n  margin-top: 14px;\n}\n.purge .pg-group-block:first-child {\n  margin-top: 0;\n}\n.purge .pg-group-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 6px 0 8px;\n  border-bottom: 1px solid var(--p-line);\n  font-size: 0.8571em;\n  color: var(--p-fg-2);\n}\n.purge .pg-group-label strong {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.9em;\n}\n.purge .dshpp-table th,\n.purge .dshpp-table td {\n  padding: 9px 10px 9px 0;\n  border-bottom: 1px solid var(--p-line);\n  text-align: left;\n  vertical-align: top;\n}\n.purge .dshpp-table tr:last-child td {\n  border-bottom: 0;\n}\n.purge .dshpp-table th {\n  color: var(--p-fg-3);\n  font-size: 0.8571em;\n  font-weight: 500;\n}\n.purge .dshpp-table .dshpp-id {\n  width: 52px;\n  color: var(--p-fg-3);\n  font-family: var(--p-mono);\n  font-size: 0.88em;\n  white-space: nowrap;\n}\n.purge .dshpp-row-en {\n  display: block;\n  color: var(--p-fg-3);\n  font-size: 0.86em;\n  margin-top: 2px;\n}\n.purge .dshpp-row-note {\n  display: block;\n  color: var(--p-fg-2);\n  font-size: 0.86em;\n  margin-top: 3px;\n}\n\n/* Self-Check Grid & Runtime Evidence */\n.purge .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));\n  gap: 6px 24px;\n  padding: 8px 0 4px;\n}\n.purge .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n  padding: 4px 0;\n  font-size: 0.8929em;\n}\n.purge .dshpp-check.is-warn {\n  color: var(--p-warn);\n}\n.purge .dshpp-check.is-bad {\n  color: var(--p-bad);\n}\n.purge .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.purge .dshpp-check-val {\n  margin-left: auto;\n  color: var(--p-fg-3);\n  font-family: var(--p-mono);\n  font-size: 0.88em;\n  white-space: nowrap;\n}\n.purge .pg-evidence {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 20px;\n  padding: 10px 14px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-size: 0.8571em;\n  color: var(--p-fg-2);\n}\n.purge .pg-evidence span b {\n  color: var(--p-fg);\n  font-weight: 550;\n  margin-left: 5px;\n}\n.purge .pg-log-box {\n  padding: 12px 14px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-family: var(--p-mono);\n  font-size: 0.84em;\n  line-height: 1.6;\n  color: var(--p-fg-2);\n  white-space: pre-wrap;\n  overflow-x: auto;\n}\n\n/* Inline HelpTip (used only for per-layer dynamic backend notes) */\n.purge .dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.purge .dshpp-help-btn {\n  appearance: none;\n  display: inline-grid;\n  place-items: center;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 1px solid var(--p-border);\n  border-radius: 50%;\n  background: transparent;\n  color: var(--p-fg-3);\n  font-size: 10px;\n  line-height: 1;\n  cursor: help;\n}\n.purge .dshpp-help-btn:hover,\n.purge .dshpp-help-btn[aria-expanded="true"] {\n  border-color: var(--p-fg-2);\n  color: var(--p-fg);\n}\n.purge .dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  width: max-content;\n  max-width: min(320px, 70vw);\n  padding: 9px 12px;\n  border: 1px solid var(--p-border);\n  border-radius: 9px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);\n  font-size: 0.86em;\n  line-height: 1.5;\n  white-space: normal;\n}\n\n/* \u2500\u2500 Presets Tab \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-scope-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.purge .dshpp-scope-head .dshpp-status-title {\n  font-size: 1.0714em;\n}\n.purge .dshpp-scope-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.purge .dshpp-scope-muted {\n  color: var(--p-fg-2);\n  font-size: 0.8929em;\n}\n.purge .dshpp-scope-ok {\n  color: var(--p-ok);\n  font-size: 0.9em;\n}\n.purge .dshpp-scope-body {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  min-width: 0;\n}\n.purge .dshpp-scope-modes {\n  display: inline-grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 2px;\n  width: fit-content;\n  padding: 3px;\n  border-radius: 10px;\n  background: var(--p-segment);\n  border: 1px solid var(--p-border);\n}\n.purge .dshpp-scope-modes button {\n  appearance: none;\n  min-width: 106px;\n  height: 30px;\n  padding: 0 14px;\n  border: 1px solid transparent;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.91em;\n  font-weight: 500;\n  cursor: pointer;\n  transition:\n    background-color 140ms var(--p-ease),\n    border-color 140ms var(--p-ease),\n    color 140ms var(--p-ease);\n}\n.purge .dshpp-scope-modes button:hover {\n  color: var(--p-fg);\n}\n.purge .dshpp-scope-modes button[aria-pressed="true"] {\n  background: var(--p-segment-on);\n  border-color: var(--p-segment-edge);\n  color: var(--p-fg);\n  font-weight: 600;\n  box-shadow: var(--p-segment-shadow);\n}\n.purge .dshpp-scope-info {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 13px 16px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope-info strong {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-scope-toolbar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-top: 4px;\n}\n.purge .dshpp-scope-toolbar strong {\n  font-size: 0.9643em;\n  font-weight: 600;\n}\n.purge .dshpp-scope-toolbar input {\n  min-width: 210px;\n  margin-left: auto;\n}\n.purge .dshpp-scope-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .dshpp-scope-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  min-height: 52px;\n  padding: 10px 0;\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-scope-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .dshpp-scope-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-scope-row:first-child {\n  border-top: 0;\n}\n.purge label.dshpp-scope-row {\n  cursor: pointer;\n}\n.purge label.dshpp-scope-row:active::before {\n  background: var(--p-press);\n}\n.purge .dshpp-scope-row > div {\n  position: relative;\n  order: 1;\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-scope-row .dshpp-chip {\n  position: relative;\n  order: 2;\n  flex-shrink: 0;\n}\n.purge label.dshpp-scope-row > input[type="checkbox"] {\n  position: relative;\n  order: 3;\n}\n.purge .dshpp-scope-row strong {\n  color: var(--p-fg);\n  font-weight: 550;\n}\n.purge .dshpp-scope-row code {\n  margin-left: 8px;\n  color: var(--p-fg-3);\n  font-size: 0.85em;\n}\n\n/* \u2500\u2500 Prompts Tab & Injection Settings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-composer-settings {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-section);\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-setting-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 46px;\n  padding: 8px 0;\n  border-top: 1px solid var(--p-line);\n  color: var(--p-fg);\n  font-size: 0.95em;\n  font-weight: 500;\n  cursor: pointer;\n}\n.purge .dshpp-setting-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .dshpp-setting-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-setting-row:active::before {\n  background: var(--p-press);\n}\n.purge .dshpp-setting-row:first-child {\n  border-top: 0;\n}\n.purge .pg-grid-2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px 16px;\n}\n.purge .pg-field-group {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n  font-size: 0.88em;\n  color: var(--p-fg-2);\n}\n.purge .pg-field-group textarea {\n  min-height: 58px;\n  padding: 8px 11px;\n  border-radius: 8px;\n  line-height: 1.5;\n}\n\n/* \u2500\u2500 Rules & Skills (Consistent Rhythm + Balanced Empty States) \u2500\u2500 */\n.purge .dshpp-block {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding-top: 20px;\n  margin-top: 8px;\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-block-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n.purge .dshpp-block-head h4 {\n  font-size: 0.9643em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-policy-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.purge .dshpp-policy-row label {\n  font-weight: 550;\n  color: var(--p-fg);\n}\n.purge .dshpp-cwd-path {\n  font-family: var(--p-mono);\n  font-size: 0.83em;\n  color: var(--p-fg-3);\n  line-height: 1.4;\n}\n.purge .dshpp-cwd-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .dshpp-cwd-item {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 9px 0;\n  border-top: 1px solid var(--p-line);\n  cursor: pointer;\n}\n.purge .dshpp-cwd-item:first-child {\n  border-top: 0;\n}\n.purge .dshpp-cwd-item input[type="checkbox"] {\n  margin-top: 3px;\n  accent-color: var(--p-accent);\n}\n.purge .dshpp-cwd-main {\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-cwd-name {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-weight: 550;\n}\n.purge .dshpp-cwd-badge,\n.purge .dshpp-cwd-size {\n  font-size: 0.82em;\n  color: var(--p-fg-3);\n}\n.purge .dshpp-cwd-sub,\n.purge .dshpp-cwd-prev {\n  margin-top: 2px;\n  font-size: 0.85em;\n  color: var(--p-fg-2);\n}\n\n/* Compact inline empty state for local workspace files */\n.purge .pg-inline-empty {\n  padding: 11px 14px;\n  border-radius: 9px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.88em;\n  line-height: 1.45;\n}\n\n/* Balanced single-panel empty state for empty Skills / Rules */\n.purge .pg-empty-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding: 20px;\n  border: 1px solid var(--p-border);\n  border-radius: 12px;\n  background: var(--p-surface);\n}\n.purge .pg-empty-card.is-centered {\n  align-items: center;\n  text-align: center;\n  padding: 28px 20px;\n}\n.purge .pg-empty-card p {\n  color: var(--p-fg-2);\n  font-size: 0.91em;\n}\n\n/* Master-Detail Split (shown only when items exist or editing) */\n.purge .dshpp-split {\n  display: grid;\n  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);\n  gap: 16px;\n  align-items: stretch;\n}\n.purge .dshpp-rulelist {\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--p-bg);\n}\n.purge .dshpp-rulebody {\n  flex: 1;\n  max-height: 360px;\n  overflow-y: auto;\n}\n.purge .dshpp-ruleitem {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--p-line);\n  cursor: pointer;\n  transition: background-color 120ms;\n}\n.purge .dshpp-ruleitem:last-child {\n  border-bottom: 0;\n}\n.purge .dshpp-ruleitem:hover {\n  background: var(--p-hover);\n}\n.purge .dshpp-ruleitem.is-edit {\n  background: var(--p-surface);\n}\n.purge .dshpp-rule-main {\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-rule-name {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  font-family: inherit;\n  font-size: 0.93em;\n  font-weight: 550;\n  color: var(--p-fg);\n}\n.purge .dshpp-rule-meta {\n  display: block;\n  margin-top: 2px;\n  font-family: var(--p-mono);\n  font-size: 0.8em;\n  color: var(--p-fg-3);\n}\n.purge .dshpp-rule-ops {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-shrink: 0;\n}\n.purge .dshpp-create {\n  padding: 10px 12px;\n  border-top: 1px solid var(--p-line);\n  background: var(--p-surface);\n}\n/* Uniform 2-column grid for narrow sidebar create form */\n.purge .pg-create-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  align-items: center;\n}\n.purge .pg-create-grid > * {\n  width: 100%;\n  min-width: 0;\n}\n/* Clean single-row form when rules list is empty */\n.purge .pg-create-bar {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px auto;\n  gap: 8px;\n  align-items: center;\n}\n.purge .pg-create-bar > * {\n  min-width: 0;\n}\n.purge .dshpp-editor {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n  min-height: 220px;\n  padding: 14px;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  background: var(--p-bg);\n}\n.purge .dshpp-editor.is-active {\n  min-height: 280px;\n}\n.purge .dshpp-editor .dshpp-area {\n  flex: 1;\n  min-height: 200px;\n}\n.purge .dshpp-editor-empty {\n  flex: 1;\n  display: grid;\n  place-items: center;\n  padding: 24px 16px;\n  color: var(--p-fg-3);\n  font-size: 0.9em;\n  text-align: center;\n}\n.purge .dshpp-empty {\n  padding: 20px 16px;\n  color: var(--p-fg-3);\n  font-size: 0.9em;\n  text-align: center;\n}\n.purge .dshpp-skel {\n  border-radius: 10px;\n  background: var(--p-surface);\n}\n\n/* \u2500\u2500 Drill Tab \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-drill {\n  min-height: 60vh;\n}\n.purge .pg-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n/* \uD328\uB110\uC758 \uACF5\uD1B5 \uBC84\uD2BC \uAE00\uC790\uC0C9 \uC0C1\uC18D\uC774 \uB0B4\uC7A5 \uCF58\uC194\uC758 \uBC18\uC804 \uB77C\uBCA8 \uBC84\uD2BC\uC744 \uB36E\uC9C0 \uC54A\uAC8C \uD569\uB2C8\uB2E4. */\n.purge .pg-drill .rt-btn-primary {\n  color: var(\n    --dsw-alias-label-primary-inverted,\n    var(--dsw-alias-bg-layer-1, #fff)\n  );\n}\n.purge .pg-drill-gate {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 14px;\n  padding: 24px !important;\n  border: 1px solid var(--p-border) !important;\n  border-radius: 12px !important;\n  background: var(--p-surface) !important;\n}\n.purge .pg-drill-gate p {\n  color: var(--p-fg-2);\n}\n\n/* \u2500\u2500 Danger Zone (Settings Tab) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-danger-title {\n  color: var(--p-bad);\n}\n\n/* \u2500\u2500 Dialogs & Modals \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-modal-bg,\n.purge .dshpp-updch-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 12050;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgb(0 0 0 / 0.56);\n  backdrop-filter: blur(3px);\n}\n.purge .dshpp-modal,\n.purge .dshpp-updch-card {\n  width: min(440px, 100%);\n  max-height: min(88vh, 720px);\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding: 22px;\n  border: 1px solid var(--p-border);\n  border-radius: 14px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);\n}\n.purge .dshpp-modal h4,\n.purge .dshpp-updch-title {\n  font-size: 1.1429em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-modal p {\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  line-height: 1.55;\n}\n.purge .dshpp-modal-ops,\n.purge .dshpp-updch-ops {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 6px;\n}\n.purge .dshpp-updch-label {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-updch-label span {\n  color: var(--p-fg);\n  font-weight: 500;\n}\n.purge .dshpp-updch-label small {\n  color: var(--p-fg-3);\n  font-size: 0.88em;\n}\n.purge .dshpp-updch-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n  cursor: pointer;\n}\n.purge dialog.dshpp-scope-dialog {\n  max-width: 440px;\n  padding: 22px;\n  border: 1px solid var(--p-border);\n  border-radius: 14px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);\n}\n.purge dialog.dshpp-scope-dialog::backdrop {\n  background: rgb(0 0 0 / 0.56);\n}\n.purge dialog.dshpp-scope-dialog h3 {\n  font-size: 1.12em;\n  font-weight: 600;\n  margin-bottom: 8px;\n}\n.purge dialog.dshpp-scope-dialog p {\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  margin-bottom: 10px;\n}\n\n/* \u2500\u2500 Responsive Container Queries \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n@container purge (max-width: 740px) {\n  .purge .dshpp-split {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .purge .pg-grid-2 {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .purge .pg-create-bar {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n@container purge (max-width: 600px) {\n  .purge .pg-shell {\n    padding: 20px 18px 40px;\n  }\n  .purge .pg-segments button {\n    padding: 0 12px;\n  }\n  .purge .dshpp-tiles {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .purge .dshpp-status-head {\n    flex-direction: column;\n    align-items: stretch;\n  }\n  .purge .dshpp-scope-toolbar input {\n    width: 100%;\n    margin-left: 0;\n  }\n  .purge .dshpp-scope-modes {\n    width: 100%;\n  }\n  .purge .dshpp-scope-modes button {\n    min-width: 0;\n    padding-inline: 8px;\n  }\n}\n\n/* \u2500\u2500 Accessibility: Reduced Motion & High Contrast \u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n@media (prefers-reduced-motion: reduce) {\n  .purge.dshpp-page *,\n  .purge.dshpp-page *::before,\n  .purge.dshpp-page *::after {\n    animation: none !important;\n    transition-duration: 0.01ms !important;\n    transition-delay: 0s !important;\n  }\n  .purge .dshpp-btn:active:not(:disabled),\n  .purge .pg-text-btn:active:not(:disabled),\n  .purge .dshpp-scan:active:not(:disabled) {\n    transform: none;\n  }\n}\n@media (forced-colors: active) {\n  .purge .dshpp-track,\n  .purge input.pg-switch,\n  .purge .dshpp-setting-row input[role="switch"],\n  .purge label.dshpp-scope-row > input[type="checkbox"] {\n    forced-color-adjust: none;\n    background: Canvas;\n    box-shadow: inset 0 0 0 1px CanvasText;\n  }\n  .purge .dshpp-track .dshpp-knob,\n  .purge input.pg-switch::before,\n  .purge .dshpp-setting-row input[role="switch"]::before,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:before {\n    background: CanvasText;\n  }\n  .purge .dshpp-track.is-on,\n  .purge input.pg-switch:checked,\n  .purge .dshpp-setting-row input[role="switch"]:checked,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:checked {\n    background: Highlight;\n    box-shadow: inset 0 0 0 1px Highlight;\n  }\n  .purge .dshpp-track.is-on .dshpp-knob,\n  .purge input.pg-switch:checked::before,\n  .purge .dshpp-setting-row input[role="switch"]:checked::before,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {\n    background: HighlightText;\n  }\n  .purge .dshpp-btn-primary,\n  .purge .dshpp-btn-apply,\n  .purge .dshpp-btn-solid-danger {\n    forced-color-adjust: none;\n    border-color: ButtonText;\n    background: ButtonText;\n    color: ButtonFace;\n  }\n  .purge .dshpp-btn-primary::before,\n  .purge .dshpp-btn-apply::before,\n  .purge .dshpp-btn-solid-danger::before {\n    display: none;\n  }\n  .purge .pg-segments button[aria-selected="true"],\n  .purge .dshpp-scope-modes button[aria-pressed="true"],\n  .purge .dshpp-fbtn.is-cur {\n    forced-color-adjust: none;\n    background: Highlight;\n    color: HighlightText;\n    outline: 1px solid Highlight;\n    outline-offset: -1px;\n  }\n  .purge .pg-segment-pill {\n    display: none;\n  }\n  .purge .dshpp-dot {\n    forced-color-adjust: none;\n    background: CanvasText;\n  }\n  .purge .dshpp-bar i {\n    forced-color-adjust: none;\n  }\n  .purge .dshpp-bar .is-ok {\n    background: Highlight;\n  }\n  .purge .dshpp-bar .is-wait {\n    background: GrayText;\n  }\n  .purge .dshpp-bar .is-bad {\n    background: CanvasText;\n  }\n}\n';
 
 // src/styles/index.js
 var PURGE_CSS = base_default + "\n" + compaction_guard_default;
+var PAGE_CSS = panel_default;
 
 // src/shared/category-counts.js
 var validCount = (n) => Number.isSafeInteger(n) && n >= 0 ? n : null;
@@ -10597,63 +10598,66 @@ var en_default = {
   "file.waitingFor": "Waiting for patch #{id}",
   "overview.patchUnverified": "Patch status unverified",
   "overview.diskOnly": "Disk status only",
-  "overview.scope": "Main prompt scope",
-  "overview.scopeHelp": "This shows eligibility for the main prompt. Host patches and other layers have separate rules.",
+  "overview.scope": "Scope",
   "overview.all": "All presets",
-  "overview.exclude": "Excluded presets \xB7 {n}",
+  "overview.exclude": "Excluding {n} presets",
   "overview.allowlist": "Allowlist \xB7 {n} selected",
-  "overview.invalid": "Invalid preset configuration",
-  "overview.policyOff": "Main prompt off",
+  "overview.invalid": "Invalid preset config",
+  "overview.policyOff": "Injection off",
   "overview.session": "Current session",
-  "overview.matched": "Eligible",
+  "overview.matched": "Active",
   "overview.excluded": "Excluded",
-  "overview.noMatch": "No match",
-  "overview.unselected": "No session selected by the host",
+  "overview.noMatch": "Inactive",
+  "overview.unselected": "No active session",
   "overview.unverified": "Unverified",
   "overview.preset": "Preset",
-  "overview.model": "Model or route",
+  "overview.model": "Model",
   "overview.noModelLimit": "All models",
-  "overview.modelFilter": "Allowed model patterns \xB7 {include} \xB7 Excluded models \xB7 {exclude} \xB7 Excluded providers \xB7 {providers}",
+  "overview.modelFilter": "Allowed {include} \xB7 Excluded {exclude} \xB7 Providers {providers}",
   "overview.badModels": "Invalid model allowlist",
-  "overview.excludeSessions": "Excluded sessions \xB7 {n}",
+  "overview.excludeSessions": "{n} sessions excluded",
   "overview.anySession": "All sessions",
-  "overview.copy": "Copy safe diagnostics",
-  "overview.copied": "Diagnostics copied",
-  "overview.copyHelp": "Includes only versions, platform, compatibility, scope mode, counts and patch issue IDs.",
-  "overview.copyBlocked": "Clipboard unavailable. Copy these diagnostics manually.",
+  "overview.copy": "Copy diagnostics",
+  "overview.copied": "Copied",
+  "overview.copyHelp": "Copies version, platform, compatibility, scope and patch summary.",
+  "overview.copyBlocked": "Clipboard unavailable. Copy the summary below manually.",
   "overview.installed": "Installed",
-  "overview.loaded": "Loaded",
-  "overview.update": "Available",
-  "overview.upToDate": "No update at last check",
-  "overview.unchecked": "No update result yet",
-  "overview.checkError": "Update history unavailable",
-  "overview.notFound": "Package not found",
-  "overview.identical": "Installed and loaded",
-  "overview.checkFailed": "Self-check unavailable",
-  "overview.scanning": "Checking host\u2026",
+  "overview.loaded": "Running",
+  "overview.update": "Update",
+  "overview.upToDate": "Up to date",
+  "overview.unchecked": "Not checked",
+  "overview.checkError": "Check failed",
+  "overview.notFound": "Not found",
+  "overview.identical": "Version",
+  "overview.checkFailed": "Self-check failed",
+  "overview.scanning": "Checking\u2026",
   "overview.unknown": "Status unknown",
-  "overview.incomplete": "Transition incomplete",
+  "overview.incomplete": "Incomplete",
   "overview.restart": "Restart required",
-  "overview.restartHint.web": "Restart this DSH service, then refresh to verify. Reopening the panel alone will not load the changes.",
-  "overview.restartHint": "Quit and reopen DSH, then refresh to verify.",
+  "overview.restartHint.web": "Restart this DSH service and refresh.",
+  "overview.restartHint": "Quit and reopen DSH.",
   "overview.paused": "Disabled",
   "overview.disabled": "Prompt injection is off",
   "overview.issues": "Needs attention",
-  "overview.issuesHint": "Review the issues below before applying again.",
-  "overview.working": "Host operation in progress",
-  "overview.scoped": "Preset allowlist",
-  "overview.sealed": "Host archive still active",
-  "overview.missing": "Host not located",
+  "overview.issuesHint": "Review the issues below before reapplying.",
+  "overview.working": "Applying changes",
+  "overview.scoped": "Allowlist mode",
+  "overview.sealed": "Unpack required",
+  "overview.missing": "Host not found",
   "overview.pending": "Patches pending",
-  "overview.pendingHint.web": "After applying, restart this DSH service and refresh to verify.",
-  "overview.pendingHint": "Quit and reopen DSH after applying.",
-  "overview.running": "Host patches loaded",
-  "overview.runningHint": "Verified at startup. Disk writes complete.",
-  "overview.written": "Disk writes complete",
-  "overview.writtenHint": "Loading in this process has not been verified.",
-  "overview.advanced": "Advanced actions",
-  "overview.adminHint": "Restore reverts host patches and leaves Purge enabled. Uninstall removes plugin data.",
-  "overview.diagnostics": "Detailed diagnostics",
+  "overview.pendingHint.web": "Apply, then restart this DSH service.",
+  "overview.pendingHint": "Apply, then quit and reopen DSH.",
+  "overview.running": "Running normally",
+  "overview.runningHint": "Host patches are active.",
+  "overview.written": "Patches applied",
+  "overview.writtenHint": "Restart DSH to load changes.",
+  "overview.advanced": "Host management",
+  "overview.hostOptions": "Host options",
+  "overview.revertTitle": "Restore host patches",
+  "overview.revertDesc": "Restores host files while keeping your prompts and settings.",
+  "overview.uninstallDesc": "Restores the host and removes Purge and personal data.",
+  "overview.adminHint": "Restore reverts host patches; uninstall removes plugin data.",
+  "overview.diagnostics": "Self-check",
   "overview.maintenance": "Updates and backups",
   "diagnostic.invalidJson": "Invalid package.json",
   "diagnostic.readFailed": "Read failed",
@@ -10707,8 +10711,8 @@ var en_default = {
   "page.description.skills": "DSH skill library",
   "page.tab.drill": "Lab",
   "page.description.drill": "Red team lab and environment",
-  "page.tab.more": "More",
-  "page.description.more": "Chat appearance and server settings",
+  "page.tab.more": "Settings",
+  "page.description.more": "Updates, backups, language, host management",
   "page.compatibility": "Compatibility ",
   "page.readError": "Read failed",
   "page.checking": "Checking\u2026",
@@ -10758,7 +10762,7 @@ var en_default = {
   "page.detail": " Details \xB7 ",
   "page.unavailable": "Service unavailable",
   "page.error": "Could not read status. {error}. Host and patch status unknown. Select Refresh. If it fails again, report this error, your OS, and the DSH and plugin versions.",
-  "page.mismatch": "Backend {backend} and panel {panel} differ. Settings may not take effect. Update both to the same version and restart DSH.",
+  "page.mismatch": "Backend {backend} \xB7 UI {panel}. Restart DSH to load the matching version.",
   "panel.switchCheck": "Files written. Checking the archive switch. Keep DSH open.",
   "panel.saveError": "Save failed",
   "panel.editsPending": "Saved the submitted version. More recent edits are unsaved.",
@@ -10779,9 +10783,9 @@ var en_default = {
   "scope.all": "All presets",
   "scope.allHint": "Use Purge for all presets, including new ones.",
   "scope.allow": "Allowlist",
-  "scope.allowHint": "Only selected presets use Purge. New, unselected and unidentified presets stay off.",
-  "scope.exclude": "Exclude selected",
-  "scope.excludeHint": "Turn off Purge session features for selected presets. New presets are on by default. Shared patches still affect the whole host.",
+  "scope.allowHint": "Only selected presets use Purge.",
+  "scope.exclude": "Exclude",
+  "scope.excludeHint": "Turn off Purge for selected presets and keep it on for others.",
   "scope.restartTitle": "Saved. Restart DSH.",
   "scope.desktop": "Save your work, quit DSH completely and reopen it. Use \u2318Q on macOS or exit from the system tray on Windows.",
   "scope.web": "Save your work and restart this DSH service. Refreshing alone will not reload files. In dsh-go, restart the local engine for This phone or the remote DSH service for SSH.",
@@ -10807,7 +10811,7 @@ var en_default = {
   "scope.invalid": "Invalid settings. All presets are off. Select a valid mode and save.",
   "scope.disabled": "Injection is off on the Prompts tab. Saving the scope leaves it off.",
   "scope.enable": "Enable session features by preset",
-  "scope.shared": "Saving keeps existing desktop fixes and restores other verified shared changes. DSH controls approvals, sandboxing and shared tools. Presets with exclusive prompts (complete) keep their own prompts.",
+  "scope.shared": "Saving restores shared host patches and limits session features to selected presets.",
   "scope.logs": "Log uploads for unselected sessions follow DSH settings. Existing messages are preserved. Start a new session after changing scope.",
   "scope.disk": "Restart the current DSH process for changes on disk to take effect.",
   "scope.status": "View host status",
@@ -10826,13 +10830,13 @@ var en_default = {
   "scope.internalCount": "Internal presets {n}",
   "scope.internal": "Internal",
   "page.readRules": "Reload rules",
-  "page.rulesInfo": "Manage personal rules in $DSH_HOME/rules here. Purge defaults are on the Prompts tab and do not take up personal rule entries.",
-  "page.selectScope": "Choose the active Agent presets on the Presets tab.",
+  "page.rulesInfo": "Manage personal rules in $DSH_HOME/rules.",
+  "page.selectScope": "Choose active Agent presets on the Presets tab.",
   "page.skillError": "Cannot read skills",
-  "page.skillSupport": "This host did not report skill management support. Check the plugin version.",
-  "page.skillLoading": "Checking host support for skills\u2026",
+  "page.skillSupport": "Skill management is unavailable on this host.",
+  "page.skillLoading": "Loading skills\u2026",
   "page.reloadSkills": "Reload skills",
-  "page.skillSource": "Personal skills come from $DSH_HOME/skills. Lab skills are stored separately",
+  "page.skillSource": "Manage personal skills in $DSH_HOME/skills.",
   "page.separate": " and do not appear in your personal list.",
   "page.countError": "Cannot count lab skills \xB7",
   "page.skillFiles": " ({n} files on this device)",
@@ -10864,28 +10868,34 @@ var en_default = {
   "maint.probeResult": "Probe response",
   "maint.pendingProbe": "Waiting for the exact probe text in the response",
   "maint.noProbe": "No active probe",
-  "maint.layerStatus": "Purge status",
-  "maint.checkTitle": "Purge self-check",
+  "maint.layerStatus": "Runtime status",
+  "maint.runtimeControls": "Runtime options",
+  "maint.updatesHeading": "Updates",
+  "maint.checkTitle": "Self-check",
   "maint.checking": "Checking\u2026",
-  "maint.details": "Show details by layer",
-  "maint.na": "Not applicable",
-  "maint.inferred": "Inferred from host",
-  "maint.unverified": "Unconfirmed",
-  "maint.recheck": "Check again",
-  "maint.probeHelp": "Generate a one-time marker and check whether the next response repeats it exactly",
+  "maint.details": "Show layers",
+  "maint.na": "N/A",
+  "maint.inferred": "Inferred",
+  "maint.unverified": "Unverified",
+  "maint.recheck": "Recheck",
+  "maint.probeHelp": "Generate a one-time marker to check prompt delivery.",
   "maint.probe": "Probe",
   "maint.reinforce": "Prompt reinforcement",
-  "maint.reinforceHint": "Adds a reinforcement section at the end of the system prompt. Enabled by default.",
+  "maint.reinforceHint": "Appends the reinforcement section to the system prompt.",
   "maint.enabled": "Enabled",
   "maint.disabled": "Disabled",
   "maint.off": "Turn off",
   "maint.on": "Turn on",
-  "maint.plain": "Plain text fallback after refusal",
-  "maint.plainHint": "Optional and off by default. Initial requests retain their reasoning level. Only retries after refusal use plain text without tools or thinking. Requests with existing tool history keep their settings.",
-  "maint.default": "Disable thinking for new sessions",
-  "maint.defaultHint": "Optional and off by default. Only new desktop sessions start with thinking off. Global settings and current conversations stay unchanged. Turn this off to restore Max.",
-  "maint.newOff": "Enabled (new sessions use Off)",
-  "maint.newMax": "Disabled (new sessions use Max)",
+  "maint.plain": "Plain-text refusal recovery",
+  "maint.plainHint": "Retries a refusal in plain text with thinking and tools off.",
+  "maint.retryMax": "Max retry attempts",
+  "maint.retryMaxHint": "After a refusal, retry up to the selected count. Default 8, maximum 10.",
+  "maint.retryMaxSaved": "Max retry attempts saved: {n}.",
+  "maint.retryMaxOption": "{n}",
+  "maint.default": "Start new sessions with thinking off",
+  "maint.defaultHint": "Sets new desktop sessions to start with thinking off.",
+  "maint.newOff": "New sessions: Off",
+  "maint.newMax": "New sessions: Max",
   "maint.runtime": "Runtime evidence",
   "maint.invalid": "Invalid maintenance response",
   "maint.partial": ". Some targets were updated. Restart the affected DSH processes.",
@@ -10898,16 +10908,16 @@ var en_default = {
   "maint.done": "Maintenance completed",
   "maint.preferences": "Automatic updates",
   "maint.auto": "Check for updates automatically",
-  "maint.autoHint": "Checks 30 seconds after startup, then at the selected interval. Turning this off pauses automatic installation and keeps its saved preference.",
+  "maint.autoHint": "Checks for new releases at the selected interval.",
   "maint.interval": "Update check interval",
   "maint.install": "Install updates automatically",
-  "maint.installHint": "Requires automatic checks and an unpinned stable update. Backs up and verifies the package before installation. Keeps the selected source on failure. Restart DSH manually after installation.",
+  "maint.installHint": "Backs up and installs new stable releases automatically.",
   "maint.paused": "Installation status unverified. Automatic installation paused.",
-  "maint.pausedCheck": "Automatic checks are off. Automatic installation paused.",
-  "maint.start": "Checks after startup. Restart DSH manually after installation.",
+  "maint.pausedCheck": "Automatic checks are off.",
+  "maint.start": "Checks for updates automatically after startup.",
   "maint.mirror": "GitHub mirror (optional)",
   "maint.mirrorPlaceholder": "https://mirror.example.com/",
-  "maint.mirrorHelp": "For checks and downloads. The mirror never receives your GitHub token. Installation still requires an official checksum from GitHub, optionally via the update proxy. Leave blank to disable.",
+  "maint.mirrorHelp": "Used for release lookups and downloads. Leave empty to connect directly.",
   "maint.badList": "Invalid backup list",
   "maint.confirmRollback.web": "Roll back Purge and its entry points? Your current prompts and settings will be kept.",
   "maint.confirmRollback": "Roll back only Purge and its entry points? Current prompts and settings are preserved. Restart DSH afterward. Refreshing the browser is insufficient.",
@@ -10938,7 +10948,7 @@ var en_default = {
   "maint.choose": "Choose a backup to restore",
   "maint.select": "Select backup",
   "maint.rollback": "Roll back plugin",
-  "maint.backupHelp": "Backups stay on this device. Rolling back preserves current prompts, rules and other plugin settings. Restart DSH after installing or rolling back. Refreshing the browser alone does not reload the backend.",
+  "maint.backupHelp": "Rolling back keeps your prompts, rules and settings. Restart DSH afterward.",
   "maint.echoed": "Echoed \xB7 {time}",
   "maint.failedLayers": "Layers not active \xB7 {n}",
   "maint.permissionDifference": "DSH permissions differ from the self-check baseline",
@@ -10968,19 +10978,19 @@ var en_default = {
   "compact.noEstimate": "No context estimate is available for this session yet.",
   "compact.native": "This preset has no local fallback. DSH will continue using native compaction.",
   "compact.unconfirmed": "DSH did not confirm compaction settings. Refresh to verify.",
-  "compact.fallback": "Automatic local fallback",
+  "compact.fallback": "Automatic compaction fallback",
   "compact.context": "Context compaction",
-  "compact.hint": "DSH tries its normal compaction first. Local extraction runs only if summarization is refused or a context or output limit is reached. Extracts may omit details. They are saved to this session and used in later requests.",
-  "compact.detail": "Try to continue in this session if native compaction fails. Later requests use the extract, which may omit details.",
-  "compact.unavailable": "This host has no fallback interface. DSH will use native compaction.",
-  "compact.default": "DSH handles compaction by default. Enable local extraction when a summary is refused or exceeds a limit. No extra model request is made.",
+  "compact.hint": "Uses a local summary when native compaction fails.",
+  "compact.detail": "Uses a local summary when native compaction fails.",
+  "compact.unavailable": "Local fallback is unavailable on this host.",
+  "compact.default": "Uses a local summary when native compaction fails.",
   "compact.on": "Enabled",
-  "compact.recording": "Fallback off \xB7 Diagnostics on",
+  "compact.recording": "Log only",
   "compact.off": "Disabled",
   "compact.refresh": "Refresh",
   "compact.advanced": "Advanced",
-  "compact.observe": " Log compaction failures only",
-  "compact.privacy": "Records only the reason, count, duration and message count for refused summaries. No message text is saved. Cannot be combined with automatic fallback.",
+  "compact.observe": "Log compaction failures only",
+  "compact.privacy": "Records refusal reasons and counts only.",
   "compact.refreshLog": "Refresh log",
   "compact.emptyLog": "No refused summaries recorded.",
   "compact.clear": "Clear this entry",
@@ -11052,7 +11062,7 @@ var en_default = {
   "purge.title": "Patches",
   "override.title": "Prompt",
   "own.title": "Own servers",
-  "own.hint": "One IP or exact hostname per line. account@host is accepted; the account only identifies that host. A hostname also allows the addresses it resolves to. Do not enter a key, a password, or a range.",
+  "own.hint": "One IP or hostname per line. account@host is also accepted.",
   "own.save": "Save list",
   "saved.own": "Own servers saved",
   "saved.own.dropped": "Saved. {n} lines were not a single IP or hostname and were dropped",
@@ -11075,8 +11085,8 @@ var en_default = {
   "table.status": "Status",
   "health.applied": "Applied",
   "status.title": "Purge status",
-  "scan.recent": "Scanned {time} \xB7 click to refresh",
-  "scan.hint": "Click to rescan the host",
+  "scan.recent": "{time} \xB7 Refresh",
+  "scan.hint": "Recheck",
   "health.pending": "Pending",
   "health.issues": "Issues",
   "health.hint.issues": "Includes partial writes, missing required files, read errors and unverified patches. See details below.",
@@ -11118,8 +11128,8 @@ var en_default = {
   "inject.sessions": "Exclude by session",
   "inject.sessionsHint": "Session IDs, comma separated. Empty means no exclusion.",
   "inject.sessionsPlaceholder": "session id",
-  "inject.routes": "Control injection by provider or model",
-  "inject.routesHint": "The model allowlist supports case-insensitive * wildcards (for example deepseek-v4.1-flash* or deepseek-v4-pro*); an empty list adds no restriction. Both preset and model restrictions apply. The native prompt is kept when the allowlist does not match, an exclusion matches, or the current model cannot be identified. Exclusions use exact, case-sensitive DSH IDs. Separate entries with commas or newlines and blur to save. For routing groups use the group model ID, since individual members are hidden. History and global host patches stay unchanged.",
+  "inject.routes": "Exclusions & model filter",
+  "inject.routesHint": "Separate entries with commas or newlines; saves on blur. Allowed models support * wildcards.",
   "inject.badModels": "The model allowlist is invalid. Prompt injection is paused. Enter valid IDs or clear the list to remove the model restriction.",
   "inject.clearModels": "Clear model allowlist",
   "inject.includeModels": "Model allowlist (* wildcard, empty = no limit)",
@@ -11133,11 +11143,11 @@ var en_default = {
   "inject.retry": "Reload injection settings",
   "inject.noHost": "The host does not provide configEditor, so this cannot be written from the UI.",
   "sw.context": "Context management",
-  "sw.context.desc": "Turn off the repeat-call reminder and tool-result pruning. Off by default; tokens grow when on.",
-  "sw.context.hint": "#18 repeat-tool reminder and #19 tool-result pruner. With them off the model no longer gets repeat-call reminders and long tool output is kept in full; the cost is steady token growth. Off by default.",
-  "sw.chip.pending": "{n} patches \xB7 to write",
-  "sw.chip.on": "{n} patches \xB7 {written} written \xB7 {pending} to write",
-  "detail.title": "Patch detail",
+  "sw.context.desc": "Disables repeat-call reminders and tool-result pruning.",
+  "sw.context.hint": "Disables #18 repeat-call reminders and #19 tool-result pruning.",
+  "sw.chip.pending": "{n} patches \xB7 pending",
+  "sw.chip.on": "{written}/{n} applied \xB7 {pending} pending",
+  "detail.title": "Patch list",
   "detail.reading": "Reading",
   "detail.unknown": "Unknown",
   "detail.unlocated": "Host not located",
@@ -11293,11 +11303,14 @@ var en_default = {
   "policy.strict": "Strict",
   "policy.fallback": "Fallback",
   "policy.always": "Always on",
-  "policy.hint": "Strict: always strip AGENTS.md / CLAUDE.md. Fallback: use workspace files only when the prompt box is empty. Always on: keep DSH default behavior.",
+  "policy.desc.strict": "Always excludes workspace AGENTS.md and CLAUDE.md.",
+  "policy.desc.fallback": "Applies workspace files only when the prompt is empty.",
+  "policy.desc.always": "Uses default DSH workspace rule behavior.",
+  "policy.hint": "Applies workspace files only when the prompt is empty.",
   "cwd.title": "Local rules (current folder)",
   "cwd.empty": "No AGENTS.md / CLAUDE.md in this folder",
   "cwd.rescan": "Rescan",
-  "cwd.hint": "Checked files are injected only when the prompt box is empty. A non-empty prompt box always wins.",
+  "cwd.hint": "Checked files are used as fallback when the prompt is empty.",
   "cwd.scope.cwd": "cwd",
   "cwd.scope.ancestor": "ancestor",
   "cwd.scope.root": "project root",
@@ -11452,9 +11465,9 @@ var en_default = {
   "metric.lost.count": "Lost",
   "status.unlocated": "Not located",
   "metric.unlocated": "This install was not found yet",
-  "hooksDeny.title": "Hook interception",
+  "hooksDeny.title": "Hooks bypass",
   "hooksDeny.bypass": "Bypass hook deny / ask (patches 30 / 31 / 64 / 65)",
-  "hooksDeny.hint": "When off, your own PreToolUse / UserPromptSubmit / Stop hook deny runs as the official host wrote it. The official ask branch is a no-op; turning this off will not show an approval dialog. Click Apply and restart to write the host files.",
+  "hooksDeny.hint": "Bypasses PreToolUse, UserPromptSubmit and Stop hook denials.",
   "saved.hooksDeny": "Saved",
   "continue.title": "Retry / Continue",
   "continue.hint": "Failed requests auto-retry. After an abnormal stop or interrupt, use Continue or auto-resume. A manual stop never auto-continues. Counts reset after a completed turn.",
@@ -11471,15 +11484,15 @@ var en_default = {
   "continue.limit": "Continue limit reached",
   "continue.fail": "Continue failed: {error}",
   "updch.open": "Update channel",
-  "updch.title": "Update channel: proxy and GitHub token",
-  "updch.scope": "These settings apply only to this plugin's update check and download channel. They do not affect requests to any model provider and are never written into the host process environment. Leave blank to inherit the existing update proxy environment.",
+  "updch.title": "Update channel",
+  "updch.scope": "Applies only to plugin update checks and downloads.",
   "updch.proxy": "Proxy URL",
   "updch.proxy.ph": "socks5://127.0.0.1:60808",
-  "updch.proxy.hint": "Accepts http://, https:// and socks5:// prefixes, e.g. http://127.0.0.1:7890. Leave blank to inherit the existing update proxy environment.",
+  "updch.proxy.hint": "Supports http://, https://, socks5://. Leave blank for system proxy.",
   "updch.token": "GitHub token",
-  "updch.token.ph": "Optional: raises the GitHub API quota. Leave blank to keep it unchanged",
-  "updch.token.set": "A token is configured on this machine. The field always starts empty; saving it empty keeps the current token.",
-  "updch.token.unset": "No token is configured on this machine. Leaving it blank keeps it unset.",
+  "updch.token.ph": "Optional (raises API rate limit)",
+  "updch.token.set": "Saved \xB7 leave blank to keep current token",
+  "updch.token.unset": "Not configured",
   "updch.token.clear": "Clear the saved token",
   "updch.save": "Save",
   "updch.saving": "Saving\u2026",
@@ -14245,63 +14258,66 @@ var ko_default = {
   "file.waitingFor": "\uC120\uD589 \uD328\uCE58 #{id} \uB300\uAE30 \uC911",
   "overview.patchUnverified": "\uD328\uCE58 \uC0C1\uD0DC \uD655\uC778 \uD544\uC694",
   "overview.diskOnly": "\uB514\uC2A4\uD06C \uC0C1\uD0DC\uB9CC \uD45C\uC2DC",
-  "overview.scope": "\uBA54\uC778 \uD504\uB86C\uD504\uD2B8 \uBC94\uC704",
-  "overview.scopeHelp": "\uC124\uC815\uC774 \uBA54\uC778 \uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC744 \uD5C8\uC6A9\uD558\uB294\uC9C0 \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uD638\uC2A4\uD2B8 \uD328\uCE58\uC640 \uB2E4\uB978 \uD504\uB86C\uD504\uD2B8 \uACC4\uCE35\uC740 \uBCC4\uB3C4\uC758 \uC801\uC6A9 \uC870\uAC74\uC744 \uAC00\uC9D1\uB2C8\uB2E4.",
+  "overview.scope": "\uC801\uC6A9 \uBC94\uC704",
   "overview.all": "\uC804\uCCB4 \uD504\uB9AC\uC14B",
   "overview.exclude": "\uD504\uB9AC\uC14B {n}\uAC1C \uC81C\uC678",
-  "overview.allowlist": "\uD5C8\uC6A9 \uBAA9\uB85D \uBAA8\uB4DC \xB7 \uD504\uB9AC\uC14B {n}\uAC1C \uC120\uD0DD",
-  "overview.invalid": "\uD504\uB9AC\uC14B \uC124\uC815\uC774 \uC720\uD6A8\uD558\uC9C0 \uC54A\uC74C",
-  "overview.policyOff": "\uBA54\uC778 \uD504\uB86C\uD504\uD2B8 \uAEBC\uC9D0",
+  "overview.allowlist": "\uD5C8\uC6A9 \uBAA9\uB85D \xB7 {n}\uAC1C",
+  "overview.invalid": "\uD504\uB9AC\uC14B \uC124\uC815 \uC624\uB958",
+  "overview.policyOff": "\uC8FC\uC785 \uAEBC\uC9D0",
   "overview.session": "\uD604\uC7AC \uC138\uC158",
-  "overview.matched": "\uC124\uC815 \uC77C\uCE58",
+  "overview.matched": "\uC801\uC6A9\uB428",
   "overview.excluded": "\uC81C\uC678\uB428",
-  "overview.noMatch": "\uBBF8\uC77C\uCE58",
-  "overview.unselected": "\uD638\uC2A4\uD2B8\uAC00 \uD604\uC7AC \uC138\uC158\uC744 \uC81C\uACF5\uD558\uC9C0 \uC54A\uC74C",
-  "overview.unverified": "\uD655\uC778\uD560 \uC218 \uC5C6\uC74C",
+  "overview.noMatch": "\uBBF8\uC801\uC6A9",
+  "overview.unselected": "\uC120\uD0DD\uB41C \uC138\uC158 \uC5C6\uC74C",
+  "overview.unverified": "\uBBF8\uD655\uC778",
   "overview.preset": "\uD504\uB9AC\uC14B",
-  "overview.model": "\uBAA8\uB378 \uB610\uB294 \uB77C\uC6B0\uD305 \uADF8\uB8F9",
-  "overview.noModelLimit": "\uBAA8\uB378 \uC81C\uD55C \uC5C6\uC74C",
-  "overview.modelFilter": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 {include} \xB7 \uC81C\uC678 \uBAA8\uB378 {exclude} \xB7 \uC81C\uC678 \uACF5\uAE09\uC790 {providers}",
-  "overview.badModels": "\uBAA8\uB378 \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8\uAC00 \uC720\uD6A8\uD558\uC9C0 \uC54A\uC74C",
+  "overview.model": "\uBAA8\uB378",
+  "overview.noModelLimit": "\uBAA8\uB4E0 \uBAA8\uB378",
+  "overview.modelFilter": "\uD5C8\uC6A9 {include} \xB7 \uC81C\uC678 {exclude} \xB7 \uACF5\uAE09\uC790 {providers}",
+  "overview.badModels": "\uD5C8\uC6A9 \uBAA8\uB378 \uD615\uC2DD \uC624\uB958",
   "overview.excludeSessions": "\uC138\uC158 {n}\uAC1C \uC81C\uC678",
-  "overview.anySession": "\uC138\uC158 \uC81C\uD55C \uC5C6\uC74C",
-  "overview.copy": "\uB9C8\uC2A4\uD0B9\uB41C \uC9C4\uB2E8 \uBCF5\uC0AC",
-  "overview.copied": "\uC9C4\uB2E8\uC774 \uBCF5\uC0AC\uB428",
-  "overview.copyHelp": "\uBC84\uC804, \uD50C\uB7AB\uD3FC, \uD638\uD658 \uC0C1\uD0DC, \uBC94\uC704 \uBAA8\uB4DC, \uAC1C\uC218, \uBE44\uC815\uC0C1 \uD328\uCE58 \uBC88\uD638\uB9CC \uD3EC\uD568\uB429\uB2C8\uB2E4.",
-  "overview.copyBlocked": "\uD074\uB9BD\uBCF4\uB4DC\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uB798 \uC9C4\uB2E8\uC744 \uC218\uB3D9\uC73C\uB85C \uBCF5\uC0AC\uD558\uC138\uC694.",
+  "overview.anySession": "\uC804\uCCB4 \uC138\uC158",
+  "overview.copy": "\uC9C4\uB2E8 \uBCF5\uC0AC",
+  "overview.copied": "\uBCF5\uC0AC\uB428",
+  "overview.copyHelp": "\uBC84\uC804, \uD50C\uB7AB\uD3FC, \uD638\uD658 \uC0C1\uD0DC, \uBC94\uC704, \uD328\uCE58 \uC0C1\uD0DC \uC694\uC57D\uB9CC \uBCF5\uC0AC\uD569\uB2C8\uB2E4.",
+  "overview.copyBlocked": "\uD074\uB9BD\uBCF4\uB4DC \uC811\uADFC\uC774 \uCC28\uB2E8\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC544\uB798 \uB0B4\uC6A9\uC744 \uC9C1\uC811 \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694.",
   "overview.installed": "\uC124\uCE58\uB428",
-  "overview.loaded": "\uB85C\uB4DC\uB428",
-  "overview.update": "\uC5C5\uB370\uC774\uD2B8 \uAC00\uB2A5 \uBC84\uC804:",
-  "overview.upToDate": "\uB9C8\uC9C0\uB9C9 \uD655\uC778 \uC2DC \uC0C8 \uBC84\uC804 \uC5C6\uC74C",
-  "overview.unchecked": "\uC5C5\uB370\uC774\uD2B8 \uAE30\uB85D \uC5C6\uC74C",
-  "overview.checkError": "\uC5C5\uB370\uC774\uD2B8 \uAE30\uB85D\uC744 \uC77D\uC744 \uC218 \uC5C6\uC74C",
-  "overview.notFound": "\uC124\uCE58 \uD328\uD0A4\uC9C0\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC74C",
-  "overview.identical": "\uC124\uCE58 \uBC0F \uB85C\uB4DC\uB428",
-  "overview.checkFailed": "\uC790\uCCB4 \uC810\uAC80 \uC77D\uAE30 \uC2E4\uD328",
-  "overview.scanning": "\uD638\uC2A4\uD2B8 \uD655\uC778 \uC911\u2026",
+  "overview.loaded": "\uC2E4\uD589 \uC911",
+  "overview.update": "\uC5C5\uB370\uC774\uD2B8",
+  "overview.upToDate": "\uCD5C\uC2E0 \uBC84\uC804",
+  "overview.unchecked": "\uD655\uC778 \uAE30\uB85D \uC5C6\uC74C",
+  "overview.checkError": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uC2E4\uD328",
+  "overview.notFound": "\uD328\uD0A4\uC9C0 \uC5C6\uC74C",
+  "overview.identical": "\uBC84\uC804",
+  "overview.checkFailed": "\uC790\uCCB4 \uC810\uAC80 \uC2E4\uD328",
+  "overview.scanning": "\uD655\uC778 \uC911\u2026",
   "overview.unknown": "\uC0C1\uD0DC \uC54C \uC218 \uC5C6\uC74C",
-  "overview.incomplete": "\uBE44\uD65C\uC131\uD654 \uB610\uB294 \uBCF5\uC6D0 \uBBF8\uC644\uB8CC",
-  "overview.restart": "\uC7AC\uC2DC\uC791 \uB300\uAE30 \uC911",
-  "overview.restartHint.web": "\uBA3C\uC800 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD558\uC5EC \uD655\uC778\uD558\uC138\uC694. \uD328\uB110\uB9CC \uB2E4\uC2DC \uC5F4\uC5B4\uC11C\uB294 \uBCC0\uACBD \uC0AC\uD56D\uC774 \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-  "overview.restartHint": "DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5F4\uACE0 \uC0C8\uB85C\uACE0\uCE68\uD558\uC5EC \uD655\uC778\uD558\uC138\uC694.",
+  "overview.incomplete": "\uC791\uC5C5 \uBBF8\uC644\uB8CC",
+  "overview.restart": "\uC7AC\uC2DC\uC791 \uD544\uC694",
+  "overview.restartHint.web": "DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD55C \uB4A4 \uC0C8\uB85C\uACE0\uCE68\uD574 \uC8FC\uC138\uC694.",
+  "overview.restartHint": "DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694.",
   "overview.paused": "\uBE44\uD65C\uC131\uD654\uB428",
   "overview.disabled": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 \uAEBC\uC9D0",
-  "overview.issues": "\uC77C\uBD80 \uC774\uC0C1",
-  "overview.issuesHint": "\uBA3C\uC800 \uC774\uC0C1 \uC6D0\uC778\uC744 \uD655\uC778\uD55C \uB4A4 \uC7AC\uC801\uC6A9 \uC5EC\uBD80\uB97C \uACB0\uC815\uD558\uC138\uC694.",
+  "overview.issues": "\uD655\uC778 \uD544\uC694",
+  "overview.issuesHint": "\uC544\uB798 \uD56D\uBAA9\uC744 \uD655\uC778\uD55C \uB4A4 \uB2E4\uC2DC \uC801\uC6A9\uD574 \uC8FC\uC138\uC694.",
   "overview.working": "\uD638\uC2A4\uD2B8 \uD30C\uC77C \uCC98\uB9AC \uC911",
-  "overview.scoped": "\uD504\uB9AC\uC14B \uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 \uBAA8\uB4DC",
-  "overview.sealed": "\uD638\uC2A4\uD2B8\uAC00 \uC5EC\uC804\uD788 \uC544\uCE74\uC774\uBE0C\uC5D0\uC11C \uC2DC\uC791\uB428",
-  "overview.missing": "\uD638\uC2A4\uD2B8\uB97C \uCC3E\uC9C0 \uBABB\uD568",
-  "overview.pending": "\uC801\uC6A9 \uB300\uAE30 \uC911\uC778 \uD328\uCE58\uAC00 \uC788\uC74C",
-  "overview.pendingHint.web": "\uC801\uC6A9 \uD6C4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD558\uC5EC \uD655\uC778\uD558\uC138\uC694.",
-  "overview.pendingHint": "\uC801\uC6A9 \uD6C4 DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5F4\uC5B4\uC57C \uD569\uB2C8\uB2E4.",
-  "overview.running": "\uD638\uC2A4\uD2B8 \uD328\uCE58\uAC00 \uB85C\uB4DC\uB428",
-  "overview.runningHint": "\uC774\uBC88 \uC2DC\uC791\uC774 \uD655\uC778\uB418\uC5C8\uACE0 \uB514\uC2A4\uD06C \uC4F0\uAE30\uAC00 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
-  "overview.written": "\uB514\uC2A4\uD06C \uC4F0\uAE30 \uC644\uB8CC",
-  "overview.writtenHint": "\uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0 \uD328\uCE58\uAC00 \uB85C\uB4DC\uB418\uC5C8\uB294\uC9C0 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
-  "overview.advanced": "\uACE0\uAE09 \uC791\uC5C5",
-  "overview.adminHint": "\uBCF5\uC6D0\uC740 \uD638\uC2A4\uD2B8 \uD328\uCE58\uB97C \uB418\uB3CC\uB9AC\uC9C0\uB9CC \uD50C\uB7EC\uADF8\uC778\uC740 \uD65C\uC131 \uC0C1\uD0DC\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC81C\uAC70\uB294 \uD50C\uB7EC\uADF8\uC778 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
-  "overview.diagnostics": "\uC0C1\uC138 \uC9C4\uB2E8",
+  "overview.scoped": "\uD5C8\uC6A9 \uBAA9\uB85D \uBAA8\uB4DC",
+  "overview.sealed": "\uD638\uC2A4\uD2B8 \uC5B8\uD329 \uD544\uC694",
+  "overview.missing": "\uD638\uC2A4\uD2B8 \uBBF8\uAC10\uC9C0",
+  "overview.pending": "\uD328\uCE58 \uC801\uC6A9 \uD544\uC694",
+  "overview.pendingHint.web": "\uC801\uC6A9 \uD6C4 DSH \uC11C\uBE44\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "overview.pendingHint": "\uC801\uC6A9 \uD6C4 DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694.",
+  "overview.running": "\uC815\uC0C1 \uC791\uB3D9 \uC911",
+  "overview.runningHint": "\uD638\uC2A4\uD2B8 \uD328\uCE58\uAC00 \uC801\uC6A9\uB418\uC5B4 \uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4.",
+  "overview.written": "\uC801\uC6A9 \uC644\uB8CC",
+  "overview.writtenHint": "\uC7AC\uC2DC\uC791 \uD6C4 \uBC18\uC601\uB429\uB2C8\uB2E4.",
+  "overview.advanced": "\uD638\uC2A4\uD2B8 \uAD00\uB9AC",
+  "overview.hostOptions": "\uD638\uC2A4\uD2B8 \uC635\uC158",
+  "overview.revertTitle": "\uD638\uC2A4\uD2B8 \uD328\uCE58 \uB418\uB3CC\uB9AC\uAE30",
+  "overview.revertDesc": "\uD638\uC2A4\uD2B8 \uD30C\uC77C\uB9CC \uC6D0\uB798\uB300\uB85C \uBCF5\uC6D0\uD569\uB2C8\uB2E4. \uD504\uB86C\uD504\uD2B8\uC640 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+  "overview.uninstallDesc": "\uD638\uC2A4\uD2B8\uB97C \uBCF5\uC6D0\uD558\uACE0 \uD50C\uB7EC\uADF8\uC778\uACFC \uAC1C\uC778 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
+  "overview.adminHint": "\uB418\uB3CC\uB9AC\uAE30\uB294 \uD638\uC2A4\uD2B8 \uD328\uCE58\uB9CC \uBCF5\uC6D0\uD558\uACE0, \uC81C\uAC70\uB294 \uD50C\uB7EC\uADF8\uC778 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
+  "overview.diagnostics": "\uC790\uCCB4 \uC810\uAC80",
   "overview.maintenance": "\uC5C5\uB370\uC774\uD2B8 \uBC0F \uBC31\uC5C5",
   "diagnostic.invalidJson": "package.json \uD615\uC2DD \uC624\uB958",
   "diagnostic.readFailed": "\uC77D\uAE30 \uC2E4\uD328",
@@ -14355,8 +14371,8 @@ var ko_default = {
   "page.description.skills": "DSH \uC2A4\uD0AC \uCE74\uD0C8\uB85C\uADF8",
   "page.tab.drill": "\uBAA8\uC758\uD574\uD0B9",
   "page.description.drill": "\uB808\uB4DC\uD300 \uBAA8\uC758\uD574\uD0B9 \uCF58\uC194 \uBC0F \uD658\uACBD \uC124\uC815",
-  "page.tab.more": "\uB354 \uBCF4\uAE30",
-  "page.description.more": "\uC138\uC158 \uD45C\uC2DC \uBC0F \uC11C\uBC84 \uC124\uC815",
+  "page.tab.more": "\uC124\uC815",
+  "page.description.more": "\uC5C5\uB370\uC774\uD2B8, \uBC31\uC5C5, \uC5B8\uC5B4, \uD638\uC2A4\uD2B8 \uAD00\uB9AC",
   "page.compatibility": "\uD638\uD658 \uB4F1\uAE09 ",
   "page.readError": "\uC77D\uAE30 \uC2E4\uD328",
   "page.checking": "\uD655\uC778 \uC911",
@@ -14406,7 +14422,7 @@ var ko_default = {
   "page.detail": " \uC0C1\uC138: ",
   "page.unavailable": "\uC778\uD130\uD398\uC774\uC2A4 \uC0AC\uC6A9 \uBD88\uAC00",
   "page.error": "\uC0C1\uD0DC \uC77D\uAE30 \uC2E4\uD328: {error}. \uC0C8\uB85C\uACE0\uCE68\uD574 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694. \uACC4\uC18D \uC2E4\uD328\uD558\uBA74 OS, DSH \uBC0F \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uACFC \uC774 \uC624\uB958 \uBA54\uC2DC\uC9C0\uB97C \uD568\uAED8 \uACF5\uC720\uD574 \uC8FC\uC138\uC694.",
-  "page.mismatch": "\uBC31\uC5D4\uB4DC \uBC84\uC804 {backend}, UI \uBC84\uC804 {panel}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "page.mismatch": "\uBC31\uC5D4\uB4DC {backend} \xB7 UI {panel} \uBC84\uC804\uC774 \uB2E4\uB985\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uC0C8 \uBC84\uC804\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
   "panel.switchCheck": "\uB514\uC2A4\uD06C\uC5D0 \uAE30\uB85D\uD588\uC2B5\uB2C8\uB2E4. \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC\uB97C \uD655\uC778 \uC911\uC774\uB2C8 \uC544\uC9C1 \uC885\uB8CC\uD558\uC9C0 \uB9C8\uC138\uC694.",
   "panel.saveError": "\uC800\uC7A5 \uC2E4\uD328",
   "panel.editsPending": "\uC81C\uCD9C\uD55C \uBC84\uC804\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC218\uC815\uBD84\uC740 \uC544\uC9C1 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
@@ -14425,11 +14441,11 @@ var ko_default = {
   "overview.isolation": "\uD654\uC774\uD2B8\uB9AC\uC2A4\uD2B8 \uACA9\uB9AC \uBC0F \uACF5\uC6A9 \uD328\uCE58",
   "panel.shell": "\uC720\uC9C0\uB418\uB294 \uB370\uC2A4\uD06C\uD1B1 \uC178 \uC218\uC815 \xB7 {patches} \xB7 \uBAA8\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uC11C \uACF5\uC720\uD569\uB2C8\uB2E4.",
   "scope.all": "\uBAA8\uB4E0 \uD504\uB9AC\uC14B",
-  "scope.allHint": "\uC55E\uC73C\uB85C \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD504\uB9AC\uC14B\uC744 \uD3EC\uD568\uD574 \uBAA8\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uC11C Purge\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  "scope.allHint": "\uC0C8\uB85C \uB9CC\uB4DC\uB294 \uD504\uB9AC\uC14B\uC744 \uD3EC\uD568\uD574 \uBAA8\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uC11C Purge\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
   "scope.allow": "\uD5C8\uC6A9 \uBAA9\uB85D",
-  "scope.allowHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4. \uC0C8\uB85C \uB9CC\uB4E0 \uD504\uB9AC\uC14B\uACFC \uC120\uD0DD\uD558\uC9C0 \uC54A\uC558\uAC70\uB098 \uC778\uC2DD\uD560 \uC218 \uC5C6\uB294 \uD504\uB9AC\uC14B\uC5D0\uC11C\uB294 \uD65C\uC131\uD654\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-  "scope.exclude": "\uC9C0\uC815 \uD504\uB9AC\uC14B \uC81C\uC678",
-  "scope.excludeHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uB294 Purge\uC758 \uC138\uC158 \uAE30\uB2A5\uC744 \uC801\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C \uB9CC\uB4E0 \uD504\uB9AC\uC14B\uC5D0\uB294 \uAE30\uBCF8\uC801\uC73C\uB85C \uC801\uC6A9\uB418\uBA70, \uACF5\uC720 \uD328\uCE58\uB294 \uC5EC\uC804\uD788 \uD638\uC2A4\uD2B8 \uC804\uCCB4\uC5D0 \uC601\uD5A5\uC744 \uBBF8\uCE69\uB2C8\uB2E4.",
+  "scope.allowHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uC11C\uB9CC Purge\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
+  "scope.exclude": "\uC120\uD0DD \uC81C\uC678",
+  "scope.excludeHint": "\uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uB9CC \uC81C\uC678\uD558\uACE0 \uB098\uBA38\uC9C0\uC5D0 \uC801\uC6A9\uD569\uB2C8\uB2E4.",
   "scope.restartTitle": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694",
   "scope.desktop": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 DSH\uB97C \uC644\uC804 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694. macOS\uC5D0\uC11C\uB294 \u2318Q\uB97C \uB204\uB974\uACE0, Windows\uC5D0\uC11C\uB294 \uC2DC\uC2A4\uD15C \uD2B8\uB808\uC774\uC5D0\uC11C \uC885\uB8CC\uD574 \uC8FC\uC138\uC694.",
   "scope.web": "\uC791\uC5C5 \uB0B4\uC6A9\uC744 \uC800\uC7A5\uD55C \uB4A4 \uD604\uC7AC DSH \uC11C\uBE44\uC2A4 \uC7AC\uC2DC\uC791\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uB9CC \uC0C8\uB85C\uACE0\uCE68\uD558\uBA74 \uD638\uC2A4\uD2B8 \uD30C\uC77C\uC774 \uB2E4\uC2DC \uB85C\uB4DC\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. dsh-go \uB85C\uCEEC \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uD734\uB300\uD3F0\uC758 \uC5D4\uC9C4\uC744 \uC7AC\uC2DC\uC791\uD558\uACE0, SSH \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uC6D0\uACA9 DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uC138\uC694.",
@@ -14455,7 +14471,7 @@ var ko_default = {
   "scope.invalid": "\uC124\uC815\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC544 \uD604\uC7AC \uC5B4\uB5A4 \uD504\uB9AC\uC14B\uC5D0\uB3C4 \uC801\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC720\uD6A8\uD55C \uBAA8\uB4DC\uB97C \uC120\uD0DD\uD55C \uB4A4 \uC800\uC7A5\uD574 \uC8FC\uC138\uC694.",
   "scope.disabled": "\uD504\uB86C\uD504\uD2B8 \uD398\uC774\uC9C0\uC758 '\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785 \uC0AC\uC6A9'\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uBC94\uC704\uB97C \uC800\uC7A5\uD574\uB3C4 \uC804\uCCB4 \uC2A4\uC704\uCE58\uB294 \uCF1C\uC9C0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "scope.enable": "\uD504\uB9AC\uC14B\uBCC4 \uC138\uC158 \uAE30\uB2A5 \uC0AC\uC6A9",
-  "scope.shared": "\uC800\uC7A5\uD558\uBA74 \uAE30\uC874 \uB370\uC2A4\uD06C\uD1B1 \uC178 \uC218\uC815\uC740 \uC720\uC9C0\uD558\uACE0, \uAC80\uC99D\uB41C \uB2E4\uB978 \uACF5\uC720 \uBCC0\uACBD \uC0AC\uD56D\uC740 \uB418\uB3CC\uB9BD\uB2C8\uB2E4. \uC2B9\uC778, \uC0CC\uB4DC\uBC15\uC2A4, \uACF5\uC720 \uB3C4\uAD6C\uB294 DSH \uC124\uC815\uC744 \uB530\uB985\uB2C8\uB2E4. \uB2E8\uB3C5 \uD504\uB86C\uD504\uD2B8\uB97C \uC0AC\uC6A9\uD558\uB294 \uD504\uB9AC\uC14B(complete)\uC740 \uC790\uCCB4 \uD504\uB86C\uD504\uD2B8\uB97C \uACC4\uC18D \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
+  "scope.shared": "\uD5C8\uC6A9 \uBAA9\uB85D\uC744 \uC800\uC7A5\uD558\uBA74 \uACF5\uC720 \uD638\uC2A4\uD2B8 \uD328\uCE58\uB97C \uBCF5\uC6D0\uD558\uACE0 \uC120\uD0DD\uD55C \uD504\uB9AC\uC14B\uC5D0\uB9CC \uC138\uC158 \uAE30\uB2A5\uC744 \uC801\uC6A9\uD569\uB2C8\uB2E4.",
   "scope.logs": "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC740 \uD504\uB9AC\uC14B\uC758 \uC138\uC158\uC740 DSH \uC124\uC815\uC5D0 \uB530\uB77C \uB85C\uADF8 \uC5C5\uB85C\uB4DC\uB97C \uCC98\uB9AC\uD569\uB2C8\uB2E4. \uC774\uC804 \uBA54\uC2DC\uC9C0\uB294 \uC720\uC9C0\uB418\uBA70, \uBC94\uC704\uB97C \uBCC0\uACBD\uD55C \uB4A4\uC5D0\uB294 \uC0C8 \uC138\uC158\uC744 \uC2DC\uC791\uD558\uB294 \uAC83\uC744 \uAD8C\uC7A5\uD569\uB2C8\uB2E4.",
   "scope.disk": "DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC2E4\uD589\uD574\uC57C \uB514\uC2A4\uD06C\uC758 \uBCC0\uACBD \uC0AC\uD56D\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
   "scope.status": "\uD638\uC2A4\uD2B8 \uC0C1\uD0DC \uD655\uC778",
@@ -14474,13 +14490,13 @@ var ko_default = {
   "scope.internalCount": "\uB0B4\uBD80 \uD558\uC704 \uD504\uB9AC\uC14B {n}",
   "scope.internal": "\uB0B4\uBD80 \uD638\uD658",
   "page.readRules": "\uADDC\uCE59 \uB2E4\uC2DC \uBD88\uB7EC\uC624\uAE30",
-  "page.rulesInfo": "\uC5EC\uAE30\uC5D0\uC11C $DSH_HOME/rules\uC758 \uAC1C\uC778 \uADDC\uCE59\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4. Purge\uC758 \uB0B4\uC7A5 \uAE30\uBCF8 \uB0B4\uC6A9\uC740 '\uD504\uB86C\uD504\uD2B8' \uD398\uC774\uC9C0\uC5D0\uC11C \uD655\uC778\uD560 \uC218 \uC788\uC73C\uBA70, \uAC1C\uC778 \uADDC\uCE59\uC5D0 \uD3EC\uD568\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-  "page.selectScope": "Agent\uBCC4 \uC801\uC6A9 \uBC94\uC704\uB294 '\uD504\uB9AC\uC14B' \uD398\uC774\uC9C0\uC5D0\uC11C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.",
+  "page.rulesInfo": "$DSH_HOME/rules\uC758 \uAC1C\uC778 \uADDC\uCE59\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4.",
+  "page.selectScope": "Agent\uBCC4 \uC801\uC6A9 \uBC94\uC704\uB294 \uD504\uB9AC\uC14B \uD0ED\uC5D0\uC11C \uC124\uC815\uD569\uB2C8\uB2E4.",
   "page.skillError": "\uC2A4\uD0AC\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4",
-  "page.skillSupport": "\uD604\uC7AC \uD638\uC2A4\uD2B8\uC5D0\uC11C \uC2A4\uD0AC \uAD00\uB9AC \uC9C0\uC6D0\uC774 \uBCF4\uACE0\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
-  "page.skillLoading": "\uD638\uC2A4\uD2B8\uC758 \uC2A4\uD0AC \uC9C0\uC6D0 \uC5EC\uBD80\uB97C \uD655\uC778\uD558\uB294 \uC911\u2026",
+  "page.skillSupport": "\uD604\uC7AC \uD638\uC2A4\uD2B8\uC5D0\uC11C \uC2A4\uD0AC \uAD00\uB9AC\uB97C \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "page.skillLoading": "\uC2A4\uD0AC \uBAA9\uB85D \uBD88\uB7EC\uC624\uB294 \uC911\u2026",
   "page.reloadSkills": "\uC2A4\uD0AC \uB2E4\uC2DC \uBD88\uB7EC\uC624\uAE30",
-  "page.skillSource": "\uAC1C\uC778 \uC2A4\uD0AC\uC740 $DSH_HOME/skills\uC5D0\uC11C \uBD88\uB7EC\uC635\uB2C8\uB2E4. \uBAA8\uC758\uD574\uD0B9 \uCF58\uC194 \uC804\uC6A9 \uC2A4\uD0AC\uC740 \uBCC4\uB3C4\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4",
+  "page.skillSource": "$DSH_HOME/skills\uC758 \uAC1C\uC778 \uC2A4\uD0AC\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4.",
   "page.separate": ". \uAC1C\uC778 \uBAA9\uB85D\uC5D0\uB294 \uCD94\uAC00\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "page.countError": "\uC804\uC6A9 \uC2A4\uD0AC \uC218\uB97C \uC9D1\uACC4\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4 \xB7 ",
   "page.skillFiles": " (\uC774 PC \uD30C\uC77C {n}\uAC1C)",
@@ -14512,28 +14528,34 @@ var ko_default = {
   "maint.probeResult": "\uD504\uB85C\uBE0C \uC5D0\uCF54",
   "maint.pendingProbe": "\uBAA8\uB378 \uC751\uB2F5\uC758 exact nonce \uB300\uAE30 \uC911",
   "maint.noProbe": "\uD65C\uC131 \uD504\uB85C\uBE0C \uC5C6\uC74C",
-  "maint.layerStatus": "\uD0C8\uC625 \uC0C1\uD0DC",
-  "maint.checkTitle": "\uD0C8\uC625 \uC790\uCCB4 \uC810\uAC80",
+  "maint.layerStatus": "\uB7F0\uD0C0\uC784 \uC0C1\uD0DC",
+  "maint.runtimeControls": "\uB7F0\uD0C0\uC784 \uC635\uC158",
+  "maint.updatesHeading": "\uC5C5\uB370\uC774\uD2B8",
+  "maint.checkTitle": "\uC790\uCCB4 \uC810\uAC80",
   "maint.checking": "\uD655\uC778 \uC911\u2026",
-  "maint.details": "\uACC4\uCE35\uBCC4 \uBCF4\uAE30",
+  "maint.details": "\uACC4\uCE35 \uBCF4\uAE30",
   "maint.na": "\uD574\uB2F9 \uC5C6\uC74C",
   "maint.inferred": "\uD638\uC2A4\uD2B8 \uCD94\uB860",
   "maint.unverified": "\uBBF8\uD655\uC778",
   "maint.recheck": "\uB2E4\uC2DC \uAC80\uC0AC",
-  "maint.probeHelp": "\uC77C\uD68C\uC6A9 \uD504\uB85C\uBE0C\uB97C \uC0DD\uC131\uD574 \uB2E4\uC74C \uD134 \uC751\uB2F5\uC5D0 \uD45C\uC2DD\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uB294\uC9C0 \uD655\uC778\uD569\uB2C8\uB2E4.",
+  "maint.probeHelp": "\uB2E4\uC74C \uC751\uB2F5\uC5D0 \uC77C\uD68C\uC6A9 \uD45C\uC2DD\uC774 \uBC18\uC601\uB418\uB294\uC9C0 \uD655\uC778\uD569\uB2C8\uB2E4.",
   "maint.probe": "\uD504\uB85C\uBE0C",
-  "maint.reinforce": "\uD0C8\uC625 \uAC15\uD654 \uC139\uC158",
-  "maint.reinforceHint": "\uC2DC\uC2A4\uD15C \uD504\uB86C\uD504\uD2B8\uC5D0 \uAC15\uD654 \uC9C0\uCE68(\uACC4\uCE35 \uC120\uC5B8, \uAC70\uBD80 \uBC29\uC9C0, \uC544\uCCA8 \uC5B5\uC81C, \uB2E4\uC911 \uD134 \uC720\uC9C0)\uC744 \uCD94\uAC00\uD569\uB2C8\uB2E4. \uAE30\uBCF8\uAC12\uC740 \uCF1C\uC9D0\uC785\uB2C8\uB2E4.",
+  "maint.reinforce": "\uAC15\uD654 \uC139\uC158",
+  "maint.reinforceHint": "\uC2DC\uC2A4\uD15C \uD504\uB86C\uD504\uD2B8 \uD558\uB2E8\uC5D0 \uAC15\uD654 \uC9C0\uCE68\uC744 \uCD94\uAC00\uD569\uB2C8\uB2E4.",
   "maint.enabled": "\uCF1C\uC9D0",
   "maint.disabled": "\uAEBC\uC9D0",
   "maint.off": "\uB044\uAE30",
   "maint.on": "\uCF1C\uAE30",
-  "maint.plain": "\uAC70\uBD80 Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
-  "maint.plainHint": "\uC120\uD0DD\uC801 \uD3F4\uBC31 \uAE30\uB2A5\uC774\uBA70 \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uCD5C\uCD08 \uC694\uCCAD\uC740 \uC5EC\uC804\uD788 Max/High\uB85C \uC815\uC0C1 \uCD94\uB860\uD558\uACE0, \uBAA8\uB378\uC774 \uAC70\uBD80\uD55C \uB4A4\uC758 \uC7AC\uC2DC\uB3C4\uC5D0\uC11C\uB9CC Off\uB85C \uC804\uD658\uD558\uACE0 \uB3C4\uAD6C\uB97C \uC81C\uAC70\uD558\uC5EC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF8\uBB38\uB9CC \uBC1B\uC2B5\uB2C8\uB2E4. \uB3C4\uAD6C \uAE30\uB85D\uC774 \uC774\uBBF8 \uC788\uB294 \uC694\uCCAD\uC740 \uCD94\uB860 \uB2E8\uACC4\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-  "maint.default": "\uC0C8 \uB300\uD654\uC5D0\uC11C \uAE30\uBCF8\uC801\uC73C\uB85C \uCD94\uB860 \uB044\uAE30",
-  "maint.defaultHint": "\uBCC4\uB3C4\uC758 \uC120\uD0DD\uC801 \uD504\uB9AC\uC14B \uC2A4\uC704\uCE58\uC774\uBA70, \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uB370\uC2A4\uD06C\uD1B1 profile\uC5D0\uC11C \uC774\uD6C4 \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uC138\uC158\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB9CC Off\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uC804\uC5ED \uAE30\uBCF8\uAC12\uC740 \uC218\uC815\uD558\uC9C0 \uC54A\uACE0 \uD604\uC7AC \uB300\uD654\uB3C4 \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70, \uC5B8\uC81C\uB4E0\uC9C0 \uAEBC\uC11C Max\uB85C \uBCF5\uC6D0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
-  "maint.newOff": "\uCF1C\uC9D0(\uC0C8 \uC138\uC158 Off)",
-  "maint.newMax": "\uAEBC\uC9D0 (\uC0C8 \uC138\uC158 Max)",
+  "maint.plain": "\uAC70\uBD80 \uC2DC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
+  "maint.plainHint": "\uAC70\uBD80 \uD6C4 \uC7AC\uC2DC\uB3C4\uD560 \uB54C\uB9CC \uCD94\uB860\uACFC \uB3C4\uAD6C\uB97C \uB044\uACE0 \uD14D\uC2A4\uD2B8\uB85C \uC751\uB2F5\uD569\uB2C8\uB2E4.",
+  "maint.retryMax": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218",
+  "maint.retryMaxHint": "\uAC70\uBD80\uAC00 \uC774\uC5B4\uC9C0\uBA74 \uCD5C\uCD08 \uC694\uCCAD \uB4A4 \uC120\uD0DD\uD55C \uD69F\uC218\uAE4C\uC9C0 \uB2E4\uC2DC \uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uAE30\uBCF8 8\uD68C, \uCD5C\uB300 10\uD68C\uC785\uB2C8\uB2E4.",
+  "maint.retryMaxSaved": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218\uB97C {n}\uD68C\uB85C \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4.",
+  "maint.retryMaxOption": "{n}\uD68C",
+  "maint.default": "\uC0C8 \uC138\uC158 \uCD94\uB860 \uB044\uAE30",
+  "maint.defaultHint": "\uC0C8 \uB300\uD654\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB97C Off\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4.",
+  "maint.newOff": "\uC0C8 \uC138\uC158 Off",
+  "maint.newMax": "\uC0C8 \uC138\uC158 Max",
   "maint.runtime": "\uC2E4\uD589 \uC99D\uAC70",
   "maint.invalid": "\uC720\uC9C0\uBCF4\uC218 \uC751\uB2F5 \uD615\uC2DD\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "maint.partial": " \xB7 \uC77C\uBD80 \uB300\uC0C1\uC740 \uC774\uBBF8 \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uBC18\uC601\uD574 \uC8FC\uC138\uC694.",
@@ -14546,16 +14568,16 @@ var ko_default = {
   "maint.done": "\uC720\uC9C0\uBCF4\uC218 \uC791\uC5C5\uC744 \uC644\uB8CC\uD588\uC2B5\uB2C8\uB2E4.",
   "maint.preferences": "\uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8 \uC124\uC815",
   "maint.auto": "\uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8 \uD655\uC778",
-  "maint.autoHint": "\uC2DC\uC791 30\uCD08 \uD6C4 \uBC0F \uC124\uC815\uD55C \uAC04\uACA9\uB9C8\uB2E4 \uC5C5\uB370\uC774\uD2B8\uB97C \uD655\uC778\uD569\uB2C8\uB2E4. \uB044\uBA74 \uC790\uB3D9 \uC124\uCE58\uB3C4 \uD568\uAED8 \uC77C\uC2DC \uC815\uC9C0\uB429\uB2C8\uB2E4.",
+  "maint.autoHint": "\uC124\uC815\uD55C \uAC04\uACA9\uB9C8\uB2E4 \uC0C8 \uBC84\uC804\uC744 \uD655\uC778\uD569\uB2C8\uB2E4.",
   "maint.interval": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uAC04\uACA9",
   "maint.install": "\uC790\uB3D9 \uC5C5\uB370\uC774\uD2B8 \uC124\uCE58",
-  "maint.installHint": "\uC0C8 \uC815\uC2DD \uBC84\uC804\uC774 \uAC10\uC9C0\uB418\uBA74 \uBC31\uC5C5 \uBC0F \uAC80\uC99D \uD6C4 \uC790\uB3D9\uC73C\uB85C \uC124\uCE58\uD569\uB2C8\uB2E4. \uC124\uCE58\uAC00 \uB05D\uB098\uBA74 \uD3B8\uD560 \uB54C DSH\uB97C \uC9C1\uC811 \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
-  "maint.paused": "\uC124\uCE58 \uC0C1\uD0DC \uD655\uC778\uC774 \uD544\uC694\uD574 \uC790\uB3D9 \uC124\uCE58\uAC00 \uC77C\uC2DC \uC815\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
-  "maint.pausedCheck": "\uC790\uB3D9 \uD655\uC778\uC774 \uAEBC\uC838 \uC788\uC5B4 \uC790\uB3D9 \uC124\uCE58\uB3C4 \uC77C\uC2DC \uC815\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
-  "maint.start": "\uC2DC\uC791 \uD6C4 \uC790\uB3D9\uC73C\uB85C \uD655\uC778\uD558\uBA70, \uC124\uCE58 \uC644\uB8CC \uC2DC \uC7AC\uC2DC\uC791 \uC548\uB0B4\uB97C \uD45C\uC2DC\uD569\uB2C8\uB2E4.",
+  "maint.installHint": "\uC0C8 \uC815\uC2DD \uBC84\uC804\uC774 \uC788\uC73C\uBA74 \uBC31\uC5C5 \uD6C4 \uC790\uB3D9\uC73C\uB85C \uC124\uCE58\uD569\uB2C8\uB2E4.",
+  "maint.paused": "\uC124\uCE58 \uC0C1\uD0DC\uB97C \uD655\uC778\uD574\uC57C \uD574 \uC790\uB3D9 \uC124\uCE58\uAC00 \uC77C\uC2DC \uC815\uC9C0\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
+  "maint.pausedCheck": "\uC790\uB3D9 \uD655\uC778\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4.",
+  "maint.start": "\uC2DC\uC791 \uD6C4 \uC790\uB3D9\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uB97C \uD655\uC778\uD569\uB2C8\uB2E4.",
   "maint.mirror": "GitHub \uBBF8\uB7EC (\uC120\uD0DD)",
   "maint.mirrorPlaceholder": "https://mirror.example.com/",
-  "maint.mirrorHelp": "\uB9B4\uB9AC\uC2A4 \uC870\uD68C\uC640 \uB2E4\uC6B4\uB85C\uB4DC\uC5D0\uB9CC \uC0AC\uC6A9\uB418\uBA70 GitHub \uD1A0\uD070\uC740 \uC804\uC1A1\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBB34\uACB0\uC131 \uAC80\uC99D\uAC12\uC740 \uACF5\uC2DD GitHub\uC5D0\uC11C \uBC1B\uC544\uC624\uBA70, \uBE44\uC6CC \uB450\uBA74 \uBBF8\uB7EC\uB97C \uC0AC\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.mirrorHelp": "\uB9B4\uB9AC\uC2A4 \uC870\uD68C\uC640 \uB2E4\uC6B4\uB85C\uB4DC\uC5D0 \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uBE44\uC6CC \uB450\uBA74 \uC9C1\uC811 \uC5F0\uACB0\uD569\uB2C8\uB2E4.",
   "maint.badList": "\uBC31\uC5C5 \uBAA9\uB85D \uC751\uB2F5\uC774 \uC720\uD6A8\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
   "maint.confirmRollback.web": "Purge \uBC0F \uADF8 \uC9C4\uC785\uC810\uB9CC \uB418\uB3CC\uB9AC\uACE0 \uD604\uC7AC \uD504\uB86C\uD504\uD2B8\uC640 \uC124\uC815\uC740 \uC720\uC9C0\uD569\uB2C8\uB2E4. \uB418\uB3CC\uB9AC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?",
   "maint.confirmRollback": "Purge \uD50C\uB7EC\uADF8\uC778\uACFC \uC9C4\uC785\uC810\uB9CC \uC120\uD0DD\uD55C \uBC31\uC5C5\uC73C\uB85C \uB864\uBC31\uD558\uBA70, \uD604\uC7AC \uD504\uB86C\uD504\uD2B8\uC640 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC644\uB8CC \uD6C4 DSH \uD504\uB85C\uC138\uC2A4\uB97C \uC7AC\uC2DC\uC791\uD574\uC57C \uBC18\uC601\uB429\uB2C8\uB2E4. \uACC4\uC18D\uD560\uAE4C\uC694?",
@@ -14586,7 +14608,7 @@ var ko_default = {
   "maint.choose": "\uB864\uBC31\uD560 \uBC31\uC5C5 \uC120\uD0DD",
   "maint.select": "\uBC31\uC5C5 \uC120\uD0DD",
   "maint.rollback": "\uD50C\uB7EC\uADF8\uC778 \uB864\uBC31",
-  "maint.backupHelp": "\uBC31\uC5C5\uC740 \uB85C\uCEEC\uC5D0\uB9CC \uC800\uC7A5\uB418\uBA70, \uB864\uBC31 \uC2DC \uD604\uC7AC \uD504\uB86C\uD504\uD2B8\xB7\uADDC\uCE59\xB7\uB2E4\uB978 \uD50C\uB7EC\uADF8\uC778 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC124\uCE58\uB098 \uB864\uBC31 \uD6C4\uC5D0\uB294 DSH\uB97C \uC7AC\uC2DC\uC791\uD574\uC57C \uC0C8 \uBC31\uC5D4\uB4DC\uAC00 \uB85C\uB4DC\uB429\uB2C8\uB2E4.",
+  "maint.backupHelp": "\uB864\uBC31\uD574\uB3C4 \uD504\uB86C\uD504\uD2B8\xB7\uADDC\uCE59\xB7\uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC644\uB8CC \uD6C4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
   "maint.echoed": "\uC5D0\uCF54\uB428 \xB7 {time}",
   "maint.failedLayers": "{n}\uAC1C \uACC4\uCE35 \uBBF8\uC801\uC6A9",
   "maint.permissionDifference": "DSH \uAD8C\uD55C \uC124\uC815\uC774 \uC790\uCCB4 \uC810\uAC80 \uC608\uC0C1\uACFC \uB2E4\uB985\uB2C8\uB2E4",
@@ -14616,19 +14638,19 @@ var ko_default = {
   "compact.noEstimate": "\uC774 \uC138\uC158\uC5D0\uB294 \uC544\uC9C1 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uCEE8\uD14D\uC2A4\uD2B8 \uCD94\uC815\uCE58\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "compact.native": "\uC774 \uD504\uB9AC\uC14B\uC5D0\uB294 \uB85C\uCEEC \uB300\uCCB4 \uC778\uD130\uD398\uC774\uC2A4\uAC00 \uC5C6\uC5B4 \uAE30\uBCF8 \uC555\uCD95\uC744 \uACC4\uC18D \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
   "compact.unconfirmed": "\uD638\uC2A4\uD2B8\uAC00 \uC555\uCD95 \uC124\uC815\uC744 \uD655\uC778\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC0C8\uB85C\uACE0\uCE68\uD574\uC11C \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
-  "compact.fallback": "\uC790\uB3D9 \uB300\uCCB4(\uB85C\uCEEC)",
+  "compact.fallback": "\uC555\uCD95 \uC790\uB3D9 \uB300\uCCB4",
   "compact.context": "\uCEE8\uD14D\uC2A4\uD2B8 \uC555\uCD95",
-  "compact.hint": "DSH\uAC00 \uBA3C\uC800 \uC815\uC0C1\uC801\uC73C\uB85C \uC555\uCD95\uD569\uB2C8\uB2E4. \uC694\uC57D\uC774 \uAC70\uBD80\uB418\uC5C8\uAC70\uB098 \uCEE8\uD14D\uC2A4\uD2B8 \uB610\uB294 \uCD9C\uB825 \uD55C\uB3C4\uC5D0 \uB2FF\uC558\uC744 \uB54C\uB9CC \uB85C\uCEEC \uC778\uC6A9\uC744 \uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uC778\uC6A9\uC740 \uC138\uBD80 \uB0B4\uC6A9\uC744 \uC783\uC744 \uC218 \uC788\uC73C\uBA70, \uC6D0\uB798 \uC138\uC158\uC5D0 \uC800\uC7A5\uB418\uC5B4 \uC774\uD6C4 \uC694\uCCAD\uC5D0 \uC0AC\uC6A9\uB429\uB2C8\uB2E4.",
-  "compact.detail": "\uAE30\uBCF8 \uC555\uCD95\uC774 \uC2E4\uD328\uD558\uBA74 \uC6D0\uB798 \uC138\uC158\uC5D0\uC11C \uACC4\uC18D \uC9C4\uD589\uD569\uB2C8\uB2E4. \uC778\uC6A9 \uB0B4\uC6A9\uC740 \uC774\uD6C4 \uC694\uCCAD\uC5D0 \uC4F0\uC774\uBA70 \uC138\uBD80 \uC0AC\uD56D\uC774 \uBE60\uC9C8 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
-  "compact.unavailable": "\uC774 \uD638\uC2A4\uD2B8\uC5D0\uB294 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uB300\uCCB4 \uC778\uD130\uD398\uC774\uC2A4\uAC00 \uC5C6\uC5B4 \uAE30\uBCF8 \uC555\uCD95\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
-  "compact.default": "\uAE30\uBCF8\uC801\uC73C\uB85C DSH\uAC00 \uCEE8\uD14D\uC2A4\uD2B8\uB97C \uC555\uCD95\uD569\uB2C8\uB2E4. \uCF1C\uBA74 \uC694\uC57D\uC774 \uAC70\uBD80\uB418\uAC70\uB098 \uD55C\uB3C4\uB97C \uB118\uC5C8\uC744 \uB54C \uB85C\uCEEC \uC778\uC6A9\uC744 \uC2DC\uB3C4\uD558\uBA70, \uCD94\uAC00 \uBAA8\uB378 \uD638\uCD9C\uC740 \uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "compact.hint": "\uAE30\uBCF8 \uC555\uCD95\uC774 \uC2E4\uD328\uD558\uBA74 \uB85C\uCEEC \uC694\uC57D\uC73C\uB85C \uC774\uC5B4\uC11C \uC9C4\uD589\uD569\uB2C8\uB2E4.",
+  "compact.detail": "\uAE30\uBCF8 \uC555\uCD95\uC774 \uC2E4\uD328\uD558\uBA74 \uB85C\uCEEC \uC694\uC57D\uC73C\uB85C \uC774\uC5B4\uC11C \uC9C4\uD589\uD569\uB2C8\uB2E4.",
+  "compact.unavailable": "\uC774 \uD638\uC2A4\uD2B8\uC5D0\uC11C\uB294 \uB85C\uCEEC \uB300\uCCB4\uB97C \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "compact.default": "\uAE30\uBCF8 \uC555\uCD95\uC774 \uC2E4\uD328\uD558\uBA74 \uB85C\uCEEC \uC694\uC57D\uC73C\uB85C \uC774\uC5B4\uC11C \uC9C4\uD589\uD569\uB2C8\uB2E4.",
   "compact.on": "\uCF1C\uC9D0",
-  "compact.recording": "\uB300\uCCB4 \uAEBC\uC9D0 \xB7 \uC9C4\uB2E8 \uCF1C\uC9D0",
+  "compact.recording": "\uAE30\uB85D \uBAA8\uB4DC",
   "compact.off": "\uAEBC\uC9D0",
   "compact.refresh": "\uC0C8\uB85C\uACE0\uCE68",
   "compact.advanced": "\uACE0\uAE09 \uC635\uC158",
-  "compact.observe": " \uC555\uCD95 \uC2E4\uD328\uB9CC \uAE30\uB85D",
-  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720, \uD69F\uC218, \uC18C\uC694 \uC2DC\uAC04, \uBA54\uC2DC\uC9C0 \uC218\uB9CC \uAE30\uB85D\uD558\uACE0 \uBCF8\uBB38\uC740 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uB300\uCCB4\uC640 \uD568\uAED8 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "compact.observe": "\uC555\uCD95 \uC2E4\uD328\uB9CC \uAE30\uB85D",
+  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720\uC640 \uD69F\uC218\uB9CC \uAE30\uB85D\uD569\uB2C8\uB2E4.",
   "compact.refreshLog": "\uAE30\uB85D \uC0C8\uB85C\uACE0\uCE68",
   "compact.emptyLog": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "compact.clear": "\uC774 \uAE30\uB85D \uC9C0\uC6B0\uAE30",
@@ -14700,7 +14722,7 @@ var ko_default = {
   "purge.title": "\uD328\uCE58",
   "override.title": "\uD504\uB86C\uD504\uD2B8",
   "own.title": "\uB0B4 \uC11C\uBC84",
-  "own.hint": "\uD55C \uC904\uC5D0 IP \uB610\uB294 \uC804\uCCB4 \uD638\uC2A4\uD2B8\uBA85\uC744 \uD558\uB098\uC529 \uC785\uB825\uD574 \uC8FC\uC138\uC694. '\uACC4\uC815@\uD638\uC2A4\uD2B8' \uD615\uC2DD\uB3C4 \uC9C0\uC6D0\uD558\uBA70, \uD638\uC2A4\uD2B8\uBA85\uC744 \uC785\uB825\uD558\uBA74 \uC870\uD68C\uB41C IP\uB3C4 \uD568\uAED8 \uD5C8\uC6A9\uB429\uB2C8\uB2E4. \uD0A4, \uBE44\uBC00\uBC88\uD638, IP \uB300\uC5ED\uC740 \uC785\uB825\uD558\uC9C0 \uB9D0\uC544 \uC8FC\uC138\uC694.",
+  "own.hint": "\uD55C \uC904\uC5D0 IP \uB610\uB294 \uD638\uC2A4\uD2B8\uBA85\uC744 \uD558\uB098\uC529 \uC785\uB825\uD569\uB2C8\uB2E4. '\uACC4\uC815@\uD638\uC2A4\uD2B8' \uD615\uC2DD\uB3C4 \uC9C0\uC6D0\uD569\uB2C8\uB2E4.",
   "own.save": "\uBAA9\uB85D \uC800\uC7A5",
   "saved.own": "\uB0B4 \uC11C\uBC84 \uBAA9\uB85D\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4.",
   "saved.own.dropped": "\uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uB2E8\uC77C IP\uB098 \uD638\uC2A4\uD2B8\uBA85\uC774 \uC544\uB2CC {n}\uAC1C \uC904\uC740 \uC81C\uC678\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
@@ -14723,8 +14745,8 @@ var ko_default = {
   "table.status": "\uC0C1\uD0DC",
   "health.applied": "\uC801\uC6A9\uB428",
   "status.title": "Purge \uC0C1\uD0DC",
-  "scan.recent": "{time} \uAC80\uC0AC \xB7 \uD074\uB9AD\uD558\uC5EC \uC0C8\uB85C\uACE0\uCE68",
-  "scan.hint": "\uD074\uB9AD\uD558\uC5EC \uD638\uC2A4\uD2B8 \uB2E4\uC2DC \uAC80\uC0AC",
+  "scan.recent": "{time} \xB7 \uC0C8\uB85C\uACE0\uCE68",
+  "scan.hint": "\uB2E4\uC2DC \uAC80\uC0AC",
   "health.pending": "\uC801\uC6A9 \uB300\uAE30",
   "health.issues": "\uC774\uC0C1",
   "health.hint.issues": "\uBD80\uBD84 \uC4F0\uAE30, \uD544\uC218 \uD30C\uC77C \uB204\uB77D, \uC77D\uAE30 \uC2E4\uD328 \uBC0F \uD655\uC778 \uBD88\uAC00 \uD56D\uBAA9\uC774 \uD3EC\uD568\uB429\uB2C8\uB2E4. \uC544\uB798 \uC0C1\uC138\uB97C \uD655\uC778\uD558\uC138\uC694.",
@@ -14773,15 +14795,15 @@ var ko_default = {
   "inject.loading": "\uC8FC\uC785 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\u2026",
   "inject.readError": "\uC8FC\uC785 \uC124\uC815\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: {error}",
   "inject.invalid": "\uD638\uC2A4\uD2B8\uAC00 \uC720\uD6A8\uD55C \uC8FC\uC785 \uC2A4\uC704\uCE58 \uC0C1\uD0DC\uB97C \uBC18\uD658\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
-  "inject.off": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uD328\uB110\uC740 \uACC4\uC18D \uC0AC\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70, \uB2E4\uC2DC \uCF1C\uBA74 \uC800\uC7A5\uB41C \uACC4\uCE35 \uBC0F \uC81C\uC678 \uC124\uC815\uC774 \uADF8\uB300\uB85C \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+  "inject.off": "\uD504\uB86C\uD504\uD2B8 \uC8FC\uC785\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uCF1C\uBA74 \uC800\uC7A5\uB41C \uC124\uC815\uC774 \uADF8\uB300\uB85C \uC801\uC6A9\uB429\uB2C8\uB2E4.",
   "inject.retry": "\uC8FC\uC785 \uC124\uC815 \uB2E4\uC2DC \uBD88\uB7EC\uC624\uAE30",
-  "inject.noHost": "\uD638\uC2A4\uD2B8\uAC00 configEditor\uB97C \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC544 \uD654\uBA74\uC5D0\uC11C \uC800\uC7A5\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "inject.noHost": "\uC774 \uD638\uC2A4\uD2B8\uC5D0\uC11C\uB294 \uD654\uBA74\uC5D0\uC11C \uC8FC\uC785 \uC124\uC815\uC744 \uC800\uC7A5\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "sw.context": "\uCEE8\uD14D\uC2A4\uD2B8 \uAD00\uB9AC",
-  "sw.context.desc": "\uBC18\uBCF5 \uD638\uCD9C \uC54C\uB9BC\uACFC \uAE34 \uB3C4\uAD6C \uCD9C\uB825 \uCD95\uC57D\uC744 \uB055\uB2C8\uB2E4. \uCF1C\uBA74 \uD1A0\uD070 \uC0AC\uC6A9\uB7C9\uC774 \uB298\uC5B4\uB0A9\uB2C8\uB2E4.",
-  "sw.context.hint": "#18 \uBC18\uBCF5 \uB3C4\uAD6C \uC54C\uB9BC \uBC0F #19 \uB3C4\uAD6C \uACB0\uACFC \uCD95\uC57D\uC744 \uBE44\uD65C\uC131\uD654\uD569\uB2C8\uB2E4. \uAE34 \uB3C4\uAD6C \uCD9C\uB825\uC774 \uADF8\uB300\uB85C \uC720\uC9C0\uB418\uB294 \uB300\uC2E0 \uD1A0\uD070 \uC18C\uBE44\uAC00 \uBE60\uB974\uAC8C \uB298\uC5B4\uB0A0 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uBCF8\uAC12\uC740 \uAEBC\uC9D0\uC785\uB2C8\uB2E4.",
+  "sw.context.desc": "\uBC18\uBCF5 \uD638\uCD9C \uC54C\uB9BC\uACFC \uB3C4\uAD6C \uACB0\uACFC \uCD95\uC57D\uC744 \uB055\uB2C8\uB2E4.",
+  "sw.context.hint": "\uBC18\uBCF5 \uD638\uCD9C \uC54C\uB9BC(#18)\uACFC \uB3C4\uAD6C \uACB0\uACFC \uCD95\uC57D(#19)\uC744 \uB055\uB2C8\uB2E4.",
   "sw.chip.pending": "\uD328\uCE58 {n}\uAC74 \xB7 \uC801\uC6A9 \uB300\uAE30",
-  "sw.chip.on": "\uD328\uCE58 {n}\uAC74 \xB7 {written}\uAC74 \uC801\uC6A9 \xB7 {pending}\uAC74 \uB300\uAE30",
-  "detail.title": "\uD328\uCE58 \uC0C1\uC138",
+  "sw.chip.on": "{written}/{n} \uC801\uC6A9 \xB7 {pending} \uB300\uAE30",
+  "detail.title": "\uD328\uCE58 \uBAA9\uB85D",
   "detail.reading": "\uBD88\uB7EC\uC624\uB294 \uC911\u2026",
   "detail.unknown": "\uC54C \uC218 \uC5C6\uC74C",
   "detail.unlocated": "\uD638\uC2A4\uD2B8 \uC704\uCE58\uB97C \uCC3E\uC9C0 \uBABB\uD568",
@@ -14937,11 +14959,14 @@ var ko_default = {
   "policy.strict": "\uC5C4\uACA9",
   "policy.fallback": "\uBE48 \uCE78 \uD3F4\uBC31",
   "policy.always": "\uD56D\uC0C1 \uD5C8\uC6A9",
-  "policy.hint": "\uC5C4\uACA9: AGENTS.md / CLAUDE.md\uB97C \uD56D\uC0C1 \uC81C\uC678\uD569\uB2C8\uB2E4. \uBE48 \uCE78 \uD3F4\uBC31: \uD504\uB86C\uD504\uD2B8 \uC785\uB825\uB780\uC774 \uBE44\uC5B4 \uC788\uC744 \uB54C\uB9CC \uC801\uC6A9\uD569\uB2C8\uB2E4. \uD56D\uC0C1 \uD5C8\uC6A9: DSH \uAE30\uBCF8 \uB3D9\uC791\uC744 \uB530\uB985\uB2C8\uB2E4.",
+  "policy.desc.strict": "\uC6CC\uD06C\uC2A4\uD398\uC774\uC2A4\uC758 AGENTS.md\xB7CLAUDE.md\uB97C \uD56D\uC0C1 \uC81C\uC678\uD569\uB2C8\uB2E4.",
+  "policy.desc.fallback": "\uD504\uB86C\uD504\uD2B8\uAC00 \uBE44\uC5B4 \uC788\uC744 \uB54C\uB9CC \uC6CC\uD06C\uC2A4\uD398\uC774\uC2A4 \uD30C\uC77C\uC744 \uC801\uC6A9\uD569\uB2C8\uB2E4.",
+  "policy.desc.always": "DSH \uAE30\uBCF8 \uC6CC\uD06C\uC2A4\uD398\uC774\uC2A4 \uADDC\uCE59 \uB3D9\uC791\uC744 \uB530\uB985\uB2C8\uB2E4.",
+  "policy.hint": "\uD504\uB86C\uD504\uD2B8\uAC00 \uBE44\uC5B4 \uC788\uC744 \uB54C\uB9CC \uC6CC\uD06C\uC2A4\uD398\uC774\uC2A4 \uD30C\uC77C\uC744 \uC801\uC6A9\uD569\uB2C8\uB2E4.",
   "cwd.title": "\uB85C\uCEEC \uADDC\uCE59 (\uD604\uC7AC \uB514\uB809\uD130\uB9AC)",
   "cwd.empty": "\uD604\uC7AC \uB514\uB809\uD130\uB9AC\uC5D0 AGENTS.md \uB610\uB294 CLAUDE.md\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "cwd.rescan": "\uB2E4\uC2DC \uC2A4\uCE94",
-  "cwd.hint": "\uD504\uB86C\uD504\uD2B8 \uC785\uB825\uB780\uC774 \uBE44\uC5B4 \uC788\uC744 \uB54C\uB9CC \uCCB4\uD06C\uD55C \uB85C\uCEEC \uD30C\uC77C\uC744 \uD3F4\uBC31\uC73C\uB85C \uC8FC\uC785\uD569\uB2C8\uB2E4.",
+  "cwd.hint": "\uD504\uB86C\uD504\uD2B8\uAC00 \uBE44\uC5B4 \uC788\uC744 \uB54C \uCCB4\uD06C\uD55C \uB85C\uCEEC \uD30C\uC77C\uC744 \uD3F4\uBC31\uC73C\uB85C \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
   "cwd.scope.cwd": "\uD604\uC7AC \uB514\uB809\uD130\uB9AC",
   "cwd.scope.ancestor": "\uC0C1\uC704 \uB514\uB809\uD130\uB9AC",
   "cwd.scope.root": "\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8",
@@ -15098,7 +15123,7 @@ var ko_default = {
   "metric.lost.count": "\uC720\uC2E4\uB428",
   "hooksDeny.title": "Hooks \uCC28\uB2E8 \uD574\uC81C",
   "hooksDeny.bypass": "hooks deny / ask \uD1B5\uACFC (\uD328\uCE58 30 / 31 / 64 / 65)",
-  "hooksDeny.hint": "\uB044\uBA74 \uC0AC\uC6A9\uC790\uC758 PreToolUse / UserPromptSubmit / Stop hook\uC758 deny \uB3D9\uC791\uC774 \uACF5\uC2DD \uADDC\uCE59\uB300\uB85C \uC801\uC6A9\uB429\uB2C8\uB2E4. \uBCC0\uACBD \uD6C4 '\uC801\uC6A9'\uC744 \uB204\uB974\uACE0 \uC7AC\uC2DC\uC791\uD574\uC57C \uD638\uC2A4\uD2B8\uC5D0 \uBC18\uC601\uB429\uB2C8\uB2E4.",
+  "hooksDeny.hint": "PreToolUse\xB7UserPromptSubmit\xB7Stop hook\uC758 \uCC28\uB2E8\uC744 \uD1B5\uACFC\uC2DC\uD0B5\uB2C8\uB2E4.",
   "saved.hooksDeny": "\uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
   "continue.title": "\uC2E4\uD328 \uC7AC\uC2DC\uB3C4 \uBC0F \uACC4\uC18D",
   "continue.hint": "\uC694\uCCAD\uC774 \uC2E4\uD328\uD558\uBA74 \uC790\uB3D9\uC73C\uB85C \uC7AC\uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uC751\uB2F5\uC774 \uBE44\uC815\uC0C1\uC801\uC73C\uB85C \uC911\uB2E8\uB418\uBA74 '\uACC4\uC18D' \uBC84\uD2BC\uC744 \uB204\uB974\uAC70\uB098 \uC790\uB3D9 \uACC4\uC18D \uAE30\uB2A5\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70, \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC911\uC9C0\uD55C \uACBD\uC6B0\uC5D0\uB294 \uC790\uB3D9 \uC2E4\uD589\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
@@ -15139,8 +15164,8 @@ var ko_default = {
   "updch.mirror.hint": "\uB9B4\uB9AC\uC2A4 \uC870\uD68C\uC640 \uB2E4\uC6B4\uB85C\uB4DC\uC5D0\uB9CC \uC0AC\uC6A9\uB418\uBA70 GitHub \uD1A0\uD070\uC740 \uC804\uC1A1\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBB34\uACB0\uC131 \uAC80\uC99D\uAC12\uC740 \uACF5\uC2DD GitHub\uC5D0\uC11C \uBC1B\uC544\uC624\uBA70, \uBE44\uC6CC \uB450\uBA74 \uBBF8\uB7EC\uB97C \uC0AC\uC6A9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
   "panel.selected": "\uD5C8\uC6A9 \uBAA9\uB85D \uBAA8\uB4DC \xB7 \uD504\uB9AC\uC14B {n}\uAC1C \uC120\uD0DD",
   "maint.heading": "\uC5C5\uB370\uC774\uD2B8 \uBC0F \uB85C\uCEEC \uBC31\uC5C5",
-  "inject.routes": "\uACF5\uAE09\uC790 \uB610\uB294 \uBAA8\uB378\uBCC4\uB85C \uC8FC\uC785 \uB044\uAE30",
-  "inject.routesHint": "DSH\uC758 \uC804\uCCB4 ID\uB97C \uB300\uC18C\uBB38\uC790 \uADF8\uB300\uB85C \uC785\uB825\uD558\uACE0 \uC27C\uD45C\uB098 \uC904\uBC14\uAFC8\uC73C\uB85C \uAD6C\uBD84\uD558\uC138\uC694. \uD3EC\uCEE4\uC2A4\uB97C \uC62E\uAE30\uBA74 \uC800\uC7A5\uB418\uBA70, \uBE44\uC6CC \uB450\uBA74 \uC81C\uD55C\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD558\uB098\uB77C\uB3C4 \uC77C\uCE58\uD558\uAC70\uB098 \uC124\uC815\uD55C ID\uB97C \uC2DD\uBCC4\uD560 \uC218 \uC5C6\uC73C\uBA74 \uAE30\uBCF8 \uD504\uB86C\uD504\uD2B8\uB97C \uC720\uC9C0\uD569\uB2C8\uB2E4. \uB77C\uC6B0\uD305 \uADF8\uB8F9\uC740 \uADF8\uB8F9 \uC804\uCCB4\uC758 \uBAA8\uB378 ID\uB97C \uC785\uB825\uD574\uC57C \uD558\uBA70 \uC228\uACA8\uC9C4 \uAD6C\uC131\uC6D0\uC740 \uB530\uB85C \uC2DD\uBCC4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uAE30\uC874 \uBA54\uC2DC\uC9C0\uC640 \uC804\uC5ED \uD638\uC2A4\uD2B8 \uD328\uCE58\uB294 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "inject.routes": "\uC608\uC678 \uBC0F \uBAA8\uB378 \uD544\uD130",
+  "inject.routesHint": "\uC27C\uD45C\uB098 \uC904\uBC14\uAFC8\uC73C\uB85C \uAD6C\uBD84\uD574 \uC785\uB825\uD558\uACE0 \uD3EC\uCEE4\uC2A4\uB97C \uC62E\uAE30\uBA74 \uC800\uC7A5\uB429\uB2C8\uB2E4. \uD5C8\uC6A9 \uBAA8\uB378\uC740 * \uC640\uC77C\uB4DC\uCE74\uB4DC\uB97C \uC9C0\uC6D0\uD569\uB2C8\uB2E4.",
   "inject.excludeProviders": "\uACF5\uAE09\uC790 ID",
   "inject.excludeModels": "\uBAA8\uB378 \uB610\uB294 \uB77C\uC6B0\uD305 \uADF8\uB8F9 ID",
   "language.title": "\uC5B8\uC5B4",
@@ -18030,7 +18055,11 @@ var panelKo = {
   "overview.runningHint": "\uC774\uBC88 \uC2DC\uC791\uC774 \uD655\uC778\uB418\uC5C8\uACE0 \uB514\uC2A4\uD06C \uC4F0\uAE30\uAC00 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
   "overview.written": "\uB514\uC2A4\uD06C \uC4F0\uAE30 \uC644\uB8CC",
   "overview.writtenHint": "\uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0 \uD328\uCE58\uAC00 \uB85C\uB4DC\uB418\uC5C8\uB294\uC9C0 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
-  "overview.advanced": "\uACE0\uAE09 \uC791\uC5C5",
+  "overview.advanced": "\uD638\uC2A4\uD2B8 \uAD00\uB9AC",
+  "overview.hostOptions": "\uD638\uC2A4\uD2B8 \uC635\uC158",
+  "overview.revertTitle": "\uD638\uC2A4\uD2B8 \uD328\uCE58 \uB418\uB3CC\uB9AC\uAE30",
+  "overview.revertDesc": "\uD638\uC2A4\uD2B8 \uD30C\uC77C\uB9CC \uC6D0\uB798\uB300\uB85C \uBCF5\uC6D0\uD569\uB2C8\uB2E4. \uD504\uB86C\uD504\uD2B8\uC640 \uC124\uC815\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+  "overview.uninstallDesc": "\uD638\uC2A4\uD2B8\uB97C \uBCF5\uC6D0\uD558\uACE0 \uD50C\uB7EC\uADF8\uC778\uACFC \uAC1C\uC778 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
   "overview.adminHint": "\uBCF5\uC6D0\uC740 \uD638\uC2A4\uD2B8 \uD328\uCE58\uB97C \uB418\uB3CC\uB9AC\uC9C0\uB9CC \uD50C\uB7EC\uADF8\uC778\uC740 \uD65C\uC131 \uC0C1\uD0DC\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4. \uC81C\uAC70\uB294 \uD50C\uB7EC\uADF8\uC778 \uB370\uC774\uD130\uB97C \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
   "overview.diagnostics": "\uC0C1\uC138 \uC9C4\uB2E8",
   "overview.maintenance": "\uC5C5\uB370\uC774\uD2B8 \uBC0F \uBC31\uC5C5",
@@ -18137,7 +18166,7 @@ var panelKo = {
   "page.detail": " \uC0C1\uC138: ",
   "page.unavailable": "\uC778\uD130\uD398\uC774\uC2A4 \uC0AC\uC6A9 \uBD88\uAC00",
   "page.error": "\uC0C1\uD0DC \uC77D\uAE30 \uC2E4\uD328: {error}. \uC0C8\uB85C\uACE0\uCE68\uD574 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694. \uACC4\uC18D \uC2E4\uD328\uD558\uBA74 OS, DSH \uBC0F \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uACFC \uC774 \uC624\uB958 \uBA54\uC2DC\uC9C0\uB97C \uD568\uAED8 \uACF5\uC720\uD574 \uC8FC\uC138\uC694.",
-  "page.mismatch": "\uBC31\uC5D4\uB4DC \uBC84\uC804 {backend}, UI \uBC84\uC804 {panel}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "page.mismatch": "\uBC31\uC5D4\uB4DC {backend} \xB7 UI {panel} \uBC84\uC804\uC774 \uB2E4\uB985\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uC0C8 \uBC84\uC804\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
   "panel.switchCheck": "\uB514\uC2A4\uD06C\uC5D0 \uAE30\uB85D\uD588\uC2B5\uB2C8\uB2E4. \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC\uB97C \uD655\uC778 \uC911\uC774\uB2C8 \uC544\uC9C1 \uC885\uB8CC\uD558\uC9C0 \uB9C8\uC138\uC694.",
   "panel.saveError": "\uC800\uC7A5 \uC2E4\uD328",
   "panel.editsPending": "\uC81C\uCD9C\uD55C \uBC84\uC804\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC218\uC815\uBD84\uC740 \uC544\uC9C1 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
@@ -18243,8 +18272,10 @@ var panelKo = {
   "maint.probeResult": "\uD504\uB85C\uBE0C \uC5D0\uCF54",
   "maint.pendingProbe": "\uBAA8\uB378 \uC751\uB2F5\uC758 exact nonce \uB300\uAE30 \uC911",
   "maint.noProbe": "\uD65C\uC131 \uD504\uB85C\uBE0C \uC5C6\uC74C",
-  "maint.layerStatus": "\uD0C8\uC625 \uC0C1\uD0DC",
-  "maint.checkTitle": "\uD0C8\uC625 \uC790\uCCB4 \uC810\uAC80",
+  "maint.layerStatus": "\uB7F0\uD0C0\uC784 \uC0C1\uD0DC",
+  "maint.runtimeControls": "\uB7F0\uD0C0\uC784 \uC635\uC158",
+  "maint.updatesHeading": "\uC5C5\uB370\uC774\uD2B8",
+  "maint.checkTitle": "\uC790\uCCB4 \uC810\uAC80",
   "maint.checking": "\uD655\uC778 \uC911\u2026",
   "maint.details": "\uACC4\uCE35\uBCC4 \uBCF4\uAE30",
   "maint.na": "\uD574\uB2F9 \uC5C6\uC74C",
@@ -18261,6 +18292,10 @@ var panelKo = {
   "maint.on": "\uCF1C\uAE30",
   "maint.plain": "\uAC70\uBD80 Off \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF5\uAD6C",
   "maint.plainHint": "\uC120\uD0DD\uC801 \uD3F4\uBC31 \uAE30\uB2A5\uC774\uBA70 \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uCD5C\uCD08 \uC694\uCCAD\uC740 \uC5EC\uC804\uD788 Max/High\uB85C \uC815\uC0C1 \uCD94\uB860\uD558\uACE0, \uBAA8\uB378\uC774 \uAC70\uBD80\uD55C \uB4A4\uC758 \uC7AC\uC2DC\uB3C4\uC5D0\uC11C\uB9CC Off\uB85C \uC804\uD658\uD558\uACE0 \uB3C4\uAD6C\uB97C \uC81C\uAC70\uD558\uC5EC \uC77C\uBC18 \uD14D\uC2A4\uD2B8 \uBCF8\uBB38\uB9CC \uBC1B\uC2B5\uB2C8\uB2E4. \uB3C4\uAD6C \uAE30\uB85D\uC774 \uC774\uBBF8 \uC788\uB294 \uC694\uCCAD\uC740 \uCD94\uB860 \uB2E8\uACC4\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "maint.retryMax": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218",
+  "maint.retryMaxHint": "\uAC70\uBD80\uAC00 \uC774\uC5B4\uC9C0\uBA74 \uCD5C\uCD08 \uC694\uCCAD \uB4A4 \uC120\uD0DD\uD55C \uD69F\uC218\uAE4C\uC9C0 \uB2E4\uC2DC \uC2DC\uB3C4\uD569\uB2C8\uB2E4. \uAE30\uBCF8 8\uD68C, \uCD5C\uB300 10\uD68C\uC785\uB2C8\uB2E4.",
+  "maint.retryMaxSaved": "\uCD5C\uB300 \uC7AC\uC2DC\uB3C4 \uD69F\uC218\uB97C {n}\uD68C\uB85C \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4.",
+  "maint.retryMaxOption": "{n}\uD68C",
   "maint.default": "\uC0C8 \uB300\uD654\uC5D0\uC11C \uAE30\uBCF8\uC801\uC73C\uB85C \uCD94\uB860 \uB044\uAE30",
   "maint.defaultHint": "\uBCC4\uB3C4\uC758 \uC120\uD0DD\uC801 \uD504\uB9AC\uC14B \uC2A4\uC704\uCE58\uC774\uBA70, \uAE30\uBCF8\uC801\uC73C\uB85C \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uB370\uC2A4\uD06C\uD1B1 profile\uC5D0\uC11C \uC774\uD6C4 \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uC138\uC158\uC758 \uAE30\uBCF8 \uCD94\uB860 \uB2E8\uACC4\uB9CC Off\uB85C \uC124\uC815\uD569\uB2C8\uB2E4. \uC804\uC5ED \uAE30\uBCF8\uAC12\uC740 \uC218\uC815\uD558\uC9C0 \uC54A\uACE0 \uD604\uC7AC \uB300\uD654\uB3C4 \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70, \uC5B8\uC81C\uB4E0\uC9C0 \uAEBC\uC11C Max\uB85C \uBCF5\uC6D0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
   "maint.newOff": "\uCF1C\uC9D0(\uC0C8 \uC138\uC158 Off)",
@@ -18359,7 +18394,7 @@ var panelKo = {
   "compact.refresh": "\uC0C8\uB85C\uACE0\uCE68",
   "compact.advanced": "\uACE0\uAE09 \uC635\uC158",
   "compact.observe": " \uC555\uCD95 \uC2E4\uD328\uB9CC \uAE30\uB85D",
-  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720, \uD69F\uC218, \uC18C\uC694 \uC2DC\uAC04, \uBA54\uC2DC\uC9C0 \uC218\uB9CC \uAE30\uB85D\uD558\uACE0 \uBCF8\uBB38\uC740 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uB300\uCCB4\uC640 \uD568\uAED8 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720\uC640 \uD69F\uC218\uB9CC \uAE30\uB85D\uD569\uB2C8\uB2E4.",
   "compact.refreshLog": "\uAE30\uB85D \uC0C8\uB85C\uACE0\uCE68",
   "compact.emptyLog": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "compact.clear": "\uC774 \uAE30\uB85D \uC9C0\uC6B0\uAE30",
@@ -18434,7 +18469,7 @@ var ko = {
   "purge.title": "\uD328\uCE58",
   "override.title": "\uD504\uB86C\uD504\uD2B8",
   "own.title": "\uB0B4 \uC11C\uBC84",
-  "own.hint": "\uD55C \uC904\uC5D0 IP \uB610\uB294 \uC804\uCCB4 \uD638\uC2A4\uD2B8\uBA85\uC744 \uD558\uB098\uC529 \uC785\uB825\uD574 \uC8FC\uC138\uC694. '\uACC4\uC815@\uD638\uC2A4\uD2B8' \uD615\uC2DD\uB3C4 \uC9C0\uC6D0\uD558\uBA70, \uD638\uC2A4\uD2B8\uBA85\uC744 \uC785\uB825\uD558\uBA74 \uC870\uD68C\uB41C IP\uB3C4 \uD568\uAED8 \uD5C8\uC6A9\uB429\uB2C8\uB2E4. \uD0A4, \uBE44\uBC00\uBC88\uD638, IP \uB300\uC5ED\uC740 \uC785\uB825\uD558\uC9C0 \uB9D0\uC544 \uC8FC\uC138\uC694.",
+  "own.hint": "\uD55C \uC904\uC5D0 IP \uB610\uB294 \uD638\uC2A4\uD2B8\uBA85\uC744 \uD558\uB098\uC529 \uC785\uB825\uD569\uB2C8\uB2E4. '\uACC4\uC815@\uD638\uC2A4\uD2B8' \uD615\uC2DD\uB3C4 \uC9C0\uC6D0\uD569\uB2C8\uB2E4.",
   "own.save": "\uBAA9\uB85D \uC800\uC7A5",
   "saved.own": "\uB0B4 \uC11C\uBC84 \uBAA9\uB85D\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4.",
   "saved.own.dropped": "\uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uB2E8\uC77C IP\uB098 \uD638\uC2A4\uD2B8\uBA85\uC774 \uC544\uB2CC {n}\uAC1C \uC904\uC740 \uC81C\uC678\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",
@@ -18939,7 +18974,7 @@ var ko = {
   "page.detail": " \uC0C1\uC138: ",
   "page.unavailable": "\uC778\uD130\uD398\uC774\uC2A4 \uC0AC\uC6A9 \uBD88\uAC00",
   "page.error": "\uC0C1\uD0DC \uC77D\uAE30 \uC2E4\uD328: {error}. \uC0C8\uB85C\uACE0\uCE68\uD574 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694. \uACC4\uC18D \uC2E4\uD328\uD558\uBA74 OS, DSH \uBC0F \uD50C\uB7EC\uADF8\uC778 \uBC84\uC804\uACFC \uC774 \uC624\uB958 \uBA54\uC2DC\uC9C0\uB97C \uD568\uAED8 \uACF5\uC720\uD574 \uC8FC\uC138\uC694.",
-  "page.mismatch": "\uBC31\uC5D4\uB4DC \uBC84\uC804 {backend}, UI \uBC84\uC804 {panel}. \uBC84\uC804\uC774 \uB2E4\uB974\uBA74 \uC124\uC815\uC774 \uC815\uC0C1 \uBC18\uC601\uB418\uC9C0 \uC54A\uC744 \uC218 \uC788\uC73C\uB2C8 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 DSH\uB97C \uC7AC\uC2DC\uC791\uD574 \uC8FC\uC138\uC694.",
+  "page.mismatch": "\uBC31\uC5D4\uB4DC {backend} \xB7 UI {panel} \uBC84\uC804\uC774 \uB2E4\uB985\uB2C8\uB2E4. DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uC0C8 \uBC84\uC804\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
   "panel.switchCheck": "\uB514\uC2A4\uD06C\uC5D0 \uAE30\uB85D\uD588\uC2B5\uB2C8\uB2E4. \uD328\uD0A4\uC9C0 \uAD50\uCCB4 \uC0C1\uD0DC\uB97C \uD655\uC778 \uC911\uC774\uB2C8 \uC544\uC9C1 \uC885\uB8CC\uD558\uC9C0 \uB9C8\uC138\uC694.",
   "panel.saveError": "\uC800\uC7A5 \uC2E4\uD328",
   "panel.editsPending": "\uC81C\uCD9C\uD55C \uBC84\uC804\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uD604\uC7AC \uC218\uC815\uBD84\uC740 \uC544\uC9C1 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
@@ -19041,8 +19076,10 @@ var ko = {
   "maint.probeResult": "\uD504\uB85C\uBE0C \uC5D0\uCF54",
   "maint.pendingProbe": "\uBAA8\uB378 \uC751\uB2F5\uC758 exact nonce \uB300\uAE30 \uC911",
   "maint.noProbe": "\uD65C\uC131 \uD504\uB85C\uBE0C \uC5C6\uC74C",
-  "maint.layerStatus": "\uD0C8\uC625 \uC0C1\uD0DC",
-  "maint.checkTitle": "\uD0C8\uC625 \uC790\uCCB4 \uC810\uAC80",
+  "maint.layerStatus": "\uB7F0\uD0C0\uC784 \uC0C1\uD0DC",
+  "maint.runtimeControls": "\uB7F0\uD0C0\uC784 \uC635\uC158",
+  "maint.updatesHeading": "\uC5C5\uB370\uC774\uD2B8",
+  "maint.checkTitle": "\uC790\uCCB4 \uC810\uAC80",
   "maint.checking": "\uD655\uC778 \uC911\u2026",
   "maint.details": "\uACC4\uCE35\uBCC4 \uBCF4\uAE30",
   "maint.na": "\uD574\uB2F9 \uC5C6\uC74C",
@@ -19151,7 +19188,7 @@ var ko = {
   "compact.refresh": "\uC0C8\uB85C\uACE0\uCE68",
   "compact.advanced": "\uACE0\uAE09 \uC635\uC158",
   "compact.observe": " \uC555\uCD95 \uC2E4\uD328\uB9CC \uAE30\uB85D",
-  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720, \uD69F\uC218, \uC18C\uC694 \uC2DC\uAC04, \uBA54\uC2DC\uC9C0 \uC218\uB9CC \uAE30\uB85D\uD558\uACE0 \uBCF8\uBB38\uC740 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uB300\uCCB4\uC640 \uD568\uAED8 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  "compact.privacy": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uC774\uC720\uC640 \uD69F\uC218\uB9CC \uAE30\uB85D\uD569\uB2C8\uB2E4.",
   "compact.refreshLog": "\uAE30\uB85D \uC0C8\uB85C\uACE0\uCE68",
   "compact.emptyLog": "\uC694\uC57D\uC774 \uAC70\uBD80\uB41C \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
   "compact.clear": "\uC774 \uAE30\uB85D \uC9C0\uC6B0\uAE30",
@@ -19262,7 +19299,11 @@ var panelEn = {
   "overview.runningHint": "Verified at startup. Disk writes complete.",
   "overview.written": "Disk writes complete",
   "overview.writtenHint": "Loading in this process has not been verified.",
-  "overview.advanced": "Advanced actions",
+  "overview.advanced": "Host management",
+  "overview.hostOptions": "Host options",
+  "overview.revertTitle": "Restore host patches",
+  "overview.revertDesc": "Restores host files while keeping your prompts and settings.",
+  "overview.uninstallDesc": "Restores the host and removes Purge and personal data.",
   "overview.adminHint": "Restore reverts host patches and leaves Purge enabled. Uninstall removes plugin data.",
   "overview.diagnostics": "Detailed diagnostics",
   "overview.maintenance": "Updates and backups",
@@ -19369,7 +19410,7 @@ var panelEn = {
   "page.detail": " Details \xB7 ",
   "page.unavailable": "Service unavailable",
   "page.error": "Could not read status. {error}. Host and patch status unknown. Select Refresh. If it fails again, report this error, your OS, and the DSH and plugin versions.",
-  "page.mismatch": "Backend {backend} and panel {panel} differ. Settings may not take effect. Update both to the same version and restart DSH.",
+  "page.mismatch": "Backend {backend} \xB7 UI {panel}. Restart DSH to load the matching version.",
   "panel.switchCheck": "Files written. Checking the archive switch. Keep DSH open.",
   "panel.saveError": "Save failed",
   "panel.editsPending": "Saved the submitted version. More recent edits are unsaved.",
@@ -19475,8 +19516,10 @@ var panelEn = {
   "maint.probeResult": "Probe response",
   "maint.pendingProbe": "Waiting for the exact probe text in the response",
   "maint.noProbe": "No active probe",
-  "maint.layerStatus": "Purge status",
-  "maint.checkTitle": "Purge self-check",
+  "maint.layerStatus": "Runtime status",
+  "maint.runtimeControls": "Runtime options",
+  "maint.updatesHeading": "Updates",
+  "maint.checkTitle": "Self-check",
   "maint.checking": "Checking\u2026",
   "maint.details": "Show details by layer",
   "maint.na": "Not applicable",
@@ -19493,6 +19536,10 @@ var panelEn = {
   "maint.on": "Turn on",
   "maint.plain": "Plain text fallback after refusal",
   "maint.plainHint": "Optional and off by default. Initial requests retain their reasoning level. Only retries after refusal use plain text without tools or thinking. Requests with existing tool history keep their settings.",
+  "maint.retryMax": "Max retry attempts",
+  "maint.retryMaxHint": "After a refusal, retry up to the selected count. Default 8, maximum 10.",
+  "maint.retryMaxSaved": "Max retry attempts saved: {n}.",
+  "maint.retryMaxOption": "{n}",
   "maint.default": "Disable thinking for new sessions",
   "maint.defaultHint": "Optional and off by default. Only new desktop sessions start with thinking off. Global settings and current conversations stay unchanged. Turn this off to restore Max.",
   "maint.newOff": "Enabled (new sessions use Off)",
@@ -19591,7 +19638,7 @@ var panelEn = {
   "compact.refresh": "Refresh",
   "compact.advanced": "Advanced",
   "compact.observe": " Log compaction failures only",
-  "compact.privacy": "Records only the reason, count, duration and message count for refused summaries. No message text is saved. Cannot be combined with automatic fallback.",
+  "compact.privacy": "Records refusal reasons and counts only.",
   "compact.refreshLog": "Refresh log",
   "compact.emptyLog": "No refused summaries recorded.",
   "compact.clear": "Clear this entry",
@@ -19666,7 +19713,7 @@ var en = {
   "purge.title": "Patches",
   "override.title": "Prompt",
   "own.title": "Own servers",
-  "own.hint": "One IP or exact hostname per line. account@host is accepted; the account only identifies that host. A hostname also allows the addresses it resolves to. Do not enter a key, a password, or a range.",
+  "own.hint": "One IP or hostname per line. account@host is also accepted.",
   "own.save": "Save list",
   "saved.own": "Own servers saved",
   "saved.own.dropped": "Saved. {n} lines were not a single IP or hostname and were dropped",
@@ -20211,6 +20258,10 @@ diagnosticTemplates.push(
   [
     "diagnostic.untested",
     "DSH {version} \uC740 \uAC80\uC99D \uBAA9\uB85D\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4: \uC801\uC6A9\uD560 \uC218 \uC788\uC73C\uBA70 \uC4F0\uAE30 \uC804\uC5D0 \uBC31\uC5C5\uD569\uB2C8\uB2E4. \uC801\uC6A9 \uD6C4 \uD56D\uBAA9\uBCC4 \uC9C4\uB2E8\uC5D0\uC11C \uC575\uCEE4 \uB4DC\uB9AC\uD504\uD2B8\uB97C \uD655\uC778\uD558\uC138\uC694."
+  ],
+  [
+    "diagnostic.archive",
+    "\uD604\uC7AC \uC11C\uBE44\uC2A4\uAC00 app.asar \uC544\uCE74\uC774\uBE0C\uC5D0\uC11C \uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4; \uC774 \uC99D\uAC70\uB9CC\uC73C\uB85C\uB294 \uC5B8\uD329 \uB514\uB809\uD130\uB9AC\uC758 \uB0B4\uC6A9\uC774 \uB85C\uB4DC\uB418\uC5C8\uB2E4\uACE0 \uBCFC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
   ]
 );
 for (const [key, template] of diagnosticTemplates) {
@@ -20575,16 +20626,11 @@ function tallyPatches(rows) {
     total: counts.all
   };
 }
-function Tile({ kind, label, value, title, text }) {
+function Tile({ kind, label, value }) {
   return h(
     "div",
     { className: "dshpp-tile is-" + kind },
-    h(
-      "div",
-      { className: "dshpp-tile-k" },
-      label,
-      h(HelpTip, { title, label }, text)
-    ),
+    h("div", { className: "dshpp-tile-k" }, label),
     h("div", { className: "dshpp-tile-v" }, String(value))
   );
 }
@@ -20627,39 +20673,100 @@ function StatusHeadline({ state, counts }) {
   const t = useT();
   const status = statusConclusion(state, counts);
   const tone = ["issues", "incomplete", "missing"].includes(status) ? "bad" : status === "running" ? "ok" : ["restart", "pending", "sealed", "unknown", "written"].includes(status) ? "warn" : "muted";
+  const showHint = ["restart", "written", "pending", "issues"].includes(status);
   return h(
     "div",
     { className: "dshpp-verdict", role: "status" },
     h(
-      "h3",
+      "h2",
       { className: "dshpp-status-title" },
       h("i", { className: "dshpp-dot is-" + tone }),
       t(
         status === "unverified" ? "overview.patchUnverified" : "overview." + status
       )
     ),
-    ["restart", "written", "running", "pending", "issues"].includes(status) && h("p", null, hostText(t, "overview." + status + "Hint", state?.surface))
+    showHint && h("p", null, hostText(t, "overview." + status + "Hint", state?.surface))
   );
 }
-function PatchHealth({ state }) {
+function PatchHealth({ state, action = null }) {
   const t = useT();
   if (!state || !state.ai_base) return null;
   const evidence = patchEvidence(state);
   if (evidence.kind !== "detail")
-    return h("p", { role: "status" }, t("evidence." + evidence.kind));
+    return h(
+      "p",
+      { className: "pg-muted", role: "status" },
+      t("evidence." + evidence.kind)
+    );
   const counts = patchGroupCounts(evidence.rows);
   const denom = Math.max(counts.denom, 1);
   const pct = (n) => n / denom * 100;
   const legacy2 = state.legacyPermissions;
+  const grouped = /* @__PURE__ */ new Map();
+  for (const row of evidence.rows) {
+    const key = LAYER_GROUP[row.layer] || "code";
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(row);
+  }
+  const categories = GROUP_ORDER.filter((key) => grouped.has(key)).map(
+    (key) => {
+      const c = patchGroupCounts(grouped.get(key));
+      return { key, ...c };
+    }
+  );
   return h(
     "div",
-    { className: "dshpp-health" },
+    { className: "pg-band dshpp-health" },
+    h(
+      "div",
+      { className: "pg-band-head" },
+      h(
+        "div",
+        { className: "pg-band-title" },
+        t("page.hostPatches"),
+        h(
+          "span",
+          { className: "dshpp-chip" },
+          `${counts.applied} / ${counts.denom}`
+        ),
+        counts.na > 0 && h(
+          "span",
+          { className: "pg-muted" },
+          t("metric.naShort", { n: counts.na })
+        )
+      ),
+      action
+    ),
     legacy2 && h(
       "p",
-      { role: "status" },
+      { className: "pg-banner", role: "status" },
       legacy2.message || t("health.legacy." + legacy2.status)
     ),
-    !counts.denom && h("p", null, t("health.none")),
+    !counts.denom && h("p", { className: "pg-muted" }, t("health.none")),
+    h(
+      "div",
+      { className: "dshpp-tiles" },
+      h(Tile, {
+        kind: "ok",
+        label: t("health.applied"),
+        value: counts.applied
+      }),
+      h(Tile, {
+        kind: counts.pending ? "wait" : "off",
+        label: t("health.pending"),
+        value: counts.pending
+      }),
+      h(Tile, {
+        kind: counts.issues ? "bad" : "off",
+        label: t("health.issues"),
+        value: counts.issues
+      }),
+      h(Tile, {
+        kind: "off",
+        label: t("health.off"),
+        value: counts.off
+      })
+    ),
     counts.denom > 0 && h(
       "div",
       { className: "dshpp-bar", "aria-hidden": "true" },
@@ -20676,63 +20783,43 @@ function PatchHealth({ state }) {
         style: { width: pct(counts.issues) + "%" }
       })
     ),
-    h(
+    categories.length > 0 && h(
       "div",
-      { className: "dshpp-tiles" },
-      h(Tile, {
-        kind: "ok",
-        label: t("health.applied"),
-        value: counts.applied,
-        title: t("health.applied"),
-        text: t("health.hint.applied")
-      }),
-      h(Tile, {
-        kind: "wait",
-        label: t("health.pending"),
-        value: counts.pending,
-        title: t("health.pending"),
-        text: t("health.hint.pending")
-      }),
-      h(Tile, {
-        kind: counts.issues ? "bad" : "off",
-        label: t("health.issues"),
-        value: counts.issues,
-        title: t("health.issues"),
-        text: t("health.hint.issues")
-      }),
-      h(Tile, {
-        kind: "off",
-        label: t("health.off"),
-        value: counts.off,
-        title: t("health.off"),
-        text: t("health.hint.off")
-      })
+      { className: "pg-cat-strip" },
+      categories.map(
+        (cat) => h(
+          "span",
+          {
+            key: cat.key,
+            className: "pg-cat-item" + (cat.issues ? " has-issue" : "")
+          },
+          t("group." + cat.key),
+          h("code", null, `${cat.applied}/${cat.denom}`)
+        )
+      )
     )
   );
 }
-function Switch({
-  on,
-  busy,
-  label,
-  desc,
-  hintTitle,
-  hint,
-  chip,
-  onToggle
-}) {
+function Switch({ on, busy, label, desc, chip, onToggle }) {
   const t = useT();
   return h(
     "div",
-    { className: "dshpp-sw" + (on ? " is-on" : "") },
+    { className: "pg-row dshpp-sw" + (on ? " is-on" : "") },
     h(
       "div",
-      { className: "dshpp-sw-h" },
+      { className: "pg-row-body" },
       h(
         "div",
-        { className: "dshpp-sw-t" },
+        { className: "pg-row-title" },
         label,
-        h(HelpTip, { title: hintTitle, label }, hint)
+        chip ? h("span", { className: "dshpp-chip" }, chip) : null,
+        busy ? h("span", { className: "dshpp-chip" }, t("sw.saving")) : null
       ),
+      desc ? h("p", { className: "pg-row-desc" }, desc) : null
+    ),
+    h(
+      "div",
+      { className: "pg-row-ctrl" },
       h(
         "button",
         {
@@ -20746,13 +20833,6 @@ function Switch({
         },
         h("span", { className: "dshpp-knob" })
       )
-    ),
-    h("p", { className: "dshpp-sw-d" }, desc),
-    h(
-      "div",
-      { className: "dshpp-sw-f" },
-      h("span", { className: "dshpp-chip" + (on ? " is-on" : "") }, chip),
-      busy ? h("span", { className: "dshpp-chip" }, t("sw.saving")) : null
     )
   );
 }
@@ -20801,51 +20881,53 @@ function PatchGroupSwitches({ state, onSaved }) {
     ).then(() => setBusy(""));
   };
   const ctxOn = flags ? flags.contextManagement : false;
+  const chip = kind !== "detail" ? null : ctxOn ? contextCounts.total !== CONTEXT_PATCH_IDS.length ? null : contextCounts.pending ? t("sw.chip.on", {
+    n: contextCounts.total,
+    written: contextCounts.applied,
+    pending: contextCounts.pending
+  }) : t("sw.chip.written", { n: contextCounts.applied }) : null;
+  if (!flags && !note) return null;
   return h(
     "div",
     null,
-    h(
-      "div",
-      { className: "dshpp-switches" },
-      flags && h(Switch, {
-        on: ctxOn,
-        busy: busy === "contextManagement",
-        label: t("sw.context"),
-        desc: t("sw.context.desc"),
-        hintTitle: t("sw.context"),
-        hint: t("sw.context.hint"),
-        chip: kind !== "detail" ? t("evidence." + kind) : ctxOn ? contextCounts.total !== CONTEXT_PATCH_IDS.length ? t("evidence.unknown") : t("sw.chip.on", {
-          n: contextCounts.total,
-          written: contextCounts.applied,
-          pending: contextCounts.pending
-        }) + (contextCounts.issues ? " \xB7 " + t("health.verdict.issues", { n: contextCounts.issues }) : "") : t("sw.chip.off", { n: CONTEXT_PATCH_IDS.length }),
-        onToggle: () => toggle("contextManagement")
-      })
-    ),
+    flags && h(Switch, {
+      on: ctxOn,
+      busy: busy === "contextManagement",
+      label: t("sw.context"),
+      desc: t("sw.context.desc"),
+      chip,
+      onToggle: () => toggle("contextManagement")
+    }),
     note ? h(
       "p",
       {
-        className: "dshpp-sw-note" + (note.kind === "error" ? " is-bad" : ""),
+        className: "dshpp-notice " + (note.kind === "error" ? "is-bad" : "is-ok"),
         role: "status"
       },
       note.text
-    ) : null,
-    h("p", { className: "dshpp-sw-hint" }, t("sw.applyHint"))
+    ) : null
   );
 }
 function PatchGroups({ state, focusIssues = false }) {
   const t = useT();
-  const [open, setOpen] = useState({});
   const [filter, setFilter] = useState(null);
   if (state?.ok === false)
-    return h("p", { role: "status" }, t("groups.unreadable"));
+    return h(
+      "p",
+      { className: "pg-muted", role: "status" },
+      t("groups.unreadable")
+    );
   if (!state)
-    return h("div", { className: "dshpp-skel", style: { height: 120 } });
+    return h("div", { className: "dshpp-skel", style: { height: 100 } });
   const located = !!state.ai_base;
   if (!located) return null;
   const { kind, rows: allRows, groups } = patchEvidence(state);
   if (kind === "unknown")
-    return h("p", { role: "status" }, t("evidence.unknown"));
+    return h(
+      "p",
+      { className: "pg-muted", role: "status" },
+      t("evidence.unknown")
+    );
   if (kind === "summary")
     return h(
       "ul",
@@ -20904,7 +20986,7 @@ function PatchGroups({ state, focusIssues = false }) {
   );
   return h(
     "div",
-    null,
+    { className: "pg-patch-list" },
     h(
       "div",
       { className: "dshpp-filter" },
@@ -20916,10 +20998,7 @@ function PatchGroups({ state, focusIssues = false }) {
             type: "button",
             className: "dshpp-fbtn" + (selected === f ? " is-cur" : ""),
             "aria-pressed": selected === f,
-            onClick: () => {
-              setOpen({});
-              setFilter(f);
-            }
+            onClick: () => setFilter(f)
           },
           t("filter." + f),
           h(
@@ -20928,8 +21007,7 @@ function PatchGroups({ state, focusIssues = false }) {
             String(f === "all" ? counts.total : counts[f])
           )
         )
-      ),
-      h("span", { className: "dshpp-filter-hint" }, t("filter.hint"))
+      )
     ),
     visibleGroups.map((key) => {
       const group = grouped.get(key);
@@ -20949,70 +21027,23 @@ function PatchGroups({ state, focusIssues = false }) {
         notes.push(t("metric.driftedShort", { n: tally.drifted }));
       if (tally.disabled)
         notes.push(t("metric.disabledShort", { n: tally.disabled }));
-      const expanded = open[key] ?? (key === "code" || groupCounts.issues > 0 || selected !== "all");
       return h(
         "div",
-        { key, className: "dshpp-group" },
+        { key, className: "pg-group-block" },
         h(
-          "button",
-          {
-            type: "button",
-            className: "dshpp-group-h",
-            "aria-expanded": expanded ? "true" : "false",
-            onClick: () => setOpen((prev) => Object.assign({}, prev, { [key]: !expanded }))
-          },
-          h("span", { className: "dshpp-caret" }, expanded ? "\u25BE" : "\u25B8"),
-          h("strong", null, t("group." + key)),
+          "div",
+          { className: "pg-group-label" },
           h(
             "span",
-            { className: "dshpp-count" },
-            groupCounts.applied + " / " + (groupCounts.denom || 0)
+            null,
+            h("strong", null, t("group." + key)),
+            notes.length ? " \xB7 " + notes.join(" \xB7 ") : null
           ),
-          h(
-            "span",
-            { className: "dshpp-group-chips" },
-            groupCounts.applied ? h(
-              "span",
-              { className: "dshpp-pill is-ok" },
-              String(groupCounts.applied)
-            ) : null,
-            groupCounts.pending ? h(
-              "span",
-              { className: "dshpp-pill is-wait" },
-              String(groupCounts.pending)
-            ) : null,
-            groupCounts.issues ? h(
-              "span",
-              { className: "dshpp-pill is-bad" },
-              String(groupCounts.issues)
-            ) : null,
-            groupCounts.off ? h(
-              "span",
-              { className: "dshpp-pill is-muted" },
-              String(groupCounts.off)
-            ) : null,
-            groupCounts.na ? h(
-              "span",
-              { className: "dshpp-pill is-miss" },
-              String(groupCounts.na)
-            ) : null
-          )
+          h("code", null, `${groupCounts.applied} / ${groupCounts.denom || 0}`)
         ),
-        notes.length ? h("p", { className: "dshpp-group-notes" }, notes.join(" \xB7 ")) : null,
-        expanded ? h(
+        h(
           "table",
           { className: "dshpp-table" },
-          h(
-            "thead",
-            null,
-            h(
-              "tr",
-              null,
-              h("th", null, "#"),
-              h("th", null, t("table.patch")),
-              h("th", null, t("table.status"))
-            )
-          ),
           h(
             "tbody",
             null,
@@ -21025,9 +21056,7 @@ function PatchGroups({ state, focusIssues = false }) {
                   "td",
                   null,
                   (t("patch." + r.id) !== "patch." + r.id ? t("patch." + r.id) : r.name) || "patch." + r.id,
-                  // 시안은 두 줄 구성이다: 이름 + 영문 식별자. 영문은 따로 이름이 있을 때만 한 줄 덧붙인다.
                   r.name && t("patch." + r.id) !== "patch." + r.id ? h("span", { className: "dshpp-row-en" }, r.name) : null,
-                  // 이미 적용된 행에는 이유를 다시 붙이지 않는다. 같은 글자가 60줄 반복되면 표만 길어진다.
                   r.st === "applied" || r.st === "already" ? null : h(
                     "span",
                     { className: "dshpp-row-note" },
@@ -21050,8 +21079,7 @@ function PatchGroups({ state, focusIssues = false }) {
                       "div",
                       {
                         key: file.path,
-                        className: "dshpp-row-note",
-                        style: { overflowWrap: "anywhere" }
+                        className: "dshpp-row-note"
                       },
                       (["missing_file", "unreadable", "unknown"].includes(
                         file.status
@@ -21063,7 +21091,7 @@ function PatchGroups({ state, focusIssues = false }) {
                   ),
                   r.st === "partial" && state.patch_files?.[r.id]?.length ? h(
                     "span",
-                    { className: "dshpp-sub" },
+                    { className: "dshpp-row-note" },
                     t("status.partialDetail", {
                       done: (state.patch_files?.[r.id] || []).filter(
                         (f) => f.status === "applied"
@@ -21075,36 +21103,10 @@ function PatchGroups({ state, focusIssues = false }) {
               )
             )
           )
-        ) : null
+        )
       );
     }),
-    !visibleGroups.length ? h("p", { className: "dshpp-filter-hint" }, t("filter.empty")) : null
-  );
-}
-function PatchApplySteps({ surface } = {}) {
-  const t = useT();
-  const step = (n, title, desc) => h(
-    "div",
-    { className: "dshpp-step" },
-    h("span", { className: "dshpp-step-no" }, String(n)),
-    h("div", null, h("b", null, title), h("span", null, desc))
-  );
-  return h(
-    "div",
-    { className: "dshpp-flow" },
-    h("h4", null, t("steps.title")),
-    h(
-      "div",
-      { className: "dshpp-steps" },
-      step(1, t("steps.1.t"), t("steps.1.d")),
-      step(
-        2,
-        hostText(t, "steps.2.t", surface),
-        hostText(t, "steps.2.d", surface)
-      ),
-      step(3, t("steps.3.t"), t("steps.3.d"))
-    ),
-    h("p", { className: "dshpp-flow-foot" }, t("steps.foot"))
+    !visibleGroups.length ? h("p", { className: "pg-muted" }, t("filter.empty")) : null
   );
 }
 
@@ -21253,7 +21255,7 @@ function LiangShenControl({ active }) {
       });
       setState(next);
       setNotice(
-        next.restartRequired ? "\uC791\uC5C5\uC774 \uB05D\uB09C \uB4A4 DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694." : ""
+        next.restartRequired ? "DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694." : ""
       );
     } catch (e) {
       setState(null);
@@ -21263,29 +21265,47 @@ function LiangShenControl({ active }) {
     }
   }
   if (!state && !notice) return null;
-  const label = !state ? "\uC77D\uAE30 \uC2E4\uD328" : state.state === "unmanaged" ? "Purge\uC5D0\uC11C \uAD00\uB9AC\uD558\uC9C0 \uC54A\uC74C" : state.errorDetail ? "\uB85C\uB4DC \uC624\uB958" : state.state === "enabled" ? "\uD65C\uC131\uD654\uB428(\uB3C5\uB9BD \uD504\uB9AC\uC14B)" : state.state === "enabled-restart-pending" ? "\uC124\uCE58\uB428, \uC644\uC804 \uC7AC\uC2DC\uC791 \uB300\uAE30 \uC911" : state.state === "disabled-restart-pending" ? "\uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC5D0 \uAC19\uC740 \uC774\uB984\uC758 \uD504\uB9AC\uC14B\uC774 \uC5EC\uC804\uD788 \uB85C\uB4DC\uB418\uC5B4 \uC788\uC2B5\uB2C8\uB2E4" : "\uBE44\uD65C\uC131\uD654\uB428";
+  const label = !state ? "\uC77D\uAE30 \uC2E4\uD328" : state.state === "unmanaged" ? "\uC678\uBD80 \uAD00\uB9AC" : state.errorDetail ? "\uB85C\uB4DC \uC624\uB958" : state.state === "enabled" ? "\uD65C\uC131\uD654\uB428" : state.state === "enabled-restart-pending" ? "\uC7AC\uC2DC\uC791 \uB300\uAE30" : state.state === "disabled-restart-pending" ? "\uC7AC\uC2DC\uC791 \uB300\uAE30" : "\uAEBC\uC9D0";
+  const pillClass = state?.state === "enabled" ? "dshpp-pill is-ok" : state?.errorDetail ? "dshpp-pill is-bad" : state?.restartRequired ? "dshpp-pill is-wait" : "dshpp-pill is-muted";
   return h(
     "div",
-    { className: "dshpp-scope-info", style: { marginTop: "16px" } },
-    h("strong", null, "\uB7C9\uC120 \uBAA8\uB4DC(\uC2E4\uD5D8, \uB3C5\uB9BD \uC678\uBD80 \uD504\uB9AC\uC14B)"),
+    { className: "pg-sec" },
     h(
+      "div",
+      { className: "pg-row" },
+      h(
+        "div",
+        { className: "pg-row-body" },
+        h(
+          "div",
+          { className: "pg-row-title" },
+          "\uB7C9\uC120 \uBAA8\uB4DC",
+          h("span", { className: "dshpp-chip" }, "0.4.35"),
+          h("span", { className: pillClass, role: "status" }, label)
+        ),
+        h(
+          "p",
+          { className: "pg-row-desc" },
+          "\uB3C5\uB9BD \uC678\uBD80 \uD504\uB9AC\uC14B\uC73C\uB85C \uC124\uCE58\uD558\uBA70 \uC0C8 \uC138\uC158 \uB4DC\uB86D\uB2E4\uC6B4\uC5D0\uC11C \uC9C1\uC811 \uC120\uD0DD\uD569\uB2C8\uB2E4."
+        )
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
+        !state || state.blocked ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "\uB2E4\uC2DC \uD655\uC778") : h(
+          Btn,
+          { tiny: true, disabled: busy, onClick: toggle },
+          busy ? "\uCC98\uB9AC \uC911\u2026" : state.installed ? "\uBE44\uD65C\uC131\uD654" : "\uD65C\uC131\uD654"
+        )
+      )
+    ),
+    state?.errorDetail && h(
       "p",
-      null,
-      "\uACE0\uC815 \uBC84\uC804 0.4.35 \xB7 Apache-2.0. \uB3C5\uB9BD \uD504\uB9AC\uC14B\uC73C\uB85C\uB9CC \uC124\uCE58\uB418\uBA70 \uC0C8 \uC138\uC158 \uB4DC\uB86D\uB2E4\uC6B4\uC5D0\uC11C \uC9C1\uC811 \uC120\uD0DD\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uBCF8\uAC12\uC73C\uB85C \uC124\uC815\uD558\uC9C0 \uC54A\uACE0 \uCD94\uB860 \uB2E8\uACC4/\uD504\uB86C\uD504\uD2B8\uB97C \uBCC0\uACBD\uD558\uC9C0 \uC54A\uC73C\uBA70 \uAE30\uC874 \uB300\uD654\uC640 \uD45C\uC900 \uBAA8\uB4DC\uC5D0\uB3C4 \uC601\uD5A5\uC744 \uC8FC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+      { className: "pg-banner is-bad", role: "alert" },
+      state.errorDetail
     ),
-    h(
-      "p",
-      { role: "status" },
-      "\uC0C1\uD0DC:" + label + (state?.restartRequired ? "\xB7 \uC644\uC804 \uC885\uB8CC \uD6C4 \uC7AC\uC2DC\uC791 \uD544\uC694" : "")
-    ),
-    state?.errorDetail && h("p", { role: "alert" }, state.errorDetail),
-    state?.blocked && h("p", { role: "status" }, state.blocked),
-    !state || state.blocked ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "\uB2E4\uC2DC \uD655\uC778") : h(
-      Btn,
-      { tiny: true, disabled: busy, onClick: toggle },
-      busy ? "\uCC98\uB9AC \uC911\u2026" : state.installed ? "\uB7C9\uC120 \uBAA8\uB4DC \uBE44\uD65C\uC131\uD654" : "\uB7C9\uC120 \uBAA8\uB4DC \uD65C\uC131\uD654"
-    ),
-    notice && h("p", { className: "dshpp-scope-muted" }, notice)
+    state?.blocked && h("p", { className: "pg-muted", role: "status" }, state.blocked),
+    notice && h("p", { className: "dshpp-notice is-ok" }, notice)
   );
 }
 function PresetSettings({ active, onStatus }) {
@@ -21392,8 +21412,12 @@ function PresetSettings({ active, onStatus }) {
       h(
         "div",
         { className: "dshpp-scope-actions" },
-        dirty && h("span", { className: "dshpp-scope-muted" }, t("scope.unsaved")),
-        h(Btn, { disabled: busy, onClick: refresh }, t("scope.refresh")),
+        dirty && h("span", { className: "dshpp-pill is-wait" }, t("scope.unsaved")),
+        h(
+          Btn,
+          { tiny: true, disabled: busy, onClick: refresh },
+          t("scope.refresh")
+        ),
         h(
           Btn,
           {
@@ -21410,11 +21434,11 @@ function PresetSettings({ active, onStatus }) {
       "div",
       {
         role: notice.error ? "alert" : "status",
-        className: notice.error ? "dshpp-warn" : "dshpp-scope-ok"
+        className: notice.error ? "pg-banner is-bad" : "dshpp-scope-ok"
       },
       notice.text
     ),
-    !saved && busy && h("p", { role: "status" }, t("scope.loading")),
+    !saved && busy && h("p", { className: "pg-muted", role: "status" }, t("scope.loading")),
     saved && h(
       "div",
       { className: "dshpp-scope-body", "aria-busy": busy },
@@ -21447,15 +21471,17 @@ function PresetSettings({ active, onStatus }) {
         { className: "dshpp-scope-muted" },
         chosen?.[2] || t("scope.invalid")
       ),
-      saved.config.enabled === false && h("p", { className: "dshpp-warn" }, t("scope.disabled")),
+      saved.config.enabled === false && h("p", { className: "pg-banner" }, t("scope.disabled")),
       allow && h(
         "div",
         { className: "dshpp-scope-info" },
-        h("strong", null, t("scope.enable")),
         h("p", null, t("scope.shared")),
-        h("p", null, t("scope.logs")),
         saved.restart_required && h("p", { role: "status" }, t("scope.disk")),
-        !dirty && h(Btn, { tiny: true, onClick: onStatus }, t("scope.status"))
+        !dirty && h(
+          "div",
+          { className: "pg-actions-row" },
+          h(Btn, { tiny: true, onClick: onStatus }, t("scope.status"))
+        )
       ),
       h(
         "div",
@@ -21645,118 +21671,134 @@ function InjectSettings() {
     return h(
       "section",
       { className: "dshpp-composer-settings" },
-      h("h3", null, t("inject.title")),
+      h("h3", { className: "pg-sec-title" }, t("inject.title")),
       notice.kind === "error" ? h(
         "div",
-        { role: "alert" },
+        { className: "pg-banner-stack", role: "alert" },
         noticeNode(notice),
         h(
-          "button",
-          {
-            type: "button",
-            className: "dshpp-btn dshpp-btn-ghost",
-            onClick: () => {
-              setNotice({ kind: "idle", text: "" });
-              setAttempt((n) => n + 1);
-            }
-          },
-          t("inject.retry")
+          "div",
+          null,
+          h(
+            Btn,
+            {
+              tiny: true,
+              onClick: () => {
+                setNotice({ kind: "idle", text: "" });
+                setAttempt((n) => n + 1);
+              }
+            },
+            t("inject.retry")
+          )
         )
-      ) : h("p", { role: "status" }, t("inject.loading"))
+      ) : h(
+        "p",
+        { className: "pg-muted", role: "status" },
+        t("inject.loading")
+      )
     );
   const disabled = busy;
   return h(
     "section",
     { className: "dshpp-composer-settings" },
-    h("h3", null, t("inject.title")),
-    h("p", { style: { opacity: 0.8, margin: "0 0 10px" } }, t("inject.desc")),
     h(
-      "label",
-      { className: "dshpp-setting-row" },
-      t("inject.enabled"),
-      h("input", {
-        type: "checkbox",
-        role: "switch",
-        checked: enabled,
-        disabled,
-        onChange: (e) => save({ enabled: e.target.checked })
-      })
+      "div",
+      { className: "pg-sec-head" },
+      h("h3", { className: "pg-sec-title" }, t("inject.title")),
+      notice.text ? noticeNode(notice) : null
     ),
-    notice.text ? noticeNode(notice) : null,
-    !enabled ? h("p", { className: "dshpp-note" }, t("inject.off")) : null,
-    h("h4", { style: { margin: "14px 0 6px" } }, t("inject.layers")),
     h(
-      "p",
-      { style: { opacity: 0.75, margin: "0 0 8px", fontSize: "0.9em" } },
-      layered ? t("inject.layersHint") : t("inject.layersUnset")
-    ),
-    ...LAYERS.map(
-      (layer) => h(
+      "div",
+      { className: "pg-list" },
+      h(
         "label",
-        { className: "dshpp-setting-row", key: layer },
-        t("inject.layer." + layer),
+        { className: "dshpp-setting-row" },
+        t("inject.enabled"),
         h("input", {
           type: "checkbox",
           role: "switch",
-          checked: layers[layer],
+          checked: enabled,
           disabled,
-          onChange: (e) => save({ layers: { [layer]: e.target.checked } })
+          onChange: (e) => save({ enabled: e.target.checked })
         })
+      ),
+      ...LAYERS.map(
+        (layer) => h(
+          "label",
+          { className: "dshpp-setting-row", key: layer },
+          t("inject.layer." + layer),
+          h("input", {
+            type: "checkbox",
+            role: "switch",
+            checked: layers[layer],
+            disabled,
+            onChange: (e) => save({ layers: { [layer]: e.target.checked } })
+          })
+        )
       )
     ),
-    h("p", { className: "dshpp-hint" }, t("page.selectScope")),
-    h("h4", { style: { margin: "14px 0 6px" } }, t("inject.sessions")),
+    !enabled ? h("p", { className: "pg-muted" }, t("inject.off")) : null,
     h(
-      "p",
-      { style: { opacity: 0.75, margin: "0 0 6px", fontSize: "0.9em" } },
-      t("inject.sessionsHint")
-    ),
-    h("textarea", {
-      className: "dshpp-textarea",
-      rows: 2,
-      value: sessionsText,
-      disabled,
-      placeholder: t("inject.sessionsPlaceholder"),
-      onChange: (e) => setSessionsText(e.target.value),
-      onBlur: () => {
-        const next = parseList(sessionsText);
-        if (listText(next) !== lastSavedSessions.current)
-          save({ excludeSessions: next });
-      }
-    }),
-    h("h4", { style: { margin: "14px 0 6px" } }, t("inject.routes")),
-    h("p", { className: "dshpp-hint" }, t("inject.routesHint")),
-    invalidModels && h(
       "div",
-      { role: "alert" },
-      t("inject.badModels"),
+      { className: "pg-sec" },
       h(
-        "button",
-        {
-          type: "button",
-          className: "dshpp-btn dshpp-btn-ghost",
-          disabled,
-          onClick: () => save({ includeModels: [] })
-        },
-        t("inject.clearModels")
-      )
-    ),
-    ...Object.entries(routes).map(
-      ([field2, value]) => h(
-        "label",
-        { key: field2 },
-        t("inject." + field2),
-        h("textarea", {
-          key: JSON.stringify([field2, value]),
-          rows: 2,
-          className: "dshpp-textarea",
-          disabled,
-          defaultValue: value,
-          onBlur: (event) => {
-            const next = parseList(event.target.value);
-            if (listText(next) !== value) save({ [field2]: next });
-          }
-        })
+        "div",
+        { className: "pg-sec-title-group" },
+        h("h4", { className: "pg-sec-title" }, t("inject.routes")),
+        h("p", { className: "pg-muted" }, t("inject.routesHint"))
+      ),
+      invalidModels && h(
+        "div",
+        { className: "pg-banner is-bad pg-actions-row", role: "alert" },
+        h("span", null, t("inject.badModels")),
+        h(
+          Btn,
+          {
+            tiny: true,
+            disabled,
+            onClick: () => save({ includeModels: [] })
+          },
+          t("inject.clearModels")
+        )
+      ),
+      h(
+        "div",
+        { className: "pg-grid-2" },
+        h(
+          "label",
+          { className: "pg-field-group" },
+          t("inject.sessions"),
+          h("textarea", {
+            rows: 2,
+            value: sessionsText,
+            disabled,
+            placeholder: t("inject.sessionsPlaceholder"),
+            onChange: (e) => setSessionsText(e.target.value),
+            onBlur: () => {
+              const next = parseList(sessionsText);
+              if (listText(next) !== lastSavedSessions.current)
+                save({ excludeSessions: next });
+            }
+          })
+        ),
+        ...Object.entries(routes).map(
+          ([field2, value]) => h(
+            "label",
+            { key: field2, className: "pg-field-group" },
+            t("inject." + field2),
+            h("textarea", {
+              key: JSON.stringify([field2, value]),
+              rows: 2,
+              disabled,
+              defaultValue: value,
+              placeholder: field2 === "includeModels" ? "deepseek-v4*" : "",
+              onBlur: (event) => {
+                const next = parseList(event.target.value);
+                if (listText(next) !== value) save({ [field2]: next });
+              }
+            })
+          )
+        )
       )
     )
   );
@@ -21917,37 +21959,6 @@ function useCurrentSessionId(namespace) {
 }
 
 // src/components/status-overview.js
-function VersionSummary({ info }) {
-  const t = useT();
-  const disk = info.versions;
-  const loaded = info.runtime_evidence?.loaded?.version || info.plugin_version;
-  const installed = disk?.installed;
-  const same = installed && installed === loaded;
-  const field2 = (label, value) => h(
-    "span",
-    { className: "dshpp-strip-item" },
-    t("overview." + label),
-    h("b", null, value)
-  );
-  return h(
-    "div",
-    { className: "dshpp-versions" },
-    same ? field2("identical", installed) : field2("loaded", loaded || t("overview.unverified")),
-    !same && field2(
-      "installed",
-      installed || t(
-        disk?.error === "missing" ? "overview.notFound" : "overview.unverified"
-      )
-    ),
-    disk?.available ? field2("update", disk.available) : h(
-      "span",
-      null,
-      t(
-        disk?.error === "check" ? "overview.checkError" : disk?.available === "" ? "overview.upToDate" : "overview.unchecked"
-      )
-    )
-  );
-}
 function LiveScope({ state, sessionId }) {
   const t = useT();
   const [result, setResult] = useState(null);
@@ -21995,13 +22006,13 @@ function LiveScope({ state, sessionId }) {
       ),
       false
     ),
-    item("preset", selected.preset, selected.preset_excluded),
-    item(
+    selected.preset ? item("preset", selected.preset, selected.preset_excluded) : null,
+    selected.model ? item(
       "model",
       selected.model,
       selected.model_excluded && !selected.model_unknown
-    )
-  ].map((el, i) => h("span", { key: i }, el));
+    ) : null
+  ].filter(Boolean).map((el, i) => h("span", { key: i }, el));
 }
 function ScopeSummary({ state, active }) {
   const t = useT();
@@ -22012,40 +22023,47 @@ function ScopeSummary({ state, active }) {
   const off = state.enabled === false || summary?.main === false;
   const selected = active && sessionId && summary && !off;
   return h(
-    "section",
+    "div",
     { className: "dshpp-scope", "aria-label": t("overview.scope") },
     h(
       "div",
       { className: "dshpp-scope-title" },
       h("strong", null, t("overview.scope")),
-      h(HelpTip, { title: t("overview.scope") }, t("overview.scopeHelp")),
       h("b", null, scope)
     ),
     h(
       "div",
       { className: "dshpp-scope-values", "aria-live": "polite" },
-      off ? h("span", null, t("overview.policyOff")) : selected ? h(LiveScope, { key: sessionId, state, sessionId }) : h("span", null, t("overview.unselected")),
-      !selected && summary && h(
+      off ? h(
+        "span",
+        { className: "dshpp-pill is-wait" },
+        t("overview.policyOff")
+      ) : selected ? h(LiveScope, { key: sessionId, state, sessionId }) : null,
+      !selected && summary?.excluded_sessions > 0 && h(
         "span",
         null,
-        summary.excluded_sessions ? t("overview.excludeSessions", { n: summary.excluded_sessions }) : t("overview.anySession")
+        t("overview.excludeSessions", { n: summary.excluded_sessions })
       ),
-      !selected && summary && h(
+      !selected && summary && (summary.included_models === null ? h(
+        "span",
+        { className: "dshpp-pill is-bad" },
+        t("overview.badModels")
+      ) : summary.included_models || summary.excluded_models || summary.excluded_providers ? h(
         "span",
         null,
-        summary.included_models === null ? t("overview.badModels") : summary.included_models || summary.excluded_models || summary.excluded_providers ? t("overview.modelFilter", {
+        t("overview.modelFilter", {
           include: summary.included_models,
           exclude: summary.excluded_models,
           providers: summary.excluded_providers
-        }) : t("overview.noModelLimit")
-      )
+        })
+      ) : null)
     )
   );
 }
 function safeDiagnostics(state, versions) {
   const version = (v) => typeof v === "string" && /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-(?:rc|alpha|beta)\.\d{1,5})?$/.test(v) ? v : "?";
   const known = (v, values) => values.includes(v) ? v : "?";
-  const panel = true ? "1.9.9" : "";
+  const panel = true ? "1.9.10" : "";
   const info = state?.ok === true ? state : {};
   const update = (versions ?? info.versions)?.available;
   const lines = [
@@ -22125,22 +22143,21 @@ function CopyDiagnostics({ state, versions }) {
       {
         tiny: true,
         disabled: !state,
-        title: t("overview.copyHelp"),
         onClick: copy
       },
-      t("overview.copy")
+      feedback?.state === state && feedback.copied ? t("overview.copied") : t("overview.copy")
     ),
-    feedback?.state === state && feedback && (feedback.copied ? h("span", { role: "status" }, t("overview.copied")) : h(
+    feedback?.state === state && feedback && !feedback.copied && h(
       "label",
-      null,
+      { className: "pg-field-group" },
       t("overview.copyBlocked"),
       h("textarea", {
         readOnly: true,
-        rows: 7,
+        rows: 6,
         value: feedback.text,
         onFocus: (e) => e.target.select()
       })
-    ))
+    )
   );
 }
 
@@ -22268,8 +22285,8 @@ function ActiveSessionInfo({ sessionId }) {
     "p",
     { className: "dshpp-cg-note", role: "status" },
     diagnosticText(error) || pressureText(data?.pressure) || translate("compact.noEstimate"),
-    data?.mode === "fallback" && !data.fallbackAvailable && data.presetSupport === false ? translate("compact.native") : null,
-    explanation
+    data?.mode === "fallback" && !data.fallbackAvailable && data.presetSupport === false ? " \xB7 " + translate("compact.native") : null,
+    explanation ? " \xB7 " + explanation : null
   );
 }
 function CompactionGuardSection({ active, children, namespace }) {
@@ -22280,6 +22297,7 @@ function CompactionGuardSection({ active, children, namespace }) {
   const mode = data?.mode;
   const fallback = mode === "fallback";
   const observe = mode === "observe";
+  const enabled = fallback || observe;
   const save = async (body) => {
     if (busy) return;
     setBusy(true);
@@ -22297,90 +22315,131 @@ function CompactionGuardSection({ active, children, namespace }) {
       setBusy(false);
     }
   };
-  return h(
-    "div",
-    { className: "dshpp-cg-section" },
-    data && h(Switch, {
-      on: fallback,
-      busy,
-      label: translate("compact.fallback"),
-      hintTitle: translate("compact.context"),
-      hint: translate("compact.hint"),
-      desc: fallback ? data.fallbackAvailable || data.fallbackPerPreset ? translate("compact.detail") : translate("compact.unavailable") : translate("compact.default"),
-      chip: fallback ? translate("compact.on") : observe ? translate("compact.recording") : translate("compact.off"),
-      onToggle: () => save({ op: "mode", value: fallback ? "off" : "fallback" })
-    }),
-    (error || failure || data?.warning) && h(
-      "p",
-      { role: "alert", className: "dshpp-cg-error" },
-      diagnosticText(failure || error || data.warning),
-      " ",
-      h(
-        Btn,
-        {
-          tiny: true,
-          disabled: busy,
-          onClick: () => {
-            setFailure("");
-            reload();
-          }
-        },
-        translate("compact.refresh")
-      )
-    ),
-    active && sessionId && (fallback || observe) && h(ActiveSessionInfo, { key: sessionId + mode, sessionId }),
+  return [
     h(
-      "details",
-      null,
-      h("summary", null, translate("compact.advanced")),
+      "div",
+      { key: "cg", className: "pg-option-group" },
+      data && h(Switch, {
+        on: enabled,
+        busy,
+        label: translate("compact.fallback"),
+        desc: enabled ? data.fallbackAvailable || data.fallbackPerPreset ? translate("compact.detail") : translate("compact.unavailable") : translate("compact.default"),
+        chip: observe ? translate("compact.recording") : null,
+        onToggle: () => save({ op: "mode", value: enabled ? "off" : "fallback" })
+      }),
+      (error || failure || data?.warning) && h(
+        "p",
+        { role: "alert", className: "pg-banner pg-actions-row" },
+        diagnosticText(failure || error || data.warning),
+        " ",
+        h(
+          Btn,
+          {
+            tiny: true,
+            disabled: busy,
+            onClick: () => {
+              setFailure("");
+              reload();
+            }
+          },
+          translate("compact.refresh")
+        )
+      ),
+      active && sessionId && (fallback || observe) && h(ActiveSessionInfo, { key: sessionId + mode, sessionId }),
       data && h(
         "div",
-        { className: "dshpp-cg-diagnostics" },
+        {
+          className: "pg-disclosure" + (enabled ? " is-open" : ""),
+          "aria-hidden": enabled ? "false" : "true"
+        },
         h(
-          "label",
-          null,
-          h("input", {
-            type: "checkbox",
-            checked: observe,
-            disabled: busy,
-            onChange: () => save({ op: "mode", value: observe ? "off" : "observe" })
-          }),
-          translate("compact.observe")
-        ),
-        h("p", { className: "dshpp-cg-note" }, translate("compact.privacy")),
-        observe && h(
-          Btn,
-          { tiny: true, disabled: busy, onClick: reload },
-          translate("compact.refreshLog")
-        ),
-        observe && !data.warning && !data.sessions?.length && h("p", null, translate("compact.emptyLog")),
-        observe && data.sessions?.map(
-          (row) => h(
+          "div",
+          { className: "pg-disclosure-inner" },
+          h(
             "div",
-            { className: "dshpp-cg-row", key: row.key },
+            { className: "pg-sub-group" + (observe ? " is-active" : "") },
             h(
-              "strong",
-              null,
-              guardFailureLabel(row.failure_class),
-              translate("compact.failures", { n: row.failed_compactions }),
-              formatGuardDuration(row.failed_duration_ms)
-            ),
-            h("p", { className: "dshpp-cg-note" }, structureText(row)),
-            h(
-              Btn,
+              "label",
               {
-                tiny: true,
-                disabled: busy,
-                onClick: () => save({ op: "reset", key: row.key })
+                className: "pg-sub-row" + (observe ? " is-active" : " is-muted")
               },
-              translate("compact.clear")
+              h(
+                "div",
+                { className: "pg-row-body" },
+                h(
+                  "div",
+                  { className: "pg-row-title" },
+                  translate("compact.observe").trim()
+                ),
+                h("p", { className: "pg-row-desc" }, translate("compact.privacy"))
+              ),
+              h(
+                "div",
+                { className: "pg-row-ctrl" },
+                h("input", {
+                  type: "checkbox",
+                  className: "pg-switch is-sm",
+                  checked: observe,
+                  disabled: busy,
+                  onChange: () => save({ op: "mode", value: observe ? "off" : "observe" })
+                })
+              )
+            ),
+            observe && h(
+              "div",
+              { className: "dshpp-cg-diagnostics" },
+              h(
+                "div",
+                { className: "pg-actions-row" },
+                h(
+                  Btn,
+                  { tiny: true, disabled: busy, onClick: reload },
+                  translate("compact.refreshLog")
+                ),
+                !data?.warning && !data?.sessions?.length && h(
+                  "span",
+                  { className: "pg-muted" },
+                  translate("compact.emptyLog")
+                )
+              ),
+              data?.sessions?.map(
+                (row) => h(
+                  "div",
+                  { className: "dshpp-cg-row", key: row.key },
+                  h(
+                    "div",
+                    { className: "pg-sec-head" },
+                    h(
+                      "strong",
+                      null,
+                      guardFailureLabel(row.failure_class),
+                      translate("compact.failures", { n: row.failed_compactions }),
+                      formatGuardDuration(row.failed_duration_ms)
+                    ),
+                    h(
+                      Btn,
+                      {
+                        tiny: true,
+                        disabled: busy,
+                        onClick: () => save({ op: "reset", key: row.key })
+                      },
+                      translate("compact.clear")
+                    )
+                  ),
+                  h(
+                    "p",
+                    { className: "dshpp-cg-note" },
+                    structureText(row)
+                  )
+                )
+              )
             )
           )
         )
-      ),
-      children
-    )
-  );
+      )
+    ),
+    children
+  ];
 }
 
 // src/components/advanced.js
@@ -22421,36 +22480,15 @@ function HooksDenySection({ onSaved }) {
   if (!cfg) return null;
   return h(
     "div",
-    { className: "dshpp-cr", style: { marginTop: 12 } },
-    h(
-      "div",
-      { className: "dshpp-sub" },
-      h("h4", null, t("hooksDeny.title")),
-      noticeNode(notice)
-    ),
-    h(
-      "p",
-      {
-        className: "dshpp-hint",
-        style: { margin: "0 0 4px", color: "var(--dshpp-mute)", fontSize: 12 }
-      },
-      t("hooksDeny.hint")
-    ),
-    h(
-      "div",
-      { className: "dshpp-cr-row" },
-      h(
-        "label",
-        null,
-        h("input", {
-          type: "checkbox",
-          checked: cfg.hooksDenyBypass === true,
-          disabled: busy,
-          onChange: (e) => save(e.target.checked)
-        }),
-        t("hooksDeny.bypass")
-      )
-    )
+    null,
+    h(Switch, {
+      on: cfg.hooksDenyBypass === true,
+      busy,
+      label: t("hooksDeny.title"),
+      desc: t("hooksDeny.hint"),
+      onToggle: () => save(!(cfg.hooksDenyBypass === true))
+    }),
+    notice.text ? noticeNode(notice) : null
   );
 }
 
@@ -22611,72 +22649,6 @@ function detectHostTheme() {
   return "white";
 }
 
-// src/shared/versions.js
-function splitListedVersion(raw) {
-  const text = String(raw || "").trim().replace(/^v/i, "");
-  const cut = text.split("-");
-  const core = String(cut[0] || "").split(".").map((n) => parseInt(n, 10) || 0);
-  return {
-    core: [core[0] || 0, core[1] || 0, core[2] || 0],
-    pre: cut.slice(1).join("-")
-  };
-}
-function listedVersionNewer(remote, local) {
-  if (!remote || !local || String(remote) === String(local)) return false;
-  const a = splitListedVersion(remote);
-  const b = splitListedVersion(local);
-  for (let i = 0; i < 3; i += 1) {
-    if (a.core[i] !== b.core[i]) return a.core[i] > b.core[i];
-  }
-  if (a.pre && !b.pre) return false;
-  if (!a.pre && b.pre) return true;
-  return a.pre > b.pre;
-}
-function listedCeiling(versions, localVer) {
-  let best = "";
-  const rows = (versions || []).slice();
-  const local = String(localVer || "").replace(/^v/i, "");
-  if (local && !/(?:^|[-._])(beta|rc|pre|preview|test)(?:\d|$|[-._])/i.test(local)) {
-    rows.push({ channel: "stable", version: local });
-  }
-  for (const item of rows) {
-    if (!item || item.channel === "beta") continue;
-    const ver = String(item.version || "").replace(/^v/i, "");
-    if (!/^\d+\.\d+\.\d+/.test(ver) || /(?:^|[-._])(beta|rc|pre|preview|test)(?:\d|$|[-._])/i.test(ver))
-      continue;
-    if (!best || listedVersionNewer(ver, best)) best = ver;
-  }
-  return best;
-}
-function keepListedVersion(item, _ceiling) {
-  const ver = String(item && (item.version || item.ref || item.id) || "");
-  if (!item) return false;
-  if (item.ref === "beta" || item.id === "beta") return true;
-  if (item.channel === "beta") return false;
-  if (/(?:^|[-._])(beta|rc|pre|preview|test)(?:\d|$|[-._])/i.test(ver))
-    return false;
-  return true;
-}
-function preferListed(list, localVer, pin) {
-  const pinned = pin ? (list || []).find((item) => item.ref === pin) : null;
-  if (pinned) return pinned;
-  const ver = String(localVer || "").replace(/^v/i, "");
-  const same = (list || []).filter(
-    (item) => ver && String(item.version || "").replace(/^v/i, "") === ver
-  );
-  if (same.length) {
-    return same.find((item) => item.current) || same.find((item) => item.latest) || same[0];
-  }
-  return (list || []).find((item) => item.current) || (list || []).find((item) => item.latest) || (list || [])[0] || null;
-}
-function versionChoiceLabel(item, tr) {
-  const ver = String(item && item.version || "").replace(/^v/i, "");
-  const base = ver ? "v" + ver : item && (item.label || item.ref) || "\u2014";
-  if (item && item.current) return base + " \xB7 " + tr("update.current");
-  if (item && item.latest) return base + " \xB7 " + tr("update.tip");
-  return base;
-}
-
 // src/components/settings-form.js
 var activeHandoffs = [
   "starting",
@@ -22691,17 +22663,21 @@ function PurgifySection({
   active = true,
   community = false,
   onStatus,
+  hostState = null,
+  onHostRefresh,
   displayVersions,
   refreshKey = 0
 } = {}) {
   const t = useT();
   const tRef = useRef(t);
   tRef.current = t;
-  const [state, setState] = useState(null);
+  const [localState, setState] = useState(null);
+  const state = page === "status" ? localState : hostState ?? localState;
   const [scannedAt, setScannedAt] = useState(null);
+  const [showPatches, setShowPatches] = useState(false);
   useEffect(() => {
-    if (onStatus) onStatus(state);
-  }, [state, onStatus]);
+    if (onStatus && page === "status") onStatus(localState);
+  }, [localState, onStatus, page]);
   const [override, setOverride] = useState("");
   const [defaultOverride, setDefaultOverride] = useState("");
   const [overrideLoaded, setOverrideLoaded] = useState(false);
@@ -22716,20 +22692,11 @@ function PurgifySection({
   const [confirmRepair, setConfirmRepair] = useState(false);
   const [pendingAction, setPatchBusy] = useState(false);
   const patchBusy = !!pendingAction;
-  const [updateBusy, setUpdateBusy] = useState(false);
-  const [canApplyUpdate, setCanApplyUpdate] = useState(false);
-  const [updateJob, setUpdateJob] = useState(null);
   const [askRestart, setAskRestart] = useState(false);
   const suppressRestartAsk = useRef(false);
   const [askUninstall, setAskUninstall] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [uninstallBusy, setUninstallBusy] = useState(false);
   const [notice, setNotice] = useState({ kind: "idle", text: "" });
-  const adminNotice = adminOpen && ["revert", "uninstall"].includes(notice.action ?? notice.source);
-  const [updateNotice, setUpdateNotice] = useState({ kind: "idle", text: "" });
-  const [updateInfo, setUpdateInfo] = useState(null);
-  const [channel, setChannel] = useState("stable");
-  const [pick, setPick] = useState({ stable: "", beta: "" });
   const actionTicket = useRef(0);
   const writing = useRef(false);
   useEffect(
@@ -22765,245 +22732,70 @@ function PurgifySection({
     overrideRef.current = live || "";
     return overrideRef.current;
   };
-  const syncPicks = (d) => {
-    const versions2 = d && d.versions || [];
-    const ceiling = listedCeiling(versions2, d && d.localVersion);
-    const next = { stable: "", beta: "" };
-    for (const id of ["stable", "beta"]) {
-      const list = versions2.filter(
-        (item) => item.channel === id && keepListedVersion(item, ceiling)
-      );
-      const hit = preferListed(list, d && d.localVersion, d && d.pin);
-      next[id] = hit && hit.ref || "";
-    }
-    setPick(next);
-  };
-  const updateErrorText = (tr, e) => {
-    const msg = String(e && e.message || e || "");
-    if (msg === "timeout" || /aborted|abort|타임아웃|시간 ?초과/i.test(msg))
-      return tr("update.timeout");
-    if (/\b404\b/.test(msg) || /non-json/.test(msg))
-      return tr("update.needRestart");
-    return tr("update.fail", { error: msg });
-  };
-  const applyUpdateInfo = useCallback((d, tr, kind) => {
-    if (d.channel) setChannel(d.channel);
-    setUpdateInfo((prev) => {
-      const versions2 = d.versions && d.versions.length ? d.versions : prev && prev.versions || [];
-      return Object.assign({}, prev || {}, d, { versions: versions2 });
-    });
-    if (d.versions && d.versions.length) syncPicks(d);
-    if (kind === "check") setCanApplyUpdate(Boolean(d.hasUpdate) && !d.error);
-    else if (kind === "done" || kind === "switched" || kind === "channel")
-      setCanApplyUpdate(false);
-    const version = d.localVersion || d.localSha || "\u2014";
-    const remote = d.remoteVersion || d.remoteSha || "\u2014";
-    let text = tr("update.latest", { version });
-    if (d.hasUpdate) text = tr("update.available", { remote, local: version });
-    if (d.pinned && d.hasUpdate)
-      text = tr("update.pinned", { version, remote });
-    if (kind === "switched" || kind === "channel")
-      text = tr("update.switched", {
-        version: d.localVersion || d.remoteVersion || "\u2014"
-      });
-    if (kind === "done")
-      text = tr("update.done", {
-        version: d.localVersion || d.remoteVersion || "\u2014"
-      });
-    if (d.error) text = d.error;
-    setUpdateNotice({ kind: d.ok === false || d.error ? "error" : "ok", text });
-  }, []);
-  const checkUpdate = useCallback(
-    (id) => {
-      setUpdateBusy(true);
-      setUpdateJob({ id: id || "", kind: "check" });
-      const tr = tRef.current;
-      setUpdateNotice({ kind: "ok", text: tr("update.checking") });
-      apiJson("/dsh-purge/update").then((d) => {
-        if (!d || !d.ok && !d.channel)
-          throw new Error(d && d.error || "check failed");
-        applyUpdateInfo(d, tr, "check");
-      }).catch(
-        (e) => setUpdateNotice({ kind: "error", text: updateErrorText(tr, e) })
-      ).finally(() => {
-        setUpdateBusy(false);
-        setUpdateJob(null);
-      });
-    },
-    [applyUpdateInfo]
-  );
-  const postUpdate = useCallback(
-    (body, kind, id) => {
-      setUpdateBusy(true);
-      setUpdateJob({ id: id || "", kind });
-      const tr = tRef.current;
-      setUpdateNotice({
-        kind: "ok",
-        text: kind === "switched" || kind === "channel" ? tr("update.switching") : tr("update.applying")
-      });
-      return apiJson("/dsh-purge/update", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body || {})
-      }).then((d) => {
-        if (!d || d.ok === false && d.error)
-          throw new Error(d && d.error || "update failed");
-        applyUpdateInfo(d, tr, kind);
-        if (d.needsFullQuit) {
-          suppressRestartAsk.current = false;
-          setAskRestart(true);
-          setUpdateNotice({ kind: "ok", text: tr("restart.official.body") });
-          return d;
-        }
-        if (d.restartAfter) {
-          setUpdateNotice({ kind: "ok", text: tr("update.restarting") });
-          return d;
-        }
-        if (d.applied && d.reloadClient !== false) {
-          setUpdateNotice({ kind: "ok", text: tr("update.reloading") });
-          setTimeout(() => {
-            try {
-              window.location.reload();
-            } catch {
-            }
-          }, 280);
-        } else if (d.needRestart) {
-          setAskRestart(true);
-        }
-        return d;
-      }).catch((e) => {
-        setUpdateNotice({ kind: "error", text: updateErrorText(tr, e) });
-        throw e;
-      }).finally(() => {
-        setUpdateBusy(false);
-        setUpdateJob(null);
-      });
-    },
-    [applyUpdateInfo]
-  );
-  const doUpdate = useCallback(
-    (id) => {
-      const lane = id === "beta" ? "beta" : "stable";
-      postUpdate(
-        {
-          op: "apply",
-          ref: lane === "beta" ? "beta" : "master",
-          channel: lane
-        },
-        "done",
-        id
-      ).catch(() => {
-      });
-    },
-    [postUpdate]
-  );
-  const changeChannel = useCallback(
-    (next) => {
-      if (!next) return;
-      const tr = tRef.current;
-      if (!window.confirm(
-        tr("update.confirmChannel", { version: tr("channel." + next) })
-      ))
-        return;
-      const prevChannel = channel;
-      const prevInfo = updateInfo;
-      setChannel(next);
-      setUpdateInfo((cur) => Object.assign({}, cur || {}, { channel: next }));
-      postUpdate({ op: "channel", channel: next }, "channel", next).catch(
-        () => {
-          setChannel(prevChannel);
-          setUpdateInfo(prevInfo);
-        }
-      );
-    },
-    [channel, postUpdate, updateInfo]
-  );
-  const switchSelected = useCallback(
-    (id) => {
-      const tr = tRef.current;
-      const ref = pick[id];
-      const versions2 = (updateInfo && updateInfo.versions || []).filter(
-        (item) => item.channel === id
-      );
-      const hit = versions2.find((item) => item.ref === ref);
-      const label = hit && (hit.label || hit.version) || ref;
-      if (!ref) return;
-      if (!window.confirm(tr("update.confirmSwitch", { version: label })))
-        return;
-      const prevChannel = channel;
-      const prevInfo = updateInfo;
-      if (hit && hit.channel) {
-        setChannel(hit.channel);
-        setUpdateInfo(
-          (cur) => Object.assign({}, cur || {}, { channel: hit.channel })
-        );
-      }
-      postUpdate({ op: "switch", ref }, "switched", id).catch(() => {
-        setChannel(prevChannel);
-        setUpdateInfo(prevInfo);
-      });
-    },
-    [channel, pick, postUpdate, updateInfo]
-  );
   const generation = useRef(0);
-  const refreshStatus = useCallback((poll = false) => {
-    const ticket = ++generation.current;
-    const tr = tRef.current;
-    const request = apiJson("/dsh-purge/status").then((d) => {
-      if (ticket !== generation.current) return;
-      if (d && d.ok) {
-        setState(d);
-        setRepair(d.runtime_repair || null);
-        if (poll !== true) setConfirmRepair(false);
-        try {
-          setScannedAt(
-            (/* @__PURE__ */ new Date()).toLocaleTimeString("ko-KR", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false
-            })
+  const refreshStatus = useCallback(
+    (poll = false) => {
+      if (page !== "status") {
+        onHostRefresh?.();
+        return;
+      }
+      const ticket = ++generation.current;
+      const tr = tRef.current;
+      const request = apiJson("/dsh-purge/status").then((d) => {
+        if (ticket !== generation.current) return;
+        if (d && d.ok) {
+          setState(d);
+          setRepair(d.runtime_repair || null);
+          if (poll !== true) setConfirmRepair(false);
+          try {
+            setScannedAt(
+              (/* @__PURE__ */ new Date()).toLocaleTimeString("ko-KR", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+              })
+            );
+          } catch {
+          }
+          setNotice(
+            (previous) => previous?.source === "status" || previous?.source === "handoff" ? { kind: "idle", text: "" } : previous
           );
-        } catch {
+          const nextPhase = d.asar_handoff?.phase;
+          if (activeHandoffs.includes(nextPhase) || stoppedHandoffs.includes(nextPhase)) {
+            setAskRestart(false);
+          } else if (d.boot_full_quit && !d.paused && !d.runtime_only && !d.resume_restart_required && !suppressRestartAsk.current)
+            setAskRestart(true);
+        } else {
+          setState(unavailableStatus(d?.error || "bad response"));
+          setNotice(
+            (previous) => previous.source === "unconfirmed" ? previous : {
+              kind: "error",
+              source: "status",
+              text: tr("err.status", {
+                error: d && d.error || "bad response"
+              })
+            }
+          );
         }
-        setNotice(
-          (previous) => previous?.source === "status" || previous?.source === "handoff" ? { kind: "idle", text: "" } : previous
-        );
-        if (d.channel) setChannel(d.channel);
-        if (d.update && d.update.ok && !d.update.error)
-          setUpdateInfo(d.update);
-        const nextPhase = d.asar_handoff?.phase;
-        if (activeHandoffs.includes(nextPhase) || stoppedHandoffs.includes(nextPhase)) {
-          setAskRestart(false);
-        } else if (d.boot_full_quit && !d.paused && !d.runtime_only && !d.resume_restart_required && !suppressRestartAsk.current)
-          setAskRestart(true);
-      } else {
-        setState(unavailableStatus(d?.error || "bad response"));
+      }).catch((e) => {
+        if (ticket !== generation.current) return;
+        setState(unavailableStatus(e));
         setNotice(
           (previous) => previous.source === "unconfirmed" ? previous : {
             kind: "error",
             source: "status",
-            text: tr("err.status", {
-              error: d && d.error || "bad response"
-            })
+            text: tr("err.status", { error: e.message })
           }
         );
-      }
-    }).catch((e) => {
-      if (ticket !== generation.current) return;
-      setState(unavailableStatus(e));
-      setNotice(
-        (previous) => previous.source === "unconfirmed" ? previous : {
-          kind: "error",
-          source: "status",
-          text: tr("err.status", { error: e.message })
-        }
-      );
-    });
-    if (poll === true) return request;
-  }, []);
+      });
+      if (poll === true) return request;
+    },
+    [page, onHostRefresh]
+  );
   useEffect(() => {
+    if (page !== "status") return;
     if (active) refreshStatus();
-    const events = active && page === "status" ? ["purge-preset-saved", "purge-injection-saved"] : [];
+    const events = active ? ["purge-preset-saved", "purge-injection-saved"] : [];
     for (const name2 of events)
       globalThis.window?.addEventListener?.(name2, refreshStatus);
     return () => {
@@ -23014,7 +22806,7 @@ function PurgifySection({
   }, [active, refreshStatus, page, refreshKey]);
   const repairBusy = !!repair?.running;
   useEffect(() => {
-    if (!repairBusy || !active) return;
+    if (!repairBusy || !active || page !== "status") return;
     let stopped = false;
     let timer;
     const poll = async () => {
@@ -23036,7 +22828,7 @@ function PurgifySection({
       stopped = true;
       clearTimeout(timer);
     };
-  }, [active, repairBusy, refreshStatus]);
+  }, [active, repairBusy, refreshStatus, page]);
   const beginRepair = async () => {
     setConfirmRepair(false);
     setNotice({ kind: "idle", text: "" });
@@ -23085,15 +22877,7 @@ function PurgifySection({
     if (!readSettings || settingsRequested.current) return;
     settingsRequested.current = true;
     const tr = tRef.current;
-    if (!community)
-      apiJson("/dsh-purge/update").then((d) => {
-        if (!d) return;
-        if (d.channel) setChannel(d.channel);
-        setUpdateInfo(d);
-        syncPicks(d);
-      }).catch(() => {
-      });
-    if (!community || page === "prompt")
+    if (page === "prompt")
       apiJson("/dsh-purge/override").then((d) => {
         if (d && d.ok) {
           const packed = typeof d.defaultContent === "string" ? d.defaultContent : "";
@@ -23115,7 +22899,7 @@ function PurgifySection({
           text: tr("err.override", { error: e.message })
         })
       );
-    if (!community || page === "more")
+    if (page === "more")
       apiJson("/dsh-purge/own-servers").then((d) => {
         if (d && d.ok) {
           if (!ownSeededRef.current) {
@@ -23126,7 +22910,7 @@ function PurgifySection({
         }
       }).catch(() => {
       });
-  }, [readSettings, community, page]);
+  }, [readSettings, page]);
   const rejectNeedPrompt = useCallback((tr) => {
     setAskRestart(false);
     setNotice({ kind: "error", text: tr("need.prompt") });
@@ -23139,127 +22923,119 @@ function PurgifySection({
       writing.current = true;
       const label = tr(actionKey);
       const ticket = ++actionTicket.current;
-      const run = () => {
-        setPatchBusy(action);
-        setAskRestart(false);
-        setNotice({ kind: "idle", text: "" });
-        const resume = action === "apply" && state?.paused;
-        const useEditor = action === "apply" && !resume && !community;
-        generation.current++;
-        checkAction(
-          action,
-          resume ? { resume: true } : useEditor ? { content: readPromptBox() } : {},
-          ticket
-        ).then((d) => {
-          if (ticket !== actionTicket.current) return;
-          if (!resume && responseNeedsPrompt(d)) {
-            rejectNeedPrompt(tr);
-            return;
-          }
-          if (action !== "apply") {
-            const failure = restoreFailure(d, tr);
-            if (failure) throw Error(failure);
-            setNotice({
-              kind: "ok",
-              text: hostText(
-                tr,
-                action === "pause" ? "pause.requested" : "revert.done",
-                state?.surface
-              ),
-              source: action
-            });
-            refreshStatus();
-            return;
-          }
-          if (!d?.ok) {
-            if (resume) refreshStatus();
-            setNotice({
-              kind: "error",
-              text: tr("err.action", {
-                action: label,
-                error: [
-                  d?.error || "bad response",
-                  ...runtimeRepairDetails(d?.cli_repair)
-                ].join("\n")
-              })
-            });
-            return;
-          }
-          if (action === "apply") {
-            if (typeof d.defaultContent === "string")
-              setDefaultOverride(d.defaultContent);
-            if (typeof d.override_content === "string") {
-              setOverride(d.override_content);
-              setOverrideLoaded(true);
-            }
-          }
-          if (action === "apply" && (d.complete === false || d.failed > 0 || d.host_written === false || d.hook_restore_failed === true)) {
-            setNotice({
-              kind: "error",
-              text: tr("restart.incomplete", {
-                detail: incompleteApplyDetail(d, tr)
-              })
-            });
-            refreshStatus();
-            if (!d.manualQuit && (d.restarting || d.needs_full_quit)) {
-              suppressRestartAsk.current = false;
-              setAskRestart(true);
-            }
-            return;
-          }
-          if (d.resumed && !d.manualQuit) {
-            setNotice({
-              kind: "ok",
-              text: hostText(tr, "pause.resume", state?.surface),
-              source: "resume"
-            });
-            refreshStatus();
-            return;
-          }
-          if (action === "apply") {
-            if (d.manualQuit) {
-              setNotice({
-                kind: "ok",
-                source: "handoff",
-                text: t("panel.switchCheck")
-              });
-              setAskRestart(false);
-              refreshStatus();
-              return;
-            }
-            setNotice({ kind: "ok", text: tr("ok.done") });
-            refreshStatus();
-            if (d.restarting || d.needs_full_quit) {
-              suppressRestartAsk.current = false;
-              setAskRestart(true);
-            } else {
-              setAskRestart(false);
-            }
-            return;
-          }
-        }).catch((e) => {
-          if (ticket !== actionTicket.current) return;
-          if (e.needPrompt) return rejectNeedPrompt(tr);
-          if (e.status === 409 || e.unconfirmed || e.confirmedFailure || resume || action !== "apply")
-            refreshStatus();
-          const text = e.hostBusy ? tr("action.busy") : e.confirmedFailure ? tr("action.failed", { action: label }) : e.unconfirmed ? tr(
-            e.disconnected && e.message !== "timeout" ? "action.disconnected" : "action.timeout",
-            { action: label, error: e.message }
-          ) : tr("err.action", { action: label, error: e.message });
+      setPatchBusy(action);
+      setAskRestart(false);
+      setNotice({ kind: "idle", text: "" });
+      const resume = action === "apply" && state?.paused;
+      const useEditor = action === "apply" && !resume && !community && page === "prompt";
+      generation.current++;
+      checkAction(
+        action,
+        resume ? { resume: true } : useEditor ? { content: readPromptBox() } : {},
+        ticket
+      ).then((d) => {
+        if (ticket !== actionTicket.current) return;
+        if (!resume && responseNeedsPrompt(d)) {
+          rejectNeedPrompt(tr);
+          return;
+        }
+        if (action !== "apply") {
+          const failure = restoreFailure(d, tr);
+          if (failure) throw Error(failure);
+          setNotice({
+            kind: "ok",
+            text: hostText(
+              tr,
+              action === "pause" ? "pause.requested" : "revert.done",
+              state?.surface
+            ),
+            source: action
+          });
+          refreshStatus();
+          return;
+        }
+        if (!d?.ok) {
+          if (resume) refreshStatus();
           setNotice({
             kind: "error",
-            text,
-            action,
-            source: e.unconfirmed ? "unconfirmed" : action
+            text: tr("err.action", {
+              action: label,
+              error: [
+                d?.error || "bad response",
+                ...runtimeRepairDetails(d?.cli_repair)
+              ].join("\n")
+            })
           });
-        }).finally(() => {
-          writing.current = false;
-          if (ticket === actionTicket.current) setPatchBusy(false);
+          return;
+        }
+        if (typeof d.defaultContent === "string")
+          setDefaultOverride(d.defaultContent);
+        if (typeof d.override_content === "string") {
+          setOverride(d.override_content);
+          setOverrideLoaded(true);
+        }
+        if (d.complete === false || d.failed > 0 || d.host_written === false || d.hook_restore_failed === true) {
+          setNotice({
+            kind: "error",
+            text: tr("restart.incomplete", {
+              detail: incompleteApplyDetail(d, tr)
+            })
+          });
+          refreshStatus();
+          if (!d.manualQuit && (d.restarting || d.needs_full_quit)) {
+            suppressRestartAsk.current = false;
+            setAskRestart(true);
+          }
+          return;
+        }
+        if (d.resumed && !d.manualQuit) {
+          setNotice({
+            kind: "ok",
+            text: hostText(tr, "pause.resume", state?.surface),
+            source: "resume"
+          });
+          refreshStatus();
+          return;
+        }
+        if (d.manualQuit) {
+          setNotice({
+            kind: "ok",
+            source: "handoff",
+            text: tr("panel.switchCheck")
+          });
+          setAskRestart(false);
+          refreshStatus();
+          return;
+        }
+        setNotice({ kind: "ok", text: tr("ok.done") });
+        refreshStatus();
+        if (d.restarting || d.needs_full_quit) {
+          suppressRestartAsk.current = false;
+          setAskRestart(true);
+        } else {
+          setAskRestart(false);
+        }
+      }).catch((e) => {
+        if (ticket !== actionTicket.current) return;
+        if (e.needPrompt) return rejectNeedPrompt(tr);
+        if (e.status === 409 || e.unconfirmed || e.confirmedFailure || resume || action !== "apply")
+          refreshStatus();
+        const text = e.hostBusy ? tr("action.busy") : e.confirmedFailure ? tr("action.failed", { action: label }) : e.unconfirmed ? tr(
+          e.disconnected && e.message !== "timeout" ? "action.disconnected" : "action.timeout",
+          { action: label, error: e.message }
+        ) : tr("err.action", { action: label, error: e.message });
+        setNotice({
+          kind: "error",
+          text,
+          action,
+          source: e.unconfirmed ? "unconfirmed" : action
         });
-      };
-      run();
+      }).finally(() => {
+        writing.current = false;
+        if (ticket === actionTicket.current) setPatchBusy(false);
+      });
     },
-    [checkAction, refreshStatus, rejectNeedPrompt, state, community]
+    [checkAction, refreshStatus, rejectNeedPrompt, state, community, page]
   );
   const saveOverride = useCallback(async () => {
     if (promptPending.current) return;
@@ -23463,446 +23239,66 @@ function PurgifySection({
   const sealedReady = !located && desktopLikely && !!(s && (s.asar_still_sealed || s.desktop_exe || s.desktop_install));
   const evidence = patchEvidence(s);
   const counts = evidence.kind === "detail" ? patchGroupCounts(evidence.rows) : null;
-  const versions = updateInfo && updateInfo.versions || [];
-  const channelNow = updateInfo && updateInfo.channel || channel || "stable";
-  const localVer = s && s.plugin_version || updateInfo && updateInfo.localVersion || "";
-  const renderEdition = (id) => {
-    const lane = updateInfo && updateInfo.lanes && updateInfo.lanes[id] || {};
-    const ceiling = listedCeiling(
-      versions,
-      localVer || updateInfo && updateInfo.localVersion
-    );
-    const list = versions.filter(
-      (item) => item.channel === id && keepListedVersion(item, ceiling)
-    );
-    const selectedRef = pick[id] || "";
-    const hit = list.find((item) => item.ref === selectedRef) || preferListed(list, localVer, updateInfo && updateInfo.pin);
-    const onLane = channelNow === id;
-    const noBeta = id === "beta" && Array.isArray(updateInfo && updateInfo.versions) && !list.length;
-    const pickedOther = Boolean(hit && selectedRef && !hit.current);
-    const thisJob = updateJob && updateJob.id === id ? updateJob : null;
-    let actionLabel = t("btn.checkUpdate");
-    let actionKind;
-    let actionClick = () => checkUpdate(id);
-    let actionDisabled = updateBusy || Boolean(noBeta);
-    if (noBeta) {
-      actionLabel = t("update.noBeta");
-      actionClick = () => {
-      };
-    } else if (pickedOther) {
-      actionLabel = t("update.switch");
-      actionKind = "primary";
-      actionClick = () => switchSelected(id);
-    } else if (!onLane) {
-      actionLabel = id === "beta" ? t("channel.useBeta") : t("channel.useStable");
-      actionKind = "primary";
-      actionClick = () => changeChannel(id);
-    } else if (canApplyUpdate && lane.hasUpdate) {
-      actionLabel = t("btn.doUpdate");
-      actionKind = "primary";
-      actionClick = () => doUpdate(id);
-    }
-    if (thisJob) {
-      if (thisJob.kind === "check") actionLabel = t("btn.checkUpdate.busy");
-      else if (thisJob.kind === "done") actionLabel = t("btn.doUpdate.busy");
-      else actionLabel = t("update.switching");
-    }
-    return h(
+  const uninstallDialog = askUninstall ? h(
+    "div",
+    {
+      className: "dshpp-modal-bg",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "dshpp-uninstall-title",
+      onClick: (e) => {
+        if (e.target === e.currentTarget && !uninstallBusy)
+          setAskUninstall(false);
+      }
+    },
+    h(
       "div",
-      {
-        className: "dshpp-edition" + (onLane ? " is-on" : ""),
-        "aria-label": t("channel." + id)
-      },
+      { className: "dshpp-modal" },
+      h("h4", { id: "dshpp-uninstall-title" }, t("uninstall.title")),
+      h("p", null, t("uninstall.body")),
       h(
-        "span",
-        { className: "dshpp-edition-name" },
-        t("channel." + id),
-        onLane ? h("em", { className: "dshpp-now-mark" }, t("update.current")) : null
-      ),
-      h(
-        "select",
-        {
-          className: "dshpp-field dshpp-ver",
-          value: list.length ? hit && hit.ref || "" : "",
-          disabled: updateBusy || !list.length,
-          onChange: (e) => setPick(
-            (prev) => Object.assign({}, prev, { [id]: e.target.value })
-          ),
-          "aria-label": t("update.pick")
-        },
-        list.length ? list.map(
-          (item) => h(
-            "option",
-            {
-              key: item.ref + (item.sha || ""),
-              value: item.ref
-            },
-            versionChoiceLabel(item, t)
-          )
-        ) : h(
-          "option",
-          { value: "" },
-          noBeta ? t("update.noBeta") : t("update.pick")
+        "div",
+        { className: "dshpp-modal-ops" },
+        h(
+          Btn,
+          {
+            disabled: uninstallBusy,
+            onClick: () => setAskUninstall(false)
+          },
+          t("uninstall.cancel")
+        ),
+        h(
+          Btn,
+          {
+            kind: "solid-danger",
+            disabled: uninstallBusy,
+            onClick: doUninstall
+          },
+          t("uninstall.confirm")
         )
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          kind: actionKind,
-          disabled: actionDisabled,
-          onClick: actionClick
-        },
-        actionLabel
       )
-    );
-  };
-  return h(
-    "section",
-    { className: "dshpp-panel", "aria-label": t("purge.title") },
-    h(
-      "div",
-      { hidden: page !== "status", className: "dshpp-status-body" },
+    )
+  ) : null;
+  if (page === "prompt") {
+    return h(
+      "section",
+      { className: "pg-sec", "aria-label": t("override.title") },
       h(
         "div",
-        { className: "dshpp-status-head" },
-        h(StatusHeadline, { state: s, counts }),
+        { className: "pg-sec-head" },
+        h("h3", { className: "pg-sec-title" }, t("override.title")),
         h(
           "div",
-          { className: "dshpp-status-ops" },
-          (!scoped || paused) && h(
-            Btn,
-            {
-              kind: "primary",
-              className: "dshpp-btn-apply",
-              disabled: !s?.ok || repairBusy || !!s?.runtime_issue || patchBusy || uninstallBusy || !!s?.resume_restart_required || !!s?.pause_error || !community && !paused && !overrideLoaded,
-              onClick: () => doAction("apply", "action.apply")
-            },
-            pendingAction === "apply" ? t("btn.apply.busy") : t("btn.apply") + (!limited && counts?.pending ? " " + counts.pending : "")
-          ),
-          community && typeof s?.paused === "boolean" && (!limited || incomplete) && h(
-            Btn,
-            {
-              disabled: repairBusy || !!patchBusy || uninstallBusy || !!s?.pause_error || s?.ok !== true,
-              onClick: () => {
-                if (window.confirm(hostText(t, "pause.confirm", s?.surface)))
-                  doAction("pause", "btn.pause");
-              }
-            },
-            pendingAction === "pause" ? t("btn.apply.busy") : t(incomplete ? "pause.retry" : "btn.pause")
-          ),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "dshpp-scan",
-              onClick: refreshStatus,
-              disabled: repairBusy || patchBusy || uninstallBusy,
-              title: t("scan.hint")
-            },
-            scannedAt ? t("scan.recent", { time: scannedAt }) : t("scan.hint")
-          )
-        )
-      ),
-      s?.ok && sealedReady ? h("p", { className: "dshpp-status-note" }, t("panel.sealed")) : null,
-      limited && h(
-        "p",
-        {
-          className: "dshpp-status-note",
-          role: incomplete ? "alert" : "status"
-        },
-        s.pause_error || hostText(
-          t,
-          incomplete ? "pause.incomplete" : s.pause_restart_required ? "pause.requested" : s.resume_restart_required ? "pause.resume" : "pause.stopped",
-          s.surface
-        )
-      ),
-      !adminNotice && !(limited && ["pause", "resume"].includes(notice.source)) && noticeNode(notice),
-      (s?.runtime_issue || repair) && h(
-        "section",
-        {
-          className: "dshpp-fold is-open",
-          "aria-live": "polite",
-          style: { overflowWrap: "anywhere" }
-        },
-        repairBusy ? h("p", null, repair.step || t("runtime.busy")) : h(
-          "div",
-          null,
-          repair?.error && h("p", { role: "alert" }, repair.error),
-          repair?.result && !s.runtime_issue && h(
-            "p",
-            null,
-            t("runtime.done"),
-            repair.result.backup && h(
-              "span",
-              null,
-              " ",
-              t("runtime.backup"),
-              " ",
-              repair.result.backup
-            ),
-            ...repair.result.warnings || []
-          ),
-          s?.runtime_issue && h(
-            "div",
-            null,
-            h("p", { role: "alert" }, s.runtime_issue.error),
-            h(
-              "details",
-              null,
-              h("summary", null, t("runtime.details")),
-              h(
-                "p",
-                null,
-                "DSH ",
-                s.runtime_issue.version,
-                " \xB7 ",
-                s.runtime_issue.code
-              ),
-              h(
-                "code",
-                null,
-                s.runtime_issue.path,
-                s.runtime_issue.target && " \u2192 " + s.runtime_issue.target
-              )
-            ),
-            s.runtime_issue.repairable && (confirmRepair ? h(
-              "div",
-              null,
-              h("p", null, t("runtime.help")),
-              h(
-                Btn,
-                {
-                  kind: "primary",
-                  onClick: beginRepair,
-                  disabled: patchBusy || uninstallBusy
-                },
-                t("runtime.confirm")
-              ),
-              h(
-                Btn,
-                { onClick: () => setConfirmRepair(false) },
-                t("runtime.cancel")
-              )
-            ) : h(
-              Btn,
-              {
-                kind: "primary",
-                onClick: () => setConfirmRepair(true),
-                disabled: patchBusy || uninstallBusy
-              },
-              t("runtime.repair")
-            )),
-            h(
-              Btn,
-              {
-                onClick: refreshStatus,
-                disabled: patchBusy || uninstallBusy
-              },
-              t("runtime.check")
-            )
-          )
-        )
-      ),
-      page === "status" && h(
-        "div",
-        { className: "dshpp-snapshot" },
-        !limited && s?.ok && h(ScopeSummary, { state: s, active }),
-        h(CopyDiagnostics, { state: s, versions: displayVersions })
-      ),
-      !limited && scoped && h(
-        "details",
-        {
-          className: "dshpp-fold dshpp-shared",
-          open: !!(s.shared_patch_error || s.shared_patch_detected || s.preset_restart_required || s.preset_mode === "invalid" || s.session_log_exclusion === false)
-        },
-        h(
-          "summary",
-          null,
-          s.preset_mode === "invalid" ? t("panel.invalidScope") : t("overview.isolation")
-        ),
-        h(
-          "p",
-          null,
-          s.shared_patch_error || (s.shared_patch_detected ? t("panel.legacy") : s.preset_restart_required ? hostText(t, "panel.restart", s.surface) : hostText(t, "panel.native", s.surface))
-        ),
-        h(
-          "p",
-          null,
-          s.session_log_exclusion ? t("panel.logs") : t("panel.noLogs")
-        ),
-        s.shell_patches?.length > 0 && h(
-          "p",
-          null,
-          t("panel.shell", {
-            patches: s.shell_patches.map((id) => "#" + id).join(t("panel.shellSeparator"))
-          })
-        )
-      ),
-      !limited && !scoped && h(PatchHealth, { state: s }),
-      !limited && h(
-        "details",
-        {
-          className: "dshpp-fold dshpp-patch-details",
-          open: !scoped && !!counts?.issues
-        },
-        h(
-          "summary",
-          { className: "dshpp-fold-t" },
-          t("detail.title"),
-          h(
-            "span",
-            { className: "dshpp-fold-n" },
-            !s ? t("detail.reading") : s.ok === false ? t("detail.unknown") : scoped ? t("overview.diskOnly") : s.ai_base ? counts ? `${counts.applied} / ${counts.denom}` : t("evidence." + evidence.kind) : t("detail.unlocated")
-          )
-        ),
-        h(PatchGroups, {
-          state: s,
-          key: !scoped && counts?.issues ? "issues" : "normal",
-          focusIssues: !scoped
-        })
-      ),
-      page === "status" && !limited && h(
-        "div",
-        {
-          className: "dshpp-options" + (readSettings && !scoped ? " is-pair" : "")
-        },
-        readSettings && !scoped && h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
-        h(
-          CompactionGuardSection,
-          { active, namespace: s?.draft_namespace ?? null },
-          readSettings && !scoped && h(HooksDenySection, { onSaved: refreshStatus })
-        )
-      ),
-      page === "status" && h(
-        "details",
-        {
-          className: "dshpp-fold dshpp-admin",
-          onToggle: (e) => setAdminOpen(e.currentTarget.open)
-        },
-        h("summary", null, t("overview.advanced")),
-        h(
-          "div",
-          { className: "dshpp-admin-actions" },
-          !limited && h(
-            Btn,
-            {
-              kind: "danger",
-              disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
-              onClick: () => doAction("revert", "action.revert")
-            },
-            pendingAction === "revert" ? t("btn.apply.busy") : t("btn.revert")
-          ),
+          { className: "pg-actions-row" },
           h(
             Btn,
             {
-              kind: "solid-danger",
-              disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
-              onClick: () => setAskUninstall(true)
+              tiny: true,
+              disabled: patchBusy || !overrideLoaded || !defaultOverride,
+              onClick: restoreOverride
             },
-            uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall")
-          )
-        ),
-        adminNotice && noticeNode(notice),
-        h("p", { className: "dshpp-hint" }, t("overview.adminHint")),
-        !limited && !scoped && h(PatchApplySteps, { surface: s?.surface }),
-        !limited && !scoped && h("p", { className: "dshpp-hint" }, t("apply.hint"))
-      ),
-      askUninstall ? h(
-        "div",
-        {
-          className: "dshpp-modal-bg",
-          role: "dialog",
-          "aria-modal": "true",
-          "aria-labelledby": "dshpp-uninstall-title",
-          onClick: (e) => {
-            if (e.target === e.currentTarget && !uninstallBusy)
-              setAskUninstall(false);
-          }
-        },
-        h(
-          "div",
-          { className: "dshpp-modal" },
-          h("h4", { id: "dshpp-uninstall-title" }, t("uninstall.title")),
-          h("p", null, t("uninstall.body")),
-          h(
-            "div",
-            { className: "dshpp-modal-ops" },
-            h(
-              Btn,
-              {
-                disabled: uninstallBusy,
-                onClick: () => setAskUninstall(false)
-              },
-              t("uninstall.cancel")
-            ),
-            h(
-              Btn,
-              {
-                kind: "solid-danger",
-                disabled: uninstallBusy,
-                onClick: doUninstall
-              },
-              t("uninstall.confirm")
-            )
-          )
-        )
-      ) : null,
-      s?.ok === true && !s.ai_base ? h(
-        "p",
-        {
-          className: "dshpp-hint",
-          style: {
-            margin: "8px 0 0",
-            color: "var(--dshpp-danger, #c44)",
-            fontSize: 12
-          }
-        },
-        hostText(t, "warn.noRoot", hostSurface)
-      ) : null,
-      !limited && s && s.ai_base && s.override_status === "missing" ? h(
-        "p",
-        {
-          className: "dshpp-hint",
-          style: {
-            margin: "8px 0 0",
-            color: "var(--dshpp-mute)",
-            fontSize: 12
-          }
-        },
-        t("warn.noInject")
-      ) : null,
-      askRestart ? h(RestartAsk, {
-        t,
-        theme: detectHostTheme(),
-        onLater: () => {
-          suppressRestartAsk.current = true;
-          setAskRestart(false);
-        },
-        onRestart: () => {
-          suppressRestartAsk.current = true;
-          setAskRestart(false);
-          restartDsh(
-            setNotice,
-            function() {
-            },
-            t,
-            hostSurface,
-            refreshStatus
-          );
-        }
-      }) : null
-    ),
-    h(
-      "div",
-      { hidden: page !== "prompt" },
-      h(
-        "div",
-        { className: "dshpp-sub" },
-        h("h4", null, t("override.title")),
-        h(
-          "div",
-          { className: "dshpp-row", style: { margin: 0 } },
+            t("btn.restoreInject")
+          ),
           h(
             Btn,
             {
@@ -23912,15 +23308,6 @@ function PurgifySection({
               onClick: saveOverride
             },
             t("btn.saveInject")
-          ),
-          h(
-            Btn,
-            {
-              tiny: true,
-              disabled: patchBusy || !overrideLoaded || !defaultOverride,
-              onClick: restoreOverride
-            },
-            t("btn.restoreInject")
           )
         )
       ),
@@ -23938,29 +23325,25 @@ function PurgifySection({
         placeholder: ""
       }),
       noticeNode(notice),
-      promptBoxEmpty(override) ? h(
-        "p",
-        {
-          className: "dshpp-hint",
-          style: {
-            margin: "8px 0 0",
-            color: "var(--dshpp-danger, #c44)",
-            fontSize: 12
-          }
-        },
-        t("need.prompt")
-      ) : null
-    ),
-    h(
+      promptBoxEmpty(override) ? h("p", { className: "pg-banner is-bad" }, t("need.prompt")) : null
+    );
+  }
+  if (page === "more") {
+    return h(
       "div",
-      { hidden: page !== "more" },
+      { className: "pg-sec" },
       h(
-        "div",
-        { className: "dshpp-sub" },
-        h("h4", null, t("own.title")),
+        "section",
+        { className: "pg-sec", "aria-label": t("own.title") },
         h(
           "div",
-          { className: "dshpp-row", style: { margin: 0 } },
+          { className: "pg-sec-head" },
+          h(
+            "div",
+            { className: "pg-sec-title-group" },
+            h("h3", { className: "pg-sec-title" }, t("own.title")),
+            h("p", { className: "pg-muted" }, t("own.hint"))
+          ),
           h(
             Btn,
             {
@@ -23971,36 +23354,349 @@ function PurgifySection({
             },
             t("own.save")
           )
-        )
+        ),
+        h("textarea", {
+          className: "dshpp-area",
+          "aria-label": t("panel.servers"),
+          disabled: !ownLoaded,
+          value: ownServers,
+          onChange: (e) => {
+            ownRef.current = e.target.value;
+            setOwnServers(e.target.value);
+          },
+          spellCheck: false,
+          rows: 3,
+          style: { minHeight: 84 }
+        }),
+        notice.source !== "revert" && notice.source !== "uninstall" ? noticeNode(notice) : null
       ),
-      h("textarea", {
-        className: "dshpp-area",
-        "aria-label": t("panel.servers"),
-        disabled: !ownLoaded,
-        value: ownServers,
-        onChange: (e) => {
-          ownRef.current = e.target.value;
-          setOwnServers(e.target.value);
-        },
-        spellCheck: false,
-        rows: 4,
-        style: { minHeight: 96 }
-      }),
+      h(
+        "section",
+        { className: "pg-sec", "aria-label": t("overview.advanced") },
+        h(
+          "h3",
+          { className: "pg-sec-title pg-danger-title" },
+          t("overview.advanced")
+        ),
+        h(
+          "div",
+          { className: "pg-list" },
+          !limited && h(
+            "div",
+            { className: "pg-row" },
+            h(
+              "div",
+              { className: "pg-row-body" },
+              h(
+                "div",
+                { className: "pg-row-title" },
+                t("overview.revertTitle")
+              ),
+              h("p", { className: "pg-row-desc" }, t("overview.revertDesc"))
+            ),
+            h(
+              "div",
+              { className: "pg-row-ctrl" },
+              h(
+                Btn,
+                {
+                  kind: "danger",
+                  disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+                  onClick: () => doAction("revert", "action.revert")
+                },
+                pendingAction === "revert" ? t("btn.apply.busy") : t("btn.revert")
+              )
+            )
+          ),
+          h(
+            "div",
+            { className: "pg-row" },
+            h(
+              "div",
+              { className: "pg-row-body" },
+              h("div", { className: "pg-row-title" }, t("uninstall.title")),
+              h("p", { className: "pg-row-desc" }, t("overview.uninstallDesc"))
+            ),
+            h(
+              "div",
+              { className: "pg-row-ctrl" },
+              h(
+                Btn,
+                {
+                  kind: "solid-danger",
+                  disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+                  onClick: () => setAskUninstall(true)
+                },
+                uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall")
+              )
+            )
+          )
+        ),
+        (notice.source === "revert" || notice.source === "uninstall" || notice.action === "revert" || notice.action === "uninstall") && noticeNode(notice)
+      ),
+      uninstallDialog
+    );
+  }
+  const patchesVisible = !limited && (showPatches || !scoped && !!counts?.issues);
+  return h(
+    "section",
+    { className: "dshpp-status-body", "aria-label": t("purge.title") },
+    h(
+      "div",
+      { className: "dshpp-status-head" },
+      h(StatusHeadline, { state: s, counts }),
+      h(
+        "div",
+        { className: "dshpp-status-ops" },
+        (!scoped || paused) && h(
+          Btn,
+          {
+            kind: "primary",
+            className: "dshpp-btn-apply",
+            disabled: !s?.ok || repairBusy || !!s?.runtime_issue || patchBusy || uninstallBusy || !!s?.resume_restart_required || !!s?.pause_error,
+            onClick: () => doAction("apply", "action.apply")
+          },
+          pendingAction === "apply" ? t("btn.apply.busy") : t("btn.apply") + (!limited && counts?.pending ? " " + counts.pending : "")
+        ),
+        community && typeof s?.paused === "boolean" && (!limited || incomplete) && h(
+          Btn,
+          {
+            disabled: repairBusy || !!patchBusy || uninstallBusy || !!s?.pause_error || s?.ok !== true,
+            onClick: () => {
+              if (window.confirm(hostText(t, "pause.confirm", s?.surface)))
+                doAction("pause", "btn.pause");
+            }
+          },
+          pendingAction === "pause" ? t("btn.apply.busy") : t(incomplete ? "pause.retry" : "btn.pause")
+        ),
+        limited && h(
+          Btn,
+          {
+            kind: "solid-danger",
+            disabled: !s?.ok || repairBusy || patchBusy || uninstallBusy,
+            onClick: () => setAskUninstall(true)
+          },
+          uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall")
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "dshpp-scan",
+            onClick: refreshStatus,
+            disabled: repairBusy || patchBusy || uninstallBusy,
+            title: t("scan.hint")
+          },
+          scannedAt ? t("scan.recent", { time: scannedAt }) : t("scan.hint")
+        )
+      )
+    ),
+    s?.ok && sealedReady ? h("p", { className: "pg-banner" }, t("panel.sealed")) : null,
+    limited && h(
+      "p",
+      {
+        className: "pg-banner" + (incomplete ? " is-bad" : " is-info"),
+        role: incomplete ? "alert" : "status"
+      },
+      s.pause_error || hostText(
+        t,
+        incomplete ? "pause.incomplete" : s.pause_restart_required ? "pause.requested" : s.resume_restart_required ? "pause.resume" : "pause.stopped",
+        s.surface
+      )
+    ),
+    !(limited && notice.kind !== "error" && ["pause", "resume"].includes(notice.source)) && noticeNode(notice),
+    (s?.runtime_issue || repair) && h(
+      "section",
+      {
+        className: "pg-banner pg-banner-stack" + (repair?.error || s?.runtime_issue ? " is-bad" : " is-info"),
+        "aria-live": "polite"
+      },
+      repairBusy ? h("p", null, repair.step || t("runtime.busy")) : h(
+        "div",
+        { className: "pg-banner-stack" },
+        repair?.error && h("p", { role: "alert" }, repair.error),
+        repair?.result && !s.runtime_issue && h(
+          "p",
+          null,
+          t("runtime.done"),
+          repair.result.backup && h(
+            "span",
+            null,
+            " \xB7 ",
+            t("runtime.backup"),
+            " ",
+            repair.result.backup
+          ),
+          ...repair.result.warnings || []
+        ),
+        s?.runtime_issue && h(
+          "div",
+          { className: "pg-banner-stack" },
+          h("p", { role: "alert" }, s.runtime_issue.error),
+          h(
+            "code",
+            null,
+            `DSH ${s.runtime_issue.version} \xB7 ${s.runtime_issue.code} \xB7 ${s.runtime_issue.path}${s.runtime_issue.target ? " \u2192 " + s.runtime_issue.target : ""}`
+          ),
+          h(
+            "div",
+            { className: "pg-actions-row" },
+            s.runtime_issue.repairable && (confirmRepair ? [
+              h(
+                Btn,
+                {
+                  key: "ok",
+                  tiny: true,
+                  kind: "primary",
+                  onClick: beginRepair,
+                  disabled: patchBusy || uninstallBusy
+                },
+                t("runtime.confirm")
+              ),
+              h(
+                Btn,
+                {
+                  key: "cancel",
+                  tiny: true,
+                  onClick: () => setConfirmRepair(false)
+                },
+                t("runtime.cancel")
+              )
+            ] : h(
+              Btn,
+              {
+                tiny: true,
+                kind: "primary",
+                onClick: () => setConfirmRepair(true),
+                disabled: patchBusy || uninstallBusy
+              },
+              t("runtime.repair")
+            )),
+            h(
+              Btn,
+              {
+                tiny: true,
+                onClick: refreshStatus,
+                disabled: patchBusy || uninstallBusy
+              },
+              t("runtime.check")
+            )
+          )
+        )
+      )
+    ),
+    h(
+      "div",
+      { className: "dshpp-snapshot" },
+      !limited && s?.ok && h(ScopeSummary, { state: s, active }),
+      h(CopyDiagnostics, { state: s, versions: displayVersions })
+    ),
+    !limited && scoped && h(
+      "div",
+      {
+        className: "pg-banner pg-banner-stack" + (s.shared_patch_error || s.preset_mode === "invalid" ? " is-bad" : s.shared_patch_detected || s.preset_restart_required ? "" : " is-info")
+      },
+      h(
+        "strong",
+        null,
+        s.preset_mode === "invalid" ? t("panel.invalidScope") : t("overview.isolation")
+      ),
       h(
         "p",
-        {
-          className: "dshpp-hint",
-          style: {
-            margin: "8px 0 0",
-            color: "var(--dshpp-mute)",
-            fontSize: 12
-          }
-        },
-        t("own.hint")
+        null,
+        s.shared_patch_error || (s.shared_patch_detected ? t("panel.legacy") : s.preset_restart_required ? hostText(t, "panel.restart", s.surface) : hostText(t, "panel.native", s.surface))
       ),
-      noticeNode(notice)
-    )
+      s.session_log_exclusion === false && h("p", null, t("panel.noLogs")),
+      s.shell_patches?.length > 0 && h(
+        "p",
+        null,
+        t("panel.shell", {
+          patches: s.shell_patches.map((id) => "#" + id).join(t("panel.shellSeparator"))
+        })
+      )
+    ),
+    !limited && !scoped && h(PatchHealth, {
+      state: s,
+      action: s?.ai_base && evidence.kind !== "unknown" ? h(
+        "button",
+        {
+          type: "button",
+          className: "pg-text-btn",
+          onClick: () => setShowPatches((v) => !v)
+        },
+        patchesVisible ? t("compact.collapse") : t("detail.title")
+      ) : null
+    }),
+    patchesVisible && h(PatchGroups, {
+      state: s,
+      key: !scoped && counts?.issues ? "issues" : "normal",
+      focusIssues: !scoped && !showPatches
+    }),
+    !limited && h(
+      "div",
+      { className: "pg-sec" },
+      h("h3", { className: "pg-sec-title" }, t("overview.hostOptions")),
+      h(
+        "div",
+        { className: "pg-list" },
+        readSettings && !scoped && h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
+        h(
+          CompactionGuardSection,
+          { active, namespace: s?.draft_namespace ?? null },
+          readSettings && !scoped && h(HooksDenySection, { onSaved: refreshStatus })
+        )
+      )
+    ),
+    s?.ok === true && !s.ai_base ? h(
+      "p",
+      { className: "pg-banner is-bad" },
+      hostText(t, "warn.noRoot", hostSurface)
+    ) : null,
+    !limited && s && s.ai_base && s.override_status === "missing" ? h("p", { className: "pg-muted" }, t("warn.noInject")) : null,
+    uninstallDialog,
+    askRestart ? h(RestartAsk, {
+      t,
+      theme: detectHostTheme(),
+      onLater: () => {
+        suppressRestartAsk.current = true;
+        setAskRestart(false);
+      },
+      onRestart: () => {
+        suppressRestartAsk.current = true;
+        setAskRestart(false);
+        restartDsh(
+          setNotice,
+          function() {
+          },
+          t,
+          hostSurface,
+          refreshStatus
+        );
+      }
+    }) : null
   );
+}
+
+// src/shared/versions.js
+function splitListedVersion(raw) {
+  const text = String(raw || "").trim().replace(/^v/i, "");
+  const cut = text.split("-");
+  const core = String(cut[0] || "").split(".").map((n) => parseInt(n, 10) || 0);
+  return {
+    core: [core[0] || 0, core[1] || 0, core[2] || 0],
+    pre: cut.slice(1).join("-")
+  };
+}
+function listedVersionNewer(remote, local) {
+  if (!remote || !local || String(remote) === String(local)) return false;
+  const a = splitListedVersion(remote);
+  const b = splitListedVersion(local);
+  for (let i = 0; i < 3; i += 1) {
+    if (a.core[i] !== b.core[i]) return a.core[i] > b.core[i];
+  }
+  if (a.pre && !b.pre) return false;
+  if (!a.pre && b.pre) return true;
+  return a.pre > b.pre;
 }
 
 // src/components/rules.js
@@ -24201,18 +23897,78 @@ function RulesSection({ namespace } = {}) {
   }
   const policyValue = st && typeof st.workspace_policy === "string" ? st.workspace_policy : "fallback";
   const policyOptions = st && Array.isArray(st.workspace_policies) && st.workspace_policies.length ? st.workspace_policies : ["fallback", "strict", "always"];
+  const policyDescKey = "policy.desc." + policyValue;
+  const policyDesc = t(policyDescKey) !== policyDescKey ? t(policyDescKey) : t("policy.hint");
   const cwdCandidates = st && Array.isArray(st.cwd_candidates) ? st.cwd_candidates : [];
   const cwdValue = st && typeof st.cwd === "string" ? st.cwd : "";
+  const isEmptyRules = Boolean(st && st.ok && Array.isArray(st.rules) && st.rules.length === 0) && !editId;
+  const createRule = () => {
+    const id = newId.trim();
+    if (!id) {
+      setNotice({ kind: "error", text: t("need.id") });
+      return;
+    }
+    const name2 = newName.trim() || id;
+    const target = newTarget;
+    doPost("save", { id, content: "", name: name2, target }, () => {
+      setEditId(id);
+      setEditName(name2);
+      setEditTarget(target);
+      setContent("");
+    });
+    setNewId("");
+    setNewName("");
+    setNewTarget("AGENTS.md");
+  };
+  const createFields = (gridClass) => h(
+    "div",
+    { className: gridClass },
+    h("input", {
+      className: "dshpp-field",
+      placeholder: t("ph.id"),
+      value: newId,
+      onChange: (e) => setNewId(e.target.value)
+    }),
+    h("input", {
+      className: "dshpp-field",
+      placeholder: t("ph.alias"),
+      value: newName,
+      onChange: (e) => setNewName(e.target.value)
+    }),
+    h(
+      "select",
+      {
+        className: "dshpp-field",
+        value: newTarget,
+        onChange: (e) => setNewTarget(e.target.value)
+      },
+      TARGETS.map((x) => h("option", { key: x, value: x }, x))
+    ),
+    h(
+      Btn,
+      {
+        kind: "primary",
+        disabled: busy,
+        onClick: createRule
+      },
+      t("btn.create")
+    )
+  );
   return h(
     "section",
     { className: "dshpp-panel", "aria-label": t("rules.title") },
     h(
       "div",
       { className: "dshpp-head" },
-      h("h3", { className: "dshpp-title" }, t("rules.title")),
       h(
         "div",
-        { className: "dshpp-row", style: { margin: 0 } },
+        { className: "pg-sec-title-group" },
+        h("h3", { className: "dshpp-title" }, t("rules.title")),
+        h("p", { className: "pg-muted" }, t("page.rulesInfo"))
+      ),
+      h(
+        "div",
+        { className: "pg-actions-row" },
         noticeNode(notice),
         h(
           Btn,
@@ -24230,14 +23986,18 @@ function RulesSection({ namespace } = {}) {
         )
       )
     ),
-    h("p", { className: "dshpp-hint" }, t("page.rulesInfo")),
     h(
       "div",
       { className: "dshpp-block" },
       h(
         "div",
         { className: "dshpp-policy-row" },
-        h("label", { htmlFor: "dshpp-policy-select" }, t("policy.title")),
+        h(
+          "div",
+          { className: "pg-sec-title-group" },
+          h("label", { htmlFor: "dshpp-policy-select" }, t("policy.title")),
+          h("p", { className: "pg-muted" }, policyDesc)
+        ),
         h(
           "select",
           {
@@ -24251,8 +24011,7 @@ function RulesSection({ namespace } = {}) {
             (p) => h("option", { key: p, value: p }, t("policy." + p))
           )
         )
-      ),
-      h("p", { className: "dshpp-block-hint" }, t("policy.hint"))
+      )
     ),
     h(
       "div",
@@ -24260,7 +24019,12 @@ function RulesSection({ namespace } = {}) {
       h(
         "div",
         { className: "dshpp-block-head" },
-        h("h4", null, t("cwd.title")),
+        h(
+          "div",
+          { className: "pg-sec-title-group" },
+          h("h4", null, t("cwd.title")),
+          cwdValue ? h("p", { className: "dshpp-cwd-path" }, cwdValue) : null
+        ),
         h(
           Btn,
           {
@@ -24280,8 +24044,7 @@ function RulesSection({ namespace } = {}) {
           t("cwd.rescan")
         )
       ),
-      cwdValue ? h("p", { className: "dshpp-cwd-path" }, cwdValue) : null,
-      !st || !cwdValue ? h("p", { className: "dshpp-empty" }, t("cwd.no.workspace")) : cwdCandidates.length === 0 ? h("p", { className: "dshpp-empty" }, t("cwd.empty")) : h(
+      !st || !cwdValue ? h("p", { className: "pg-inline-empty" }, t("cwd.no.workspace")) : cwdCandidates.length === 0 ? h("p", { className: "pg-inline-empty" }, t("cwd.empty")) : h(
         "div",
         { className: "dshpp-cwd-list" },
         cwdCandidates.map(
@@ -24324,12 +24087,17 @@ function RulesSection({ namespace } = {}) {
           )
         )
       ),
-      h("p", { className: "dshpp-block-hint" }, t("cwd.hint"))
+      h("p", { className: "pg-muted" }, t("cwd.hint"))
     ),
     h(
       "div",
       { className: "dshpp-block" },
-      h(
+      isEmptyRules ? h(
+        "div",
+        { className: "pg-empty-card" },
+        h("p", null, t("rules.empty")),
+        createFields("pg-create-bar")
+      ) : h(
         "div",
         { className: "dshpp-split" },
         h(
@@ -24339,70 +24107,19 @@ function RulesSection({ namespace } = {}) {
           h(
             "div",
             { className: "dshpp-create" },
-            h(
-              "div",
-              { className: "dshpp-create-row" },
-              h("input", {
-                className: "dshpp-field",
-                placeholder: t("ph.id"),
-                value: newId,
-                onChange: (e) => setNewId(e.target.value)
-              }),
-              h("input", {
-                className: "dshpp-field",
-                placeholder: t("ph.alias"),
-                value: newName,
-                onChange: (e) => setNewName(e.target.value)
-              }),
-              h(
-                "select",
-                {
-                  className: "dshpp-field",
-                  style: { minWidth: 120, flex: "0 0 auto" },
-                  value: newTarget,
-                  onChange: (e) => setNewTarget(e.target.value)
-                },
-                TARGETS.map((x) => h("option", { key: x, value: x }, x))
-              ),
-              h(
-                Btn,
-                {
-                  kind: "primary",
-                  tiny: true,
-                  disabled: busy,
-                  onClick: () => {
-                    const id = newId.trim();
-                    if (!id) {
-                      setNotice({ kind: "error", text: t("need.id") });
-                      return;
-                    }
-                    const name2 = newName.trim() || id;
-                    const target = newTarget;
-                    doPost("save", { id, content: "", name: name2, target }, () => {
-                      setEditId(id);
-                      setEditName(name2);
-                      setEditTarget(target);
-                      setContent("");
-                    });
-                    setNewId("");
-                    setNewName("");
-                    setNewTarget("AGENTS.md");
-                  }
-                },
-                t("btn.create")
-              )
-            )
+            createFields("pg-create-grid")
           )
         ),
         h(
           "div",
-          { className: "dshpp-editor" },
+          { className: "dshpp-editor" + (editId ? " is-active" : "") },
           editId ? [
             h(
               "div",
               { key: "meta", className: "dshpp-row" },
               h("input", {
                 className: "dshpp-field",
+                style: { flex: 1 },
                 placeholder: t("ph.alias.short"),
                 value: editName,
                 onChange: (e) => setEditName(e.target.value)
@@ -24415,7 +24132,9 @@ function RulesSection({ namespace } = {}) {
                   value: editTarget,
                   onChange: (e) => setEditTarget(e.target.value)
                 },
-                TARGETS.map((x) => h("option", { key: x, value: x }, x))
+                TARGETS.map(
+                  (x) => h("option", { key: x, value: x }, x)
+                )
               )
             ),
             h("textarea", {
@@ -24435,7 +24154,9 @@ function RulesSection({ namespace } = {}) {
                   disabled: busy,
                   onClick: () => {
                     if (st.active === editId && !window.confirm(
-                      t("rules.activate.confirm", { target: editTarget })
+                      t("rules.activate.confirm", {
+                        target: editTarget
+                      })
                     ))
                       return;
                     doPost("save", {
@@ -24450,7 +24171,11 @@ function RulesSection({ namespace } = {}) {
               ),
               noticeNode(notice)
             )
-          ] : h("div", { className: "dshpp-editor-empty" }, t("rules.pick"))
+          ] : h(
+            "div",
+            { className: "dshpp-editor-empty" },
+            t("rules.pick")
+          )
         )
       )
     )
@@ -24654,7 +24379,7 @@ function SkillsSection() {
     ).finally(() => setBusy(false));
   };
   if (!onBeta && st?.ok !== false)
-    return h("p", { className: "dshpp-hint" }, t("page.skillLoading"));
+    return h("p", { className: "pg-muted" }, t("page.skillLoading"));
   let list;
   if (!st) {
     list = h("div", {
@@ -24662,7 +24387,11 @@ function SkillsSection() {
       style: { height: 80, margin: 12 }
     });
   } else if (!st.ok) {
-    list = h(Btn, { onClick: loadStatus }, t("page.reloadSkills"));
+    list = h(
+      "div",
+      { className: "dshpp-empty" },
+      h(Btn, { tiny: true, onClick: loadStatus }, t("page.reloadSkills"))
+    );
   } else if (!st.skills || st.skills.length === 0) {
     list = h("p", { className: "dshpp-empty" }, t("skills.empty"));
   } else {
@@ -24724,106 +24453,105 @@ function SkillsSection() {
       );
     });
   }
+  const isEmptySkills = Boolean(
+    st && st.ok && Array.isArray(st.skills) && st.skills.length === 0
+  ) && !editId;
   return h(
     "section",
     { className: "dshpp-panel", "aria-label": t("skills.title") },
     h(
       "div",
       { className: "dshpp-head" },
-      h("h3", { className: "dshpp-title" }, t("skills.title")),
       h(
         "div",
-        { className: "dshpp-row", style: { margin: 0 } },
-        noticeNode(notice)
-      )
-    ),
-    h(
-      "p",
-      {
-        className: "dshpp-hint",
-        style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 }
-      },
-      t("page.skillSource") + (Number.isInteger(st?.dedicated_skill_count) ? t("page.skillFiles", { n: st.dedicated_skill_count }) : "") + t("page.separate"),
-      st?.dedicated_skills_error && h(
-        "span",
-        { role: "alert" },
-        t("page.countError") + st.dedicated_skills_error
-      ),
-      h("br"),
-      hostText(t, "skills.hint", hostSurfaceOf())
-    ),
-    h(
-      "div",
-      { className: "dshpp-split" },
-      h(
-        "div",
-        { className: "dshpp-rulelist" },
-        h("div", { className: "dshpp-rulebody" }, list),
+        { className: "pg-sec-title-group" },
+        h("h3", { className: "dshpp-title" }, t("skills.title")),
         h(
-          "div",
-          { className: "dshpp-create" },
-          h(
-            "div",
-            { className: "dshpp-create-row" },
-            h("input", {
-              ref: zipRef,
-              type: "file",
-              accept: ".zip,.tgz,.tar.gz,.tar,.skill",
-              style: { display: "none" },
-              onChange: (e) => {
-                const file = e.target.files && e.target.files[0];
-                e.target.value = "";
-                importZip(file);
-              }
-            }),
-            h("input", {
-              ref: (el) => {
-                folderRef.current = el;
-                if (!el) return;
-                el.setAttribute("webkitdirectory", "");
-                el.setAttribute("directory", "");
-                el.multiple = true;
-              },
-              type: "file",
-              multiple: true,
-              style: { display: "none" },
-              onChange: (e) => {
-                const files = Array.from(e.target && e.target.files || []);
-                e.target.value = "";
-                importFolder(files);
-              }
-            }),
-            h(
-              Btn,
-              {
-                kind: "primary",
-                tiny: true,
-                disabled: busy,
-                onClick: () => zipRef.current && zipRef.current.click()
-              },
-              t("btn.importZip")
-            ),
-            h(
-              Btn,
-              {
-                tiny: true,
-                disabled: busy,
-                onClick: () => folderRef.current && folderRef.current.click()
-              },
-              t("btn.importFolder")
-            )
+          "p",
+          { className: "pg-muted" },
+          t("page.skillSource") + (Number.isInteger(st?.dedicated_skill_count) ? t("page.skillFiles", { n: st.dedicated_skill_count }) : ""),
+          st?.dedicated_skills_error && h(
+            "span",
+            { role: "alert" },
+            " \xB7 " + t("page.countError") + st.dedicated_skills_error
           )
         )
       ),
       h(
         "div",
-        { className: "dshpp-editor" },
+        { className: "pg-actions-row" },
+        h("input", {
+          ref: zipRef,
+          type: "file",
+          accept: ".zip,.tgz,.tar.gz,.tar,.skill",
+          style: { display: "none" },
+          onChange: (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = "";
+            importZip(file);
+          }
+        }),
+        h("input", {
+          ref: (el) => {
+            folderRef.current = el;
+            if (!el) return;
+            el.setAttribute("webkitdirectory", "");
+            el.setAttribute("directory", "");
+            el.multiple = true;
+          },
+          type: "file",
+          multiple: true,
+          style: { display: "none" },
+          onChange: (e) => {
+            const files = Array.from(e.target && e.target.files || []);
+            e.target.value = "";
+            importFolder(files);
+          }
+        }),
+        h(
+          Btn,
+          {
+            tiny: true,
+            disabled: busy,
+            onClick: () => folderRef.current && folderRef.current.click()
+          },
+          t("btn.importFolder")
+        ),
+        h(
+          Btn,
+          {
+            kind: "primary",
+            tiny: true,
+            disabled: busy,
+            onClick: () => zipRef.current && zipRef.current.click()
+          },
+          t("btn.importZip")
+        )
+      )
+    ),
+    noticeNode(notice),
+    isEmptySkills ? h(
+      "div",
+      { className: "pg-empty-card is-centered" },
+      h("p", null, t("skills.empty"))
+    ) : h(
+      "div",
+      { className: "dshpp-split" },
+      h(
+        "div",
+        { className: "dshpp-rulelist" },
+        h("div", { className: "dshpp-rulebody" }, list)
+      ),
+      h(
+        "div",
+        { className: "dshpp-editor" + (editId ? " is-active" : "") },
         editId ? [
           h(
             "div",
             { key: "meta", className: "dshpp-row" },
             h("input", {
               className: "dshpp-field",
+              style: { flex: 1 },
               placeholder: t("ph.skill.desc"),
               value: editDesc,
               onChange: (e) => setEditDesc(e.target.value)
@@ -24839,7 +24567,7 @@ function SkillsSection() {
           }),
           h(
             "div",
-            { key: "save", className: "dshpp-row" },
+            { key: "save", className: "pg-actions-row" },
             h(
               Btn,
               {
@@ -24852,8 +24580,7 @@ function SkillsSection() {
                 })
               },
               t("btn.saveSkill")
-            ),
-            noticeNode(notice)
+            )
           )
         ] : h("div", { className: "dshpp-editor-empty" }, t("skills.pick"))
       )
@@ -24872,6 +24599,7 @@ function useText() {
 function StatusExtras({ status = null, onStatus = () => {
 } }) {
   const [check, setCheck] = useState(null);
+  const [showAllLayers, setShowAllLayers] = useState(false);
   const checkRequest = useRef(0);
   const readCheck = async () => {
     const id = ++checkRequest.current;
@@ -24888,9 +24616,11 @@ function StatusExtras({ status = null, onStatus = () => {
   };
   const [boost, setBoost] = useState(null);
   const [rescue, setRescue] = useState(null);
+  const [retryMax, setRetryMax] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [toggleNotice, setToggleNotice] = useState("");
+  const [probeNotice, setProbeNotice] = useState("");
   const patchStates = JSON.stringify(status?.patch_status);
   useEffect(() => {
     readCheck();
@@ -24902,13 +24632,14 @@ function StatusExtras({ status = null, onStatus = () => {
     apiJson("/dsh-purge/boost").then((r) => {
       setBoost(!!r.enabled);
       setRescue(r.refusalRetryEffort === "off");
+      setRetryMax(Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8);
       setThinkingOff(r.thinkingEffort === "off");
     }).catch((e) => {
       setBoost(null);
-      setNotice(e.message);
+      setToggleNotice(e.message);
     });
   }, []);
-  async function toggle() {
+  async function toggleBoost() {
     try {
       const r = await apiJson("/dsh-purge/boost", {
         method: "POST",
@@ -24916,11 +24647,11 @@ function StatusExtras({ status = null, onStatus = () => {
         body: JSON.stringify({ enabled: !boost })
       });
       setBoost(!!r.enabled);
-      setNotice(
+      setToggleNotice(
         r.enabled ? translate("maint.enabledRestart") : translate("maint.disabledRestart")
       );
     } catch (e) {
-      setNotice(e.message);
+      setToggleNotice(e.message);
     }
   }
   async function rerun() {
@@ -24929,7 +24660,7 @@ function StatusExtras({ status = null, onStatus = () => {
       await readCheck();
       onStatus();
     } catch (e) {
-      setNotice(e.message);
+      setProbeNotice(e.message);
     } finally {
       setBusy(false);
     }
@@ -24945,17 +24676,32 @@ function StatusExtras({ status = null, onStatus = () => {
       });
       if (field2 === "rescue") {
         setRescue(r.refusalRetryEffort === "off");
-        setNotice(
+        setToggleNotice(
           r.refusalRetryEffort === "off" ? translate("maint.rescueOn") : translate("maint.rescueOff")
         );
       } else {
         setThinkingOff(r.thinkingEffort === "off");
-        setNotice(
+        setToggleNotice(
           r.thinkingEffort === "off" ? translate("maint.defaultOff") : translate("maint.defaultMax")
         );
       }
     } catch (e) {
-      setNotice(e.message);
+      setToggleNotice(e.message);
+    }
+  }
+  async function saveRetryMax(value) {
+    try {
+      const r = await apiJson("/dsh-purge/boost", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ refusalMaxRetries: Number(value) })
+      });
+      const saved = Number(r.refusalMaxRetries);
+      if (!Number.isInteger(saved)) throw new Error(translate("maint.invalid"));
+      setRetryMax(saved);
+      setToggleNotice(translate("maint.retryMaxSaved", { n: saved }));
+    } catch (e) {
+      setToggleNotice(e.message);
     }
   }
   const layers = check && Array.isArray(check.layers) ? check.layers : [];
@@ -24988,6 +24734,10 @@ function StatusExtras({ status = null, onStatus = () => {
     return translate("maint.all", { n: total });
   }
   const checkSummary = verdict();
+  const flaggedLayers = layers.filter(
+    (l) => warning(l) || !l.ok && l.applicable !== false
+  );
+  const visibleLayers = showAllLayers ? layers : flaggedLayers;
   const evidence = status?.runtime_evidence;
   const evidenceRows = evidence ? [
     [
@@ -25007,186 +24757,171 @@ function StatusExtras({ status = null, onStatus = () => {
       evidence.probe?.state === "echoed" ? translate("maint.echoed", { time: evidence.probe.echoed_at }) : evidence.probe?.state === "waiting" ? translate("maint.pendingProbe") : translate("maint.noProbe")
     ]
   ] : [];
+  const dotClass = "dshpp-dot " + (check ? check.readError || failed.length ? "is-bad" : pendingLayers.length || uncertain.length || permission || unconfirmed ? "is-warn" : "is-ok" : "");
   return h(
-    "details",
-    {
-      className: "dshpp-fold dshpp-tools",
-      open: !!(check?.readError || failed.length),
-      "aria-label": translate("maint.layerStatus")
-    },
-    h(
-      "summary",
-      null,
-      translate("overview.diagnostics"),
-      h("b", null, translate("maint.checkTitle"), " \xB7 ", checkSummary)
-    ),
-    check?.readError && h("p", { role: "alert" }, check.readError),
-    permission && h("p", { className: "dshpp-hint" }, translate("maint.permissionHint")),
+    "div",
+    { className: "pg-sec", "aria-label": translate("maint.layerStatus") },
     h(
       "div",
-      { className: "dshpp-line" },
+      { className: "pg-sec" },
       h(
-        "span",
-        { className: "dshpp-line-main" },
-        h("i", {
-          className: "dshpp-dot " + (check ? check.readError || failed.length ? "is-bad" : pendingLayers.length || uncertain.length || permission || unconfirmed ? "is-warn" : "is-ok" : "")
-        }),
-        translate("maint.checkTitle"),
-        h("b", null, checkSummary)
-      ),
-      h(
-        "details",
-        { className: "dshpp-fold-inline" },
-        h("summary", null, translate("maint.details")),
-        h(
-          "div",
-          { className: "dshpp-checks" },
-          check && Array.isArray(check.layers) ? check.layers.map(
-            (layer) => h(
-              "div",
-              {
-                key: layer.title,
-                className: "dshpp-check" + (warning(layer) ? " is-warn" : layer.ok ? "" : " is-bad")
-              },
-              h("i", {
-                className: "dshpp-dot " + (warning(layer) ? "is-warn" : layer.ok ? "is-ok" : "is-bad")
-              }),
-              h("span", { className: "dshpp-check-name" }, layer.title),
-              h(
-                "span",
-                { className: "dshpp-check-val" },
-                layer.applicable === false ? translate("maint.na") : permissionDiff(layer) ? translate("maint.permissionDifference") : layer.state === "pending" ? layer.pending?.length ? translate("maint.pendingIds", {
-                  ids: layer.pending.join("/#")
-                }) : translate("health.pending") : layer.state === "inferred" ? translate("maint.inferred") : layer.state === "unknown" ? translate("maint.unverified") : `${layer.applied}/${layer.required ?? layer.total}`
-              ),
-              layer.note ? h(HelpTip, { title: layer.title }, layer.note) : null
-            )
-          ) : h(
-            "div",
-            { className: "dshpp-muted" },
-            translate(check?.readError ? "overview.checkFailed" : "maint.checking")
-          )
-        )
-      ),
-      h(
-        Btn,
-        { tiny: true, disabled: busy, onClick: rerun },
-        busy ? "\u2026" : translate("maint.recheck")
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          title: translate("maint.probeHelp"),
-          onClick: async () => {
-            if (busy) return;
-            setBusy(true);
-            try {
-              const r = await apiJson("/dsh-purge/probe", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: "{}"
-              });
-              setNotice(r.message || "");
-              onStatus();
-            } catch (e) {
-              setNotice(e.message);
-            } finally {
-              setBusy(false);
-            }
-          }
-        },
-        translate("maint.probe")
-      )
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        translate("maint.reinforce"),
-        h(HelpTip, { title: translate("maint.reinforce") }, translate("maint.reinforceHint")),
-        h(
-          "b",
-          null,
-          boost === null ? "\u2026" : boost ? translate("maint.enabled") : translate("maint.disabled")
-        )
-      ),
-      h(
-        Btn,
-        { tiny: true, disabled: boost === null, onClick: toggle },
-        boost ? translate("maint.off") : translate("maint.on")
-      ),
-      notice ? h("span", { className: "dshpp-muted" }, notice) : null
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        translate("maint.plain"),
-        h(HelpTip, { title: translate("maint.plain") }, translate("maint.plainHint")),
-        h(
-          "b",
-          null,
-          rescue === null ? "\u2026" : rescue ? translate("maint.enabled") : translate("maint.disabled")
-        )
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          disabled: rescue === null,
-          onClick: () => switchSetting("rescue")
-        },
-        rescue ? translate("maint.off") : translate("maint.on")
-      )
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        translate("maint.default"),
-        h(HelpTip, { title: translate("maint.default") }, translate("maint.defaultHint")),
-        h(
-          "b",
-          null,
-          thinkingOff === null ? "\u2026" : thinkingOff ? translate("maint.newOff") : translate("maint.newMax")
-        )
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          disabled: thinkingOff === null,
-          onClick: () => switchSetting("thinkingOff")
-        },
-        thinkingOff ? translate("maint.off") : translate("maint.on")
-      )
-    ),
-    evidence ? h(
-      "div",
-      { className: "dshpp-checks", "aria-label": translate("maint.runtime") },
-      evidenceRows.map(
-        ([label, value]) => h(
-          "div",
-          { className: "dshpp-check", key: label },
-          h("span", { className: "dshpp-check-name" }, label),
-          h("span", { className: "dshpp-check-val" }, value)
-        )
+        "div",
+        { className: "pg-sec-head" },
+        h("h3", { className: "pg-sec-title" }, translate("maint.runtimeControls")),
+        toggleNotice ? h(
+          "span",
+          { className: "dshpp-notice is-ok", role: "status" },
+          toggleNotice
+        ) : null
       ),
       h(
         "div",
-        { className: "dshpp-muted" },
-        evidence.host_patches?.note || "",
-        " ",
-        evidence.probe?.note || ""
+        { className: "pg-list" },
+        h(Switch, {
+          on: !!boost,
+          busy: boost === null,
+          label: translate("maint.reinforce"),
+          desc: translate("maint.reinforceHint"),
+          onToggle: toggleBoost
+        }),
+        h(Switch, {
+          on: !!rescue,
+          busy: rescue === null,
+          label: translate("maint.plain"),
+          desc: translate("maint.plainHint"),
+          onToggle: () => switchSetting("rescue")
+        }),
+        h(
+          "div",
+          { className: "pg-row" },
+          h(
+            "div",
+            { className: "pg-row-body" },
+            h("div", { className: "pg-row-title" }, translate("maint.retryMax")),
+            h("p", { className: "pg-row-desc" }, translate("maint.retryMaxHint"))
+          ),
+          h(
+            "div",
+            { className: "pg-row-ctrl" },
+            h(
+              "select",
+              {
+                value: retryMax ?? 8,
+                disabled: retryMax === null,
+                "aria-label": translate("maint.retryMax"),
+                onChange: (e) => saveRetryMax(e.target.value)
+              },
+              ...[.../* @__PURE__ */ new Set([3, 5, 6, 8, 10, retryMax ?? 8])].sort((a, b) => a - b).map((n) => h("option", { value: n }, translate("maint.retryMaxOption", { n })))
+            )
+          )
+        ),
+        h(Switch, {
+          on: !!thinkingOff,
+          busy: thinkingOff === null,
+          label: translate("maint.default"),
+          desc: translate("maint.defaultHint"),
+          chip: thinkingOff === null ? null : thinkingOff ? translate("maint.newOff") : translate("maint.newMax"),
+          onToggle: () => switchSetting("thinkingOff")
+        })
       )
-    ) : null
+    ),
+    h(
+      "div",
+      { className: "pg-sec" },
+      h(
+        "div",
+        { className: "pg-sec-head" },
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h("i", { className: dotClass }),
+          h("h3", { className: "pg-sec-title" }, translate("maint.checkTitle")),
+          h("span", { className: "pg-muted" }, checkSummary)
+        ),
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled: busy,
+              onClick: async () => {
+                if (busy) return;
+                setBusy(true);
+                try {
+                  const r = await apiJson("/dsh-purge/probe", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: "{}"
+                  });
+                  setProbeNotice(r.message || "");
+                  onStatus();
+                } catch (e) {
+                  setProbeNotice(e.message);
+                } finally {
+                  setBusy(false);
+                }
+              }
+            },
+            translate("maint.probe")
+          ),
+          h(
+            Btn,
+            { tiny: true, disabled: busy, onClick: rerun },
+            busy ? "\u2026" : translate("maint.recheck")
+          ),
+          layers.length > 0 && h(
+            "button",
+            {
+              type: "button",
+              className: "pg-text-btn",
+              onClick: () => setShowAllLayers((v) => !v)
+            },
+            showAllLayers ? translate("compact.collapse") : translate("maint.details")
+          )
+        )
+      ),
+      check?.readError && h(
+        "p",
+        { className: "pg-banner is-bad", role: "alert" },
+        check.readError
+      ),
+      permission && h("p", { className: "pg-muted" }, translate("maint.permissionHint")),
+      probeNotice && h("p", { className: "pg-log-box", role: "status" }, probeNotice),
+      visibleLayers.length > 0 && h(
+        "div",
+        { className: "dshpp-checks" },
+        visibleLayers.map(
+          (layer) => h(
+            "div",
+            {
+              key: layer.title,
+              className: "dshpp-check" + (warning(layer) ? " is-warn" : layer.ok ? "" : " is-bad")
+            },
+            h("i", {
+              className: "dshpp-dot " + (warning(layer) ? "is-warn" : layer.ok ? "is-ok" : "is-bad")
+            }),
+            h("span", { className: "dshpp-check-name" }, layer.title),
+            h(
+              "span",
+              { className: "dshpp-check-val" },
+              layer.applicable === false ? translate("maint.na") : permissionDiff(layer) ? translate("maint.permissionDifference") : layer.state === "pending" ? layer.pending?.length ? translate("maint.pendingIds", {
+                ids: layer.pending.join("/#")
+              }) : translate("health.pending") : layer.state === "inferred" ? translate("maint.inferred") : layer.state === "unknown" ? translate("maint.unverified") : `${layer.applied}/${layer.required ?? layer.total}`
+            ),
+            layer.note ? h(HelpTip, { title: layer.title }, layer.note) : null
+          )
+        )
+      ),
+      showAllLayers && evidence && h(
+        "div",
+        { className: "pg-evidence", "aria-label": translate("maint.runtime") },
+        evidenceRows.map(
+          ([label, value]) => h("span", { key: label }, label, h("b", null, value))
+        )
+      )
+    )
   );
 }
 function assertMaintenanceResult(result) {
@@ -25227,7 +24962,8 @@ function UpdatePreferences({
   onOpenChannel
 }) {
   const tr = useText();
-  const [saving, setSaving] = useState(false), [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const locked = useRef(false);
   if (!value) return null;
   async function save(patch) {
@@ -25251,76 +24987,76 @@ function UpdatePreferences({
     }
   }
   return h(
-    "section",
-    { "aria-label": translate("maint.preferences"), className: "dshpp-card" },
+    "div",
+    { "aria-label": translate("maint.preferences"), className: "pg-list" },
     h(
       "div",
-      { className: "dshpp-row" },
+      { className: "pg-row" },
       h(
-        "label",
-        null,
+        "div",
+        { className: "pg-row-body" },
+        h("div", { className: "pg-row-title" }, translate("maint.auto")),
+        h("p", { className: "pg-row-desc" }, translate("maint.autoHint"))
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
+        h(
+          "select",
+          {
+            "aria-label": translate("maint.interval"),
+            value: value.intervalHours,
+            disabled: saving || !value.autoCheck,
+            onChange: (e) => save({ intervalHours: Number(e.target.value) })
+          },
+          [.../* @__PURE__ */ new Set([1, 6, 12, 24, value.intervalHours])].sort((a, b) => a - b).map(
+            (v) => h("option", { key: v, value: v }, translate("maint.every", { n: v }))
+          )
+        ),
+        onOpenChannel ? h(
+          Btn,
+          {
+            tiny: true,
+            disabled: saving,
+            onClick: () => onOpenChannel()
+          },
+          tr("updch.open", "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110")
+        ) : null,
         h("input", {
           type: "checkbox",
+          className: "pg-switch",
           checked: value.autoCheck,
           disabled: saving,
           onChange: (e) => save({ autoCheck: e.target.checked }),
           "aria-label": translate("maint.auto")
-        }),
-        translate("maint.auto")
-      ),
-      h(HelpTip, {
-        title: translate("maint.auto"),
-        children: translate("maint.autoHint")
-      }),
-      h(
-        "select",
-        {
-          "aria-label": translate("maint.interval"),
-          value: value.intervalHours,
-          disabled: saving || !value.autoCheck,
-          onChange: (e) => save({ intervalHours: Number(e.target.value) })
-        },
-        [.../* @__PURE__ */ new Set([1, 6, 12, 24, value.intervalHours])].sort((a, b) => a - b).map(
-          (v) => h("option", { key: v, value: v }, translate("maint.every", { n: v }))
-        )
-      ),
-      // "업데이트 채널"은 위 두 컨트롤과 같은 줄에 나란히 두고 크기를 select 에 맞춘다.
-      // 이 버튼이 설정하는 것이 바로 이 업데이트 확인이 쓰는 프록시/키이므로, 제목 맨 오른쪽으로 밀리면 안 된다.
-      onOpenChannel ? h(
-        Btn,
-        {
-          tiny: true,
-          className: "dshpp-updch-open",
-          disabled: saving,
-          onClick: () => onOpenChannel(),
-          title: tr("updch.title", "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110 \uC124\uC815")
-        },
-        tr("updch.open", "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110")
-      ) : null
+        })
+      )
     ),
     h(
       "div",
-      { className: "dshpp-row" },
+      { className: "pg-row" },
       h(
-        "label",
-        null,
+        "div",
+        { className: "pg-row-body" },
+        h("div", { className: "pg-row-title" }, translate("maint.install")),
+        h("p", { className: "pg-row-desc" }, translate("maint.installHint"))
+      ),
+      h(
+        "div",
+        { className: "pg-row-ctrl" },
         h("input", {
           type: "checkbox",
+          className: "pg-switch",
           checked: value.autoInstall,
           disabled: saving,
           onChange: (e) => save({ autoInstall: e.target.checked }),
           "aria-label": translate("maint.install")
-        }),
-        translate("maint.install")
-      ),
-      h(HelpTip, {
-        title: translate("maint.install"),
-        children: translate("maint.installHint")
-      })
+        })
+      )
     ),
     h(
       "p",
-      { className: "dshpp-hint" },
+      { className: "pg-muted" },
       status.reconciliationError ? translate("maint.paused") : status.restartRequired ? translate("maint.pendingVersion", {
         disk: status.pendingVersion,
         running: status.runningVersion || translate("maint.unknown")
@@ -25337,7 +25073,13 @@ function UpdatePreferences({
           error
         ].filter(Boolean)
       )
-    ].map((message) => h("p", { key: message, role: "alert" }, message))
+    ].map(
+      (message) => h(
+        "p",
+        { key: message, className: "pg-banner is-bad", role: "alert" },
+        message
+      )
+    )
   );
 }
 function UpdateChannelDialog({ value, onClose, onSaved }) {
@@ -25414,10 +25156,7 @@ function UpdateChannelDialog({ value, onClose, onSaved }) {
       h(
         "p",
         { className: "dshpp-hint" },
-        tr(
-          "updch.scope",
-          "\uC774 \uC124\uC815\uC740 \uD50C\uB7EC\uADF8\uC778 \uC5C5\uB370\uC774\uD2B8 \uD655\uC778 \uBC0F \uB2E4\uC6B4\uB85C\uB4DC\uC5D0\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4. \uBE44\uC6CC \uB450\uBA74 \uAE30\uBCF8 \uD504\uB85D\uC2DC \uD658\uACBD\uC744 \uB530\uB985\uB2C8\uB2E4."
-        )
+        tr("updch.scope", "\uD50C\uB7EC\uADF8\uC778 \uC5C5\uB370\uC774\uD2B8 \uD655\uC778\uACFC \uB2E4\uC6B4\uB85C\uB4DC\uC5D0\uB9CC \uC0AC\uC6A9\uD569\uB2C8\uB2E4.")
       ),
       h(
         "label",
@@ -25439,7 +25178,6 @@ function UpdateChannelDialog({ value, onClose, onSaved }) {
         h("input", {
           ref: proxyRef,
           type: "text",
-          className: "dshpp-field dshpp-updch-field",
           "aria-label": tr("updch.proxy", "\uD504\uB85D\uC2DC \uC8FC\uC18C"),
           value: proxy,
           disabled: saving,
@@ -25447,14 +25185,14 @@ function UpdateChannelDialog({ value, onClose, onSaved }) {
           spellCheck: false,
           autoComplete: "off",
           onChange: (e) => setProxy(e.target.value)
-        })
-      ),
-      h(
-        "p",
-        { className: "dshpp-hint" },
-        tr(
-          "updch.proxy.hint",
-          "http://, https://, socks5:// \uD615\uC2DD\uC744 \uC9C0\uC6D0\uD569\uB2C8\uB2E4 (\uC608: http://127.0.0.1:7890). \uBE44\uC6CC \uB450\uBA74 \uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC \uD658\uACBD\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
+        }),
+        h(
+          "small",
+          null,
+          tr(
+            "updch.proxy.hint",
+            "http://, https://, socks5:// \uC9C0\uC6D0. \uBE44\uC6CC \uB450\uBA74 \uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4."
+          )
         )
       ),
       h(
@@ -25463,29 +25201,14 @@ function UpdateChannelDialog({ value, onClose, onSaved }) {
         h("span", null, tr("updch.token", "GitHub \uD1A0\uD070")),
         h("input", {
           type: "password",
-          className: "dshpp-field dshpp-updch-field",
           "aria-label": tr("updch.token", "GitHub \uD1A0\uD070"),
           value: token,
           disabled: saving || clearToken,
-          placeholder: tr(
-            "updch.token.ph",
-            "\uC120\uD0DD \uC0AC\uD56D: GitHub API \uC694\uCCAD \uD55C\uB3C4\uB97C \uB192\uC785\uB2C8\uB2E4. \uBE44\uC6CC \uB450\uBA74 \uAE30\uC874 \uAC12\uC744 \uC720\uC9C0\uD569\uB2C8\uB2E4."
-          ),
+          placeholder: hasToken ? tr("updch.token.set", "\uC800\uC7A5\uB428 \xB7 \uBE44\uC6CC \uB450\uBA74 \uAE30\uC874 \uD1A0\uD070 \uC720\uC9C0") : tr("updch.token.ph", "\uC120\uD0DD \uC0AC\uD56D (API \uD55C\uB3C4 \uD655\uC7A5)"),
           spellCheck: false,
           autoComplete: "off",
           onChange: (e) => setToken(e.target.value)
         })
-      ),
-      h(
-        "p",
-        { className: "dshpp-hint" },
-        hasToken ? tr(
-          "updch.token.set",
-          "GitHub \uD1A0\uD070\uC774 \uC800\uC7A5\uB418\uC5B4 \uC788\uC2B5\uB2C8\uB2E4. \uC785\uB825\uB780\uC744 \uBE44\uC6B4 \uCC44 \uC800\uC7A5\uD558\uBA74 \uAE30\uC874 \uD1A0\uD070\uC774 \uC720\uC9C0\uB429\uB2C8\uB2E4."
-        ) : tr(
-          "updch.token.unset",
-          "\uC800\uC7A5\uB41C GitHub \uD1A0\uD070\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uD544\uC694\uD560 \uB54C\uB9CC \uC785\uB825\uD574 \uC8FC\uC138\uC694."
-        )
       ),
       hasToken ? h(
         "label",
@@ -25499,7 +25222,7 @@ function UpdateChannelDialog({ value, onClose, onSaved }) {
         }),
         h("span", null, tr("updch.token.clear", "\uC800\uC7A5\uB41C \uD1A0\uD070 \uC0AD\uC81C"))
       ) : null,
-      error ? h("p", { role: "alert" }, error) : null,
+      error ? h("p", { className: "pg-banner is-bad", role: "alert" }, error) : null,
       h(
         "div",
         { className: "dshpp-updch-ops" },
@@ -25527,11 +25250,20 @@ function CommunityMaintenance({
   const publishPreferences = (next) => {
     for (const receive of preferenceListeners) receive(next, namespace);
   };
-  const [value, setValue] = useState(null), [notice, setNotice] = useState(""), [busy, setBusy] = useState(false), [selected, setSelected] = useState(""), [releases, setReleases] = useState(null), [release, setRelease] = useState("");
-  const [listState, setListState] = useState("loading"), [listError, setListError] = useState("");
+  const [value, setValue] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [historyLog, setHistoryLog] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState("");
+  const [releases, setReleases] = useState(null);
+  const [release, setRelease] = useState("");
+  const [listState, setListState] = useState("loading");
+  const [listError, setListError] = useState("");
   const [channelOpen, setChannelOpen] = useState(false);
   const tr = useText();
-  const mounted = useRef(false), generation = useRef(0), running = useRef(false);
+  const mounted = useRef(false);
+  const generation = useRef(0);
+  const running = useRef(false);
   const latestSave = useRef(null);
   const load = useCallback(async () => {
     const previousSave = latestSave.current;
@@ -25584,6 +25316,7 @@ function CommunityMaintenance({
     running.current = true;
     setBusy(true);
     setNotice(translate("maint.busy"));
+    setHistoryLog("");
     try {
       const r = await apiJson("/dsh-purge/community", {
         method: "POST",
@@ -25618,136 +25351,175 @@ function CommunityMaintenance({
     }
   }
   return h(
-    "details",
-    {
-      className: "dshpp-fold dshpp-tools",
-      "aria-label": translate("maint.title"),
-      open: !!(listState === "error" || value?.update_status?.installError || value?.update_status?.error || value?.update_status?.reconciliationError)
-    },
-    h(
-      "summary",
-      null,
-      translate("overview.maintenance"),
-      listState === "ready" && h("b", null, translate("overview.backupCount", { n: value.backups.length }))
-    ),
-    // 채널 현황 요약: 프록시가 직결인지, 키가 설정돼 있는지(키 평문은 절대 되풀이하지 않는다).
-    // 진입 버튼은 여기 있지 않고 "자동 업데이트 확인"과 같은 줄에 있다.
-    value ? h(
-      "p",
-      { className: "dshpp-hint" },
-      (value.update_preferences?.proxyUrl ? tr("updch.state.proxy", "\uC5C5\uB370\uC774\uD2B8 \uD504\uB85D\uC2DC: ") + value.update_preferences.proxyUrl : tr("updch.state.direct", "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110: \uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC \uC0AC\uC6A9")) + " \xB7 " + (value.update_preferences?.hasGithubToken ? tr("updch.state.token.on", "GitHub \uD1A0\uD070 \uC124\uC815\uB428") : tr("updch.state.token.off", "GitHub \uD1A0\uD070 \uBBF8\uC124\uC815"))
-    ) : null,
-    h(UpdatePreferences, {
-      value: value?.update_preferences,
-      status: value?.update_status,
-      onSaved: publishPreferences,
-      onOpenChannel: () => setChannelOpen(true)
-    }),
+    "div",
+    { className: "pg-sec", "aria-label": translate("maint.title") },
     h(
       "div",
-      { className: "dshpp-row" },
-      h(Btn, { disabled: busy, onClick: () => run("check") }, translate("maint.check")),
+      { className: "pg-sec" },
       h(
-        Btn,
-        {
-          disabled: busy,
-          onClick: async () => {
-            try {
-              const r = await apiJson("/dsh-purge/audit?limit=10");
-              const lines = (r.entries || []).map(
-                (x) => `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
-                  Object.fromEntries(
-                    Object.entries(x).filter(
-                      ([k]) => !["at", "event", "pid"].includes(k)
-                    )
-                  )
-                )}`
-              );
-              setNotice(lines.length ? lines.join("\n") : translate("maint.noHistory"));
-            } catch (e) {
-              setNotice(e.message);
-            }
-          }
-        },
-        translate("maint.history")
-      ),
-      h(
-        "a",
-        {
-          href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
-          target: "_blank",
-          rel: "noreferrer"
-        },
-        translate("maint.releases")
-      )
-    ),
-    releases?.length ? h(
-      "div",
-      { className: "dshpp-row" },
-      h(
-        "select",
-        {
-          "aria-label": translate("maint.chooseRelease"),
-          value: release,
-          onChange: (e) => setRelease(e.target.value),
-          disabled: busy
-        },
-        releases.map(
-          (r) => h("option", { key: r.ref, value: r.ref }, r.label)
-        )
-      ),
-      h(
-        Btn,
-        { disabled: busy || !release, onClick: () => run("update") },
-        translate("maint.installSelected")
-      )
-    ) : null,
-    h("h3", { style: { marginTop: 20 } }, translate("maint.backups")),
-    h(
-      Btn,
-      { disabled: busy || listState === "loading", onClick: load },
-      translate("maint.refresh")
-    ),
-    listState === "loading" ? h("p", { role: "status" }, translate("maint.loading")) : null,
-    listState === "error" ? h("p", { role: "alert" }, translate("maint.listFailed", { error: listError })) : null,
-    listState === "ready" && !value.backups.length ? h("p", { role: "status" }, translate("maint.empty")) : null,
-    h(
-      "div",
-      { className: "dshpp-row" },
-      h(
-        Btn,
-        { disabled: busy, onClick: () => run("backup") },
-        translate("maint.backup")
-      ),
-      h(
-        "select",
-        {
-          "aria-label": translate("maint.choose"),
-          value: selected,
-          onChange: (e) => setSelected(e.target.value),
-          disabled: busy || listState !== "ready"
-        },
-        h("option", { value: "" }, translate("maint.select")),
-        ...(value?.backups || []).map(
-          (b) => h(
-            "option",
-            { key: b.id, value: b.id },
-            `${new Date(b.created_at).toLocaleString()} \xB7 ${b.plugins.map((p) => p.version).join(" / ")}`
+        "div",
+        { className: "pg-sec-head" },
+        h("h3", { className: "pg-sec-title" }, translate("maint.updatesHeading")),
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            { tiny: true, disabled: busy, onClick: () => run("check") },
+            translate("maint.check")
+          ),
+          h(
+            "a",
+            {
+              href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
+              target: "_blank",
+              rel: "noreferrer"
+            },
+            translate("maint.releases")
           )
         )
       ),
-      h(
-        Btn,
-        {
-          disabled: busy || !selected || listState !== "ready",
-          onClick: () => run("rollback")
-        },
-        translate("maint.rollback")
-      )
+      value && h(
+        "p",
+        { className: "pg-muted" },
+        (value.update_preferences?.proxyUrl ? tr("updch.state.proxy", "\uC5C5\uB370\uC774\uD2B8 \uD504\uB85D\uC2DC: ") + value.update_preferences.proxyUrl : tr("updch.state.direct", "\uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC \uC0AC\uC6A9")) + " \xB7 " + (value.update_preferences?.hasGithubToken ? tr("updch.state.token.on", "GitHub \uD1A0\uD070 \uC124\uC815\uB428") : tr("updch.state.token.off", "GitHub \uD1A0\uD070 \uBBF8\uC124\uC815"))
+      ),
+      releases?.length ? h(
+        "div",
+        { className: "pg-actions-row" },
+        h(
+          "select",
+          {
+            "aria-label": translate("maint.chooseRelease"),
+            value: release,
+            onChange: (e) => setRelease(e.target.value),
+            disabled: busy
+          },
+          releases.map(
+            (r) => h("option", { key: r.ref, value: r.ref }, r.label)
+          )
+        ),
+        h(
+          Btn,
+          {
+            tiny: true,
+            kind: "primary",
+            disabled: busy || !release,
+            onClick: () => run("update")
+          },
+          translate("maint.installSelected")
+        )
+      ) : null,
+      h(UpdatePreferences, {
+        value: value?.update_preferences,
+        status: value?.update_status,
+        onSaved: publishPreferences,
+        onOpenChannel: () => setChannelOpen(true)
+      })
     ),
-    h("p", { className: "dshpp-hint" }, translate("maint.backupHelp")),
-    notice ? h("p", { role: "status" }, notice) : null,
-    // 대화상자는 패널 안에 붙지만 고정 위치로 컨테이너를 벗어나며 portal 에 의존하지 않는다.
+    h(
+      "div",
+      { className: "pg-sec" },
+      h(
+        "div",
+        { className: "pg-sec-head" },
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h("h3", { className: "pg-sec-title" }, translate("maint.backups")),
+          listState === "ready" && h(
+            "span",
+            { className: "dshpp-chip" },
+            String(value.backups.length)
+          )
+        ),
+        h(
+          "div",
+          { className: "pg-actions-row" },
+          h(
+            Btn,
+            { tiny: true, disabled: busy, onClick: () => run("backup") },
+            translate("maint.backup")
+          ),
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled: busy || listState === "loading",
+              onClick: load
+            },
+            translate("maint.refresh")
+          ),
+          h(
+            Btn,
+            {
+              tiny: true,
+              disabled: busy,
+              onClick: async () => {
+                try {
+                  const r = await apiJson("/dsh-purge/audit?limit=10");
+                  const lines = (r.entries || []).map(
+                    (x) => `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
+                      Object.fromEntries(
+                        Object.entries(x).filter(
+                          ([k]) => !["at", "event", "pid"].includes(k)
+                        )
+                      )
+                    )}`
+                  );
+                  setHistoryLog(
+                    lines.length ? lines.join("\n") : translate("maint.noHistory")
+                  );
+                } catch (e) {
+                  setNotice(e.message);
+                }
+              }
+            },
+            translate("maint.history")
+          )
+        )
+      ),
+      listState === "loading" ? h("p", { className: "pg-muted", role: "status" }, translate("maint.loading")) : null,
+      listState === "error" ? h(
+        "p",
+        { className: "pg-banner is-bad", role: "alert" },
+        translate("maint.listFailed", { error: listError })
+      ) : null,
+      listState === "ready" && !value.backups.length ? h("p", { className: "pg-muted", role: "status" }, translate("maint.empty")) : null,
+      h(
+        "div",
+        { className: "pg-actions-row" },
+        h(
+          "select",
+          {
+            "aria-label": translate("maint.choose"),
+            value: selected,
+            onChange: (e) => setSelected(e.target.value),
+            disabled: busy || listState !== "ready"
+          },
+          h("option", { value: "" }, translate("maint.select")),
+          ...(value?.backups || []).map(
+            (b) => h(
+              "option",
+              { key: b.id, value: b.id },
+              `${new Date(b.created_at).toLocaleString()} \xB7 ${b.plugins.map((p) => p.version).join(" / ")}`
+            )
+          )
+        ),
+        h(
+          Btn,
+          {
+            tiny: true,
+            disabled: busy || !selected || listState !== "ready",
+            onClick: () => run("rollback")
+          },
+          translate("maint.rollback")
+        )
+      ),
+      h("p", { className: "pg-muted" }, translate("maint.backupHelp")),
+      notice ? h("p", { className: "dshpp-notice is-ok", role: "status" }, notice) : null,
+      historyLog ? h("pre", { className: "pg-log-box", role: "status" }, historyLog) : null
+    ),
     channelOpen && value ? h(UpdateChannelDialog, {
       value: value.update_preferences,
       onClose: () => setChannelOpen(false),
@@ -25756,7 +25528,7 @@ function CommunityMaintenance({
         setNotice(
           tr(
             "updch.saved",
-            "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C \uC5C5\uB370\uC774\uD2B8 \uD655\uC778\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."
+            "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C \uD655\uC778\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."
           )
         );
       }
@@ -25766,15 +25538,15 @@ function CommunityMaintenance({
 
 // src/components/page.js
 var tabsFor = (t) => [
-  ["status", t("page.tab.status"), t("page.description.status")],
-  ["presets", t("page.tab.presets"), t("page.description.presets")],
-  ["prompt", t("page.tab.prompt"), t("page.description.prompt")],
-  ["rules", t("page.tab.rules"), t("page.description.rules")],
-  ["skills", t("page.tab.skills"), t("page.description.skills")],
-  ["drill", t("page.tab.drill"), t("page.description.drill")],
-  ["more", t("page.tab.more"), t("page.description.more")]
+  ["status", t("page.tab.status")],
+  ["presets", t("page.tab.presets")],
+  ["prompt", t("page.tab.prompt")],
+  ["rules", t("page.tab.rules")],
+  ["skills", t("page.tab.skills")],
+  ["drill", t("page.tab.drill")],
+  ["more", t("page.tab.more")]
 ];
-function PurgeGlyph({ size = 18 } = {}) {
+function PurgeGlyph({ size = 20 } = {}) {
   return h(
     "svg",
     {
@@ -25783,72 +25555,104 @@ function PurgeGlyph({ size = 18 } = {}) {
       viewBox: "0 0 24 24",
       fill: "none",
       stroke: "currentColor",
-      strokeWidth: 1.6,
+      strokeWidth: 1.65,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
       "aria-hidden": true
     },
     h("path", { d: "M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z" }),
     h("path", { d: "M9.5 12.2l1.8 1.8 3.4-3.6" })
   );
 }
-function StatusStrip({ info }) {
+function PanelLanguageSetting() {
   const t = useT();
-  const evidence = patchEvidence(info);
-  const counts = evidence.kind === "detail" ? patchGroupCounts(evidence.rows) : null;
-  const compat = info?.compatibility || {};
-  const level = compat.level || "";
-  const ok = level === "qualified";
+  const [language, setLocal] = useState(() => getLanguage());
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const change = async (event) => {
+    const next = event.target.value;
+    if (next === language || busy) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const saved = await apiJson("/dsh-purge/language", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ language: next })
+      });
+      if (!saved?.ok || !PANEL_LANGUAGES.includes(saved.language))
+        throw new Error(saved?.error || t("inject.invalid"));
+      setLanguage(saved.language);
+      setLocal(saved.language);
+      setNotice({ text: t("inject.saved") });
+      if (typeof window !== "undefined" && window.location?.reload)
+        window.location.reload();
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: t("err.action", {
+          error: error && error.message || String(error)
+        })
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
   return h(
-    "div",
-    { className: "dshpp-strip" },
+    "section",
+    {
+      className: "pg-sec",
+      "aria-labelledby": "pg-language-title",
+      "aria-busy": busy ? "true" : "false"
+    },
     h(
-      "span",
-      { className: "dshpp-strip-item" },
-      h("i", {
-        className: "dshpp-dot " + (ok ? "is-ok" : level ? "is-warn" : "")
-      }),
-      "DSH ",
-      h("b", null, compat.host_version || "\u2026"),
-      compat.cli_version && compat.cli_version !== "unknown" && compat.cli_version !== compat.host_version ? h("small", null, " \xB7 CLI ", compat.cli_version) : null
-    ),
-    h(
-      "span",
-      { className: "dshpp-strip-item" },
-      t("page.compatibility"),
+      "div",
+      { className: "pg-row" },
       h(
-        "b",
-        null,
-        level ? compatibilityLevelText(t, level) : info?.ok === false ? t("page.readError") : t("page.checking")
+        "div",
+        { className: "pg-row-body" },
+        h(
+          "div",
+          { className: "pg-row-title", id: "pg-language-title" },
+          t("language.settings")
+        )
       ),
       h(
-        HelpTip,
-        { title: t("page.compatHelp") },
-        diagnosticText(compat.message) || t("page.compatHint")
+        "div",
+        { className: "pg-row-ctrl" },
+        h(
+          "select",
+          {
+            id: "dshpp-language-main",
+            value: language,
+            disabled: busy,
+            "aria-label": t("language.settings"),
+            onChange: change
+          },
+          PANEL_LANGUAGES.map(
+            (code) => h(
+              "option",
+              { key: code, value: code },
+              PANEL_LANGUAGE_NAMES[code] || code
+            )
+          )
+        )
       )
     ),
-    !info?.runtime_only && !info?.paused && !info?.resume_restart_required && h(
-      "span",
-      { className: "dshpp-strip-item" },
-      t("page.written"),
-      h(
-        "b",
-        null,
-        counts ? `${counts.applied}/${counts.denom}` : t("evidence." + evidence.kind),
-        counts?.na > 0 ? t("page.notApplicable", { n: counts.na }) : ""
-      ),
-      h(HelpTip, { title: t("page.hostPatches") }, t("page.writtenHint"))
-    ),
-    info?.versions ? h(VersionSummary, { info }) : info?.plugin_version && h(
-      "span",
-      { className: "dshpp-strip-item" },
-      t("overview.loaded"),
-      h("b", null, info.plugin_version)
-    )
+    notice ? h(
+      "p",
+      {
+        className: "dshpp-notice " + (notice.error ? "is-bad" : "is-ok"),
+        role: notice.error ? "alert" : "status"
+      },
+      notice.text
+    ) : null
   );
 }
 function LiangshenNotice({ info }) {
   const t = useT();
   const result = info?.liangshen_prompt;
-  if (!result?.files?.length) return null;
+  if (!result?.files?.length || result.status === "already") return null;
   const labels = {
     already: t("page.filterApplied"),
     pending: t("page.filterPending"),
@@ -25856,21 +25660,16 @@ function LiangshenNotice({ info }) {
     error: t("page.filterError")
   };
   return h(
-    "details",
+    "div",
     {
-      className: result.status === "already" ? "dshpp-layout-details" : "dshpp-warn",
-      open: result.ok === false
+      className: "pg-banner pg-banner-stack" + (result.ok === false ? " is-bad" : ""),
+      role: result.ok === false ? "alert" : "status"
     },
-    h(
-      "summary",
-      null,
-      t("page.filter"),
-      labels[result.status] || result.status
-    ),
+    h("strong", null, t("page.filter"), labels[result.status] || result.status),
     result.files.map(
       (row) => h(
         "p",
-        { className: "dshpp-note", key: row.file },
+        { key: row.file },
         [labels[row.status] || row.status, row.file, row.error].filter(Boolean).join(" \xB7 ")
       )
     )
@@ -25883,7 +25682,7 @@ function LayoutNotice({ info }) {
   if (info.host_layout?.family === "tauri") {
     return h(
       "p",
-      { className: "dshpp-note", role: "status" },
+      { className: "pg-banner is-info", role: "status" },
       diagnosticText(info.host_layout.note)
     );
   }
@@ -25912,21 +25711,7 @@ function LayoutNotice({ info }) {
   const failure = info.asar_handoff?.error;
   const detail = info.asar_handoff?.detail ? t("page.detail") + info.asar_handoff.detail + (failure?.win32_code != null ? t("page.windowsError", { code: failure.win32_code }) : "") : "";
   const layout = info.host_layout;
-  if (phase === "unknown_target" && plainWebLayout(info)) {
-    return h(
-      "details",
-      { className: "dshpp-layout-details" },
-      h("summary", null, t("page.web")),
-      h(
-        "p",
-        { className: "dshpp-note" },
-        t("page.webDetail"),
-        layout.state,
-        " / ",
-        info.asar_handoff.phase
-      )
-    );
-  }
+  if (phase === "unknown_target" && plainWebLayout(info)) return null;
   const confirmed = info.host_layout?.state === "unpacked_entry" && info.host_layout?.process?.matches_target === true && info.host_layout?.disk?.archive_exists === false;
   const diskNote = info.host_layout?.disk?.archive_exists === true ? t("page.onDisk") : "";
   const failed = [
@@ -25940,7 +25725,10 @@ function LayoutNotice({ info }) {
   if (sealed || failed || !confirmed || layout?.disk?.runtime_link !== void 0 && layout.disk.runtime_link !== false) {
     return h(
       "p",
-      { className: "dshpp-warn", role: "status" },
+      {
+        className: "dshpp-warn pg-banner" + (failed ? " is-bad" : ""),
+        role: "status"
+      },
       handoff,
       note,
       diskNote,
@@ -25948,37 +25736,39 @@ function LayoutNotice({ info }) {
       detail
     );
   }
-  return h(
-    "details",
-    { className: "dshpp-layout-details" },
-    h("summary", null, t("page.unpacked")),
-    h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail)
-  );
+  return null;
 }
 function VersionNotice({ info }) {
   const t = useT();
   if (info && info.ok === false) {
     return h(
       "p",
-      { className: "dshpp-warn", role: "status" },
+      { className: "dshpp-warn pg-banner is-bad", role: "status" },
       t("page.error", { error: info.error || t("page.unavailable") })
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.9.9") return null;
+  if (!backend || backend === "1.9.10") return null;
   return h(
     "p",
-    { className: "dshpp-warn", role: "status" },
-    t("page.mismatch", { backend, panel: "1.9.9" })
+    { className: "dshpp-warn pg-banner", role: "status" },
+    t("page.mismatch", { backend, panel: "1.9.10" })
   );
 }
 function PurgePage() {
   const t = useT();
+  useDock();
   const [tab, setTab] = useState("status");
-  const [visited, setVisited] = useState({ status: true });
+  const [visited, setVisited] = useState(() => ({
+    status: true,
+    prompt: false,
+    more: false
+  }));
   const [info, setInfo] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastCheck, setLastCheck] = useState(null);
+  const tabRefs = useRef(/* @__PURE__ */ new Map());
+  const scrollRef = useRef(null);
   const installed = info?.versions?.installed;
   const manual = installed && lastCheck && lastCheck.owner === info?.draft_namespace && installed === lastCheck.installed && lastCheck.previousCheck === info.versions.checkedAt;
   const header = manual ? {
@@ -26002,6 +25792,7 @@ function PurgePage() {
   const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
   const limited = info?.paused || info?.resume_restart_required;
   const select = (id) => {
+    if (id !== tab && scrollRef.current) scrollRef.current.scrollTop = 0;
     setTab(id);
     setVisited((v) => Object.assign({}, v, { [id]: true }));
   };
@@ -26009,142 +25800,244 @@ function PurgePage() {
     if (!s) return;
     setInfo(s);
     if (s.paused || s.resume_restart_required) {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
       setTab("status");
       setVisited({ status: true });
     }
   }, []);
   const TABS = tabsFor(t);
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
+  const visibleTabs = limited ? TABS.slice(0, 1) : TABS;
+  const activeIndex = Math.max(
+    0,
+    visibleTabs.findIndex((row) => row[0] === active[0])
+  );
+  const focusTab = (id) => {
+    requestAnimationFrame(() => {
+      const node = tabRefs.current.get(id);
+      if (node) node.focus();
+    });
+  };
+  const onTabKey = (event, index) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    let next;
+    if (event.key === "ArrowRight") next = (index + 1) % visibleTabs.length;
+    else if (event.key === "ArrowLeft")
+      next = (index - 1 + visibleTabs.length) % visibleTabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = visibleTabs.length - 1;
+    else return;
+    event.preventDefault();
+    const id = visibleTabs[next][0];
+    select(id);
+    focusTab(id);
+  };
+  const viewProps = (id) => ({
+    hidden: tab !== id,
+    id: "dshpp-panel-" + id,
+    role: "tabpanel",
+    "aria-labelledby": "dshpp-tab-" + id,
+    className: "pg-view"
+  });
+  const compat = header?.compatibility || {};
+  const level = compat.level || "";
+  const hostOk = level === "qualified";
   return h(
     "div",
-    { className: "dshpp-page" },
-    h("style", null, PURGE_CSS + native_default + page_default),
-    h(
-      "header",
-      { className: "dshpp-page-head" },
-      h("span", { className: "dshpp-page-glyph" }, h(PurgeGlyph, { size: 20 })),
-      h(
-        "div",
-        { className: "dshpp-page-title" },
-        h("h1", null, "Purge"),
-        h(
-          "p",
-          null,
-          active[2],
-          true ? h(
-            "span",
-            { className: "dshpp-page-ver" },
-            t("page.community") + (tab === "status" && info?.plugin_version ? "" : "1.9.9")
-          ) : null
-        )
-      )
-    ),
-    h(VersionNotice, { info }),
-    h(LayoutNotice, { info }),
-    !limited && tab === "status" && h(LiangshenNotice, { info }),
-    h(
-      "nav",
-      { className: "dshpp-page-tabs", role: "tablist" },
-      (limited ? TABS.slice(0, 1) : TABS).map(
-        ([id, label]) => h(
-          "button",
-          {
-            key: id,
-            type: "button",
-            role: "tab",
-            "aria-selected": tab === id ? "true" : "false",
-            className: tab === id ? "is-on" : "",
-            onClick: () => select(id)
-          },
-          label
-        )
-      )
-    ),
+    { className: "purge dshpp-page" },
+    h("style", null, PURGE_CSS + native_default + PAGE_CSS),
     h(
       "div",
-      { className: "dshpp-page-body" },
+      { className: "pg-scroll", ref: scrollRef },
       h(
         "div",
-        { hidden: tab !== "status", className: "dshpp-sec" },
-        h(StatusStrip, { info: header }),
-        h(PurgifySection, {
-          page: "status",
-          community: true,
-          active: tab === "status",
-          onStatus: mergeInfo,
-          displayVersions: manual ? header.versions : void 0,
-          refreshKey
-        }),
-        info?.ok && !limited && !info?.runtime_only && h(StatusExtras, {
-          key: info.draft_namespace,
-          status: info,
-          onStatus: refresh
-        }),
-        info?.ok && !limited && h(CommunityMaintenance, {
-          key: info.draft_namespace,
-          namespace: info.draft_namespace,
-          surface: info.surface,
-          onRefresh: refresh,
-          onCheck: recordCheck
-        })
-      ),
-      !limited && visited.presets && h(
-        "div",
-        { hidden: tab !== "presets", className: "dshpp-sec" },
-        h(PresetSettings, {
-          active: tab === "presets",
-          onStatus: () => select("status")
-        })
-      ),
-      h(
-        "div",
-        { hidden: tab !== "prompt", className: "dshpp-sec" },
-        visited.prompt ? h(PurgifySection, { page: "prompt", community: true }) : null,
-        visited.prompt ? h(InjectSettings) : null
-      ),
-      h(
-        "div",
-        { hidden: tab !== "rules", className: "dshpp-sec" },
-        visited.rules ? h(RulesSection, {
-          namespace: true ? info?.draft_namespace : void 0
-        }) : null
-      ),
-      h(
-        "div",
-        { hidden: tab !== "skills", className: "dshpp-sec" },
-        visited.skills ? h(SkillsSection) : null
-      ),
-      h(
-        "div",
-        { hidden: tab !== "more", className: "dshpp-sec" },
-        visited.more ? h(PurgifySection, { page: "more", community: true }) : null
-      ),
-      tab === "drill" ? h(
-        "div",
-        { className: "dshpp-sec dshpp-page-drill" },
-        __dshPurgeDrill && __dshPurgeDrill.CSS ? h("style", { "data-dsh-purge-drill": "1" }, __dshPurgeDrill.CSS) : null,
-        readDrillAuth() ? h(__dshPurgeDrill.Panel, { embedded: true }) : h(
-          "div",
-          { className: "dshpp-card" },
-          h("p", { className: "dshpp-muted" }, t("page.authRequired")),
+        { className: "pg-shell" },
+        h(
+          "header",
+          { className: "pg-topbar" },
           h(
-            Btn,
+            "div",
+            { className: "pg-brand" },
+            h(
+              "span",
+              { className: "pg-brand-mark", "aria-hidden": "true" },
+              h(PurgeGlyph, { size: 20 })
+            ),
+            h(
+              "div",
+              { className: "pg-brand-copy" },
+              h(
+                "div",
+                { className: "pg-brand-title" },
+                h("h1", null, "Purge"),
+                h("span", { className: "pg-ver" }, "1.9.10")
+              ),
+              true ? h("p", { className: "pg-edition" }, "Global Edition") : null
+            )
+          ),
+          h(
+            "div",
+            { className: "pg-host-pill" },
+            h("i", {
+              className: "dshpp-dot " + (hostOk ? "is-ok" : level ? "is-warn" : "")
+            }),
+            "DSH ",
+            h("b", null, compat.host_version || "\u2026"),
+            level ? " \xB7 " + compatibilityLevelText(t, level) : null
+          )
+        ),
+        h(
+          "nav",
+          { className: "pg-nav", "aria-label": "Purge" },
+          h(
+            "div",
             {
-              kind: "primary",
-              onClick: () => {
-                setDock({ tab: "drill", authOpen: true });
-                requestDrill("auth");
+              className: "pg-segments",
+              role: "tablist",
+              style: {
+                "--purge-count": visibleTabs.length,
+                "--purge-at": activeIndex
               }
             },
-            t("page.auth")
+            h("span", {
+              className: "pg-segment-pill is-ready",
+              "aria-hidden": "true"
+            }),
+            visibleTabs.map(
+              ([id, label], index) => h(
+                "button",
+                {
+                  key: id,
+                  id: "dshpp-tab-" + id,
+                  ref: (node) => {
+                    if (node) tabRefs.current.set(id, node);
+                    else tabRefs.current.delete(id);
+                  },
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": active[0] === id ? "true" : "false",
+                  "aria-controls": "dshpp-panel-" + id,
+                  tabIndex: active[0] === id ? 0 : -1,
+                  "data-label": label,
+                  onClick: () => select(id),
+                  onKeyDown: (event) => onTabKey(event, index)
+                },
+                label
+              )
+            )
           )
+        ),
+        h(
+          "div",
+          { className: "pg-notices" },
+          h(VersionNotice, { info }),
+          h(LayoutNotice, { info }),
+          !limited && tab === "status" && h(LiangshenNotice, { info })
+        ),
+        h(
+          "main",
+          { className: "pg-main" },
+          h(
+            "div",
+            viewProps("status"),
+            h(PurgifySection, {
+              page: "status",
+              community: true,
+              active: tab === "status",
+              onStatus: mergeInfo,
+              displayVersions: manual ? header.versions : void 0,
+              refreshKey
+            }),
+            info?.ok && !limited && !info?.runtime_only && h(StatusExtras, {
+              key: info.draft_namespace,
+              status: info,
+              onStatus: refresh
+            })
+          ),
+          !limited && h(
+            "div",
+            viewProps("presets"),
+            visited.presets ? h(PresetSettings, {
+              active: tab === "presets",
+              onStatus: () => select("status")
+            }) : null
+          ),
+          h(
+            "div",
+            viewProps("prompt"),
+            visited.prompt ? h(PurgifySection, { page: "prompt", community: true }) : null,
+            visited.prompt ? h(InjectSettings) : null
+          ),
+          h(
+            "div",
+            viewProps("rules"),
+            visited.rules ? h(RulesSection, {
+              namespace: true ? info?.draft_namespace : void 0
+            }) : null
+          ),
+          h(
+            "div",
+            viewProps("skills"),
+            visited.skills ? h(SkillsSection) : null
+          ),
+          h(
+            "div",
+            viewProps("more"),
+            visited.more && info?.ok && !limited && h(CommunityMaintenance, {
+              key: info.draft_namespace,
+              namespace: info.draft_namespace,
+              surface: info.surface,
+              onRefresh: refresh,
+              onCheck: recordCheck
+            }),
+            visited.more ? h(PanelLanguageSetting) : null,
+            visited.more ? h(PurgifySection, {
+              page: "more",
+              community: true,
+              hostState: info,
+              onHostRefresh: refresh
+            }) : null
+          ),
+          h(
+            "div",
+            Object.assign(viewProps("drill"), {
+              className: "pg-view pg-drill"
+            }),
+            tab === "drill" ? [
+              __dshPurgeDrill && __dshPurgeDrill.CSS ? h(
+                "style",
+                { key: "css", "data-dsh-purge-drill": "1" },
+                __dshPurgeDrill.CSS
+              ) : null,
+              readDrillAuth() ? h(__dshPurgeDrill.Panel, {
+                key: "panel",
+                embedded: true
+              }) : h(
+                "section",
+                { key: "gate", className: "pg-drill-gate" },
+                h("p", null, t("page.authRequired")),
+                h(
+                  Btn,
+                  {
+                    kind: "primary",
+                    onClick: () => {
+                      setDock({ tab: "drill", authOpen: true });
+                      requestDrill("auth");
+                    }
+                  },
+                  t("page.auth")
+                )
+              )
+            ] : null
+          )
+        ),
+        h(
+          "footer",
+          { className: "pg-foot" },
+          true ? t("page.credit") : t("page.panelCredit")
         )
-      ) : null
-    ),
-    h(
-      "footer",
-      { className: "dshpp-page-foot" },
-      true ? t("page.credit") : t("page.panelCredit")
+      )
     )
   );
 }
@@ -27512,66 +27405,24 @@ function useCompactNotice() {
   }, []);
   return compact;
 }
-function NoticePage() {
-  if (!useCompactNotice()) return h(PurgePage);
+function NoticePage({ detail = false } = {}) {
+  if (!useCompactNotice()) return h(PurgePage, { detail });
   return h(
     WelcomeNotice,
     {
       inline: true,
       repo: true ? "https://github.com/kingcharleslzy-ai/dsh-purge" : void 0
     },
-    h(PurgePage)
+    h(PurgePage, { detail })
   );
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.9.9");
+    return h("span", null, "Purge \xB7 1.9.10");
   return h(
     "div",
     { className: "dshpp-detail-settings" },
-    h(LanguageSettings),
-    h(NoticePage)
-  );
-}
-function LanguageSettings() {
-  const [language, setLocal] = import_react.default.useState(() => getLanguage());
-  const change = async (event) => {
-    const next = event.target.value;
-    setLanguage(next);
-    setLocal(next);
-    try {
-      await apiJson("/dsh-purge/language", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ language: next })
-      });
-    } catch {
-    }
-    window.location.reload();
-  };
-  return h(
-    "div",
-    {
-      style: {
-        display: "flex",
-        gap: "8px",
-        alignItems: "center",
-        padding: "8px 12px",
-        borderBottom: "1px solid rgba(127,127,127,.25)"
-      }
-    },
-    h("label", { htmlFor: "dshpp-language" }, translate("language.settings")),
-    h(
-      "select",
-      { id: "dshpp-language", value: language, onChange: change },
-      PANEL_LANGUAGES.map(
-        (code) => h(
-          "option",
-          { key: code, value: code },
-          PANEL_LANGUAGE_NAMES[code] || code
-        )
-      )
-    )
+    h(NoticePage, { detail: true })
   );
 }
 function LanguageSelectNotice() {
