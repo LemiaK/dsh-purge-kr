@@ -3,57 +3,53 @@
    Follows DSH host theme tokens (--dsw-alias-*) with clean dark & light fallbacks. */
 
 .purge.dshpp-page {
-  --p-bg: var(--dsw-alias-bg-base, #141416);
-  --p-surface: var(--dsw-alias-bg-layer-1, #1b1b1f);
-  --p-chip: var(--dsw-alias-bg-layer-2, #25262b);
-  --p-hover: rgb(255 255 255 / 0.04);
-  --p-press: rgb(255 255 255 / 0.075);
-  --p-line: rgb(255 255 255 / 0.13);
-  --p-border: rgb(255 255 255 / 0.24);
+  --p-bg: var(--dsw-alias-bg-base, #111114);
+  --p-surface: var(--dsw-alias-bg-layer-1, #1c1c20);
+  --p-chip: var(--dsw-alias-bg-layer-2, #27282e);
+  --p-hover: rgb(255 255 255 / 0.045);
+  --p-press: rgb(255 255 255 / 0.085);
+  --p-card-edge: rgb(255 255 255 / 0.055);
+  --p-line: rgb(255 255 255 / 0.065);
+  --p-border: rgb(255 255 255 / 0.13);
 
-  --p-segment: var(--dsw-alias-bg-layer-1, #1e1f23);
-  --p-segment-on: var(--dsw-alias-bg-layer-2, #2b2d33);
-  --p-segment-edge: rgb(255 255 255 / 0.11);
-  --p-segment-shadow: none;
+  --p-segment: var(--dsw-alias-bg-layer-1, #1c1c20);
+  --p-segment-on: var(--dsw-alias-bg-layer-2, #2c2d34);
+  --p-segment-edge: rgb(255 255 255 / 0.08);
+  --p-segment-shadow: 0 2px 6px rgb(0 0 0 / 0.22);
 
-  --p-fg: var(--dsw-alias-label-primary, #f3f4f6);
-  --p-fg-2: var(--dsw-alias-label-secondary, #9ea4b0);
-  --p-fg-3: var(--dsw-alias-label-tertiary, #707683);
+  --p-fg: var(--dsw-alias-label-primary, #f4f4f6);
+  --p-fg-2: var(--dsw-alias-label-secondary, #9b9fa8);
+  --p-fg-3: var(--dsw-alias-label-tertiary, #6d727e);
 
-  --p-primary: var(--dsw-alias-button-primary-fill, #f3f4f6);
-  --p-primary-fg: var(--dsw-alias-button-primary-label, #141416);
+  --p-primary: var(--dsw-alias-button-primary-fill, #f4f4f6);
+  --p-primary-fg: var(--dsw-alias-button-primary-label, #111114);
   --p-primary-hover: rgb(0 0 0 / 0.09);
-  --p-switch-on: var(--dsw-alias-button-primary-fill, #f3f4f6);
-  --p-knob-on: var(--dsw-alias-button-primary-label, #141416);
-  --p-switch-off: #3a3c42;
-  --p-knob-off: #c2c6cf;
+  --p-switch-on: var(--dsw-alias-brand-primary, #3b82f6);
+  --p-knob-on: #ffffff;
+  --p-switch-off: #363840;
+  --p-knob-off: #ffffff;
 
-  --p-accent: var(--dsw-alias-brand-primary, #7aaaff);
+  --p-accent: var(--dsw-alias-brand-primary, #4f8ff7);
   --p-ok: var(--dsw-alias-state-success-primary, #4cc38a);
   --p-warn: var(--dsw-alias-state-warn-primary, #e5a93c);
-  --p-bad: var(--dsw-alias-state-error-primary, #ec6e6e);
-  --p-bad-solid: #c03f3f;
+  --p-bad: var(--dsw-alias-state-error-primary, #f07171);
+  --p-bad-solid: #c93b3b;
 
-  --p-font: var(
-    --dsh-font-family,
-    "Segoe UI Variable",
-    "Segoe UI",
-    "Apple SD Gothic Neo",
-    "Malgun Gothic",
-    system-ui,
-    sans-serif
-  );
-  --p-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+  --p-font: var(--dsh-font-family, inherit);
+  --p-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
   /* Motion curves */
-  --p-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --p-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --p-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --p-spring: cubic-bezier(0.32, 1.25, 0.5, 1);
 
-  /* Unified spacing & control rhythm tokens */
+  /* Unified rounded geometry & spacing rhythm tokens */
+  --p-radius-card: 20px;
+  --p-radius-row: 14px;
+  --p-radius-ctrl: 12px;
   --p-space-section: 24px;
-  --p-space-head: 12px;
+  --p-space-head: 10px;
   --p-space-title: 4px;
-  --p-ctrl-h: 32px;
+  --p-ctrl-h: 34px;
 
   /* Legacy alias bindings for nested shared components */
   --dshpp-line: var(--p-line);
@@ -92,29 +88,30 @@
 
 html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 [data-theme="light"] .purge.dshpp-page {
-  --p-bg: var(--dsw-alias-bg-base, #ffffff);
-  --p-surface: var(--dsw-alias-bg-layer-1, #f6f7f9);
-  --p-chip: var(--dsw-alias-bg-layer-2, #eceef2);
+  --p-bg: var(--dsw-alias-bg-base, #f5f5f7);
+  --p-surface: var(--dsw-alias-bg-layer-1, #ffffff);
+  --p-chip: var(--dsw-alias-bg-layer-2, #ecedf1);
   --p-hover: rgb(15 23 42 / 0.038);
   --p-press: rgb(15 23 42 / 0.075);
-  --p-line: rgb(15 23 42 / 0.13);
-  --p-border: rgb(15 23 42 / 0.25);
+  --p-card-edge: rgb(15 23 42 / 0.06);
+  --p-line: rgb(15 23 42 / 0.07);
+  --p-border: rgb(15 23 42 / 0.14);
 
-  --p-segment: #eeeff2;
+  --p-segment: #e9ebef;
   --p-segment-on: #ffffff;
-  --p-segment-edge: rgb(15 23 42 / 0.09);
-  --p-segment-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  --p-segment-edge: rgb(15 23 42 / 0.06);
+  --p-segment-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
 
   --p-fg: var(--dsw-alias-label-primary, #15171c);
-  --p-fg-2: var(--dsw-alias-label-secondary, #555b66);
-  --p-fg-3: var(--dsw-alias-label-tertiary, #7a818e);
+  --p-fg-2: var(--dsw-alias-label-secondary, #5a606c);
+  --p-fg-3: var(--dsw-alias-label-tertiary, #838a97);
 
   --p-primary: var(--dsw-alias-button-primary-fill, #181a1f);
   --p-primary-fg: var(--dsw-alias-button-primary-label, #ffffff);
   --p-primary-hover: rgb(255 255 255 / 0.12);
-  --p-switch-on: var(--dsw-alias-button-primary-fill, #181a1f);
-  --p-knob-on: var(--dsw-alias-button-primary-label, #ffffff);
-  --p-switch-off: #b5bac4;
+  --p-switch-on: var(--dsw-alias-brand-primary, #2563eb);
+  --p-knob-on: #ffffff;
+  --p-switch-off: #cfd4dd;
   --p-knob-off: #ffffff;
 
   --p-accent: var(--dsw-alias-brand-primary, #2563eb);
@@ -213,16 +210,13 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: grid;
   place-items: center;
   flex: none;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--p-border);
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: 13px;
   background: var(--p-surface);
-  background: color-mix(in srgb, var(--p-fg) 4%, var(--p-bg));
   color: var(--p-fg);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.04);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
 }
 .purge .pg-brand-mark svg {
   display: block;
@@ -249,9 +243,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-ver {
   display: inline-flex;
   align-items: center;
-  height: 19px;
-  padding: 0 6px;
-  border-radius: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
   background: var(--p-chip);
   color: var(--p-fg-2);
   font-family: var(--p-mono);
@@ -270,9 +264,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-host-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border: 1px solid var(--p-border);
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--p-card-edge);
   border-radius: 999px;
   background: var(--p-surface);
   color: var(--p-fg-2);
@@ -301,26 +295,26 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   width: max-content;
-  padding: 3px;
-  border: 1px solid var(--p-border);
-  border-radius: 11px;
+  padding: 4px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: 999px;
   background: var(--p-segment);
   isolation: isolate;
 }
 .purge .pg-segments button {
   position: relative;
   appearance: none;
-  height: 30px;
+  height: 32px;
   padding: 0 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: none;
   color: var(--p-fg-2);
   font-size: 0.9286em;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 130ms var(--p-ease);
+  transition: color 150ms var(--p-ease);
 }
 .purge .pg-segments button::after {
   content: attr(data-label);
@@ -343,18 +337,18 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-segment-pill {
   position: absolute;
   z-index: -1;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / var(--purge-count, 7));
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--purge-count, 7));
   border: 1px solid var(--p-segment-edge);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--p-segment-on);
   box-shadow: var(--p-segment-shadow);
   transform: translateX(calc(var(--purge-at, 0) * 100%));
 }
 .purge .pg-segment-pill.is-ready {
-  transition: transform 240ms var(--p-ease);
+  transition: transform 280ms var(--p-ease);
 }
 
 /* Main Panel Area & Smooth Tab Entrance */
@@ -386,9 +380,8 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: none;
 }
 .purge .pg-foot {
-  margin-top: 40px;
-  padding-top: 16px;
-  border-top: 1px solid var(--p-line);
+  margin-top: 36px;
+  padding: 12px 14px 0;
   color: var(--p-fg-3);
   font-size: 0.8214em;
 }
@@ -410,7 +403,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   gap: var(--p-space-head);
 }
 
-/* ── Consistent Typography & Vertical Section Rhythm ───── */
+/* ── Rounded Soft-Card Section Rhythm (No Harsh Dividers) ─ */
 .purge .pg-sec {
   display: flex;
   flex-direction: column;
@@ -418,15 +411,22 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   min-width: 0;
 }
 .purge .pg-sec + .pg-sec {
-  padding-top: var(--p-space-section);
-  border-top: 1px solid var(--p-line);
+  padding-top: 0;
+  border-top: 0;
 }
 .purge .pg-sec > .pg-sec + .pg-sec {
   margin-top: calc(var(--p-space-section) - var(--p-space-head));
 }
 .purge .pg-sec > .pg-row:only-child {
-  min-height: 0;
-  padding: 0;
+  min-height: 58px;
+  padding: 14px 20px;
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--p-card-edge);
+  background: var(--p-surface);
+}
+.purge .pg-sec > .pg-row:only-child::before {
+  inset: 0;
+  border-radius: var(--p-radius-card);
 }
 .purge .pg-sec-head,
 .purge .dshpp-head,
@@ -437,6 +437,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   flex-wrap: wrap;
   gap: 10px 16px;
   margin: 0;
+  padding: 0 6px;
 }
 .purge .pg-sec-title-group {
   display: flex;
@@ -464,9 +465,12 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   margin: 0;
 }
 .purge .pg-muted {
-  color: var(--p-fg-3);
+  color: var(--p-fg-2);
   font-size: 0.875em;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+.purge .pg-sec > .pg-muted {
+  padding: 0 14px;
 }
 .purge .pg-actions-row,
 .purge .dshpp-row {
@@ -502,14 +506,14 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border: 1px solid var(--p-border);
+  padding: 2px 9px;
+  border: 0;
   border-radius: 999px;
-  background: var(--p-surface);
+  background: var(--p-chip);
   color: var(--p-fg-2);
   font-size: 0.8em;
-  font-weight: 500;
-  line-height: 1.45;
+  font-weight: 550;
+  line-height: 1.5;
   white-space: nowrap;
 }
 .purge .dshpp-pill::before {
@@ -557,22 +561,22 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 
 .purge .dshpp-warn,
 .purge .pg-banner {
-  padding: 11px 14px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--p-warn) 32%, transparent);
-  background: color-mix(in srgb, var(--p-warn) 8%, transparent);
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--p-warn) 26%, transparent);
+  background: color-mix(in srgb, var(--p-warn) 9%, var(--p-surface));
   color: var(--p-warn);
   font-size: 0.9em;
   line-height: 1.55;
   margin: 0;
 }
 .purge .pg-banner.is-bad {
-  border-color: color-mix(in srgb, var(--p-bad) 34%, transparent);
-  background: color-mix(in srgb, var(--p-bad) 8%, transparent);
+  border-color: color-mix(in srgb, var(--p-bad) 28%, transparent);
+  background: color-mix(in srgb, var(--p-bad) 9%, var(--p-surface));
   color: var(--p-bad);
 }
 .purge .pg-banner.is-info {
-  border-color: var(--p-line);
+  border-color: var(--p-card-edge);
   background: var(--p-surface);
   color: var(--p-fg-2);
 }
@@ -582,7 +586,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   gap: 8px;
 }
 
-/* ── Buttons (Opus-style tactile hover/press feedback) ─── */
+/* ── Pill Buttons (Soft Elevated Surface & Smooth Press) ─ */
 .purge .dshpp-btn {
   position: relative;
   appearance: none;
@@ -590,21 +594,31 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-width: 72px;
+  height: var(--p-ctrl-h);
   min-height: var(--p-ctrl-h);
-  padding: 0 13px;
-  border: 1px solid var(--p-border);
-  border-radius: 8px;
-  background: transparent;
+  padding: 0 16px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: 999px;
+  background: var(--p-chip);
   color: var(--p-fg);
   font-size: 0.91em;
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 550;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform 110ms var(--p-ease),
-    border-color 120ms,
-    opacity 120ms;
+    transform 130ms var(--p-ease),
+    background-color 140ms var(--p-ease),
+    border-color 140ms,
+    opacity 140ms;
+}
+.purge .pg-row-ctrl .dshpp-btn:not(.dshpp-btn-tiny) {
+  min-width: 88px;
+}
+.purge .dshpp-modal-ops .dshpp-btn,
+.purge .dshpp-updch-ops .dshpp-btn {
+  min-width: 80px;
 }
 .purge .dshpp-btn::before {
   content: "";
@@ -628,34 +642,43 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   transition-duration: 50ms;
 }
 .purge .dshpp-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 .purge .dshpp-btn-primary,
 .purge .dshpp-btn-apply {
   border-color: transparent;
-  background: var(--p-primary);
-  color: var(--p-primary-fg);
+  background: var(--p-accent);
+  color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+}
+.purge .dshpp-btn-primary:disabled,
+.purge .dshpp-btn-apply:disabled {
+  opacity: 1;
+  background: var(--p-chip);
+  color: var(--p-fg-3);
+  border-color: var(--p-card-edge);
+  box-shadow: none;
 }
 .purge .dshpp-btn-primary::before,
 .purge .dshpp-btn-apply::before {
-  background: var(--p-primary-hover);
+  background: rgb(255 255 255 / 0.12);
 }
 .purge .dshpp-btn-primary:hover:not(:disabled),
 .purge .dshpp-btn-apply:hover:not(:disabled) {
   border-color: transparent;
 }
 .purge .dshpp-btn-danger {
-  border-color: color-mix(in srgb, var(--p-bad) 36%, transparent);
-  color: var(--p-bad);
-  background: transparent;
+  border-color: color-mix(in srgb, var(--p-bad) 26%, transparent);
+  color: color-mix(in srgb, var(--p-bad) 88%, #ffffff);
+  background: color-mix(in srgb, var(--p-bad) 13%, transparent);
 }
 .purge .dshpp-btn-danger::before {
   background: color-mix(in srgb, var(--p-bad) 10%, transparent);
 }
 .purge .dshpp-btn-danger:hover:not(:disabled) {
-  border-color: var(--p-bad);
+  border-color: color-mix(in srgb, var(--p-bad) 42%, transparent);
 }
 .purge .dshpp-btn-solid-danger {
   border-color: transparent;
@@ -670,10 +693,13 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   border-color: transparent;
 }
 .purge .dshpp-btn-tiny {
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: 7px;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
   font-size: 0.8571em;
+  line-height: 1;
 }
 .purge .pg-text-btn,
 .purge .dshpp-scan {
@@ -681,10 +707,10 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 28px;
-  padding: 0 8px;
+  min-height: 30px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 999px;
   background: transparent;
   color: var(--p-fg-2);
   font-size: 0.875em;
@@ -693,9 +719,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 120ms,
-    color 120ms,
-    transform 90ms var(--p-ease);
+    background-color 140ms var(--p-ease),
+    color 140ms,
+    transform 110ms var(--p-ease);
 }
 .purge .pg-text-btn:hover:not(:disabled),
 .purge .dshpp-scan:hover:not(:disabled) {
@@ -712,7 +738,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   cursor: not-allowed;
 }
 
-/* ── Inputs & Selects (consistent 32px single-line height) ─ */
+/* ── Inputs & Selects (Soft Filled Rounded Controls) ──── */
 .purge
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
     .rt-input
@@ -720,14 +746,14 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge select:not(.rt-eng-select),
 .purge textarea:not(.rt-textarea) {
   max-width: 100%;
-  border: 1px solid var(--p-border);
-  border-radius: 8px;
-  background: transparent;
+  border: 1px solid var(--p-card-edge);
+  border-radius: var(--p-radius-ctrl);
+  background: var(--p-chip);
   color: var(--p-fg);
   font-size: 0.91em;
   transition:
-    border-color 120ms,
-    background-color 120ms;
+    border-color 140ms var(--p-ease),
+    background-color 140ms var(--p-ease);
 }
 .purge
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
@@ -736,7 +762,11 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge select:not(.rt-eng-select) {
   height: var(--p-ctrl-h);
   min-height: var(--p-ctrl-h);
-  padding: 0 10px;
+  padding: 0 12px;
+}
+.purge input[type="search"]:not(.rt-input) {
+  border-radius: 999px;
+  padding: 0 14px;
 }
 .purge
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
@@ -744,14 +774,14 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   ):hover,
 .purge select:not(.rt-eng-select):hover,
 .purge textarea:not(.rt-textarea):hover {
-  border-color: var(--p-fg-3);
+  border-color: var(--p-border);
 }
 .purge input::placeholder,
 .purge textarea::placeholder {
   color: var(--p-fg-3);
 }
 .purge select:not(.rt-eng-select) option {
-  background: var(--p-bg);
+  background: var(--p-surface);
   color: var(--p-fg);
 }
 .purge textarea:not(.rt-textarea),
@@ -759,8 +789,8 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: block;
   width: 100%;
   min-height: 176px;
-  padding: 11px 13px;
-  border-radius: 10px;
+  padding: 14px 18px;
+  border-radius: var(--p-radius-card);
   background: var(--p-surface);
   font-family: var(--p-mono);
   font-size: 0.8929em;
@@ -771,7 +801,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   opacity: 0.5;
 }
 
-/* ── Tactile Spring Switch Control (Opus Lever Motion) ─── */
+/* ── Smooth Rounded Pill Switch (iOS / Modern Tactile) ─── */
 .purge .dshpp-track,
 .purge input.pg-switch,
 .purge .dshpp-setting-row input[role="switch"],
@@ -779,26 +809,28 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   appearance: none;
   position: relative;
   flex: none;
-  width: 36px;
-  height: 20px;
+  width: 44px;
+  height: 26px;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 999px;
   background: var(--p-switch-off);
   cursor: pointer;
-  transition: background-color 160ms var(--p-ease);
+  transition: background-color 200ms var(--p-ease);
 }
 .purge .dshpp-track .dshpp-knob {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
   background: var(--p-knob-off);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
   transition:
-    transform 240ms var(--p-spring),
+    transform 260ms var(--p-spring),
+    width 140ms var(--p-ease),
     background-color 160ms;
 }
 .purge .dshpp-track.is-on {
@@ -806,15 +838,16 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 }
 .purge .dshpp-track.is-on .dshpp-knob {
   background: var(--p-knob-on);
-  transform: translateX(16px);
+  transform: translateX(18px);
 }
 .purge .dshpp-track:active:not(:disabled) .dshpp-knob {
-  transform: scale(0.9);
-  transition-duration: 80ms;
+  width: 24px;
+  transition-duration: 90ms;
 }
 .purge .dshpp-track.is-on:active:not(:disabled) .dshpp-knob {
-  transform: translateX(16px) scale(0.9);
-  transition-duration: 80ms;
+  width: 24px;
+  transform: translateX(14px);
+  transition-duration: 90ms;
 }
 
 .purge input.pg-switch::before,
@@ -822,14 +855,16 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge label.dshpp-scope-row > input[type="checkbox"]::before {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
   background: var(--p-knob-off);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
   transition:
-    transform 240ms var(--p-spring),
+    transform 260ms var(--p-spring),
+    width 140ms var(--p-ease),
     background-color 160ms;
 }
 .purge input.pg-switch:checked,
@@ -842,7 +877,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-setting-row input[role="switch"]:checked::before,
 .purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {
   background: var(--p-knob-on);
-  transform: translateX(16px);
+  transform: translateX(18px);
 }
 .purge label:active input.pg-switch:not(:disabled)::before,
 .purge input.pg-switch:active:not(:disabled)::before,
@@ -850,8 +885,8 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge
   label.dshpp-scope-row:active
   > input[type="checkbox"]:not(:disabled)::before {
-  transform: scale(0.9);
-  transition-duration: 80ms;
+  width: 24px;
+  transition-duration: 90ms;
 }
 .purge label:active input.pg-switch:checked:not(:disabled)::before,
 .purge input.pg-switch:checked:active:not(:disabled)::before,
@@ -861,8 +896,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge
   label.dshpp-scope-row:active
   > input[type="checkbox"]:checked:not(:disabled)::before {
-  transform: translateX(16px) scale(0.9);
-  transition-duration: 80ms;
+  width: 24px;
+  transform: translateX(14px);
+  transition-duration: 90ms;
 }
 .purge .dshpp-track:disabled,
 .purge input.pg-switch:disabled,
@@ -874,28 +910,51 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 
 /* Compact secondary switch inside dependent sub-options */
 .purge input.pg-switch.is-sm {
-  width: 32px;
-  height: 18px;
+  width: 36px;
+  height: 22px;
 }
 .purge input.pg-switch.is-sm::before {
-  width: 14px;
-  height: 14px;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
 }
 .purge input.pg-switch.is-sm:checked::before {
   transform: translateX(14px);
 }
+.purge label:active input.pg-switch.is-sm:not(:disabled)::before,
+.purge input.pg-switch.is-sm:active:not(:disabled)::before {
+  width: 19px;
+}
 .purge label:active input.pg-switch.is-sm:checked:not(:disabled)::before,
 .purge input.pg-switch.is-sm:checked:active:not(:disabled)::before {
-  transform: translateX(14px) scale(0.9);
+  width: 19px;
+  transform: translateX(11px);
 }
 
-/* ── Flat Settings List Rows & Dependent Sub-Options ───── */
+/* ── Grouped Soft-Card Lists & Rows (Inset Hairlines) ──── */
 .purge .pg-list {
   display: flex;
   flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: var(--p-radius-card);
+  background: var(--p-surface);
+  overflow: hidden;
 }
 .purge .pg-list > * + * {
-  border-top: 1px solid var(--p-line);
+  position: relative;
+  border-top: 0;
+}
+.purge .pg-list > * + *::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--p-line);
+  pointer-events: none;
 }
 .purge .pg-list > * > .pg-row:first-child {
   border-top: 0;
@@ -906,19 +965,19 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
-  min-height: 52px;
-  padding: 11px 0;
-  border-top: 1px solid var(--p-line);
+  min-height: 56px;
+  padding: 13px 16px;
+  border-top: 0;
 }
 .purge .pg-row::before {
   content: "";
   position: absolute;
-  inset: 0 -10px;
-  border-radius: 10px;
+  inset: 2px 2px;
+  border-radius: var(--p-radius-row);
   background: var(--p-hover);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 160ms;
+  transition: opacity 160ms var(--p-ease);
 }
 .purge .pg-row:hover::before {
   opacity: 1;
@@ -1001,9 +1060,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-sub-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 0 0 0 10px;
-  padding: 2px 0 14px 14px;
+  gap: 4px;
+  margin: 0 16px 8px 24px;
+  padding: 2px 0 8px 14px;
   border-left: 2px solid var(--p-line);
   transition: border-color 160ms var(--p-ease);
 }
@@ -1107,9 +1166,10 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 20px;
-  padding: 11px 0;
-  border-top: 1px solid var(--p-line);
-  border-bottom: 1px solid var(--p-line);
+  padding: 13px 18px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: 18px;
+  background: var(--p-surface);
   font-size: 0.8929em;
   color: var(--p-fg-2);
 }
@@ -1179,13 +1239,42 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   gap: 6px 14px;
 }
 
+/* Single-line rounded picker card (seamless select + matched pill action) */
+.purge .pg-picker-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 18px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: var(--p-radius-card);
+  background: var(--p-surface);
+}
+.purge .pg-picker-card select {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: var(--p-ctrl-h);
+  min-height: var(--p-ctrl-h);
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--p-fg);
+}
+.purge .pg-picker-card select:hover {
+  border-color: transparent;
+}
+.purge .pg-picker-card .dshpp-btn {
+  flex: none;
+}
+
 /* Patch Summary Band */
 .purge .pg-band {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 20px;
-  border-radius: 12px;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: var(--p-radius-card);
   background: var(--p-surface);
 }
 .purge .pg-band-head {
@@ -1194,6 +1283,16 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
+}
+.purge .pg-band-head .pg-text-btn {
+  padding: 0 13px;
+  border: 1px solid var(--p-card-edge);
+  background: var(--p-chip);
+  color: var(--p-fg);
+  font-size: 0.8571em;
+}
+.purge .pg-band-head .pg-text-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--p-fg) 10%, var(--p-chip));
 }
 .purge .pg-band-title {
   display: flex;
@@ -1206,21 +1305,25 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 20px;
+  gap: 10px;
 }
 .purge .dshpp-tile {
   min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--p-fg) 3.5%, transparent);
 }
 .purge .dshpp-tile-k {
   color: var(--p-fg-2);
-  font-size: 0.8571em;
+  font-size: 0.8214em;
+  font-weight: 500;
 }
 .purge .dshpp-tile-v {
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--p-fg);
-  font-size: 1.5714em;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: 1.5em;
+  font-weight: 650;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums lining-nums;
 }
 .purge .dshpp-tile.is-wait .dshpp-tile-v {
@@ -1235,7 +1338,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-bar {
   display: flex;
   gap: 2px;
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   overflow: hidden;
   background: var(--p-chip);
@@ -1246,7 +1349,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   transition: width 320ms var(--p-ease);
 }
 .purge .dshpp-bar .is-ok {
-  background: var(--p-ok);
+  background: var(--p-accent);
 }
 .purge .dshpp-bar .is-wait {
   background: var(--p-warn);
@@ -1257,16 +1360,17 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-cat-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  padding-top: 12px;
-  border-top: 1px solid var(--p-line);
-  font-size: 0.875em;
+  gap: 8px;
+  font-size: 0.84em;
   color: var(--p-fg-2);
 }
 .purge .pg-cat-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--p-chip);
 }
 .purge .pg-cat-item code {
   color: var(--p-fg);
@@ -1463,16 +1567,16 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-tip {
   position: absolute;
   left: 0;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   z-index: 2147483000;
   display: flex;
   flex-direction: column;
   gap: 3px;
   width: max-content;
   max-width: min(320px, 70vw);
-  padding: 9px 12px;
-  border: 1px solid var(--p-border);
-  border-radius: 9px;
+  padding: 11px 14px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: 14px;
   background: var(--p-surface);
   color: var(--p-fg);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
@@ -1516,15 +1620,14 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: flex;
   flex-direction: column;
   gap: var(--p-space-head);
-  margin-top: var(--p-space-head);
-  padding-top: var(--p-space-head);
-  border-top: 1px solid var(--p-line);
+  margin-top: 18px;
 }
 .purge .dshpp-scope-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  padding: 0 6px;
 }
 .purge .dshpp-scope-toolbar strong {
   font-size: 0.9643em;
@@ -1600,13 +1703,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: flex;
   flex-direction: column;
   gap: var(--p-space-head);
-  padding-top: var(--p-space-section);
-  border-top: 1px solid var(--p-line);
 }
 .purge .dshpp-composer-settings > .pg-sec {
   margin-top: calc(var(--p-space-section) - var(--p-space-head));
-  padding-top: var(--p-space-section);
-  border-top: 1px solid var(--p-line);
 }
 .purge .dshpp-setting-row {
   position: relative;
@@ -1614,9 +1713,8 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 52px;
-  padding: 11px 0;
-  border-top: 1px solid var(--p-line);
+  min-height: 54px;
+  padding: 12px 16px;
   color: var(--p-fg);
   font-size: 0.9643em;
   font-weight: 550;
@@ -1625,12 +1723,12 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-setting-row::before {
   content: "";
   position: absolute;
-  inset: 0 -10px;
-  border-radius: 10px;
+  inset: 2px 2px;
+  border-radius: var(--p-radius-row);
   background: var(--p-hover);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 160ms;
+  transition: opacity 160ms var(--p-ease);
 }
 .purge .dshpp-setting-row:hover::before {
   opacity: 1;
@@ -1667,9 +1765,7 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 20px;
-  margin-top: 8px;
-  border-top: 1px solid var(--p-line);
+  margin-top: 14px;
 }
 .purge .dshpp-block-head {
   display: flex;
@@ -1756,9 +1852,9 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
-  border: 1px solid var(--p-border);
-  border-radius: 12px;
+  padding: 22px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: var(--p-radius-card);
   background: var(--p-surface);
 }
 .purge .pg-empty-card.is-centered {
@@ -1936,6 +2032,12 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 }
 
 /* ── Dialogs & Modals ──────────────────────────────────── */
+@keyframes pg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.965) translateY(8px);
+  }
+}
 .purge .dshpp-modal-bg,
 .purge .dshpp-updch-mask {
   position: fixed;
@@ -1945,8 +2047,8 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgb(0 0 0 / 0.56);
-  backdrop-filter: blur(3px);
+  background: rgb(0 0 0 / 0.54);
+  backdrop-filter: blur(10px);
 }
 .purge .dshpp-modal,
 .purge .dshpp-updch-card {
@@ -1955,13 +2057,14 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 22px;
-  border: 1px solid var(--p-border);
-  border-radius: 14px;
+  gap: 14px;
+  padding: 26px;
+  border: 1px solid var(--p-card-edge);
+  border-radius: 24px;
   background: var(--p-surface);
   color: var(--p-fg);
-  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.44);
+  animation: pg-pop 200ms var(--p-ease) backwards;
 }
 .purge .dshpp-modal h4,
 .purge .dshpp-updch-title {

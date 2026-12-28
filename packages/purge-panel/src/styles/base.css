@@ -550,67 +550,73 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.62);
-  font-family:
-    "Yu Gothic UI", "Hiragino Sans GB", "Source Han Sans SC",
-    "Microsoft YaHei UI", system-ui, sans-serif;
+  background: rgb(0 0 0 / 0.54);
+  backdrop-filter: blur(10px);
+  font-family: var(--dsh-font-family, inherit);
 }
 .dshpp-restart-card {
   width: min(420px, 100%);
   box-sizing: border-box;
-  padding: 22px 22px 18px;
-  border-radius: 14px;
-  background: var(--dsw-alias-bg-layer-1, #fffcf7);
-  color: var(--dsw-alias-label-primary, #16140f);
-  border: 1px solid var(--dsw-alias-border-l1, #c9c3b6);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  padding: 26px;
+  border-radius: 24px;
+  background: var(--dsw-alias-bg-layer-1, #ffffff);
+  color: var(--dsw-alias-label-primary, #15171c);
+  border: 1px solid rgb(15 23 42 / 0.08);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.36);
 }
 .dshpp-restart-card h4 {
   margin: 0 0 10px;
   font-family: inherit;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 650;
   line-height: 1.35;
+  letter-spacing: -0.015em;
   color: inherit;
 }
 .dshpp-restart-card p {
-  margin: 0 0 18px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.65;
-  color: inherit;
+  margin: 0 0 20px;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.6;
+  color: var(--dsw-alias-label-secondary, #5a606c);
 }
 .dshpp-restart-card .dshpp-modal-ops {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 .dshpp-restart-card .dshpp-btn {
-  min-height: 38px;
-  padding: 0 16px;
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--dsw-alias-label-primary, #16140f);
-  background: var(--dsw-alias-bg-layer-2, #fff);
-  border: 1px solid var(--dsw-alias-border-l1, #c9c3b6);
+  min-height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--dsw-alias-label-primary, #15171c);
+  background: var(--dsw-alias-bg-layer-2, #ecedf1);
+  border: 1px solid rgb(15 23 42 / 0.06);
+  cursor: pointer;
 }
 .dshpp-restart-card .dshpp-btn-primary,
 .dshpp-restart-card .dshpp-btn-primary:hover:not(:disabled) {
-  color: #fff;
-  background: #2f6b4f;
-  border-color: #2f6b4f;
+  color: #ffffff;
+  background: var(--dsw-alias-brand-primary, #3b82f6);
+  border-color: transparent;
 }
 body[data-ds-dark-theme] .dshpp-restart-card,
 .dshpp-restart-mask[data-theme="dusk"] .dshpp-restart-card {
-  background: #1c1e24;
-  color: #f4f1ea;
-  border-color: #5a5e68;
+  background: var(--dsw-alias-bg-layer-1, #1c1c20);
+  color: var(--dsw-alias-label-primary, #f4f4f6);
+  border-color: rgb(255 255 255 / 0.06);
+}
+body[data-ds-dark-theme] .dshpp-restart-card p,
+.dshpp-restart-mask[data-theme="dusk"] .dshpp-restart-card p {
+  color: var(--dsw-alias-label-secondary, #9b9fa8);
 }
 body[data-ds-dark-theme] .dshpp-restart-card .dshpp-btn,
 .dshpp-restart-mask[data-theme="dusk"] .dshpp-restart-card .dshpp-btn {
-  color: #f4f1ea;
-  background: #2a2d34;
-  border-color: #5a5e68;
+  color: var(--dsw-alias-label-primary, #f4f4f6);
+  background: var(--dsw-alias-bg-layer-2, #27282e);
+  border-color: rgb(255 255 255 / 0.06);
 }
 body[data-ds-dark-theme] .dshpp-restart-card .dshpp-btn-primary,
 body[data-ds-dark-theme]
@@ -620,9 +626,9 @@ body[data-ds-dark-theme]
 .dshpp-restart-mask[data-theme="dusk"]
   .dshpp-restart-card
   .dshpp-btn-primary:hover:not(:disabled) {
-  color: #fff;
-  background: #3d8f68;
-  border-color: #3d8f68;
+  color: #ffffff;
+  background: var(--dsw-alias-brand-primary, #3b82f6);
+  border-color: transparent;
 }
 .dshpp-notice {
   font-size: 12.5px;

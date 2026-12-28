@@ -16,12 +16,12 @@
 .dshpp-cg-notice .dshpp-cg-card {
   max-height: 82vh;
   overflow: auto;
-  padding: 14px 16px;
+  padding: 16px 20px;
   border: 1px solid
-    color-mix(in srgb, var(--dshpp-warn, #8a5a12) 45%, var(--dshpp-line, #ddd));
-  border-radius: 12px;
-  background: var(--dsw-alias-bg-layer-1, #fff);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 22%);
+    color-mix(in srgb, var(--dshpp-warn, #e5a93c) 32%, transparent);
+  border-radius: 20px;
+  background: var(--dsw-alias-bg-layer-1, #1c1c20);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.34);
 }
 .dshpp-cg-section {
   margin-top: 12px;

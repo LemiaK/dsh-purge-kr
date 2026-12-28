@@ -1102,7 +1102,7 @@ export function CommunityMaintenance({
         : null,
       h(
         "div",
-        { className: "pg-actions-row" },
+        { className: "pg-picker-card" },
         h(
           "select",
           {
@@ -1123,7 +1123,6 @@ export function CommunityMaintenance({
         h(
           Btn,
           {
-            tiny: true,
             disabled: busy || !selected || listState !== "ready",
             onClick: () => run("rollback"),
           },
