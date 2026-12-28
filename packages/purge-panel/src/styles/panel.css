@@ -1028,9 +1028,21 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   flex: none;
 }
 
-/* Parent + dependent child option grouped visually without a full-width divider */
+/* Parent + dependent child option grouped visually inside one rounded card */
 .purge .pg-option-group > .pg-row {
   border-top: 0;
+}
+.purge .pg-option-group > .dshpp-cg-note {
+  margin: 0 18px 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--p-hover);
+  color: var(--p-fg-2);
+  font-size: 0.85em;
+  line-height: 1.45;
+}
+.purge .pg-option-group > .pg-banner {
+  margin: 0 18px 10px;
 }
 .purge .pg-disclosure {
   display: grid;
@@ -1060,14 +1072,18 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-sub-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0 16px 8px 24px;
-  padding: 2px 0 8px 14px;
-  border-left: 2px solid var(--p-line);
-  transition: border-color 160ms var(--p-ease);
+  gap: 6px;
+  margin: 0 18px 14px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--p-card-edge);
+  background: var(--p-chip);
+  transition:
+    border-color 160ms var(--p-ease),
+    background-color 160ms var(--p-ease);
 }
 .purge .pg-sub-group.is-active {
-  border-left-color: var(--p-border);
+  border-color: color-mix(in srgb, var(--p-accent) 28%, var(--p-card-edge));
 }
 .purge .pg-sub-row {
   position: relative;
@@ -1075,15 +1091,15 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
-  padding: 6px 0;
+  padding: 4px 0;
   cursor: pointer;
   transition: opacity 160ms var(--p-ease);
 }
 .purge .pg-sub-row::before {
   content: "";
   position: absolute;
-  inset: 0 -8px;
-  border-radius: 8px;
+  inset: -6px -10px;
+  border-radius: 10px;
   background: var(--p-hover);
   opacity: 0;
   pointer-events: none;
@@ -1097,22 +1113,37 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   background: var(--p-press);
 }
 .purge .pg-sub-row.is-muted {
-  opacity: 0.7;
+  opacity: 0.82;
 }
 .purge .pg-sub-row.is-muted:hover {
   opacity: 1;
 }
 .purge .pg-sub-row .pg-row-title {
   font-size: 0.9em;
-  font-weight: 500;
-  color: var(--p-fg-2);
+  font-weight: 550;
+  color: var(--p-fg);
 }
 .purge .pg-sub-row.is-active .pg-row-title {
   color: var(--p-fg);
 }
 .purge .pg-sub-row .pg-row-desc {
   font-size: 0.835em;
-  color: var(--p-fg-3);
+  color: var(--p-fg-2);
+}
+.purge .pg-sub-group .dshpp-cg-diagnostics {
+  padding: 10px 0 2px;
+  margin-top: 4px;
+  border-top: 1px solid var(--p-line);
+}
+.purge .pg-sub-group .dshpp-cg-row {
+  padding: 10px 0 2px;
+  margin-top: 8px;
+  border-top: 1px solid var(--p-line);
+}
+.purge .pg-sub-group .dshpp-cg-note {
+  margin: 4px 0 0;
+  font-size: 0.85em;
+  color: var(--p-fg-2);
 }
 
 /* ── Status Tab: Hero, Meta Strip, Patch Band ──────────── */
