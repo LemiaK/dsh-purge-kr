@@ -1,4 +1,4 @@
-import { apiJson } from "./api/client.js";
+import { apiJson, apiUrl } from "./api/client.js";
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import { h, react } from "./shared/react.js";
 import { PURGE_CSS } from "./styles/index.js";
@@ -9,6 +9,9 @@ import {
   translate,
   setLanguage,
   getLanguage,
+  ensureLanguageLoaded,
+  setLocaleFetcher,
+  subscribeLanguage,
   PANEL_LANGUAGES,
   PANEL_LANGUAGE_NAMES,
 } from "./shared/locale.js";
@@ -26,6 +29,16 @@ import { installRewindDraftSync } from "./components/rewind.js";
 import { WelcomeNotice } from "./components/welcome.js";
 import { EnvAdaptSendGate } from "./components/env-gate.js";
 import { CompactionGuardNotice } from "./components/compaction-guard.js";
+
+const OverlayStyleTag = react.memo(function OverlayStyleTag() {
+  return h("style", null, PURGE_CSS);
+});
+
+setLocaleFetcher((lang) =>
+  fetch(apiUrl("/dsh-purge/locale?lang=" + encodeURIComponent(lang)), {
+    method: "GET",
+  }).then((res) => (res.ok ? res.json() : null)),
+);
 
 export const name = __COMMUNITY__ ? "dsh-purge-community" : "dsh-purge-panel";
 
@@ -91,7 +104,7 @@ function NoticePage({ detail = false } = {}) {
     {
       inline: true,
       repo: __COMMUNITY__
-        ? "https://github.com/kingcharleslzy-ai/dsh-purge"
+        ? "https://github.com/wnduddld0513/dsh-purge-global"
         : undefined,
     },
     h(PurgePage, { detail }),
@@ -114,13 +127,15 @@ function LanguageSelectNotice() {
   react.useEffect(() => {
     let alive = true;
     apiJson("/dsh-purge/language")
-      .then((r) => {
+      .then(async (r) => {
         if (!alive || !r?.ok || !PANEL_LANGUAGES.includes(r.language)) return;
         if (r.language !== getLanguage()) {
+          await ensureLanguageLoaded(r.language);
           setLanguage(r.language);
           window.location.reload();
           return;
         }
+        await ensureLanguageLoaded(r.language);
         setLanguage(r.language);
         setState(
           r.needsSelection ? { ...r, language: r.suggested || r.language } : r,
@@ -142,6 +157,7 @@ function LanguageSelectNotice() {
         body: JSON.stringify({ language: state.language }),
       });
       if (r?.ok) {
+        await ensureLanguageLoaded(r.language);
         setLanguage(r.language);
         setState({ ...state, ...r, needsSelection: false });
         window.location.reload();
@@ -220,16 +236,21 @@ function LanguageSelectNotice() {
 export function PanelOverlays({ runtime, namespace } = {}) {
   const st = useDock();
   const compact = useCompactNotice();
+  const [, setLocaleTick] = react.useState(0);
+  react.useEffect(
+    () => subscribeLanguage(() => setLocaleTick((n) => n + 1)),
+    [],
+  );
   return h(
     react.Fragment,
     null,
-    h("style", null, PURGE_CSS),
+    h(OverlayStyleTag),
     h(LanguageSelectNotice),
     compact
       ? null
       : h(WelcomeNotice, {
           repo: __COMMUNITY__
-            ? "https://github.com/kingcharleslzy-ai/dsh-purge"
+            ? "https://github.com/wnduddld0513/dsh-purge-global"
             : undefined,
         }),
     h(EnvAdaptSendGate, { runtime }),

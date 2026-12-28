@@ -156,6 +156,16 @@ const sandbox = {
     } else if (path === "/dsh-purge/drill-grant") {
       payload =
         path && method === "GET" ? { ok: true, granted: false } : { ok: true };
+    } else if (path === "/dsh-purge/locale") {
+      payload = JSON.parse(
+        fs.readFileSync(
+          require("node:path").resolve(
+            __dirname,
+            "../src/shared/locales/ko.json",
+          ),
+          "utf8",
+        ),
+      );
     } else if (path === "/redteam/api") {
       payload = { ready: true };
     }

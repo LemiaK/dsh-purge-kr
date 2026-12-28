@@ -1,6 +1,6 @@
 import { CommunityMaintenance } from "./maintenance.js";
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
-import { h, useState, useEffect } from "../shared/react.js";
+import { h, react, useState, useEffect } from "../shared/react.js";
 import {
   compatibilityLevelText,
   setTranslate,
@@ -13,7 +13,12 @@ import { Btn } from "./primitives.js";
 import { PurgifySection } from "./settings-form.js";
 import { RulesSection } from "./rules.js";
 import { SkillsSection } from "./skills.js";
-import { __dshPurgeDrill } from "../vendor/drill.js";
+import { useDrillModule } from "../vendor/drill-loader.js";
+
+const SETTINGS_STYLES = PURGE_CSS + "\n" + NATIVE_CSS;
+const SettingsStyleTag = react.memo(function SettingsStyleTag() {
+  return h("style", null, SETTINGS_STYLES);
+});
 import {
   readDrillAuth,
   setDock,
@@ -85,6 +90,7 @@ export function CompatibilityNote({ status }) {
 export function SettingsRoot(props = {}) {
   const t = typeof props.t === "function" ? props.t : useT();
   const [page, setPage] = useState("status");
+  const drill = useDrillModule(page === "drill");
   const [backendStatus, setBackendStatus] = useState(null);
   const st = useDock();
   const [visited, setVisited] = useState({ status: true });
@@ -99,7 +105,7 @@ export function SettingsRoot(props = {}) {
   return h(
     "div",
     { className: "dshpp-native dshpp-root" },
-    h("style", null, PURGE_CSS + NATIVE_CSS),
+    h(SettingsStyleTag),
     h(
       "header",
       { className: "dshpp-native-head" },
@@ -178,8 +184,8 @@ export function SettingsRoot(props = {}) {
             { className: "dshpp-native-drill" },
             // 모의해킹 콘솔은 자체 CSS(.rt-*)를 쓴다. 옛 버전은 dock 이 <head> 에 주입했지만 재구성 때 빠져서,
             // 결과 패널이 오른쪽 사이드바에서 스타일 없이 글자가 한 열로 눌렸다. 여기서 컴포넌트와 함께 붙인다.
-            __dshPurgeDrill && __dshPurgeDrill.CSS
-              ? h("style", { "data-dsh-purge-drill": "1" }, __dshPurgeDrill.CSS)
+            drill.mod && drill.mod.CSS
+              ? h("style", { "data-dsh-purge-drill": "1" }, drill.mod.CSS)
               : null,
             h(
               Btn,
@@ -192,7 +198,9 @@ export function SettingsRoot(props = {}) {
               "설정으로 돌아가기",
             ),
             readDrillAuth()
-              ? h(__dshPurgeDrill.Panel, { embedded: true })
+              ? drill.mod
+                ? h(drill.mod.Panel, { embedded: true })
+                : h("p", null, drill.error || t("compat.loading"))
               : h("p", null, "먼저 모의해킹 콘솔 사용 동의를 완료해 주세요."),
           )
         : null,

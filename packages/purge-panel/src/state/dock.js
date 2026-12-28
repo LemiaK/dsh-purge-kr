@@ -1,7 +1,7 @@
 import { apiUrl } from "../api/client.js";
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import { useState, useEffect } from "../shared/react.js";
-import { __dshPurgeDrill } from "../vendor/drill.js";
+import { setDrillUI } from "../vendor/drill-loader.js";
 
 export const AUTH_KEY = "dsh-purge-drill-auth";
 
@@ -148,22 +148,11 @@ export function useDock() {
 export function requestDrill(kind) {
   const pending = kind || "tab";
   const openEnv = () => {
-    try {
-      if (__dshPurgeDrill && __dshPurgeDrill.setUI) {
-        __dshPurgeDrill.setUI({ open: true, tab: "env" });
-      }
-    } catch {
-      /* ignore */
-    }
+    setDrillUI({ open: true, tab: "env" });
   };
   if (readDrillAuth()) {
     setDock({ open: true, tab: "drill", authOpen: false, pending: "tab" });
-    try {
-      if (__dshPurgeDrill && __dshPurgeDrill.setUI)
-        __dshPurgeDrill.setUI({ open: true });
-    } catch {
-      /* ignore */
-    }
+    setDrillUI({ open: true });
     if (pending === "env") openEnv();
     if (pending === "full") {
       try {

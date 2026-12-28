@@ -80,8 +80,19 @@ function useGuardStatus(pollMs = 0, sessionId = "") {
   const enabled = data?.mode === "fallback" || data?.mode === "observe";
   useEffect(() => {
     if (!pollMs || !enabled) return;
-    const timer = setInterval(load, pollMs);
-    return () => clearInterval(timer);
+    const tick = () => {
+      if (globalThis.document?.hidden) return;
+      load();
+    };
+    const timer = setInterval(tick, pollMs);
+    const onVisible = () => {
+      if (!globalThis.document?.hidden) load();
+    };
+    globalThis.document?.addEventListener?.("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      globalThis.document?.removeEventListener?.("visibilitychange", onVisible);
+    };
   }, [load, pollMs, enabled]);
   return { data, setData, error, reload: load };
 }

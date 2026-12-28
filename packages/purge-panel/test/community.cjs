@@ -64,6 +64,12 @@ const responses = {
   "/dsh-purge/hooks-deny": { ok: true, hooksDenyBypass: false },
   "/dsh-purge/drill-grant": { ok: true, granted: false },
   "/dsh-purge/boost": { ok: true, enabled: true },
+  "/dsh-purge/locale": JSON.parse(
+    fs.readFileSync(
+      require("node:path").resolve(__dirname, "../src/shared/locales/ko.json"),
+      "utf8",
+    ),
+  ),
   "/dsh-purge/selfcheck": {
     ok: true,
     host: "/fixture",

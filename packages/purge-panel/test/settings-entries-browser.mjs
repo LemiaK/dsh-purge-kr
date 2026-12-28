@@ -52,6 +52,13 @@ const server = createServer(async (req, res) => {
     if (req.url === "/fixture.js")
       return send("text/javascript", fixture.outputFiles[0].contents);
     if (req.url === "/client.js") return send("text/javascript", client);
+    if (req.url.startsWith("/dsh-purge/locale"))
+      return send(
+        "application/json",
+        await fs.readFile(
+          new URL("../src/shared/locales/ko.json", import.meta.url),
+        ),
+      );
     let body = "";
     for await (const part of req) body += part;
     if (req.url === "/result") {

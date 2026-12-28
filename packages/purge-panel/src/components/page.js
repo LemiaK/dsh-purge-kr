@@ -1,5 +1,12 @@
 // Full-page shell for Purge. Flat layout, clear hierarchy, no disclosure soup.
-import { h, useState, useCallback, useRef } from "../shared/react.js";
+import {
+  h,
+  react,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from "../shared/react.js";
 import { PURGE_CSS, NATIVE_CSS, PAGE_CSS } from "../styles/index.js";
 import {
   compatibilityLevelText,
@@ -7,6 +14,8 @@ import {
   useT,
   setLanguage,
   getLanguage,
+  ensureLanguageLoaded,
+  subscribeLanguage,
   PANEL_LANGUAGES,
   PANEL_LANGUAGE_NAMES,
 } from "../shared/locale.js";
@@ -25,13 +34,18 @@ import { listedVersionNewer } from "../shared/versions.js";
 import { RulesSection } from "./rules.js";
 import { SkillsSection } from "./skills.js";
 import { CommunityMaintenance, StatusExtras } from "./maintenance.js";
-import { __dshPurgeDrill } from "../vendor/drill.js";
+import { useDrillModule } from "../vendor/drill-loader.js";
 import {
   readDrillAuth,
   setDock,
   requestDrill,
   useDock,
 } from "../state/dock.js";
+
+const PAGE_STYLES = PURGE_CSS + "\n" + NATIVE_CSS + "\n" + PAGE_CSS;
+const PageStyleTag = react.memo(function PageStyleTag() {
+  return h("style", null, PAGE_STYLES);
+});
 
 const tabsFor = (t) => [
   ["status", t("page.tab.status")],
@@ -80,6 +94,7 @@ function PanelLanguageSetting() {
       });
       if (!saved?.ok || !PANEL_LANGUAGES.includes(saved.language))
         throw new Error(saved?.error || t("inject.invalid"));
+      await ensureLanguageLoaded(saved.language);
       setLanguage(saved.language);
       setLocal(saved.language);
       setNotice({ text: t("inject.saved") });
@@ -338,8 +353,11 @@ export function VersionNotice({ info }) {
 
 export function PurgePage() {
   const t = useT();
+  const [, setLocaleTick] = useState(0);
+  useEffect(() => subscribeLanguage(() => setLocaleTick((n) => n + 1)), []);
   useDock();
   const [tab, setTab] = useState("status");
+  const drill = useDrillModule(tab === "drill");
   const [visited, setVisited] = useState(() => ({
     status: true,
     prompt: !__COMMUNITY__,
@@ -448,7 +466,7 @@ export function PurgePage() {
   return h(
     "div",
     { className: "purge dshpp-page" },
-    h("style", null, PURGE_CSS + NATIVE_CSS + PAGE_CSS),
+    h(PageStyleTag),
     h(
       "div",
       { className: "pg-scroll", ref: scrollRef },
@@ -623,18 +641,37 @@ export function PurgePage() {
             }),
             tab === "drill"
               ? [
-                  __dshPurgeDrill && __dshPurgeDrill.CSS
+                  drill.mod && drill.mod.CSS
                     ? h(
                         "style",
                         { key: "css", "data-dsh-purge-drill": "1" },
-                        __dshPurgeDrill.CSS,
+                        drill.mod.CSS,
                       )
                     : null,
                   readDrillAuth()
-                    ? h(__dshPurgeDrill.Panel, {
-                        key: "panel",
-                        embedded: true,
-                      })
+                    ? drill.mod
+                      ? h(drill.mod.Panel, {
+                          key: "panel",
+                          embedded: true,
+                        })
+                      : h(
+                          "section",
+                          { key: "drill-loading", className: "pg-drill-gate" },
+                          h(
+                            "p",
+                            null,
+                            drill.error
+                              ? t("err.action", { error: drill.error })
+                              : t("compat.loading"),
+                          ),
+                          drill.error
+                            ? h(
+                                Btn,
+                                { kind: "primary", onClick: drill.reload },
+                                t("btn.refresh"),
+                              )
+                            : null,
+                        )
                     : h(
                         "section",
                         { key: "gate", className: "pg-drill-gate" },
