@@ -169,7 +169,6 @@ export function PurgifySection({
             } else if (
               d.boot_full_quit &&
               !d.paused &&
-              !d.runtime_only &&
               !d.resume_restart_required &&
               !suppressRestartAsk.current
             )
@@ -707,7 +706,6 @@ export function PurgifySection({
   ]);
 
   const s = state;
-  const scoped = !!s?.runtime_only;
   const paused = s?.paused;
   const limited = paused || s?.resume_restart_required;
   const incomplete = paused && s.pause_phase !== "paused";
@@ -938,8 +936,7 @@ export function PurgifySection({
     );
   }
 
-  const patchesVisible =
-    !limited && (showPatches || (!scoped && !!counts?.issues));
+  const patchesVisible = !limited && (showPatches || !!counts?.issues);
 
   return h(
     "section",
@@ -951,27 +948,26 @@ export function PurgifySection({
       h(
         "div",
         { className: "dshpp-status-ops" },
-        (!scoped || paused) &&
-          h(
-            Btn,
-            {
-              kind: "primary",
-              className: "dshpp-btn-apply",
-              disabled:
-                !s?.ok ||
-                repairBusy ||
-                !!s?.runtime_issue ||
-                patchBusy ||
-                uninstallBusy ||
-                !!s?.resume_restart_required ||
-                !!s?.pause_error,
-              onClick: () => doAction("apply", "action.apply"),
-            },
-            pendingAction === "apply"
-              ? t("btn.apply.busy")
-              : t("btn.apply") +
-                  (!limited && counts?.pending ? " " + counts.pending : ""),
-          ),
+        h(
+          Btn,
+          {
+            kind: "primary",
+            className: "dshpp-btn-apply",
+            disabled:
+              !s?.ok ||
+              repairBusy ||
+              !!s?.runtime_issue ||
+              patchBusy ||
+              uninstallBusy ||
+              !!s?.resume_restart_required ||
+              !!s?.pause_error,
+            onClick: () => doAction("apply", "action.apply"),
+          },
+          pendingAction === "apply"
+            ? t("btn.apply.busy")
+            : t("btn.apply") +
+                (!limited && counts?.pending ? " " + counts.pending : ""),
+        ),
         community &&
           typeof s?.paused === "boolean" &&
           (!limited || incomplete) &&
@@ -1143,49 +1139,6 @@ export function PurgifySection({
       h(CopyDiagnostics, { state: s, versions: displayVersions }),
     ),
     !limited &&
-      scoped &&
-      h(
-        "div",
-        {
-          className:
-            "pg-banner pg-banner-stack" +
-            (s.shared_patch_error || s.preset_mode === "invalid"
-              ? " is-bad"
-              : s.shared_patch_detected || s.preset_restart_required
-                ? ""
-                : " is-info"),
-        },
-        h(
-          "strong",
-          null,
-          s.preset_mode === "invalid"
-            ? t("panel.invalidScope")
-            : t("overview.isolation"),
-        ),
-        h(
-          "p",
-          null,
-          s.shared_patch_error ||
-            (s.shared_patch_detected
-              ? t("panel.legacy")
-              : s.preset_restart_required
-                ? hostText(t, "panel.restart", s.surface)
-                : hostText(t, "panel.native", s.surface)),
-        ),
-        s.session_log_exclusion === false && h("p", null, t("panel.noLogs")),
-        s.shell_patches?.length > 0 &&
-          h(
-            "p",
-            null,
-            t("panel.shell", {
-              patches: s.shell_patches
-                .map((id) => "#" + id)
-                .join(t("panel.shellSeparator")),
-            }),
-          ),
-      ),
-    !limited &&
-      !scoped &&
       h(PatchHealth, {
         state: s,
         action:
@@ -1204,8 +1157,8 @@ export function PurgifySection({
     patchesVisible &&
       h(PatchGroups, {
         state: s,
-        key: !scoped && counts?.issues ? "issues" : "normal",
-        focusIssues: !scoped && !showPatches,
+        key: counts?.issues ? "issues" : "normal",
+        focusIssues: !showPatches,
       }),
     !limited &&
       h(
@@ -1216,14 +1169,11 @@ export function PurgifySection({
           "div",
           { className: "pg-list" },
           readSettings &&
-            !scoped &&
             h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
           h(
             CompactionGuardSection,
             { active, namespace: s?.draft_namespace ?? null },
-            readSettings &&
-              !scoped &&
-              h(HooksDenySection, { onSaved: refreshStatus }),
+            readSettings && h(HooksDenySection, { onSaved: refreshStatus }),
           ),
         ),
       ),

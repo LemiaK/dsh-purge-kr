@@ -37,7 +37,7 @@ let done;
 const result = new Promise((resolve) => {
   done = resolve;
 });
-let scope = { presetMode: "all", includePresets: [], excludePresets: [] };
+let scope = { presetMode: "all", excludePresets: [] };
 const presets = [
   { id: "work", name: "업무" },
   { id: "play", name: "개인" },
@@ -68,13 +68,13 @@ const server = createServer(async (req, res) => {
     }
     if (req.url === "/dsh-purge/presets") {
       if (req.method === "POST") {
-        const { base, presetMode, includePresets, applyScope } =
-          JSON.parse(body);
-        assert.equal(applyScope, true);
+        const { base, presetMode, excludePresets = [] } = JSON.parse(body);
         assert.equal(base, JSON.stringify(scope));
-        assert.equal(presetMode, "allowlist");
-        scope = { ...scope, presetMode, includePresets };
-        presets.find((row) => row.id === "work").completeObserved = true;
+        assert.ok(["all", "exclude"].includes(presetMode));
+        scope = {
+          presetMode,
+          excludePresets: presetMode === "all" ? [] : excludePresets,
+        };
         if (presets.length === 2)
           presets.push(
             { id: "new", name: "새로 만들기" },
@@ -86,14 +86,6 @@ const server = createServer(async (req, res) => {
         JSON.stringify({
           ok: true,
           config: scope,
-          transition: {
-            restored:
-              req.method === "POST" && scope.includePresets.length === 1
-                ? 2
-                : 0,
-            surface: phone ? "web" : "desktop",
-          },
-          restart_required: scope.presetMode === "allowlist",
           presets,
           base: JSON.stringify(scope),
         }),

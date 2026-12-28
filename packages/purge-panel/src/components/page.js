@@ -188,8 +188,7 @@ export function StatusStrip({ info }) {
             : t("page.checking"),
       ),
     ),
-    !info?.runtime_only &&
-      !info?.paused &&
+    !info?.paused &&
       !info?.resume_restart_required &&
       counts &&
       h(
@@ -203,8 +202,7 @@ export function StatusStrip({ info }) {
           counts.na > 0 ? t("page.notApplicable", { n: counts.na }) : "",
         ),
       ),
-    !info?.runtime_only &&
-      !info?.paused &&
+    !info?.paused &&
       !info?.resume_restart_required &&
       !counts &&
       h(
@@ -222,37 +220,6 @@ export function StatusStrip({ info }) {
             t("overview.loaded"),
             h("b", null, info.plugin_version),
           ),
-  );
-}
-
-/** Flat notice for Liangshen prompt filter issues; quiet when healthy. */
-export function LiangshenNotice({ info }) {
-  const t = useT();
-  const result = info?.liangshen_prompt;
-  if (!result?.files?.length || result.status === "already") return null;
-  const labels = {
-    already: t("page.filterApplied"),
-    pending: t("page.filterPending"),
-    pattern_miss: t("page.filterMiss"),
-    error: t("page.filterError"),
-  };
-  return h(
-    "div",
-    {
-      className:
-        "pg-banner pg-banner-stack" + (result.ok === false ? " is-bad" : ""),
-      role: result.ok === false ? "alert" : "status",
-    },
-    h("strong", null, t("page.filter"), labels[result.status] || result.status),
-    result.files.map((row) =>
-      h(
-        "p",
-        { key: row.file },
-        [labels[row.status] || row.status, row.file, row.error]
-          .filter(Boolean)
-          .join(" · "),
-      ),
-    ),
   );
 }
 
@@ -276,7 +243,7 @@ export function LayoutNotice({ info }) {
     diagnosticText(info.host_layout?.note) || t("page.archiveUnknown");
   const phase = info.asar_handoff?.phase;
   const retry =
-    info.paused || info.runtime_only || info.resume_restart_required
+    info.paused || info.resume_restart_required
       ? t("page.checkHost")
       : t("page.retry");
   const action = {
@@ -571,7 +538,6 @@ export function PurgePage() {
           { className: "pg-notices" },
           h(VersionNotice, { info }),
           h(LayoutNotice, { info }),
-          !limited && tab === "status" && h(LiangshenNotice, { info }),
         ),
         h(
           "main",
@@ -589,7 +555,6 @@ export function PurgePage() {
             }),
             info?.ok &&
               !limited &&
-              !info?.runtime_only &&
               h(StatusExtras, {
                 key: info.draft_namespace,
                 status: info,
@@ -603,7 +568,6 @@ export function PurgePage() {
               visited.presets
                 ? h(PresetSettings, {
                     active: tab === "presets",
-                    onStatus: () => select("status"),
                   })
                 : null,
             ),

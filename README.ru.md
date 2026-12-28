@@ -15,11 +15,11 @@
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Текущая версия **1.9.13** · поддерживает **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Совместимость](docs/compatibility.md)
+Текущая версия **1.9.14** · поддерживает **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Совместимость](docs/compatibility.md)
 
 После перехода с прежнего корейского форка (`dsh-purge-kr`) на единый английский системный промпт по умолчанию **dsh-purge Global** получил полноценную многоязычную поддержку. Проект поддерживается как независимый форк, расширяющий языковое покрытие, с полным сохранением авторства, авторских прав и лицензий MIT оригинального проекта ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)) и апстрим-форка сообщества ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
-[Установка с помощью агента или вручную](#installation) · [Примечания к выпуску](docs/releases/1.9.13.md) · [Загрузки](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+[Установка с помощью агента или вручную](#installation) · [Примечания к выпуску](docs/releases/1.9.14.md) · [Загрузки](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

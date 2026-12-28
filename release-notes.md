@@ -1,3 +1,12 @@
+# 1.9.14
+
+UI simplification, spacing consistency, and dead-code cleanup release for **dsh-purge Global**.
+
+- Removed remaining LiangShen integration UI, `/dsh-purge/liangshen` route, patches (#28/#71), and locale keys.
+- Simplified the Presets tab to a single **All presets** toggle with collapsible per-preset switches (`all` / `exclude`) and removed obsolete `allowlist` runtime-only transition code.
+- Unified vertical section divider rhythm, Update section layout/button styling, and `tabular-nums` alignment across all tabs.
+- Package: `dsh-purge-community-1.9.14.tgz`.
+
 # 1.9.13
 
 Repository cleanup and CI stabilization release for **dsh-purge Global**.

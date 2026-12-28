@@ -15,11 +15,11 @@ DeepSeek Harness 向けのセルフホスト型アドオン：プロンプトお
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-現在のバージョン **1.9.13** · 対応バージョン **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [互換性](docs/compatibility.md)
+現在のバージョン **1.9.14** · 対応バージョン **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [互換性](docs/compatibility.md)
 
 従来の韓国語版フォーク（`dsh-purge-kr`）から新しい英語単一のデフォルトプロンプトへ移行したことで、**dsh-purge Global** は本格的な多言語対応が可能になりました。独立フォークとして言語サポートを広げながら維持し、原作者（[YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)）および既存の上流フォーク（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）のクレジット表記・著作権・MIT ライセンスを引き続き保持します。
 
-[エージェントまたは手動でインストール](#installation) · [リリースノート](docs/releases/1.9.13.md) · [ダウンロード](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+[エージェントまたは手動でインストール](#installation) · [リリースノート](docs/releases/1.9.14.md) · [ダウンロード](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

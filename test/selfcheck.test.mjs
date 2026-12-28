@@ -193,8 +193,8 @@ test("#38 shipped default preset with comments and unrelated JS tags needs no wo
     const {actual,report,layer}=await presetReport(value);
     assert.equal(actual[76],"not_needed", "core and selfcheck share the existing read-only preset verdict");
     assert.equal(layer.state,"ok");
-    assert.equal(layer.applied,4);
-    assert.equal(layer.required,4);
+    assert.equal(layer.applied,3);
+    assert.equal(layer.required,3);
     assert.deepEqual(layer.absent,[76]);
     assert.match(layer.note,/처리할 필요가 없습니다/);
     assert.equal(report.patch.total,ALL_PATCHES.length-1);
@@ -209,7 +209,7 @@ test("#38 matching work remains pending and an existing applied marker remains a
   assert(pending.layer.pending.includes(76));
   const applied=await presetReport("- id: persona\n  name: '@deepseek-ai/dsh-persona'\n  config:\n              prefix: \"\"\n");
   assert.equal(applied.actual[76],"applied");
-  assert.equal(applied.layer.applied,5);
+  assert.equal(applied.layer.applied,4);
 });
 
 test("#38 unmatched identity text stays broken even when YAML indentation or quoting differs",async()=>{
@@ -220,7 +220,7 @@ test("#38 unmatched identity text stays broken even when YAML indentation or quo
     assert.equal(actual[76],"skipped");
     assert.equal(layer.state,"broken");
     assert.deepEqual(layer.broken,[{id:76,status:"skipped"}]);
-    assert.equal(layer.required,5);
+    assert.equal(layer.required,4);
   }
 });
 
@@ -241,7 +241,7 @@ test("#38 malformed, dynamic, inherited or ambiguous persona data stays unknown,
     assert.equal(inspectPresetText(text),"unknown",text);
     const {layer}=await presetReport(text);
     assert.equal(layer.state,"unknown",text);
-    assert.equal(layer.required,5);
+    assert.equal(layer.required,4);
   }
 });
 
@@ -271,17 +271,17 @@ test("#38 unreadable/missing preset stays unknown; reads only selected home and 
 
 test("#38 does not exempt arbitrary optional skips or required missing files",()=>{
   const states=Object.fromEntries(ALL_PATCHES.map(p=>[p.id,"applied"]));
-  states[71]="skipped";states[76]="not_needed";states[21]="missing_file";
+  states[4]="skipped";states[76]="not_needed";states[21]="missing_file";
   const layers=rollupLayers(states,true);
   const identity=layers.find(l=>l.ids.includes(76));
   assert.equal(identity.state,"broken");
-  assert(identity.broken.some(p=>p.id===71));
+  assert(identity.broken.some(p=>p.id===4));
   assert.deepEqual(identity.absent,[76]);
   assert(layers.some(l=>l.broken.some(p=>p.id===21)));
   states[76]="unknown";
   const mixed=rollupLayers(states,true).find(l=>l.ids.includes(76));
   assert.equal(mixed.state,"broken","an uncertain preset must not hide another confirmed failure");
-  assert(mixed.broken.some(p=>p.id===71));
+  assert(mixed.broken.some(p=>p.id===4));
 });
 
 test("observation policy requires every active method in each host layout", async () => {

@@ -214,18 +214,20 @@ test('DSH registry metadata only, preserving IDs across display name changes and
   const current={enabled:false,excludePresets:['old'],postPrompt:'preserved',layers:{boost:false}};
   let live=current;
   const editor={loader:{entries:()=>[entry]},configEditor:{edit:(_,update)=>{live=update(live)}}};
-  const body={base:scopeRevision(current),presetMode:'allowlist',includePresets:['A'],enabled:true,postPrompt:'ignore'};
+  const body={base:scopeRevision(current),presetMode:'exclude',excludePresets:['a'],enabled:true,postPrompt:'ignore'};
   const result=await writeInjectConfig(editor,body,rows);
   assert.equal(result.ok,true);
-  assert.deepEqual(live,{...current,presetMode:'allowlist',includePresets:['A']});
+  assert.deepEqual(live,{...current,presetMode:'exclude',excludePresets:['a']});
   await assert.rejects(writeInjectConfig(editor,{...body,presetMode:'all'},rows),/다른 페이지/);
   data=[{id:'A',name:'改名'},{id:'C',name:'本地'}];
   assert.equal((await listPresets(ctx))[0].name,'改名');
-  assert.deepEqual(describeInjectConfig(live).includePresets,['A']);
-  for(const includePresets of [['B'],['unknown'],['A','A'],[''],null])
-    assert.throws(()=>scopePatch(live,{...body,base:scopeRevision(live),includePresets},rows));
-  const empty=scopePatch(live,{...body,base:scopeRevision(live),includePresets:[]},[]);
-  assert.deepEqual(empty,{presetMode:'allowlist',includePresets:[]});
+  assert.deepEqual(describeInjectConfig(live).excludePresets,['a']);
+  for(const excludePresets of [['b'],['unknown'],['a','a'],[''],null])
+    assert.throws(()=>scopePatch(live,{...body,base:scopeRevision(live),excludePresets},rows));
+  const empty=scopePatch(live,{...body,base:scopeRevision(live),excludePresets:[]},[]);
+  assert.deepEqual(empty,{presetMode:'exclude',excludePresets:[]});
+  const all=scopePatch(live,{base:scopeRevision(live),presetMode:'all'},rows);
+  assert.deepEqual(all,{presetMode:'all',excludePresets:[]});
   assert.deepEqual(await listPresets({agentPresets:{list:()=>[],defaultId:'A'}}),[]);
   for(const bad of [null,{},[{}],[{id:'A'},{id:'A'}]]) {
     data=bad;

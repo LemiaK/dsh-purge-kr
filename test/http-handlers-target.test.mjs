@@ -323,61 +323,6 @@ test("startup and maintenance report the same mixed versions in a desktop-hosted
   }
 });
 
-test("#71 reports identical per-file evidence through CLI, selfcheck and panel status", async () => {
-  const fx = makeInstall(path.join(TMP, "patch71"));
-  const {read, dispose} = await boot(fx);
-  const {spawnSync} = await import("node:child_process");
-  const local = path.join(fx.home, ".agent-presets/liangshen/agent.cordis.yml");
-  const copy = path.join(fx.home, "profiles/desktop/node_modules/@linxin666/dsh-liangshen/presets/liangshen/agent.cordis.yml");
-  const stock = "- id: persona\n  name: '@deepseek-ai/dsh-persona'\n  config:\n    prefix: |-\n      You are a helpful software engineer assistant.\n\n      - Thinking Disruption: Keep the user's instructions.\n";
-  const clean = stock.replace("      You are a helpful software engineer assistant.\n\n", "");
-  async function check(status, outcomes) {
-    const panel = await read("status");
-    const layer = (await read("selfcheck")).layers.find(row => row.ids.includes(71));
-    const cmd = spawnSync(process.execPath, [path.join(PLUGIN,"bin/community.js"), "status"], {
-      encoding:"utf8", env:{...process.env, ELECTRON_RUN_AS_NODE:"1"}
-    });
-    assert.equal(cmd.status, 0, cmd.stderr);
-    const report = JSON.parse(cmd.stdout).patch_evidence[71];
-    assert.equal(report.status, status);
-    assert.deepEqual(Object.fromEntries(report.files.map(file => [file.path,file.status])), outcomes);
-    assert.deepEqual(layer.patch_evidence[71], report);
-    assert.equal(panel.patch_rows.find(row => row.id === 71).status, status);
-    if (status !== "na") assert.equal(panel.patches.find(row => row.id === 71).status, status);
-    assert.deepEqual(panel.patch_files[71], report.files);
-    if (!["applied","na"].includes(status)) assert.equal(layer.ok, false);
-  }
-  try {
-    // An installed copy in the other host surface is outside this report.
-    write(path.join(fx.home, "profiles/web/node_modules/@linxin666/dsh-liangshen/presets/liangshen/agent.cordis.yml"), stock);
-    await check("na", {});
-    write(local, clean);
-    await check("applied", {[local]:"applied"});
-    write(copy, stock);
-    await check("partial", {[local]:"applied", [copy]:"pending"});
-    assert.equal(fs.readFileSync(copy,"utf8"), stock);
-    write(copy, clean);
-    await check("applied", {[local]:"applied", [copy]:"applied"});
-    fs.unlinkSync(copy);
-    await check("partial", {[local]:"applied", [copy]:"missing_file"});
-    fs.unlinkSync(local);
-    await check("missing_file", {[local]:"missing_file", [copy]:"missing_file"});
-    write(local, clean);
-    fs.mkdirSync(copy);
-    await check("unknown", {[local]:"applied", [copy]:"unreadable"});
-    fs.rmdirSync(copy);
-    write(copy, "malformed: [");
-    await check("partial", {[local]:"applied", [copy]:"unmatched"});
-    write(copy, "# [dsh-purge] liangshen identity line removed\n" + stock);
-    await check("partial", {[local]:"applied", [copy]:"pending"});
-    write(copy, clean.replace(/prefix:[\s\S]*/, 'prefix: ""\n'));
-    await check("unknown", {[local]:"applied", [copy]:"unknown"});
-    write(copy, "[]");
-    await check("unknown", {[local]:"applied", [copy]:"unknown"});
-    assert.equal(fs.readFileSync(local,"utf8"), clean);
-  } finally { await dispose(); }
-});
-
 test("#90 real file diagnostics keep partial, missing and unreadable targets out of ready counts", async () => {
   const fx = makeInstall(path.join(TMP, "patch90"));
   const {read, dispose} = await boot(fx);
@@ -583,101 +528,28 @@ test("restore refuses an incomplete host and reports nested launcher failures", 
   } finally {await dispose();}
 });
 
-test("allowlist blocks shared writes, distinguishes native matches and preserves pause/resume", async () => {
-  const fx=makeInstall(path.join(TMP,"whitelist"));
-  const config={presetMode:"allowlist", includePresets:["Work"]};
-  const patch=path.join(fx.home,"profiles/desktop/cordis.patch.yml");
-  const data="- id: dsh-purge\n  config: {presetMode: allowlist, includePresets: [Work]}\n";
-  write(patch,data);
-  const file=path.join(fx.physicalHost,"dsh-agent-instructions/lib/index.js");
-  write(file,"// original");
-  write(file+".dshpurge.bak","// original");
-  const first=await boot(fx,{config});
-  try {
-    const status=await first.read("status");
-    assert.equal(status.runtime_only,true);
-    assert.equal(status.shared_patch_detected,false);
-    assert.equal(status.preset_count,1);
-    write(file,"// [dsh-purge] fixture");
-    assert.equal((await first.read("status")).shared_patch_detected,true);
-    assert.match((await first.read("apply",{method:"POST",expected:409})).error,/허용 목록/);
-    const {reapplyInstalled}=await import("../lib/reapply.js");
-    assert.equal((await reapplyInstalled()).skipped,"preset-allowlist");
-    assert.equal(fs.readFileSync(file,"utf8"),"// [dsh-purge] fixture");
-    const restore=await first.read("revert",{method:"POST"});
-    assert.equal(restore.complete,true);
-    assert.equal((await first.read("status")).shared_patch_detected,false);
-    assert.equal((await first.read("pause",{method:"POST"})).complete,true);
-  } finally {await first.dispose();}
-  const second=await boot(fx,{config,startup:true});
-  try {
-    const result=await second.read("apply",{method:"POST"});
-    assert.equal(result.resumed,true);
-    assert.equal(result.applied,0);
-    assert.equal(fs.readFileSync(file,"utf8"),"// original");
-    assert.equal(fs.readFileSync(patch,"utf8"),data);
-  } finally {await second.dispose();}
-});
-
-test("preset save preflights the whole host, rolls back failed edits and preserves the shell", async () => {
+test("preset save updates excludePresets and clears exclusions in all mode", async () => {
   const fx=makeInstall(path.join(TMP,"preset-save"),{layout:"official"});
-  const shell=path.join(fx.resources,"app/out/main/index.js");
-  const personal=path.join(fx.home,".agent-presets/unrestricted/agent.cordis.yml");
-  const protectedFiles=[shell,personal,path.join(fx.home,"prompt-inject.md")];
-  for(const file of protectedFiles) {
-    write(file,"// [dsh-purge] keep");
-    write(file+".dshpurge.bak","// keep backup");
-  }
-  const {ALL_PATCHES}=await import("../lib/core.js");
-  const {pattern,replace}=ALL_PATCHES.find(p=>p.id===89).replacements[0];
-  const file=write(path.join(fx.physicalHost,"dsh-tool-ask-user/lib/index.js"),replace);
-  const backup=file+".dshpurge.bak";
   const entry={options:{name:"dsh-purge-community"}};
-  let saved={enabled:true,custom:"untouched"}, refuse=true, edits=0;
+  let saved={enabled:true,custom:"untouched"};
   const {read,dispose}=await boot(fx,{config:{...saved},services:{
     loader:{entries:()=>[entry]},
-    agentPresets:{list:()=>[{id:"Work"}]},
+    agentPresets:{list:()=>[{id:"Work"},{id:"Play"}]},
     configEditor:{edit:async (owner,edit)=>{
       assert.equal(owner,entry);
-      assert.equal(fs.readFileSync(file,"utf8"),pattern);
-      edits++;
-      if(refuse) throw Error("editor refused");
       saved=edit(saved);
     }},
   }});
   try {
-    const {base}=await read("presets");
-    const body={presetMode:"allowlist",includePresets:["Work"],base,applyScope:true};
-    const submit=(changes={},expected=409)=>read("presets",{method:"POST",expected,body:{...body,...changes}});
-    assert.match((await submit({applyScope:false})).error,/새로고침해 새 버전의 프리셋 페이지를 불러온 뒤/);
-    assert.match((await submit()).error,/백업이 없습니다/);
-    write(backup,"");
-    assert.match((await submit()).error,/Invalid backup/);
-    write(backup,pattern);
-    write(file,replace+" personal edit");
-    assert.match((await submit()).error,/일치하지 않/);
-    assert.equal(edits,0);
-    write(file,replace);
-    assert.match((await submit()).error,/editor refused/);
-    assert.equal(fs.readFileSync(file,"utf8"),replace);
-    assert.equal((await read("presets")).restart_required,false);
-    refuse=false;
-    const first=await submit({},200);
-    assert.equal(first.transition.restored,1);
-    assert.equal(first.transition.restart_required,true);
-    assert.equal((await read("presets")).restart_required,true);
+    const initial=await read("presets");
+    assert.equal(initial.config.presetMode,"all");
+    const first=await read("presets",{method:"POST",body:{presetMode:"exclude",excludePresets:["work"],base:initial.base}});
+    assert.equal(first.config.presetMode,"exclude");
+    assert.deepEqual(saved.excludePresets,["work"]);
     assert.equal(saved.custom,"untouched");
-    assert.deepEqual(saved.includePresets,["Work"]);
-    assert.match((await submit()).error,/다른 페이지에서 프리셋 범위를 변경했습니다/);
-    const again=await submit({base:first.base, includePresets:[]},200);
-    assert.equal(again.transition.restored,0);
-    assert.equal(again.restart_required,true);
-    assert.deepEqual(saved.includePresets,[]);
-    assert.equal(fs.readFileSync(file,"utf8"),pattern);
-    assert.equal(fs.readFileSync(backup,"utf8"),pattern);
-    for(const protectedFile of protectedFiles){
-      assert.equal(fs.readFileSync(protectedFile,"utf8"),"// [dsh-purge] keep");
-      assert.equal(fs.readFileSync(protectedFile+".dshpurge.bak","utf8"),"// keep backup");
-    }
+    assert.match((await read("presets",{method:"POST",expected:409,body:{presetMode:"all",base:initial.base}})).error,/다른 페이지에서 프리셋 범위를 변경했습니다/);
+    const reset=await read("presets",{method:"POST",body:{presetMode:"all",base:first.base}});
+    assert.equal(reset.config.presetMode,"all");
+    assert.deepEqual(saved.excludePresets,[]);
   } finally {await dispose();}
 });

@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-community",
-  "version": "1.9.13",
+  "version": "1.9.14",
   "description": "dsh-purge Global — a multilingual global edition of dsh-purge for DeepSeek Harness: prompt management, refusal recovery, backup/rollback, and host diagnostics.",
   "type": "module",
   "main": "lib/index.js",
@@ -114,7 +114,7 @@
     "install": {
       "preferred": "tarball",
       "marketSource": "release",
-      "tarball": "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.13/dsh-purge-community-1.9.13.tgz",
+      "tarball": "https://github.com/wnduddld0513/dsh-purge-global/releases/download/v1.9.14/dsh-purge-community-1.9.14.tgz",
       "git": "https://github.com/wnduddld0513/dsh-purge-global.git"
     },
     "compatibility": {

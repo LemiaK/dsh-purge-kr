@@ -15,11 +15,11 @@
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-当前版本 **1.9.13** · 支持 **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [兼容性](docs/compatibility.md)
+当前版本 **1.9.14** · 支持 **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [兼容性](docs/compatibility.md)
 
 从先前的韩语分支（`dsh-purge-kr`）切换为全新的英文单一默认提示词后，**dsh-purge Global** 现已支持多语言使用。本项目作为独立分支持续扩展并维护多语言支持，同时完整保留原作者（[YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)）及上游社区分支（[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)）的署名、版权与 MIT 许可证。
 
-[通过智能体或手动安装](#installation) · [发布说明](docs/releases/1.9.13.md) · [下载](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+[通过智能体或手动安装](#installation) · [发布说明](docs/releases/1.9.14.md) · [下载](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

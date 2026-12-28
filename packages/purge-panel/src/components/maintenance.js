@@ -533,74 +533,78 @@ export function UpdatePreferences({
 
   return h(
     "div",
-    { "aria-label": t("maint.preferences"), className: "pg-list" },
+    { className: "pg-sec", "aria-label": t("maint.preferences") },
     h(
       "div",
-      { className: "pg-row" },
+      { className: "pg-list" },
       h(
         "div",
-        { className: "pg-row-body" },
-        h("div", { className: "pg-row-title" }, t("maint.auto")),
-        h("p", { className: "pg-row-desc" }, t("maint.autoHint")),
-      ),
-      h(
-        "div",
-        { className: "pg-row-ctrl" },
+        { className: "pg-row" },
         h(
-          "select",
-          {
-            "aria-label": t("maint.interval"),
-            value: value.intervalHours,
-            disabled: saving || !value.autoCheck,
-            onChange: (e) => save({ intervalHours: Number(e.target.value) }),
-          },
-          [...new Set([1, 6, 12, 24, value.intervalHours])]
-            .sort((a, b) => a - b)
-            .map((v) =>
-              h("option", { key: v, value: v }, t("maint.every", { n: v })),
-            ),
+          "div",
+          { className: "pg-row-body" },
+          h("div", { className: "pg-row-title" }, t("maint.auto")),
+          h("p", { className: "pg-row-desc" }, t("maint.autoHint")),
         ),
-        onOpenChannel
-          ? h(
-              Btn,
-              {
-                tiny: true,
-                disabled: saving,
-                onClick: () => onOpenChannel(),
-              },
-              tr("updch.open", "업데이트 채널"),
-            )
-          : null,
-        h("input", {
-          type: "checkbox",
-          className: "pg-switch",
-          checked: value.autoCheck,
-          disabled: saving,
-          onChange: (e) => save({ autoCheck: e.target.checked }),
-          "aria-label": t("maint.auto"),
-        }),
+        h(
+          "div",
+          { className: "pg-row-ctrl" },
+          h(
+            "select",
+            {
+              "aria-label": t("maint.interval"),
+              value: value.intervalHours,
+              disabled: saving || !value.autoCheck,
+              onChange: (e) => save({ intervalHours: Number(e.target.value) }),
+            },
+            [...new Set([1, 6, 12, 24, value.intervalHours])]
+              .sort((a, b) => a - b)
+              .map((v) =>
+                h("option", { key: v, value: v }, t("maint.every", { n: v })),
+              ),
+          ),
+          onOpenChannel
+            ? h(
+                Btn,
+                {
+                  tiny: true,
+                  disabled: saving,
+                  onClick: () => onOpenChannel(),
+                },
+                tr("updch.open", "업데이트 채널"),
+              )
+            : null,
+          h("input", {
+            type: "checkbox",
+            className: "pg-switch",
+            checked: value.autoCheck,
+            disabled: saving,
+            onChange: (e) => save({ autoCheck: e.target.checked }),
+            "aria-label": t("maint.auto"),
+          }),
+        ),
       ),
-    ),
-    h(
-      "div",
-      { className: "pg-row" },
       h(
         "div",
-        { className: "pg-row-body" },
-        h("div", { className: "pg-row-title" }, t("maint.install")),
-        h("p", { className: "pg-row-desc" }, t("maint.installHint")),
-      ),
-      h(
-        "div",
-        { className: "pg-row-ctrl" },
-        h("input", {
-          type: "checkbox",
-          className: "pg-switch",
-          checked: value.autoInstall,
-          disabled: saving,
-          onChange: (e) => save({ autoInstall: e.target.checked }),
-          "aria-label": t("maint.install"),
-        }),
+        { className: "pg-row" },
+        h(
+          "div",
+          { className: "pg-row-body" },
+          h("div", { className: "pg-row-title" }, t("maint.install")),
+          h("p", { className: "pg-row-desc" }, t("maint.installHint")),
+        ),
+        h(
+          "div",
+          { className: "pg-row-ctrl" },
+          h("input", {
+            type: "checkbox",
+            className: "pg-switch",
+            checked: value.autoInstall,
+            disabled: saving,
+            onChange: (e) => save({ autoInstall: e.target.checked }),
+            "aria-label": t("maint.install"),
+          }),
+        ),
       ),
     ),
     h(
@@ -946,7 +950,24 @@ export function CommunityMaintenance({
       h(
         "div",
         { className: "pg-sec-head" },
-        h("h3", { className: "pg-sec-title" }, t("maint.updatesHeading")),
+        h(
+          "div",
+          { className: "pg-sec-title-group" },
+          h("h3", { className: "pg-sec-title" }, t("maint.updatesHeading")),
+          value &&
+            h(
+              "p",
+              { className: "pg-muted" },
+              (value.update_preferences?.proxyUrl
+                ? tr("updch.state.proxy", "업데이트 프록시: ") +
+                  value.update_preferences.proxyUrl
+                : tr("updch.state.direct", "시스템 프록시 사용")) +
+                " · " +
+                (value.update_preferences?.hasGithubToken
+                  ? tr("updch.state.token.on", "GitHub 토큰 설정됨")
+                  : tr("updch.state.token.off", "GitHub 토큰 미설정")),
+            ),
+        ),
         h(
           "div",
           { className: "pg-actions-row" },
@@ -958,6 +979,7 @@ export function CommunityMaintenance({
           h(
             "a",
             {
+              className: "dshpp-btn dshpp-btn-tiny",
               href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
               target: "_blank",
               rel: "noreferrer",
@@ -966,19 +988,6 @@ export function CommunityMaintenance({
           ),
         ),
       ),
-      value &&
-        h(
-          "p",
-          { className: "pg-muted" },
-          (value.update_preferences?.proxyUrl
-            ? tr("updch.state.proxy", "업데이트 프록시: ") +
-              value.update_preferences.proxyUrl
-            : tr("updch.state.direct", "시스템 프록시 사용")) +
-            " · " +
-            (value.update_preferences?.hasGithubToken
-              ? tr("updch.state.token.on", "GitHub 토큰 설정됨")
-              : tr("updch.state.token.off", "GitHub 토큰 미설정")),
-        ),
       releases?.length
         ? h(
             "div",

@@ -133,28 +133,27 @@ try {
   assert.equal(await page.getByText('권한 패치 (제거됨)',{exact:true}).count(),0);
   await tab('프리셋').click();
   const panel=page.locator('.dshpp-presets');
-  const mode=name=>panel.getByRole('button',{name,exact:true});
-  await mode('허용 목록').click();
-  const boxes=panel.locator('input[type=checkbox]:enabled');
-  await boxes.first().waitFor();
-  assert.equal(await panel.locator('input:checked').count(),0);
-  const id=await boxes.first().inputValue();
-  await boxes.first().check();
+  const master=panel.getByLabel('모든 프리셋',{exact:true});
+  await master.waitFor();
+  assert.equal(await master.isChecked(),false);
+  const firstPreset=panel.locator('.dshpp-scope-expand input[type=checkbox]:enabled').first();
+  await firstPreset.waitFor();
+  const id=await firstPreset.inputValue();
+  await firstPreset.uncheck();
 
   const saved=page.waitForResponse(r=>r.url().endsWith('/dsh-purge/presets') && r.request().method()==='POST');
-  await mode('저장 및 적용').click();
+  await panel.getByRole('button',{name:'범위 저장',exact:true}).click();
   const result=await saved;
   assert.equal(result.status(),200,result.ok()?'':(await result.text()).slice(0,300));
-  assert.deepEqual((await result.json()).config.includePresets,[id]);
+  assert.deepEqual((await result.json()).config.excludePresets,['fixture',id.toLowerCase()]);
   await page.reload();
   await openPanel();
   await tab('프리셋').click();
-  await panel.locator('input:checked').waitFor();
-  assert.equal(await panel.locator('input:checked').inputValue(),id);
-  assert.equal(await mode('허용 목록').getAttribute('aria-pressed'),'true');
+  await master.waitFor();
+  assert.equal(await master.isChecked(),false);
+  assert.equal(await panel.locator(`.dshpp-scope-expand input[value="${id}"]`).isChecked(),false);
   await tab('상태').click();
-  await page.getByText(/허용 목록 · 1개|허용 목록 모드 · 프리셋 1개 선택/).first().waitFor();
-  assert.equal(await page.locator(".dshpp-btn-apply:visible").count(),0);
+  await page.getByText(/제외 2개/).first().waitFor();
   await tab('규칙').click();
   await page.getByText(/등록된 규칙이 없습니다/).first().waitFor();
   await tab('스킬').click();
@@ -165,9 +164,9 @@ try {
     assert.equal((await fetch(new URL(url,launch))).status,401,route);
   }
   const updated=yaml.parse(await readFile(savedConfig,'utf8'));
-  assert.deepEqual(updated.find(row=>row.id==='dsh-purge')?.config,{...config,presetMode:'allowlist',includePresets:[id]});
+  assert.deepEqual(updated.find(row=>row.id==='dsh-purge')?.config,{...config,presetMode:'exclude',excludePresets:['fixture',id.toLowerCase()]});
   assert.equal(await readFile(prompt,'utf8'),'Original fixture prompt.\n');
-  console.log('PASS: live DSH registry, allowlist, reload and personal settings');
+  console.log('PASS: live DSH registry, exclude toggle, reload and personal settings');
   console.log('PASS: off at startup, on, off, reload, owner-only panel and saved settings');
 } finally {
   await browser?.close();

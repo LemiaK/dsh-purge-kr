@@ -171,7 +171,7 @@ export function InjectSettings() {
 
   return h(
     "section",
-    { className: "dshpp-composer-settings" },
+    { className: "pg-sec dshpp-composer-settings" },
     h(
       "div",
       { className: "pg-sec-head" },

@@ -202,10 +202,7 @@ export function statusConclusion(state, counts) {
   if (
     state.runtime_issue ||
     state.runtime_repair?.error ||
-    state.shared_patch_error ||
-    state.shared_patch_detected ||
     state.preset_mode === "invalid" ||
-    state.liangshen_prompt?.ok === false ||
     state.compatibility?.level === "mixed" ||
     state.host_layout?.process?.matches_target === false ||
     !!state.host_layout?.errors?.length ||
@@ -219,7 +216,7 @@ export function statusConclusion(state, counts) {
       "backup_missing",
       "archive_reappeared",
     ].includes(state.asar_handoff?.phase) ||
-    (!state.runtime_only && counts?.issues)
+    counts?.issues
   )
     return "issues";
   if (
@@ -231,15 +228,13 @@ export function statusConclusion(state, counts) {
     return "working";
   const runtime = state.runtime_evidence?.host_patches?.state;
   if (
-    state.preset_restart_required ||
     state.boot_full_quit ||
     state.versions?.restart_required ||
     ["ready", "waiting_for_quit"].includes(state.asar_handoff?.phase) ||
-    (!state.runtime_only && runtime === "pending_reload")
+    runtime === "pending_reload"
   )
     return "restart";
   if (state.enabled === false) return "disabled";
-  if (state.runtime_only) return "scoped";
   if (!state.ai_base) return state.asar_still_sealed ? "sealed" : "missing";
   if (counts?.pending) return "pending";
   if (!counts?.denom || state.legacyPermissions || state.patches_lost)

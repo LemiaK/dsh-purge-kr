@@ -27,7 +27,6 @@ function printStatus(state) {
   out.push(`  shim 디렉터리   ${state.shim_dir || "미확인 / not found"}`);
   out.push(`  백업 / backup  ${state.has_backup ? "있음 / yes" : "없음 / no"}`);
   out.push(`  주입 파일       ${state.override_path}`);
-  for (const row of state.liangshen_prompt?.files || []) out.push(["  량신 프롬프트",row.status,row.file,row.error].filter(Boolean).join(" "));
   if (state.host_layout) out.push("  실행 진입 증거   " + state.host_layout.note);
   if (state.asar_handoff?.phase === "failed") out.push("  패키지 교체 실패, 디스크 카운트만으로 로드 여부를 확인할 수 없습니다 " + (state.asar_handoff.detail || ""));
   out.push(`  주입 상태       ${state.override_status}`);
@@ -37,9 +36,6 @@ function printStatus(state) {
     const s = state.patch_status[p.id];
     const mark = s === "applied" ? "✓" : s === "pending" ? "✗" : "·";
     out.push(`    ${mark} [#${String(p.id).padEnd(2)}] ${p.name.padEnd(30)} ${p.layer}/${p.layer_en} — ${s}`);
-    if (p.id === 71) {
-      for (const file of state.patch_files?.[71] || []) out.push(`      ${file.status}  ${file.path}`);
-    }
   }
   out.push("");
   out.push(`  shim: dsh.cmd=${state.shim_cmd}  dsh.ps1=${state.shim_ps1}  dsh=${state.shim_bin}`);
@@ -67,12 +63,6 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
   console.log("");
 
   if (mode === "--apply") {
-    const {profileRuntimeOnly} = await import("../lib/profile-scope.mjs");
-    if (profileRuntimeOnly(state.dsh_home)) {
-      console.error("[ERROR] 허용 목록 모드에서는 공유 호스트 패치를 적용할 수 없습니다.");
-      process.exitCode = 1;
-      return;
-    }
     let failed = false;
     const desktop = state.surface === "desktop" && process.platform === "win32";
     if (!state.ai_base && !desktop) {
@@ -104,8 +94,7 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     failed = selected ? !selected.complete : summary.failed.length > 0;
     const flashHost = hosts[0]?.aiBase || state.ai_base;
     const flash = selected?.flash ?? hostCore.silenceCmdFlash(flashHost);
-    console.log(`  cmd-flash=${flash.entry} phase-1=${flash.phase1} ok=${flash.ok}`);
-    for (const row of flash.liangshenDetails?.files || []) console.log(["  량신 프롬프트",row.status,row.file,row.error].filter(Boolean).join(" "));
+    console.log(`  cmd-flash=${flash.entry} ok=${flash.ok}`);
     if (flash.ok === false) failed = true;
     if (hosts.length > 1) {
       console.log(`  다중 호스트 / multi-host: ${hosts.length}개 @deepseek-ai 정리됨`);

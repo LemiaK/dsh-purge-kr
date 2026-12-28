@@ -151,29 +151,3 @@ test("failed archive handoff distinguishes measured startup from unknown entry",
     assert.doesNotMatch(result, /교체 완료/);
   }
 });
-
-test("Liangshen drift remains visible alongside a successfully patched copy", () => {
-  const render = (liangshen_prompt) =>
-    renderToStaticMarkup(
-      React.createElement(sandbox.module.exports.LiangshenNotice, {
-        info: { liangshen_prompt },
-      }),
-    );
-  assert.equal(render({ status: "missing", files: [] }), "");
-  const html = render({
-    status: "pattern_miss",
-    ok: false,
-    files: [
-      { file: "a/minimal-prompt.mjs", status: "already" },
-      {
-        file: "b/minimal-prompt.mjs",
-        status: "pattern_miss",
-        error: "<changed>",
-      },
-    ],
-  });
-  assert.match(html, /필터 조건 불일치/);
-  assert.match(html, /b\/minimal-prompt.mjs/);
-  assert.match(html, /&lt;changed&gt;/);
-  assert.match(html, /기록 완료/);
-});

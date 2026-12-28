@@ -145,7 +145,6 @@ function apiTimeoutMs(p, init) {
     return method === "POST" ? 6e5 : 2e4;
   if (path2.indexOf("/dsh-purge/update") !== -1)
     return method === "POST" ? 18e4 : 45e3;
-  if (path2.includes("/dsh-purge/liangshen") && method === "POST") return 21e4;
   if (path2.indexOf("/dsh-purge/uninstall") !== -1) return 9e4;
   if (path2.indexOf("/dsh-purge/skill") !== -1)
     return method === "POST" ? 12e4 : 2e4;
@@ -342,7 +341,7 @@ var compaction_guard_default = "/* Compaction guard notice (global shell overlay
 var native_default = '.dshpp-native.dshpp-root {\n  --dshpp-display: inherit;\n  --dshpp-sans: inherit;\n  --dshpp-paper: var(--dsw-alias-bg-base, transparent);\n  --dshpp-bg: transparent;\n  --dshpp-line: var(--dsw-alias-border-l1, #ddd);\n  --dshpp-ink: var(--dsw-alias-label-primary, #171717);\n  --dshpp-mute: var(--dsw-alias-label-secondary, #777);\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4775ed);\n  --dshpp-fill: var(--dsw-alias-interactive-bg-hover, #f3f3f3);\n  container: purge-settings / inline-size;\n  font: inherit;\n  font-size: var(--dsh-content-font-size, 14px);\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  max-width: none;\n  padding: 0;\n  gap: 0;\n  border-radius: 0;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.dshpp-native * {\n  box-sizing: border-box;\n}\n.dshpp-native [hidden] {\n  display: none !important;\n}\n.dshpp-native-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 20px 20px 12px;\n  gap: 12px;\n  flex: none;\n}\n.dshpp-native-head h2 {\n  font: inherit;\n  font-size: 1.3em;\n  font-weight: 600;\n  margin: 0;\n}\n.dshpp-native-head p {\n  margin: 4px 0 0;\n  font-size: 0.85em;\n  color: var(--dshpp-mute);\n}\n.dshpp-native-badge {\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n.dshpp-native-nav {\n  display: flex;\n  gap: 4px;\n  padding: 0 16px;\n  border-bottom: 1px solid var(--dshpp-line);\n  flex: none;\n  overflow-x: auto;\n}\n.dshpp-native-nav button {\n  font: inherit;\n  font-size: 0.92em;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: none;\n  color: var(--dshpp-mute);\n  padding: 10px 8px;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.dshpp-native-nav button[aria-pressed="true"] {\n  color: var(--dshpp-ink);\n  border-bottom-color: var(--dshpp-accent);\n}\n.dshpp-native-content {\n  min-height: 0;\n  flex: 1;\n  overflow: auto;\n  padding: 16px 20px;\n  scrollbar-gutter: stable;\n  overscroll-behavior: contain;\n}\n.dshpp-native .dshpp-panel {\n  border: 0;\n  border-radius: 0;\n  padding: 0;\n  background: transparent;\n  min-width: 0;\n}\n.dshpp-native\n  :is(\n    h3,\n    h4,\n    .dshpp-title,\n    .dshpp-group-h strong,\n    .dshpp-metric b,\n    .dshpp-now-ver,\n    .dshpp-edition-name\n  ) {\n  font-family: inherit;\n  font-size: 1em;\n  letter-spacing: normal;\n  font-weight: 550;\n}\n.dshpp-native .dshpp-metric b {\n  font-size: 1.12em;\n}\n.dshpp-native .dshpp-head {\n  margin-bottom: 12px;\n}\n.dshpp-native .dshpp-sub {\n  margin-top: 0;\n  flex-wrap: wrap;\n}\n.dshpp-native :is(button, input, select, textarea) {\n  font-family: inherit;\n  box-shadow: none;\n  background-image: none;\n  max-width: 100%;\n}\n.dshpp-native .dshpp-btn {\n  font-size: 0.9em;\n  min-height: 32px;\n  border-radius: 7px;\n  padding: 6px 10px;\n  transform: none;\n  box-shadow: none;\n}\n.dshpp-native .dshpp-btn:hover:not(:disabled) {\n  background: var(--dshpp-fill);\n  box-shadow: none;\n  transform: none;\n}\n.dshpp-native .dshpp-btn-primary {\n  background: var(--dsw-alias-label-primary, #171717);\n  color: var(\n    --dsw-alias-label-primary-inverted,\n    var(--dsw-alias-bg-layer-1, #fff)\n  );\n  border-color: transparent;\n}\n.dshpp-native .dshpp-btn-primary:hover:not(:disabled) {\n  opacity: 0.85;\n  background: var(--dsw-alias-label-primary, #171717);\n}\n.dshpp-native :is(button, input, select, textarea):focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 2px;\n  box-shadow: none;\n}\n.dshpp-native .dshpp-area {\n  font-family: inherit;\n  font-size: 0.92em;\n  line-height: 1.6;\n  min-height: 260px;\n  width: 100%;\n  border-radius: 8px;\n  background: transparent;\n  color: inherit;\n}\n.dshpp-native .dshpp-field {\n  font-size: 0.92em;\n  background: transparent;\n  color: inherit;\n}\n.dshpp-native .dshpp-metrics {\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.dshpp-native .dshpp-metric:nth-child(2) {\n  display: none;\n}\n.dshpp-native .dshpp-metric {\n  min-height: 60px;\n  padding: 12px;\n  background: var(--dshpp-fill);\n  border: 0;\n}\n.dshpp-native .dshpp-metric span {\n  font-size: 0.85em;\n}\n.dshpp-native .dshpp-editions {\n  margin: 10px 0;\n  border: 0;\n}\n.dshpp-native summary {\n  cursor: pointer;\n  color: var(--dshpp-mute);\n  padding: 8px 0;\n  font-size: 0.9em;\n}\n.dshpp-native .dshpp-edition {\n  grid-template-columns: 1fr auto;\n  gap: 8px;\n}\n.dshpp-native .dshpp-edition-name {\n  grid-column: 1/-1;\n}\n.dshpp-native .dshpp-edition .dshpp-btn {\n  min-width: 0;\n}\n.dshpp-native .dshpp-table {\n  table-layout: fixed;\n  font-size: 0.83em;\n}\n.dshpp-native .dshpp-table td {\n  word-break: break-word;\n  padding: 8px;\n}\n.dshpp-native .dshpp-table th {\n  padding: 8px;\n}\n.dshpp-native .dshpp-group-h {\n  flex-wrap: wrap;\n  gap: 6px;\n}\n.dshpp-native .dshpp-group-h em {\n  font-size: 0.85em;\n}\n.dshpp-native .dshpp-row {\n  gap: 8px;\n}\n.dshpp-native .dshpp-hint {\n  font-size: 0.85em !important;\n  line-height: 1.6;\n  color: var(--dshpp-mute);\n}\n.dshpp-native .dshpp-more {\n  border-top: 1px solid var(--dshpp-line);\n  padding-top: 20px;\n  margin-top: 24px;\n}\n.dshpp-native .dshpp-more p {\n  font-size: 0.9em;\n  line-height: 1.6;\n  color: var(--dshpp-mute);\n}\n.dshpp-native .dshpp-attribution {\n  margin-top: 32px;\n  font-size: 0.78em !important;\n}\n\n/* \uB4DC\uB9B4 \uCF58\uC194: \uC61B \uBC84\uC804\uC740 \uB4DC\uB798\uADF8 \uAC00\uB2A5\uD55C \uD50C\uB85C\uD305 \uCC3D\uC5D0\uC11C \uB3CC\uC558\uC9C0\uB9CC, \uC9C0\uAE08\uC740 \uC624\uB978\uCABD \uC0AC\uC774\uB4DC\uBC14\uC5D0 \uB0B4\uC7A5\uB418\uBBC0\uB85C \uC2A4\uC2A4\uB85C \uB192\uC774\uB97C \uC7A1\uACE0 \uC2A4\uD06C\uB864\uC744 \uD5C8\uC6A9\uD574\uC57C \uD55C\uB2E4 */\n.dshpp-native-drill {\n  width: 100%;\n  min-width: 0;\n  min-height: 72vh;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding-bottom: 24px;\n  box-sizing: border-box;\n}\n.dshpp-native-drill > .rt-dock.rt-embedded {\n  flex: 1 1 auto;\n  min-height: 0;\n  min-width: 0;\n  width: 100%;\n  height: auto;\n  overflow: visible;\n}\n/* \uC624\uB978\uCABD \uC0AC\uC774\uB4DC\uBC14\uB294 \uC544\uC8FC \uC881\uB2E4: \uC548\uCABD\uC758 \uBAA8\uB4E0 flex \uD589\uC774 \uC904\uBC14\uAFC8\uB420 \uC218 \uC788\uC5B4\uC57C \uD558\uACE0, \uC785\uB825\uCC3D\uC774 \uD615\uC81C \uC694\uC18C\uB97C 1ch \uD3ED\uC73C\uB85C \uBC00\uC5B4\uB0B4\uBA74 \uC548 \uB41C\uB2E4 */\n.dshpp-native-drill .rt-dock,\n.dshpp-native-drill .rt-dock * {\n  box-sizing: border-box;\n  min-width: 0;\n  word-break: normal;\n  overflow-wrap: anywhere;\n}\n.dshpp-native-drill .rt-dock input,\n.dshpp-native-drill .rt-dock textarea,\n.dshpp-native-drill .rt-dock select {\n  width: 100%;\n  max-width: 100%;\n}\n\n/* "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110"\uACFC "\uC790\uB3D9 \uD655\uC778 / N\uC2DC\uAC04\uB9C8\uB2E4"\uB97C \uD55C \uC904\uC5D0 \uB098\uB780\uD788: \uB192\uC774, \uBAA8\uC11C\uB9AC \uBC18\uACBD, \uAE00\uC790 \uD06C\uAE30\uB97C select \uC5D0 \uB9DE\uCD98\uB2E4.\n   \uAC19\uC740 \uCEF4\uD3EC\uB10C\uD2B8\uAC00 \uD50C\uB7EC\uADF8\uC778 \uC124\uC815 \uD398\uC774\uC9C0(.dshpp-native)\uC640 \uC67C\uCABD Purge \uC804\uCCB4 \uD398\uC774\uC9C0(.dshpp-page)\uC5D0 \uB3D9\uC2DC\uC5D0 \uBD99\uACE0,\n   \uB450 \uACF3\uC758 \uB8E8\uD2B8 class \uAC00 \uB2EC\uB77C \uC120\uD0DD\uC790\uAC00 \uC591\uCABD\uC744 \uBAA8\uB450 \uB36E\uC5B4\uC57C \uD55C\uB2E4. */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-open {\n  min-height: 32px;\n  padding: 4px 12px;\n  border-radius: 7px;\n  font-size: 0.9em;\n  white-space: nowrap;\n}\n/* \uC61B \uBC84\uC804\uC758 \uC81C\uBAA9 \uD589 \uC624\uB978\uCABD \uC815\uB82C \uB808\uC774\uC544\uC6C3\uC740 \uC678\uBD80 \uD638\uCD9C \uAC00\uB2A5\uC131\uC744 \uC704\uD574 \uB0A8\uACA8 \uB450\uC9C0\uB9CC, \uC8FC \uC9C4\uC785\uC810\uC740 \uC774\uBBF8 \uC124\uC815 \uD589\uC73C\uB85C \uC62E\uACBC\uB2E4. */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-head h3 {\n  margin: 0;\n}\n/* \uC5C5\uB370\uC774\uD2B8 \uCC44\uB110 \uB300\uD654\uC0C1\uC790: \uD328\uB110\uC5D0\uB294 \uBBFF\uC744 \uB9CC\uD55C react-dom portal \uC774 \uC5C6\uC5B4 \uACE0\uC815 \uC704\uCE58 + \uC624\uBC84\uB808\uC774\uB85C \uC9C1\uC811 \uAD6C\uD604\uD55C\uB2E4 */\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 12050;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgba(0, 0, 0, 0.55);\n  pointer-events: auto;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-card {\n  width: min(440px, 100%);\n  max-height: min(88vh, 720px);\n  overflow: auto;\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 18px;\n  border-radius: 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-layer-1, #fffcf7);\n  color: var(--dshpp-ink);\n  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-title {\n  margin: 0 0 2px;\n  font-family: inherit;\n  font-size: 1em;\n  font-weight: 600;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-label {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  font-size: 0.88em;\n  color: var(--dshpp-mute);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-field {\n  width: 100%;\n  min-width: 0;\n  font-size: 0.92em;\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.88em;\n  color: var(--dshpp-mute);\n}\n:is(.dshpp-native, .dshpp-page) .dshpp-updch-ops {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 4px;\n}\n\n:is(.dshpp-native, .dshpp-page) .dshpp-composer-settings {\n  padding-block: 2px 8px;\n  margin-bottom: 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-composer-settings h3 {\n  margin: 0;\n  font: inherit;\n  font-weight: 600;\n}\n.dshpp-setting-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 44px;\n  cursor: pointer;\n}\n.dshpp-setting-row input[role="switch"] {\n  appearance: none;\n  flex: none;\n  box-sizing: border-box;\n  width: 32px;\n  height: 20px;\n  margin: 0 2px;\n  padding: 2px;\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.23));\n  cursor: pointer;\n}\n.dshpp-setting-row input::before {\n  content: "";\n  display: block;\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: var(--dsw-alias-label-secondary, #777);\n}\n.dshpp-setting-row input:checked {\n  background: var(--dshpp-accent);\n  border-color: var(--dshpp-accent);\n}\n.dshpp-setting-row input:checked::before {\n  transform: translateX(12px);\n  background: white;\n}\n.dshpp-setting-row input:focus-visible {\n  outline: 2px solid var(--dshpp-accent);\n  outline-offset: 3px;\n}\n.dshpp-setting-row input:disabled {\n  opacity: 0.6;\n}\n@media (forced-colors: active) {\n  .dshpp-setting-row input[role="switch"] {\n    appearance: auto;\n  }\n  .dshpp-setting-row input::before {\n    content: none;\n  }\n}\n@container purge-settings (max-width: 520px) {\n  .dshpp-native-head {\n    padding: 14px 12px 8px;\n  }\n  .dshpp-native-nav {\n    padding-inline: 8px;\n    gap: 0;\n  }\n  .dshpp-native-nav button {\n    flex: 1 0 auto;\n    min-height: 44px;\n  }\n  .dshpp-native-content {\n    padding: 12px;\n    scrollbar-gutter: auto;\n  }\n}\n';
 
 // src/styles/panel.css
-var panel_default = '/* Unified Purge Panel Design System\n   Scoped strictly to .purge.dshpp-page and panel modal overlays.\n   Follows DSH host theme tokens (--dsw-alias-*) with clean dark & light fallbacks. */\n\n.purge.dshpp-page {\n  --p-bg: var(--dsw-alias-bg-base, #141416);\n  --p-surface: var(--dsw-alias-bg-layer-1, #1b1b1f);\n  --p-chip: var(--dsw-alias-bg-layer-2, #25262b);\n  --p-hover: rgb(255 255 255 / 0.04);\n  --p-press: rgb(255 255 255 / 0.075);\n  --p-line: rgb(255 255 255 / 0.13);\n  --p-border: rgb(255 255 255 / 0.24);\n\n  --p-segment: var(--dsw-alias-bg-layer-1, #1e1f23);\n  --p-segment-on: var(--dsw-alias-bg-layer-2, #2b2d33);\n  --p-segment-edge: rgb(255 255 255 / 0.11);\n  --p-segment-shadow: none;\n\n  --p-fg: var(--dsw-alias-label-primary, #f3f4f6);\n  --p-fg-2: var(--dsw-alias-label-secondary, #9ea4b0);\n  --p-fg-3: var(--dsw-alias-label-tertiary, #707683);\n\n  --p-primary: var(--dsw-alias-button-primary-fill, #f3f4f6);\n  --p-primary-fg: var(--dsw-alias-button-primary-label, #141416);\n  --p-primary-hover: rgb(0 0 0 / 0.09);\n  --p-switch-on: var(--dsw-alias-button-primary-fill, #f3f4f6);\n  --p-knob-on: var(--dsw-alias-button-primary-label, #141416);\n  --p-switch-off: #3a3c42;\n  --p-knob-off: #c2c6cf;\n\n  --p-accent: var(--dsw-alias-brand-primary, #7aaaff);\n  --p-ok: var(--dsw-alias-state-success-primary, #4cc38a);\n  --p-warn: var(--dsw-alias-state-warn-primary, #e5a93c);\n  --p-bad: var(--dsw-alias-state-error-primary, #ec6e6e);\n  --p-bad-solid: #c03f3f;\n\n  --p-font: var(\n    --dsh-font-family,\n    "Segoe UI Variable",\n    "Segoe UI",\n    "Apple SD Gothic Neo",\n    "Malgun Gothic",\n    system-ui,\n    sans-serif\n  );\n  --p-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;\n\n  /* Motion curves */\n  --p-ease: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --p-spring: cubic-bezier(0.3, 1.35, 0.5, 1);\n\n  /* Unified spacing & control rhythm tokens */\n  --p-space-section: 26px;\n  --p-space-head: 12px;\n  --p-space-title: 4px;\n  --p-ctrl-h: 32px;\n\n  /* Legacy alias bindings for nested shared components */\n  --dshpp-line: var(--p-line);\n  --dshpp-line-strong: var(--p-border);\n  --dshpp-fg: var(--p-fg);\n  --dshpp-ink: var(--p-fg);\n  --dshpp-mute: var(--p-fg-2);\n  --dshpp-bg: var(--p-surface);\n  --dshpp-bg-2: var(--p-chip);\n  --dshpp-paper: var(--p-bg);\n  --dshpp-fill: var(--p-hover);\n  --dshpp-accent: var(--p-accent);\n  --dshpp-ok: var(--p-ok);\n  --dshpp-warn: var(--p-warn);\n  --dshpp-bad: var(--p-bad);\n\n  container-name: purge purge-page;\n  container-type: inline-size;\n  position: relative;\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  padding: 0;\n  overflow: hidden;\n  background: var(--p-bg);\n  color: var(--p-fg);\n  font-family: var(--p-font);\n  font-size: var(--dsh-content-font-size, 14px);\n  line-height: 1.5;\n  word-break: keep-all;\n  overflow-wrap: anywhere;\n  -webkit-font-smoothing: antialiased;\n}\n\nhtml:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,\n[data-theme="light"] .purge.dshpp-page {\n  --p-bg: var(--dsw-alias-bg-base, #ffffff);\n  --p-surface: var(--dsw-alias-bg-layer-1, #f6f7f9);\n  --p-chip: var(--dsw-alias-bg-layer-2, #eceef2);\n  --p-hover: rgb(15 23 42 / 0.038);\n  --p-press: rgb(15 23 42 / 0.075);\n  --p-line: rgb(15 23 42 / 0.13);\n  --p-border: rgb(15 23 42 / 0.25);\n\n  --p-segment: #eeeff2;\n  --p-segment-on: #ffffff;\n  --p-segment-edge: rgb(15 23 42 / 0.09);\n  --p-segment-shadow: 0 1px 2px rgb(15 23 42 / 0.06);\n\n  --p-fg: var(--dsw-alias-label-primary, #15171c);\n  --p-fg-2: var(--dsw-alias-label-secondary, #555b66);\n  --p-fg-3: var(--dsw-alias-label-tertiary, #7a818e);\n\n  --p-primary: var(--dsw-alias-button-primary-fill, #181a1f);\n  --p-primary-fg: var(--dsw-alias-button-primary-label, #ffffff);\n  --p-primary-hover: rgb(255 255 255 / 0.12);\n  --p-switch-on: var(--dsw-alias-button-primary-fill, #181a1f);\n  --p-knob-on: var(--dsw-alias-button-primary-label, #ffffff);\n  --p-switch-off: #b5bac4;\n  --p-knob-off: #ffffff;\n\n  --p-accent: var(--dsw-alias-brand-primary, #2563eb);\n  --p-ok: var(--dsw-alias-state-success-primary, #15803d);\n  --p-warn: var(--dsw-alias-state-warn-primary, #b45309);\n  --p-bad: var(--dsw-alias-state-error-primary, #dc2626);\n  --p-bad-solid: #c53030;\n}\n\n.purge.dshpp-page *,\n.purge.dshpp-page *::before,\n.purge.dshpp-page *::after {\n  box-sizing: border-box;\n}\n.purge.dshpp-page [hidden] {\n  display: none !important;\n}\n.purge.dshpp-page :where(h1, h2, h3, h4, p, ul, ol, dl, dd) {\n  margin: 0;\n  padding: 0;\n}\n.purge.dshpp-page :where(ul, ol) {\n  list-style: none;\n}\n.purge.dshpp-page :where(button, input, select, textarea) {\n  font: inherit;\n  color: inherit;\n}\n.purge.dshpp-page :focus-visible {\n  outline: 2px solid var(--p-accent);\n  outline-offset: 2px;\n}\n.purge.dshpp-page code {\n  font-family: var(--p-mono);\n  font-size: 0.9em;\n}\n.purge.dshpp-page a {\n  color: var(--p-fg-2);\n  text-decoration: none;\n  font-size: 0.9286em;\n  transition: color 120ms;\n}\n.purge.dshpp-page a:hover {\n  color: var(--p-fg);\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n\n/* Detail settings host owns scroll */\n.dshpp-detail-settings .purge.dshpp-page {\n  height: auto;\n  overflow: visible;\n}\n.dshpp-detail-settings .purge .pg-scroll {\n  height: auto;\n  overflow: visible;\n  scrollbar-gutter: auto;\n}\n.dshpp-detail-settings .purge .pg-shell {\n  max-width: none;\n  padding: 12px 0 24px;\n}\n\n/* \u2500\u2500 Shell \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-scroll {\n  height: 100%;\n  overflow-y: auto;\n  scrollbar-gutter: stable;\n  scrollbar-width: thin;\n  scrollbar-color: var(--p-border) transparent;\n}\n.purge .pg-shell {\n  max-width: 920px;\n  margin: 0 auto;\n  padding: 30px 32px 52px;\n}\n\n/* Topbar: balanced icon tile + title + version + Global Edition */\n.purge .pg-topbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px 20px;\n}\n.purge .pg-brand {\n  display: flex;\n  align-items: center;\n  gap: 13px;\n  min-width: 0;\n}\n.purge .pg-brand-mark {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 38px;\n  height: 38px;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  background: var(--p-surface);\n  background: color-mix(in srgb, var(--p-fg) 4%, var(--p-bg));\n  color: var(--p-fg);\n  box-shadow:\n    0 1px 2px rgb(0 0 0 / 0.08),\n    inset 0 1px 0 rgb(255 255 255 / 0.04);\n}\n.purge .pg-brand-mark svg {\n  display: block;\n}\n.purge .pg-brand-copy {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 2px;\n  min-width: 0;\n}\n.purge .pg-brand-title {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n}\n.purge .pg-brand h1 {\n  font-size: 1.4286em;\n  font-weight: 650;\n  line-height: 1.15;\n  letter-spacing: -0.025em;\n  color: var(--p-fg);\n}\n.purge .pg-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 19px;\n  padding: 0 6px;\n  border-radius: 5px;\n  background: var(--p-chip);\n  color: var(--p-fg-2);\n  font-family: var(--p-mono);\n  font-size: 0.7857em;\n  font-weight: 500;\n  line-height: 1;\n  transform: translateY(-1px);\n}\n.purge .pg-edition {\n  color: var(--p-fg-3);\n  font-size: 0.8214em;\n  font-weight: 500;\n  line-height: 1.25;\n  letter-spacing: 0.005em;\n}\n.purge .pg-host-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 5px 11px;\n  border: 1px solid var(--p-border);\n  border-radius: 999px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.8571em;\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.purge .pg-host-pill b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n\n/* Segmented Pill Navigation (Opus-inspired sliding indicator) */\n.purge .pg-nav {\n  margin: 18px -4px 0;\n  padding: 4px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.purge .pg-nav::-webkit-scrollbar {\n  display: none;\n}\n.purge .pg-segments {\n  position: relative;\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  width: max-content;\n  padding: 3px;\n  border: 1px solid var(--p-border);\n  border-radius: 11px;\n  background: var(--p-segment);\n  isolation: isolate;\n}\n.purge .pg-segments button {\n  position: relative;\n  appearance: none;\n  height: 30px;\n  padding: 0 18px;\n  border: 0;\n  border-radius: 8px;\n  background: none;\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  font-weight: 500;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: color 130ms var(--p-ease);\n}\n.purge .pg-segments button::after {\n  content: attr(data-label);\n  display: block;\n  height: 0;\n  overflow: hidden;\n  visibility: hidden;\n  font-weight: 600;\n}\n.purge .pg-segments button:hover,\n.purge .pg-segments button[aria-selected="true"] {\n  color: var(--p-fg);\n}\n.purge .pg-segments button[aria-selected="true"] {\n  font-weight: 600;\n}\n.purge .pg-segments button:focus-visible {\n  outline-offset: -1px;\n}\n.purge .pg-segment-pill {\n  position: absolute;\n  z-index: -1;\n  top: 3px;\n  bottom: 3px;\n  left: 3px;\n  width: calc((100% - 6px) / var(--purge-count, 7));\n  border: 1px solid var(--p-segment-edge);\n  border-radius: 8px;\n  background: var(--p-segment-on);\n  box-shadow: var(--p-segment-shadow);\n  transform: translateX(calc(var(--purge-at, 0) * 100%));\n}\n.purge .pg-segment-pill.is-ready {\n  transition: transform 240ms var(--p-ease);\n}\n\n/* Main Panel Area & Smooth Tab Entrance */\n@keyframes pg-enter {\n  from {\n    opacity: 0;\n    transform: translateY(5px);\n  }\n}\n\n.purge .pg-main {\n  padding-top: 24px;\n  min-width: 0;\n}\n.purge .pg-view {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-section);\n  min-width: 0;\n  animation: pg-enter 200ms var(--p-ease) backwards;\n}\n.purge .pg-notices {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  margin-top: 14px;\n}\n.purge .pg-notices:empty {\n  display: none;\n}\n.purge .pg-foot {\n  margin-top: 40px;\n  padding-top: 16px;\n  border-top: 1px solid var(--p-line);\n  color: var(--p-fg-3);\n  font-size: 0.8214em;\n}\n\n/* Strip legacy card chrome inside redesigned page */\n.purge.dshpp-page .dshpp-card,\n.purge.dshpp-page section.dshpp-panel,\n.purge.dshpp-page .dshpp-panel {\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  min-width: 0;\n}\n.purge.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n}\n\n/* \u2500\u2500 Consistent Typography & Vertical Section Rhythm \u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-sec {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n  min-width: 0;\n}\n.purge .pg-sec + .pg-sec {\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-sec-head,\n.purge .dshpp-head,\n.purge .dshpp-sub {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 16px;\n  margin: 0;\n}\n.purge .pg-sec-title-group {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-title);\n  min-width: 0;\n}\n.purge .pg-sec-title,\n.purge .dshpp-title,\n.purge .dshpp-head h3,\n.purge .dshpp-sub h4 {\n  font-size: 1.0357em;\n  font-weight: 600;\n  line-height: 1.35;\n  letter-spacing: -0.01em;\n  color: var(--p-fg);\n}\n.purge .pg-sec-sub,\n.purge .dshpp-hint,\n.purge .dshpp-muted,\n.purge .dshpp-block-hint {\n  color: var(--p-fg-2) !important;\n  font-size: 0.8929em !important;\n  line-height: 1.5 !important;\n  margin: 0;\n}\n.purge .pg-muted {\n  color: var(--p-fg-3);\n  font-size: 0.875em;\n  line-height: 1.45;\n}\n.purge .pg-actions-row,\n.purge .dshpp-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* \u2500\u2500 Status Dots, Pills, Banners & Notices \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-dot {\n  display: inline-block;\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--p-fg-3);\n  transition: background-color 180ms var(--p-ease);\n}\n.purge .dshpp-dot.is-ok {\n  background: var(--p-ok);\n}\n.purge .dshpp-dot.is-warn {\n  background: var(--p-warn);\n}\n.purge .dshpp-dot.is-bad {\n  background: var(--p-bad);\n}\n\n.purge .dshpp-pill,\n.purge .dshpp-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 2px 8px;\n  border: 1px solid var(--p-border);\n  border-radius: 999px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.8em;\n  font-weight: 500;\n  line-height: 1.45;\n  white-space: nowrap;\n}\n.purge .dshpp-pill::before {\n  content: none;\n}\n.purge .dshpp-pill.is-ok {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-ok) 14%, transparent);\n  color: var(--p-ok);\n}\n.purge .dshpp-pill.is-wait {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-warn) 15%, transparent);\n  color: var(--p-warn);\n}\n.purge .dshpp-pill.is-bad {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-bad) 14%, transparent);\n  color: var(--p-bad);\n}\n.purge .dshpp-pill.is-muted,\n.purge .dshpp-pill.is-miss {\n  border-color: transparent;\n  background: var(--p-chip);\n  color: var(--p-fg-3);\n}\n\n.purge .dshpp-notice {\n  display: block;\n  margin: 0;\n  font-size: 0.8929em;\n  line-height: 1.5;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.purge .dshpp-notice.is-ok {\n  color: var(--p-ok);\n}\n.purge .dshpp-notice.is-wait {\n  color: var(--p-warn);\n}\n.purge .dshpp-notice.is-bad {\n  color: var(--p-bad);\n}\n\n.purge .dshpp-warn,\n.purge .pg-banner {\n  padding: 11px 14px;\n  border-radius: 10px;\n  border: 1px solid color-mix(in srgb, var(--p-warn) 32%, transparent);\n  background: color-mix(in srgb, var(--p-warn) 8%, transparent);\n  color: var(--p-warn);\n  font-size: 0.9em;\n  line-height: 1.55;\n  margin: 0;\n}\n.purge .pg-banner.is-bad {\n  border-color: color-mix(in srgb, var(--p-bad) 34%, transparent);\n  background: color-mix(in srgb, var(--p-bad) 8%, transparent);\n  color: var(--p-bad);\n}\n.purge .pg-banner.is-info {\n  border-color: var(--p-line);\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n}\n.purge .pg-banner-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* \u2500\u2500 Buttons (Opus-style tactile hover/press feedback) \u2500\u2500\u2500 */\n.purge .dshpp-btn {\n  position: relative;\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: var(--p-ctrl-h);\n  padding: 0 13px;\n  border: 1px solid var(--p-border);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--p-fg);\n  font-size: 0.91em;\n  font-weight: 500;\n  line-height: 1.2;\n  white-space: nowrap;\n  cursor: pointer;\n  transition:\n    transform 110ms var(--p-ease),\n    border-color 120ms,\n    opacity 120ms;\n}\n.purge .dshpp-btn::before {\n  content: "";\n  position: absolute;\n  inset: -1px;\n  border-radius: inherit;\n  background: var(--p-press);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 140ms;\n}\n.purge .dshpp-btn:hover:not(:disabled)::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--p-fg-3);\n}\n.purge .dshpp-btn:active:not(:disabled) {\n  transform: scale(0.975);\n  transition-duration: 50ms;\n}\n.purge .dshpp-btn:disabled {\n  opacity: 0.42;\n  cursor: not-allowed;\n}\n.purge .dshpp-btn-primary,\n.purge .dshpp-btn-apply {\n  border-color: transparent;\n  background: var(--p-primary);\n  color: var(--p-primary-fg);\n  font-weight: 600;\n}\n.purge .dshpp-btn-primary::before,\n.purge .dshpp-btn-apply::before {\n  background: var(--p-primary-hover);\n}\n.purge .dshpp-btn-primary:hover:not(:disabled),\n.purge .dshpp-btn-apply:hover:not(:disabled) {\n  border-color: transparent;\n}\n.purge .dshpp-btn-danger {\n  border-color: color-mix(in srgb, var(--p-bad) 36%, transparent);\n  color: var(--p-bad);\n  background: transparent;\n}\n.purge .dshpp-btn-danger::before {\n  background: color-mix(in srgb, var(--p-bad) 10%, transparent);\n}\n.purge .dshpp-btn-danger:hover:not(:disabled) {\n  border-color: var(--p-bad);\n}\n.purge .dshpp-btn-solid-danger {\n  border-color: transparent;\n  background: var(--p-bad-solid);\n  color: #fff;\n  font-weight: 600;\n}\n.purge .dshpp-btn-solid-danger::before {\n  background: rgb(255 255 255 / 0.12);\n}\n.purge .dshpp-btn-solid-danger:hover:not(:disabled) {\n  border-color: transparent;\n}\n.purge .dshpp-btn-tiny {\n  min-height: 28px;\n  padding: 0 10px;\n  border-radius: 7px;\n  font-size: 0.8571em;\n}\n.purge .pg-text-btn,\n.purge .dshpp-scan {\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-height: 28px;\n  padding: 0 8px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  font-weight: 500;\n  white-space: nowrap;\n  text-decoration: none;\n  cursor: pointer;\n  transition:\n    background-color 120ms,\n    color 120ms,\n    transform 90ms var(--p-ease);\n}\n.purge .pg-text-btn:hover:not(:disabled),\n.purge .dshpp-scan:hover:not(:disabled) {\n  background: var(--p-hover);\n  color: var(--p-fg);\n}\n.purge .pg-text-btn:active:not(:disabled),\n.purge .dshpp-scan:active:not(:disabled) {\n  transform: scale(0.98);\n}\n.purge .pg-text-btn:disabled,\n.purge .dshpp-scan:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n/* \u2500\u2500 Inputs & Selects (consistent 32px single-line height) \u2500 */\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ),\n.purge select:not(.rt-eng-select),\n.purge textarea:not(.rt-textarea) {\n  max-width: 100%;\n  border: 1px solid var(--p-border);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--p-fg);\n  font-size: 0.91em;\n  transition:\n    border-color 120ms,\n    background-color 120ms;\n}\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ),\n.purge select:not(.rt-eng-select) {\n  height: var(--p-ctrl-h);\n  min-height: var(--p-ctrl-h);\n  padding: 0 10px;\n}\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ):hover,\n.purge select:not(.rt-eng-select):hover,\n.purge textarea:not(.rt-textarea):hover {\n  border-color: var(--p-fg-3);\n}\n.purge input::placeholder,\n.purge textarea::placeholder {\n  color: var(--p-fg-3);\n}\n.purge select:not(.rt-eng-select) option {\n  background: var(--p-bg);\n  color: var(--p-fg);\n}\n.purge textarea:not(.rt-textarea),\n.purge .dshpp-area {\n  display: block;\n  width: 100%;\n  min-height: 176px;\n  padding: 11px 13px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-family: var(--p-mono);\n  font-size: 0.8929em;\n  line-height: 1.6;\n  resize: vertical;\n}\n.purge .dshpp-area:disabled {\n  opacity: 0.5;\n}\n\n/* \u2500\u2500 Tactile Spring Switch Control (Opus Lever Motion) \u2500\u2500\u2500 */\n.purge .dshpp-track,\n.purge input.pg-switch,\n.purge .dshpp-setting-row input[role="switch"],\n.purge label.dshpp-scope-row > input[type="checkbox"] {\n  appearance: none;\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 999px;\n  background: var(--p-switch-off);\n  cursor: pointer;\n  transition: background-color 160ms var(--p-ease);\n}\n.purge .dshpp-track .dshpp-knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--p-knob-off);\n  transition:\n    transform 240ms var(--p-spring),\n    background-color 160ms;\n}\n.purge .dshpp-track.is-on {\n  background: var(--p-switch-on);\n}\n.purge .dshpp-track.is-on .dshpp-knob {\n  background: var(--p-knob-on);\n  transform: translateX(16px);\n}\n.purge .dshpp-track:active:not(:disabled) .dshpp-knob {\n  transform: scale(0.9);\n  transition-duration: 80ms;\n}\n.purge .dshpp-track.is-on:active:not(:disabled) .dshpp-knob {\n  transform: translateX(16px) scale(0.9);\n  transition-duration: 80ms;\n}\n\n.purge input.pg-switch::before,\n.purge .dshpp-setting-row input[role="switch"]::before,\n.purge label.dshpp-scope-row > input[type="checkbox"]::before {\n  content: "";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--p-knob-off);\n  transition:\n    transform 240ms var(--p-spring),\n    background-color 160ms;\n}\n.purge input.pg-switch:checked,\n.purge .dshpp-setting-row input[role="switch"]:checked,\n.purge label.dshpp-scope-row > input[type="checkbox"]:checked {\n  background: var(--p-switch-on);\n  border: 0;\n}\n.purge input.pg-switch:checked::before,\n.purge .dshpp-setting-row input[role="switch"]:checked::before,\n.purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {\n  background: var(--p-knob-on);\n  transform: translateX(16px);\n}\n.purge label:active input.pg-switch:not(:disabled)::before,\n.purge input.pg-switch:active:not(:disabled)::before,\n.purge .dshpp-setting-row:active input[role="switch"]:not(:disabled)::before,\n.purge\n  label.dshpp-scope-row:active\n  > input[type="checkbox"]:not(:disabled)::before {\n  transform: scale(0.9);\n  transition-duration: 80ms;\n}\n.purge label:active input.pg-switch:checked:not(:disabled)::before,\n.purge input.pg-switch:checked:active:not(:disabled)::before,\n.purge\n  .dshpp-setting-row:active\n  input[role="switch"]:checked:not(:disabled)::before,\n.purge\n  label.dshpp-scope-row:active\n  > input[type="checkbox"]:checked:not(:disabled)::before {\n  transform: translateX(16px) scale(0.9);\n  transition-duration: 80ms;\n}\n.purge .dshpp-track:disabled,\n.purge input.pg-switch:disabled,\n.purge .dshpp-setting-row input[role="switch"]:disabled,\n.purge label.dshpp-scope-row > input[type="checkbox"]:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n/* Compact secondary switch inside dependent sub-options */\n.purge input.pg-switch.is-sm {\n  width: 32px;\n  height: 18px;\n}\n.purge input.pg-switch.is-sm::before {\n  width: 14px;\n  height: 14px;\n}\n.purge input.pg-switch.is-sm:checked::before {\n  transform: translateX(14px);\n}\n.purge label:active input.pg-switch.is-sm:checked:not(:disabled)::before,\n.purge input.pg-switch.is-sm:checked:active:not(:disabled)::before {\n  transform: translateX(14px) scale(0.9);\n}\n\n/* \u2500\u2500 Flat Settings List Rows & Dependent Sub-Options \u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .pg-list > * + * {\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-list > * > .pg-row:first-child {\n  border-top: 0;\n}\n.purge .pg-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px 24px;\n  min-height: 52px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .pg-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge label.pg-row {\n  cursor: pointer;\n}\n.purge label.pg-row:active::before {\n  background: var(--p-press);\n}\n.purge .pg-row:first-child {\n  border-top: 0;\n}\n.purge .pg-row-body {\n  position: relative;\n  flex: 1;\n  min-width: 0;\n}\n.purge .pg-row-title {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 0.9643em;\n  font-weight: 550;\n  color: var(--p-fg);\n  line-height: 1.4;\n}\n.purge .pg-row-desc {\n  margin-top: 2px;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  line-height: 1.45;\n}\n.purge .pg-row-ctrl {\n  position: relative;\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n  gap: 8px;\n  flex: none;\n}\n\n/* Parent + dependent child option grouped visually without a full-width divider */\n.purge .pg-option-group > .pg-row {\n  border-top: 0;\n}\n.purge .pg-disclosure {\n  display: grid;\n  grid-template-rows: 0fr;\n  opacity: 0;\n  visibility: hidden;\n  pointer-events: none;\n  transition:\n    grid-template-rows 240ms var(--p-ease),\n    opacity 160ms var(--p-ease),\n    visibility 0s linear 240ms;\n}\n.purge .pg-disclosure.is-open {\n  grid-template-rows: 1fr;\n  opacity: 1;\n  visibility: visible;\n  pointer-events: auto;\n  transition:\n    grid-template-rows 260ms var(--p-ease),\n    opacity 220ms var(--p-ease) 30ms,\n    visibility 0s linear 0s;\n}\n.purge .pg-disclosure-inner {\n  min-height: 0;\n  overflow: hidden;\n}\n.purge .pg-sub-group {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 0 0 0 10px;\n  padding: 2px 0 14px 14px;\n  border-left: 2px solid var(--p-line);\n  transition: border-color 160ms var(--p-ease);\n}\n.purge .pg-sub-group.is-active {\n  border-left-color: var(--p-border);\n}\n.purge .pg-sub-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px 20px;\n  padding: 6px 0;\n  cursor: pointer;\n  transition: opacity 160ms var(--p-ease);\n}\n.purge .pg-sub-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -8px;\n  border-radius: 8px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .pg-sub-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .pg-sub-row:active::before {\n  background: var(--p-press);\n}\n.purge .pg-sub-row.is-muted {\n  opacity: 0.7;\n}\n.purge .pg-sub-row.is-muted:hover {\n  opacity: 1;\n}\n.purge .pg-sub-row .pg-row-title {\n  font-size: 0.9em;\n  font-weight: 500;\n  color: var(--p-fg-2);\n}\n.purge .pg-sub-row.is-active .pg-row-title {\n  color: var(--p-fg);\n}\n.purge .pg-sub-row .pg-row-desc {\n  font-size: 0.835em;\n  color: var(--p-fg-3);\n}\n\n/* \u2500\u2500 Status Tab: Hero, Meta Strip, Patch Band \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-status-body {\n  display: flex;\n  flex-direction: column;\n  gap: 22px;\n  min-width: 0;\n}\n.purge .dshpp-status-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 14px 20px;\n}\n.purge .dshpp-verdict {\n  min-width: 0;\n}\n.purge .dshpp-status-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 1.2857em;\n  font-weight: 600;\n  line-height: 1.35;\n  letter-spacing: -0.015em;\n  color: var(--p-fg);\n}\n.purge .dshpp-status-title .dshpp-dot {\n  width: 9px;\n  height: 9px;\n}\n.purge .dshpp-verdict p {\n  margin-top: 4px;\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  line-height: 1.5;\n}\n.purge .dshpp-status-ops {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n\n/* Meta bar (scope + version + copy) */\n.purge .dshpp-snapshot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 20px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n  border-bottom: 1px solid var(--p-line);\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 14px;\n  flex: 1 1 320px;\n  min-width: 0;\n}\n.purge .dshpp-scope-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .dshpp-scope-title strong {\n  color: var(--p-fg-3);\n  font-weight: 500;\n}\n.purge .dshpp-scope-title b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-scope-values {\n  display: inline-flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px 12px;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope-values b {\n  color: var(--p-fg);\n  font-weight: 500;\n}\n.purge .dshpp-copy {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.purge .dshpp-copy textarea {\n  min-height: 110px;\n  margin-top: 6px;\n}\n.purge .dshpp-strip {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n}\n.purge .dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .dshpp-strip-item b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-versions {\n  display: inline-flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 14px;\n}\n\n/* Patch Summary Band */\n.purge .pg-band {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  padding: 16px 20px;\n  border-radius: 12px;\n  background: var(--p-surface);\n}\n.purge .pg-band-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 8px 16px;\n}\n.purge .pg-band-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.9643em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-tiles {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px 20px;\n}\n.purge .dshpp-tile {\n  min-width: 0;\n}\n.purge .dshpp-tile-k {\n  color: var(--p-fg-2);\n  font-size: 0.8571em;\n}\n.purge .dshpp-tile-v {\n  margin-top: 2px;\n  color: var(--p-fg);\n  font-size: 1.5714em;\n  font-weight: 600;\n  line-height: 1.25;\n  font-variant-numeric: tabular-nums lining-nums;\n}\n.purge .dshpp-tile.is-wait .dshpp-tile-v {\n  color: var(--p-warn);\n}\n.purge .dshpp-tile.is-bad .dshpp-tile-v {\n  color: var(--p-bad);\n}\n.purge .dshpp-tile.is-off .dshpp-tile-v {\n  color: var(--p-fg-3);\n}\n.purge .dshpp-bar {\n  display: flex;\n  gap: 2px;\n  height: 4px;\n  border-radius: 999px;\n  overflow: hidden;\n  background: var(--p-chip);\n}\n.purge .dshpp-bar i {\n  display: block;\n  height: 100%;\n  transition: width 320ms var(--p-ease);\n}\n.purge .dshpp-bar .is-ok {\n  background: var(--p-ok);\n}\n.purge .dshpp-bar .is-wait {\n  background: var(--p-warn);\n}\n.purge .dshpp-bar .is-bad {\n  background: var(--p-bad);\n}\n.purge .pg-cat-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 20px;\n  padding-top: 12px;\n  border-top: 1px solid var(--p-line);\n  font-size: 0.875em;\n  color: var(--p-fg-2);\n}\n.purge .pg-cat-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .pg-cat-item code {\n  color: var(--p-fg);\n  font-variant-numeric: tabular-nums;\n}\n.purge .pg-cat-item.has-issue code {\n  color: var(--p-bad);\n}\n\n/* Filter Bar & Patch Table */\n.purge .dshpp-filter {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 12px;\n}\n.purge .dshpp-fbtn {\n  appearance: none;\n  height: 28px;\n  padding: 0 11px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  font-weight: 500;\n  cursor: pointer;\n  transition:\n    background-color 120ms,\n    color 120ms;\n}\n.purge .dshpp-fbtn:hover {\n  color: var(--p-fg);\n  background: var(--p-hover);\n}\n.purge .dshpp-fbtn.is-cur {\n  background: var(--p-chip);\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-fbtn-n {\n  margin-left: 5px;\n  color: var(--p-fg-3);\n  font-variant-numeric: tabular-nums;\n}\n.purge .pg-group-block {\n  margin-top: 14px;\n}\n.purge .pg-group-block:first-child {\n  margin-top: 0;\n}\n.purge .pg-group-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 6px 0 8px;\n  border-bottom: 1px solid var(--p-line);\n  font-size: 0.8571em;\n  color: var(--p-fg-2);\n}\n.purge .pg-group-label strong {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.9em;\n}\n.purge .dshpp-table th,\n.purge .dshpp-table td {\n  padding: 9px 10px 9px 0;\n  border-bottom: 1px solid var(--p-line);\n  text-align: left;\n  vertical-align: top;\n}\n.purge .dshpp-table tr:last-child td {\n  border-bottom: 0;\n}\n.purge .dshpp-table th {\n  color: var(--p-fg-3);\n  font-size: 0.8571em;\n  font-weight: 500;\n}\n.purge .dshpp-table .dshpp-id {\n  width: 52px;\n  color: var(--p-fg-3);\n  font-family: var(--p-mono);\n  font-size: 0.88em;\n  white-space: nowrap;\n}\n.purge .dshpp-row-en {\n  display: block;\n  color: var(--p-fg-3);\n  font-size: 0.86em;\n  margin-top: 2px;\n}\n.purge .dshpp-row-note {\n  display: block;\n  color: var(--p-fg-2);\n  font-size: 0.86em;\n  margin-top: 3px;\n}\n\n/* Self-Check Grid & Runtime Evidence */\n.purge .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));\n  gap: 6px 24px;\n  padding: 8px 0 4px;\n}\n.purge .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n  padding: 4px 0;\n  font-size: 0.8929em;\n}\n.purge .dshpp-check.is-warn {\n  color: var(--p-warn);\n}\n.purge .dshpp-check.is-bad {\n  color: var(--p-bad);\n}\n.purge .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.purge .dshpp-check-val {\n  margin-left: auto;\n  color: var(--p-fg-3);\n  font-family: var(--p-mono);\n  font-size: 0.88em;\n  white-space: nowrap;\n}\n.purge .pg-evidence {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 20px;\n  padding: 10px 14px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-size: 0.8571em;\n  color: var(--p-fg-2);\n}\n.purge .pg-evidence span b {\n  color: var(--p-fg);\n  font-weight: 550;\n  margin-left: 5px;\n}\n.purge .pg-log-box {\n  padding: 12px 14px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-family: var(--p-mono);\n  font-size: 0.84em;\n  line-height: 1.6;\n  color: var(--p-fg-2);\n  white-space: pre-wrap;\n  overflow-x: auto;\n}\n\n/* Inline HelpTip (used only for per-layer dynamic backend notes) */\n.purge .dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.purge .dshpp-help-btn {\n  appearance: none;\n  display: inline-grid;\n  place-items: center;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 1px solid var(--p-border);\n  border-radius: 50%;\n  background: transparent;\n  color: var(--p-fg-3);\n  font-size: 10px;\n  line-height: 1;\n  cursor: help;\n}\n.purge .dshpp-help-btn:hover,\n.purge .dshpp-help-btn[aria-expanded="true"] {\n  border-color: var(--p-fg-2);\n  color: var(--p-fg);\n}\n.purge .dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  width: max-content;\n  max-width: min(320px, 70vw);\n  padding: 9px 12px;\n  border: 1px solid var(--p-border);\n  border-radius: 9px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);\n  font-size: 0.86em;\n  line-height: 1.5;\n  white-space: normal;\n}\n\n/* \u2500\u2500 Presets Tab \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-scope-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.purge .dshpp-scope-head .dshpp-status-title {\n  font-size: 1.0714em;\n}\n.purge .dshpp-scope-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.purge .dshpp-scope-muted {\n  color: var(--p-fg-2);\n  font-size: 0.8929em;\n}\n.purge .dshpp-scope-ok {\n  color: var(--p-ok);\n  font-size: 0.9em;\n}\n.purge .dshpp-scope-body {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  min-width: 0;\n}\n.purge .dshpp-scope-modes {\n  display: inline-grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 2px;\n  width: fit-content;\n  padding: 3px;\n  border-radius: 10px;\n  background: var(--p-segment);\n  border: 1px solid var(--p-border);\n}\n.purge .dshpp-scope-modes button {\n  appearance: none;\n  min-width: 106px;\n  height: 30px;\n  padding: 0 14px;\n  border: 1px solid transparent;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.91em;\n  font-weight: 500;\n  cursor: pointer;\n  transition:\n    background-color 140ms var(--p-ease),\n    border-color 140ms var(--p-ease),\n    color 140ms var(--p-ease);\n}\n.purge .dshpp-scope-modes button:hover {\n  color: var(--p-fg);\n}\n.purge .dshpp-scope-modes button[aria-pressed="true"] {\n  background: var(--p-segment-on);\n  border-color: var(--p-segment-edge);\n  color: var(--p-fg);\n  font-weight: 600;\n  box-shadow: var(--p-segment-shadow);\n}\n.purge .dshpp-scope-info {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 13px 16px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope-info strong {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-scope-toolbar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-top: 4px;\n}\n.purge .dshpp-scope-toolbar strong {\n  font-size: 0.9643em;\n  font-weight: 600;\n}\n.purge .dshpp-scope-toolbar input {\n  min-width: 210px;\n  margin-left: auto;\n}\n.purge .dshpp-scope-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .dshpp-scope-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  min-height: 52px;\n  padding: 10px 0;\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-scope-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .dshpp-scope-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-scope-row:first-child {\n  border-top: 0;\n}\n.purge label.dshpp-scope-row {\n  cursor: pointer;\n}\n.purge label.dshpp-scope-row:active::before {\n  background: var(--p-press);\n}\n.purge .dshpp-scope-row > div {\n  position: relative;\n  order: 1;\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-scope-row .dshpp-chip {\n  position: relative;\n  order: 2;\n  flex-shrink: 0;\n}\n.purge label.dshpp-scope-row > input[type="checkbox"] {\n  position: relative;\n  order: 3;\n}\n.purge .dshpp-scope-row strong {\n  color: var(--p-fg);\n  font-weight: 550;\n}\n.purge .dshpp-scope-row code {\n  margin-left: 8px;\n  color: var(--p-fg-3);\n  font-size: 0.85em;\n}\n\n/* \u2500\u2500 Prompts Tab & Injection Settings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-composer-settings {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-section);\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-setting-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 46px;\n  padding: 8px 0;\n  border-top: 1px solid var(--p-line);\n  color: var(--p-fg);\n  font-size: 0.95em;\n  font-weight: 500;\n  cursor: pointer;\n}\n.purge .dshpp-setting-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .dshpp-setting-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-setting-row:active::before {\n  background: var(--p-press);\n}\n.purge .dshpp-setting-row:first-child {\n  border-top: 0;\n}\n.purge .pg-grid-2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px 16px;\n}\n.purge .pg-field-group {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n  font-size: 0.88em;\n  color: var(--p-fg-2);\n}\n.purge .pg-field-group textarea {\n  min-height: 58px;\n  padding: 8px 11px;\n  border-radius: 8px;\n  line-height: 1.5;\n}\n\n/* \u2500\u2500 Rules & Skills (Consistent Rhythm + Balanced Empty States) \u2500\u2500 */\n.purge .dshpp-block {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding-top: 20px;\n  margin-top: 8px;\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-block-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n.purge .dshpp-block-head h4 {\n  font-size: 0.9643em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-policy-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.purge .dshpp-policy-row label {\n  font-weight: 550;\n  color: var(--p-fg);\n}\n.purge .dshpp-cwd-path {\n  font-family: var(--p-mono);\n  font-size: 0.83em;\n  color: var(--p-fg-3);\n  line-height: 1.4;\n}\n.purge .dshpp-cwd-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .dshpp-cwd-item {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 9px 0;\n  border-top: 1px solid var(--p-line);\n  cursor: pointer;\n}\n.purge .dshpp-cwd-item:first-child {\n  border-top: 0;\n}\n.purge .dshpp-cwd-item input[type="checkbox"] {\n  margin-top: 3px;\n  accent-color: var(--p-accent);\n}\n.purge .dshpp-cwd-main {\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-cwd-name {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-weight: 550;\n}\n.purge .dshpp-cwd-badge,\n.purge .dshpp-cwd-size {\n  font-size: 0.82em;\n  color: var(--p-fg-3);\n}\n.purge .dshpp-cwd-sub,\n.purge .dshpp-cwd-prev {\n  margin-top: 2px;\n  font-size: 0.85em;\n  color: var(--p-fg-2);\n}\n\n/* Compact inline empty state for local workspace files */\n.purge .pg-inline-empty {\n  padding: 11px 14px;\n  border-radius: 9px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.88em;\n  line-height: 1.45;\n}\n\n/* Balanced single-panel empty state for empty Skills / Rules */\n.purge .pg-empty-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding: 20px;\n  border: 1px solid var(--p-border);\n  border-radius: 12px;\n  background: var(--p-surface);\n}\n.purge .pg-empty-card.is-centered {\n  align-items: center;\n  text-align: center;\n  padding: 28px 20px;\n}\n.purge .pg-empty-card p {\n  color: var(--p-fg-2);\n  font-size: 0.91em;\n}\n\n/* Master-Detail Split (shown only when items exist or editing) */\n.purge .dshpp-split {\n  display: grid;\n  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);\n  gap: 16px;\n  align-items: stretch;\n}\n.purge .dshpp-rulelist {\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--p-bg);\n}\n.purge .dshpp-rulebody {\n  flex: 1;\n  max-height: 360px;\n  overflow-y: auto;\n}\n.purge .dshpp-ruleitem {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--p-line);\n  cursor: pointer;\n  transition: background-color 120ms;\n}\n.purge .dshpp-ruleitem:last-child {\n  border-bottom: 0;\n}\n.purge .dshpp-ruleitem:hover {\n  background: var(--p-hover);\n}\n.purge .dshpp-ruleitem.is-edit {\n  background: var(--p-surface);\n}\n.purge .dshpp-rule-main {\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-rule-name {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  font-family: inherit;\n  font-size: 0.93em;\n  font-weight: 550;\n  color: var(--p-fg);\n}\n.purge .dshpp-rule-meta {\n  display: block;\n  margin-top: 2px;\n  font-family: var(--p-mono);\n  font-size: 0.8em;\n  color: var(--p-fg-3);\n}\n.purge .dshpp-rule-ops {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-shrink: 0;\n}\n.purge .dshpp-create {\n  padding: 10px 12px;\n  border-top: 1px solid var(--p-line);\n  background: var(--p-surface);\n}\n/* Uniform 2-column grid for narrow sidebar create form */\n.purge .pg-create-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  align-items: center;\n}\n.purge .pg-create-grid > * {\n  width: 100%;\n  min-width: 0;\n}\n/* Clean single-row form when rules list is empty */\n.purge .pg-create-bar {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px auto;\n  gap: 8px;\n  align-items: center;\n}\n.purge .pg-create-bar > * {\n  min-width: 0;\n}\n.purge .dshpp-editor {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n  min-height: 220px;\n  padding: 14px;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  background: var(--p-bg);\n}\n.purge .dshpp-editor.is-active {\n  min-height: 280px;\n}\n.purge .dshpp-editor .dshpp-area {\n  flex: 1;\n  min-height: 200px;\n}\n.purge .dshpp-editor-empty {\n  flex: 1;\n  display: grid;\n  place-items: center;\n  padding: 24px 16px;\n  color: var(--p-fg-3);\n  font-size: 0.9em;\n  text-align: center;\n}\n.purge .dshpp-empty {\n  padding: 20px 16px;\n  color: var(--p-fg-3);\n  font-size: 0.9em;\n  text-align: center;\n}\n.purge .dshpp-skel {\n  border-radius: 10px;\n  background: var(--p-surface);\n}\n\n/* \u2500\u2500 Drill Tab \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-drill {\n  min-height: 60vh;\n}\n.purge .pg-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n/* \uD328\uB110\uC758 \uACF5\uD1B5 \uBC84\uD2BC \uAE00\uC790\uC0C9 \uC0C1\uC18D\uC774 \uB0B4\uC7A5 \uCF58\uC194\uC758 \uBC18\uC804 \uB77C\uBCA8 \uBC84\uD2BC\uC744 \uB36E\uC9C0 \uC54A\uAC8C \uD569\uB2C8\uB2E4. */\n.purge .pg-drill .rt-btn-primary {\n  color: var(\n    --dsw-alias-label-primary-inverted,\n    var(--dsw-alias-bg-layer-1, #fff)\n  );\n}\n.purge .pg-drill-gate {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 14px;\n  padding: 24px !important;\n  border: 1px solid var(--p-border) !important;\n  border-radius: 12px !important;\n  background: var(--p-surface) !important;\n}\n.purge .pg-drill-gate p {\n  color: var(--p-fg-2);\n}\n\n/* \u2500\u2500 Danger Zone (Settings Tab) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-danger-title {\n  color: var(--p-bad);\n}\n\n/* \u2500\u2500 Dialogs & Modals \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-modal-bg,\n.purge .dshpp-updch-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 12050;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgb(0 0 0 / 0.56);\n  backdrop-filter: blur(3px);\n}\n.purge .dshpp-modal,\n.purge .dshpp-updch-card {\n  width: min(440px, 100%);\n  max-height: min(88vh, 720px);\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding: 22px;\n  border: 1px solid var(--p-border);\n  border-radius: 14px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);\n}\n.purge .dshpp-modal h4,\n.purge .dshpp-updch-title {\n  font-size: 1.1429em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-modal p {\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  line-height: 1.55;\n}\n.purge .dshpp-modal-ops,\n.purge .dshpp-updch-ops {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 6px;\n}\n.purge .dshpp-updch-label {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-updch-label span {\n  color: var(--p-fg);\n  font-weight: 500;\n}\n.purge .dshpp-updch-label small {\n  color: var(--p-fg-3);\n  font-size: 0.88em;\n}\n.purge .dshpp-updch-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n  cursor: pointer;\n}\n.purge dialog.dshpp-scope-dialog {\n  max-width: 440px;\n  padding: 22px;\n  border: 1px solid var(--p-border);\n  border-radius: 14px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);\n}\n.purge dialog.dshpp-scope-dialog::backdrop {\n  background: rgb(0 0 0 / 0.56);\n}\n.purge dialog.dshpp-scope-dialog h3 {\n  font-size: 1.12em;\n  font-weight: 600;\n  margin-bottom: 8px;\n}\n.purge dialog.dshpp-scope-dialog p {\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  margin-bottom: 10px;\n}\n\n/* \u2500\u2500 Responsive Container Queries \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n@container purge (max-width: 740px) {\n  .purge .dshpp-split {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .purge .pg-grid-2 {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .purge .pg-create-bar {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n@container purge (max-width: 600px) {\n  .purge .pg-shell {\n    padding: 20px 18px 40px;\n  }\n  .purge .pg-segments button {\n    padding: 0 12px;\n  }\n  .purge .dshpp-tiles {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .purge .dshpp-status-head {\n    flex-direction: column;\n    align-items: stretch;\n  }\n  .purge .dshpp-scope-toolbar input {\n    width: 100%;\n    margin-left: 0;\n  }\n  .purge .dshpp-scope-modes {\n    width: 100%;\n  }\n  .purge .dshpp-scope-modes button {\n    min-width: 0;\n    padding-inline: 8px;\n  }\n}\n\n/* \u2500\u2500 Accessibility: Reduced Motion & High Contrast \u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n@media (prefers-reduced-motion: reduce) {\n  .purge.dshpp-page *,\n  .purge.dshpp-page *::before,\n  .purge.dshpp-page *::after {\n    animation: none !important;\n    transition-duration: 0.01ms !important;\n    transition-delay: 0s !important;\n  }\n  .purge .dshpp-btn:active:not(:disabled),\n  .purge .pg-text-btn:active:not(:disabled),\n  .purge .dshpp-scan:active:not(:disabled) {\n    transform: none;\n  }\n}\n@media (forced-colors: active) {\n  .purge .dshpp-track,\n  .purge input.pg-switch,\n  .purge .dshpp-setting-row input[role="switch"],\n  .purge label.dshpp-scope-row > input[type="checkbox"] {\n    forced-color-adjust: none;\n    background: Canvas;\n    box-shadow: inset 0 0 0 1px CanvasText;\n  }\n  .purge .dshpp-track .dshpp-knob,\n  .purge input.pg-switch::before,\n  .purge .dshpp-setting-row input[role="switch"]::before,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:before {\n    background: CanvasText;\n  }\n  .purge .dshpp-track.is-on,\n  .purge input.pg-switch:checked,\n  .purge .dshpp-setting-row input[role="switch"]:checked,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:checked {\n    background: Highlight;\n    box-shadow: inset 0 0 0 1px Highlight;\n  }\n  .purge .dshpp-track.is-on .dshpp-knob,\n  .purge input.pg-switch:checked::before,\n  .purge .dshpp-setting-row input[role="switch"]:checked::before,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {\n    background: HighlightText;\n  }\n  .purge .dshpp-btn-primary,\n  .purge .dshpp-btn-apply,\n  .purge .dshpp-btn-solid-danger {\n    forced-color-adjust: none;\n    border-color: ButtonText;\n    background: ButtonText;\n    color: ButtonFace;\n  }\n  .purge .dshpp-btn-primary::before,\n  .purge .dshpp-btn-apply::before,\n  .purge .dshpp-btn-solid-danger::before {\n    display: none;\n  }\n  .purge .pg-segments button[aria-selected="true"],\n  .purge .dshpp-scope-modes button[aria-pressed="true"],\n  .purge .dshpp-fbtn.is-cur {\n    forced-color-adjust: none;\n    background: Highlight;\n    color: HighlightText;\n    outline: 1px solid Highlight;\n    outline-offset: -1px;\n  }\n  .purge .pg-segment-pill {\n    display: none;\n  }\n  .purge .dshpp-dot {\n    forced-color-adjust: none;\n    background: CanvasText;\n  }\n  .purge .dshpp-bar i {\n    forced-color-adjust: none;\n  }\n  .purge .dshpp-bar .is-ok {\n    background: Highlight;\n  }\n  .purge .dshpp-bar .is-wait {\n    background: GrayText;\n  }\n  .purge .dshpp-bar .is-bad {\n    background: CanvasText;\n  }\n}\n';
+var panel_default = '/* Unified Purge Panel Design System\n   Scoped strictly to .purge.dshpp-page and panel modal overlays.\n   Follows DSH host theme tokens (--dsw-alias-*) with clean dark & light fallbacks. */\n\n.purge.dshpp-page {\n  --p-bg: var(--dsw-alias-bg-base, #141416);\n  --p-surface: var(--dsw-alias-bg-layer-1, #1b1b1f);\n  --p-chip: var(--dsw-alias-bg-layer-2, #25262b);\n  --p-hover: rgb(255 255 255 / 0.04);\n  --p-press: rgb(255 255 255 / 0.075);\n  --p-line: rgb(255 255 255 / 0.13);\n  --p-border: rgb(255 255 255 / 0.24);\n\n  --p-segment: var(--dsw-alias-bg-layer-1, #1e1f23);\n  --p-segment-on: var(--dsw-alias-bg-layer-2, #2b2d33);\n  --p-segment-edge: rgb(255 255 255 / 0.11);\n  --p-segment-shadow: none;\n\n  --p-fg: var(--dsw-alias-label-primary, #f3f4f6);\n  --p-fg-2: var(--dsw-alias-label-secondary, #9ea4b0);\n  --p-fg-3: var(--dsw-alias-label-tertiary, #707683);\n\n  --p-primary: var(--dsw-alias-button-primary-fill, #f3f4f6);\n  --p-primary-fg: var(--dsw-alias-button-primary-label, #141416);\n  --p-primary-hover: rgb(0 0 0 / 0.09);\n  --p-switch-on: var(--dsw-alias-button-primary-fill, #f3f4f6);\n  --p-knob-on: var(--dsw-alias-button-primary-label, #141416);\n  --p-switch-off: #3a3c42;\n  --p-knob-off: #c2c6cf;\n\n  --p-accent: var(--dsw-alias-brand-primary, #7aaaff);\n  --p-ok: var(--dsw-alias-state-success-primary, #4cc38a);\n  --p-warn: var(--dsw-alias-state-warn-primary, #e5a93c);\n  --p-bad: var(--dsw-alias-state-error-primary, #ec6e6e);\n  --p-bad-solid: #c03f3f;\n\n  --p-font: var(\n    --dsh-font-family,\n    "Segoe UI Variable",\n    "Segoe UI",\n    "Apple SD Gothic Neo",\n    "Malgun Gothic",\n    system-ui,\n    sans-serif\n  );\n  --p-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;\n\n  /* Motion curves */\n  --p-ease: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --p-spring: cubic-bezier(0.3, 1.35, 0.5, 1);\n\n  /* Unified spacing & control rhythm tokens */\n  --p-space-section: 24px;\n  --p-space-head: 12px;\n  --p-space-title: 4px;\n  --p-ctrl-h: 32px;\n\n  /* Legacy alias bindings for nested shared components */\n  --dshpp-line: var(--p-line);\n  --dshpp-line-strong: var(--p-border);\n  --dshpp-fg: var(--p-fg);\n  --dshpp-ink: var(--p-fg);\n  --dshpp-mute: var(--p-fg-2);\n  --dshpp-bg: var(--p-surface);\n  --dshpp-bg-2: var(--p-chip);\n  --dshpp-paper: var(--p-bg);\n  --dshpp-fill: var(--p-hover);\n  --dshpp-accent: var(--p-accent);\n  --dshpp-ok: var(--p-ok);\n  --dshpp-warn: var(--p-warn);\n  --dshpp-bad: var(--p-bad);\n\n  container-name: purge purge-page;\n  container-type: inline-size;\n  position: relative;\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  padding: 0;\n  overflow: hidden;\n  background: var(--p-bg);\n  color: var(--p-fg);\n  font-family: var(--p-font);\n  font-size: var(--dsh-content-font-size, 14px);\n  font-variant-numeric: tabular-nums;\n  line-height: 1.5;\n  word-break: keep-all;\n  overflow-wrap: anywhere;\n  -webkit-font-smoothing: antialiased;\n}\n\nhtml:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,\n[data-theme="light"] .purge.dshpp-page {\n  --p-bg: var(--dsw-alias-bg-base, #ffffff);\n  --p-surface: var(--dsw-alias-bg-layer-1, #f6f7f9);\n  --p-chip: var(--dsw-alias-bg-layer-2, #eceef2);\n  --p-hover: rgb(15 23 42 / 0.038);\n  --p-press: rgb(15 23 42 / 0.075);\n  --p-line: rgb(15 23 42 / 0.13);\n  --p-border: rgb(15 23 42 / 0.25);\n\n  --p-segment: #eeeff2;\n  --p-segment-on: #ffffff;\n  --p-segment-edge: rgb(15 23 42 / 0.09);\n  --p-segment-shadow: 0 1px 2px rgb(15 23 42 / 0.06);\n\n  --p-fg: var(--dsw-alias-label-primary, #15171c);\n  --p-fg-2: var(--dsw-alias-label-secondary, #555b66);\n  --p-fg-3: var(--dsw-alias-label-tertiary, #7a818e);\n\n  --p-primary: var(--dsw-alias-button-primary-fill, #181a1f);\n  --p-primary-fg: var(--dsw-alias-button-primary-label, #ffffff);\n  --p-primary-hover: rgb(255 255 255 / 0.12);\n  --p-switch-on: var(--dsw-alias-button-primary-fill, #181a1f);\n  --p-knob-on: var(--dsw-alias-button-primary-label, #ffffff);\n  --p-switch-off: #b5bac4;\n  --p-knob-off: #ffffff;\n\n  --p-accent: var(--dsw-alias-brand-primary, #2563eb);\n  --p-ok: var(--dsw-alias-state-success-primary, #15803d);\n  --p-warn: var(--dsw-alias-state-warn-primary, #b45309);\n  --p-bad: var(--dsw-alias-state-error-primary, #dc2626);\n  --p-bad-solid: #c53030;\n}\n\n.purge.dshpp-page *,\n.purge.dshpp-page *::before,\n.purge.dshpp-page *::after {\n  box-sizing: border-box;\n}\n.purge.dshpp-page [hidden] {\n  display: none !important;\n}\n.purge.dshpp-page :where(h1, h2, h3, h4, p, ul, ol, dl, dd) {\n  margin: 0;\n  padding: 0;\n}\n.purge.dshpp-page :where(ul, ol) {\n  list-style: none;\n}\n.purge.dshpp-page :where(button, input, select, textarea) {\n  font: inherit;\n  color: inherit;\n}\n.purge.dshpp-page :focus-visible {\n  outline: 2px solid var(--p-accent);\n  outline-offset: 2px;\n}\n.purge.dshpp-page code {\n  font-family: var(--p-mono);\n  font-size: 0.9em;\n}\n.purge.dshpp-page a:not(.dshpp-btn) {\n  color: var(--p-fg-2);\n  text-decoration: none;\n  font-size: 0.9286em;\n  transition: color 120ms;\n}\n.purge.dshpp-page a:not(.dshpp-btn):hover {\n  color: var(--p-fg);\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n.purge.dshpp-page a.dshpp-btn {\n  text-decoration: none;\n}\n\n/* Detail settings host owns scroll */\n.dshpp-detail-settings .purge.dshpp-page {\n  height: auto;\n  overflow: visible;\n}\n.dshpp-detail-settings .purge .pg-scroll {\n  height: auto;\n  overflow: visible;\n  scrollbar-gutter: auto;\n}\n.dshpp-detail-settings .purge .pg-shell {\n  max-width: none;\n  padding: 12px 0 24px;\n}\n\n/* \u2500\u2500 Shell \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-scroll {\n  height: 100%;\n  overflow-y: auto;\n  scrollbar-gutter: stable;\n  scrollbar-width: thin;\n  scrollbar-color: var(--p-border) transparent;\n}\n.purge .pg-shell {\n  max-width: 920px;\n  margin: 0 auto;\n  padding: 30px 32px 52px;\n}\n\n/* Topbar: balanced icon tile + title + version + Global Edition */\n.purge .pg-topbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px 20px;\n}\n.purge .pg-brand {\n  display: flex;\n  align-items: center;\n  gap: 13px;\n  min-width: 0;\n}\n.purge .pg-brand-mark {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 38px;\n  height: 38px;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  background: var(--p-surface);\n  background: color-mix(in srgb, var(--p-fg) 4%, var(--p-bg));\n  color: var(--p-fg);\n  box-shadow:\n    0 1px 2px rgb(0 0 0 / 0.08),\n    inset 0 1px 0 rgb(255 255 255 / 0.04);\n}\n.purge .pg-brand-mark svg {\n  display: block;\n}\n.purge .pg-brand-copy {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 2px;\n  min-width: 0;\n}\n.purge .pg-brand-title {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n}\n.purge .pg-brand h1 {\n  font-size: 1.4286em;\n  font-weight: 650;\n  line-height: 1.15;\n  letter-spacing: -0.025em;\n  color: var(--p-fg);\n}\n.purge .pg-ver {\n  display: inline-flex;\n  align-items: center;\n  height: 19px;\n  padding: 0 6px;\n  border-radius: 5px;\n  background: var(--p-chip);\n  color: var(--p-fg-2);\n  font-family: var(--p-mono);\n  font-size: 0.7857em;\n  font-weight: 500;\n  line-height: 1;\n  transform: translateY(-1px);\n}\n.purge .pg-edition {\n  color: var(--p-fg-3);\n  font-size: 0.8214em;\n  font-weight: 500;\n  line-height: 1.25;\n  letter-spacing: 0.005em;\n}\n.purge .pg-host-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 5px 11px;\n  border: 1px solid var(--p-border);\n  border-radius: 999px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.8571em;\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.purge .pg-host-pill b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n\n/* Segmented Pill Navigation (Opus-inspired sliding indicator) */\n.purge .pg-nav {\n  margin: 18px -4px 0;\n  padding: 4px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.purge .pg-nav::-webkit-scrollbar {\n  display: none;\n}\n.purge .pg-segments {\n  position: relative;\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  width: max-content;\n  padding: 3px;\n  border: 1px solid var(--p-border);\n  border-radius: 11px;\n  background: var(--p-segment);\n  isolation: isolate;\n}\n.purge .pg-segments button {\n  position: relative;\n  appearance: none;\n  height: 30px;\n  padding: 0 18px;\n  border: 0;\n  border-radius: 8px;\n  background: none;\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  font-weight: 500;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: color 130ms var(--p-ease);\n}\n.purge .pg-segments button::after {\n  content: attr(data-label);\n  display: block;\n  height: 0;\n  overflow: hidden;\n  visibility: hidden;\n  font-weight: 600;\n}\n.purge .pg-segments button:hover,\n.purge .pg-segments button[aria-selected="true"] {\n  color: var(--p-fg);\n}\n.purge .pg-segments button[aria-selected="true"] {\n  font-weight: 600;\n}\n.purge .pg-segments button:focus-visible {\n  outline-offset: -1px;\n}\n.purge .pg-segment-pill {\n  position: absolute;\n  z-index: -1;\n  top: 3px;\n  bottom: 3px;\n  left: 3px;\n  width: calc((100% - 6px) / var(--purge-count, 7));\n  border: 1px solid var(--p-segment-edge);\n  border-radius: 8px;\n  background: var(--p-segment-on);\n  box-shadow: var(--p-segment-shadow);\n  transform: translateX(calc(var(--purge-at, 0) * 100%));\n}\n.purge .pg-segment-pill.is-ready {\n  transition: transform 240ms var(--p-ease);\n}\n\n/* Main Panel Area & Smooth Tab Entrance */\n@keyframes pg-enter {\n  from {\n    opacity: 0;\n    transform: translateY(5px);\n  }\n}\n\n.purge .pg-main {\n  padding-top: 24px;\n  min-width: 0;\n}\n.purge .pg-view {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-section);\n  min-width: 0;\n  animation: pg-enter 200ms var(--p-ease) backwards;\n}\n.purge .pg-notices {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  margin-top: 14px;\n}\n.purge .pg-notices:empty {\n  display: none;\n}\n.purge .pg-foot {\n  margin-top: 40px;\n  padding-top: 16px;\n  border-top: 1px solid var(--p-line);\n  color: var(--p-fg-3);\n  font-size: 0.8214em;\n}\n\n/* Strip legacy card chrome inside redesigned page */\n.purge.dshpp-page .dshpp-card,\n.purge.dshpp-page section.dshpp-panel,\n.purge.dshpp-page .dshpp-panel {\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  min-width: 0;\n}\n.purge.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n}\n\n/* \u2500\u2500 Consistent Typography & Vertical Section Rhythm \u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-sec {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n  min-width: 0;\n}\n.purge .pg-sec + .pg-sec {\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-sec > .pg-sec + .pg-sec {\n  margin-top: calc(var(--p-space-section) - var(--p-space-head));\n}\n.purge .pg-sec > .pg-row:only-child {\n  min-height: 0;\n  padding: 0;\n}\n.purge .pg-sec-head,\n.purge .dshpp-head,\n.purge .dshpp-sub {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 16px;\n  margin: 0;\n}\n.purge .pg-sec-title-group {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-title);\n  min-width: 0;\n}\n.purge .pg-sec-title,\n.purge .dshpp-title,\n.purge .dshpp-head h3,\n.purge .dshpp-sub h4 {\n  font-size: 1.0357em;\n  font-weight: 600;\n  line-height: 1.35;\n  letter-spacing: -0.01em;\n  color: var(--p-fg);\n}\n.purge .pg-sec-sub,\n.purge .dshpp-hint,\n.purge .dshpp-muted,\n.purge .dshpp-block-hint {\n  color: var(--p-fg-2) !important;\n  font-size: 0.8929em !important;\n  line-height: 1.5 !important;\n  margin: 0;\n}\n.purge .pg-muted {\n  color: var(--p-fg-3);\n  font-size: 0.875em;\n  line-height: 1.45;\n}\n.purge .pg-actions-row,\n.purge .dshpp-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  min-width: 0;\n}\n\n/* \u2500\u2500 Status Dots, Pills, Banners & Notices \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-dot {\n  display: inline-block;\n  width: 7px;\n  height: 7px;\n  flex: none;\n  border-radius: 50%;\n  background: var(--p-fg-3);\n  transition: background-color 180ms var(--p-ease);\n}\n.purge .dshpp-dot.is-ok {\n  background: var(--p-ok);\n}\n.purge .dshpp-dot.is-warn {\n  background: var(--p-warn);\n}\n.purge .dshpp-dot.is-bad {\n  background: var(--p-bad);\n}\n\n.purge .dshpp-pill,\n.purge .dshpp-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 2px 8px;\n  border: 1px solid var(--p-border);\n  border-radius: 999px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.8em;\n  font-weight: 500;\n  line-height: 1.45;\n  white-space: nowrap;\n}\n.purge .dshpp-pill::before {\n  content: none;\n}\n.purge .dshpp-pill.is-ok {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-ok) 14%, transparent);\n  color: var(--p-ok);\n}\n.purge .dshpp-pill.is-wait {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-warn) 15%, transparent);\n  color: var(--p-warn);\n}\n.purge .dshpp-pill.is-bad {\n  border-color: transparent;\n  background: color-mix(in srgb, var(--p-bad) 14%, transparent);\n  color: var(--p-bad);\n}\n.purge .dshpp-pill.is-muted,\n.purge .dshpp-pill.is-miss {\n  border-color: transparent;\n  background: var(--p-chip);\n  color: var(--p-fg-3);\n}\n\n.purge .dshpp-notice {\n  display: block;\n  margin: 0;\n  font-size: 0.8929em;\n  line-height: 1.5;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.purge .dshpp-notice.is-ok {\n  color: var(--p-ok);\n}\n.purge .dshpp-notice.is-wait {\n  color: var(--p-warn);\n}\n.purge .dshpp-notice.is-bad {\n  color: var(--p-bad);\n}\n\n.purge .dshpp-warn,\n.purge .pg-banner {\n  padding: 11px 14px;\n  border-radius: 10px;\n  border: 1px solid color-mix(in srgb, var(--p-warn) 32%, transparent);\n  background: color-mix(in srgb, var(--p-warn) 8%, transparent);\n  color: var(--p-warn);\n  font-size: 0.9em;\n  line-height: 1.55;\n  margin: 0;\n}\n.purge .pg-banner.is-bad {\n  border-color: color-mix(in srgb, var(--p-bad) 34%, transparent);\n  background: color-mix(in srgb, var(--p-bad) 8%, transparent);\n  color: var(--p-bad);\n}\n.purge .pg-banner.is-info {\n  border-color: var(--p-line);\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n}\n.purge .pg-banner-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* \u2500\u2500 Buttons (Opus-style tactile hover/press feedback) \u2500\u2500\u2500 */\n.purge .dshpp-btn {\n  position: relative;\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: var(--p-ctrl-h);\n  padding: 0 13px;\n  border: 1px solid var(--p-border);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--p-fg);\n  font-size: 0.91em;\n  font-weight: 500;\n  line-height: 1.2;\n  white-space: nowrap;\n  cursor: pointer;\n  transition:\n    transform 110ms var(--p-ease),\n    border-color 120ms,\n    opacity 120ms;\n}\n.purge .dshpp-btn::before {\n  content: "";\n  position: absolute;\n  inset: -1px;\n  border-radius: inherit;\n  background: var(--p-press);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 140ms;\n}\n.purge .dshpp-btn:hover:not(:disabled)::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--p-fg-3);\n}\n.purge .dshpp-btn:active:not(:disabled) {\n  transform: scale(0.975);\n  transition-duration: 50ms;\n}\n.purge .dshpp-btn:disabled {\n  opacity: 0.42;\n  cursor: not-allowed;\n}\n.purge .dshpp-btn-primary,\n.purge .dshpp-btn-apply {\n  border-color: transparent;\n  background: var(--p-primary);\n  color: var(--p-primary-fg);\n  font-weight: 600;\n}\n.purge .dshpp-btn-primary::before,\n.purge .dshpp-btn-apply::before {\n  background: var(--p-primary-hover);\n}\n.purge .dshpp-btn-primary:hover:not(:disabled),\n.purge .dshpp-btn-apply:hover:not(:disabled) {\n  border-color: transparent;\n}\n.purge .dshpp-btn-danger {\n  border-color: color-mix(in srgb, var(--p-bad) 36%, transparent);\n  color: var(--p-bad);\n  background: transparent;\n}\n.purge .dshpp-btn-danger::before {\n  background: color-mix(in srgb, var(--p-bad) 10%, transparent);\n}\n.purge .dshpp-btn-danger:hover:not(:disabled) {\n  border-color: var(--p-bad);\n}\n.purge .dshpp-btn-solid-danger {\n  border-color: transparent;\n  background: var(--p-bad-solid);\n  color: #fff;\n  font-weight: 600;\n}\n.purge .dshpp-btn-solid-danger::before {\n  background: rgb(255 255 255 / 0.12);\n}\n.purge .dshpp-btn-solid-danger:hover:not(:disabled) {\n  border-color: transparent;\n}\n.purge .dshpp-btn-tiny {\n  min-height: 28px;\n  padding: 0 10px;\n  border-radius: 7px;\n  font-size: 0.8571em;\n}\n.purge .pg-text-btn,\n.purge .dshpp-scan {\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-height: 28px;\n  padding: 0 8px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  font-weight: 500;\n  white-space: nowrap;\n  text-decoration: none;\n  cursor: pointer;\n  transition:\n    background-color 120ms,\n    color 120ms,\n    transform 90ms var(--p-ease);\n}\n.purge .pg-text-btn:hover:not(:disabled),\n.purge .dshpp-scan:hover:not(:disabled) {\n  background: var(--p-hover);\n  color: var(--p-fg);\n}\n.purge .pg-text-btn:active:not(:disabled),\n.purge .dshpp-scan:active:not(:disabled) {\n  transform: scale(0.98);\n}\n.purge .pg-text-btn:disabled,\n.purge .dshpp-scan:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n/* \u2500\u2500 Inputs & Selects (consistent 32px single-line height) \u2500 */\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ),\n.purge select:not(.rt-eng-select),\n.purge textarea:not(.rt-textarea) {\n  max-width: 100%;\n  border: 1px solid var(--p-border);\n  border-radius: 8px;\n  background: transparent;\n  color: var(--p-fg);\n  font-size: 0.91em;\n  transition:\n    border-color 120ms,\n    background-color 120ms;\n}\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ),\n.purge select:not(.rt-eng-select) {\n  height: var(--p-ctrl-h);\n  min-height: var(--p-ctrl-h);\n  padding: 0 10px;\n}\n.purge\n  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(\n    .rt-input\n  ):hover,\n.purge select:not(.rt-eng-select):hover,\n.purge textarea:not(.rt-textarea):hover {\n  border-color: var(--p-fg-3);\n}\n.purge input::placeholder,\n.purge textarea::placeholder {\n  color: var(--p-fg-3);\n}\n.purge select:not(.rt-eng-select) option {\n  background: var(--p-bg);\n  color: var(--p-fg);\n}\n.purge textarea:not(.rt-textarea),\n.purge .dshpp-area {\n  display: block;\n  width: 100%;\n  min-height: 176px;\n  padding: 11px 13px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-family: var(--p-mono);\n  font-size: 0.8929em;\n  line-height: 1.6;\n  resize: vertical;\n}\n.purge .dshpp-area:disabled {\n  opacity: 0.5;\n}\n\n/* \u2500\u2500 Tactile Spring Switch Control (Opus Lever Motion) \u2500\u2500\u2500 */\n.purge .dshpp-track,\n.purge input.pg-switch,\n.purge .dshpp-setting-row input[role="switch"],\n.purge label.dshpp-scope-row > input[type="checkbox"] {\n  appearance: none;\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 999px;\n  background: var(--p-switch-off);\n  cursor: pointer;\n  transition: background-color 160ms var(--p-ease);\n}\n.purge .dshpp-track .dshpp-knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--p-knob-off);\n  transition:\n    transform 240ms var(--p-spring),\n    background-color 160ms;\n}\n.purge .dshpp-track.is-on {\n  background: var(--p-switch-on);\n}\n.purge .dshpp-track.is-on .dshpp-knob {\n  background: var(--p-knob-on);\n  transform: translateX(16px);\n}\n.purge .dshpp-track:active:not(:disabled) .dshpp-knob {\n  transform: scale(0.9);\n  transition-duration: 80ms;\n}\n.purge .dshpp-track.is-on:active:not(:disabled) .dshpp-knob {\n  transform: translateX(16px) scale(0.9);\n  transition-duration: 80ms;\n}\n\n.purge input.pg-switch::before,\n.purge .dshpp-setting-row input[role="switch"]::before,\n.purge label.dshpp-scope-row > input[type="checkbox"]::before {\n  content: "";\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--p-knob-off);\n  transition:\n    transform 240ms var(--p-spring),\n    background-color 160ms;\n}\n.purge input.pg-switch:checked,\n.purge .dshpp-setting-row input[role="switch"]:checked,\n.purge label.dshpp-scope-row > input[type="checkbox"]:checked {\n  background: var(--p-switch-on);\n  border: 0;\n}\n.purge input.pg-switch:checked::before,\n.purge .dshpp-setting-row input[role="switch"]:checked::before,\n.purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {\n  background: var(--p-knob-on);\n  transform: translateX(16px);\n}\n.purge label:active input.pg-switch:not(:disabled)::before,\n.purge input.pg-switch:active:not(:disabled)::before,\n.purge .dshpp-setting-row:active input[role="switch"]:not(:disabled)::before,\n.purge\n  label.dshpp-scope-row:active\n  > input[type="checkbox"]:not(:disabled)::before {\n  transform: scale(0.9);\n  transition-duration: 80ms;\n}\n.purge label:active input.pg-switch:checked:not(:disabled)::before,\n.purge input.pg-switch:checked:active:not(:disabled)::before,\n.purge\n  .dshpp-setting-row:active\n  input[role="switch"]:checked:not(:disabled)::before,\n.purge\n  label.dshpp-scope-row:active\n  > input[type="checkbox"]:checked:not(:disabled)::before {\n  transform: translateX(16px) scale(0.9);\n  transition-duration: 80ms;\n}\n.purge .dshpp-track:disabled,\n.purge input.pg-switch:disabled,\n.purge .dshpp-setting-row input[role="switch"]:disabled,\n.purge label.dshpp-scope-row > input[type="checkbox"]:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n/* Compact secondary switch inside dependent sub-options */\n.purge input.pg-switch.is-sm {\n  width: 32px;\n  height: 18px;\n}\n.purge input.pg-switch.is-sm::before {\n  width: 14px;\n  height: 14px;\n}\n.purge input.pg-switch.is-sm:checked::before {\n  transform: translateX(14px);\n}\n.purge label:active input.pg-switch.is-sm:checked:not(:disabled)::before,\n.purge input.pg-switch.is-sm:checked:active:not(:disabled)::before {\n  transform: translateX(14px) scale(0.9);\n}\n\n/* \u2500\u2500 Flat Settings List Rows & Dependent Sub-Options \u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .pg-list > * + * {\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-list > * > .pg-row:first-child {\n  border-top: 0;\n}\n.purge .pg-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px 24px;\n  min-height: 52px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n}\n.purge .pg-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .pg-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge label.pg-row {\n  cursor: pointer;\n}\n.purge label.pg-row:active::before {\n  background: var(--p-press);\n}\n.purge .pg-row:first-child {\n  border-top: 0;\n}\n.purge .pg-row-body {\n  position: relative;\n  flex: 1;\n  min-width: 0;\n}\n.purge .pg-row-title {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-size: 0.9643em;\n  font-weight: 550;\n  color: var(--p-fg);\n  line-height: 1.4;\n}\n.purge .pg-row-title code {\n  color: var(--p-fg-3);\n  font-size: 0.85em;\n  font-weight: 400;\n}\n.purge .pg-row-desc {\n  margin-top: 2px;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  line-height: 1.45;\n}\n.purge .pg-row-ctrl {\n  position: relative;\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  justify-content: flex-end;\n  gap: 8px;\n  flex: none;\n}\n\n/* Parent + dependent child option grouped visually without a full-width divider */\n.purge .pg-option-group > .pg-row {\n  border-top: 0;\n}\n.purge .pg-disclosure {\n  display: grid;\n  grid-template-rows: 0fr;\n  opacity: 0;\n  visibility: hidden;\n  pointer-events: none;\n  transition:\n    grid-template-rows 240ms var(--p-ease),\n    opacity 160ms var(--p-ease),\n    visibility 0s linear 240ms;\n}\n.purge .pg-disclosure.is-open {\n  grid-template-rows: 1fr;\n  opacity: 1;\n  visibility: visible;\n  pointer-events: auto;\n  transition:\n    grid-template-rows 260ms var(--p-ease),\n    opacity 220ms var(--p-ease) 30ms,\n    visibility 0s linear 0s;\n}\n.purge .pg-disclosure-inner {\n  min-height: 0;\n  overflow: hidden;\n}\n.purge .pg-sub-group {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  margin: 0 0 0 10px;\n  padding: 2px 0 14px 14px;\n  border-left: 2px solid var(--p-line);\n  transition: border-color 160ms var(--p-ease);\n}\n.purge .pg-sub-group.is-active {\n  border-left-color: var(--p-border);\n}\n.purge .pg-sub-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px 20px;\n  padding: 6px 0;\n  cursor: pointer;\n  transition: opacity 160ms var(--p-ease);\n}\n.purge .pg-sub-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -8px;\n  border-radius: 8px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .pg-sub-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .pg-sub-row:active::before {\n  background: var(--p-press);\n}\n.purge .pg-sub-row.is-muted {\n  opacity: 0.7;\n}\n.purge .pg-sub-row.is-muted:hover {\n  opacity: 1;\n}\n.purge .pg-sub-row .pg-row-title {\n  font-size: 0.9em;\n  font-weight: 500;\n  color: var(--p-fg-2);\n}\n.purge .pg-sub-row.is-active .pg-row-title {\n  color: var(--p-fg);\n}\n.purge .pg-sub-row .pg-row-desc {\n  font-size: 0.835em;\n  color: var(--p-fg-3);\n}\n\n/* \u2500\u2500 Status Tab: Hero, Meta Strip, Patch Band \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-status-body {\n  display: flex;\n  flex-direction: column;\n  gap: 22px;\n  min-width: 0;\n}\n.purge .dshpp-status-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 14px 20px;\n}\n.purge .dshpp-verdict {\n  min-width: 0;\n}\n.purge .dshpp-status-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 1.2857em;\n  font-weight: 600;\n  line-height: 1.35;\n  letter-spacing: -0.015em;\n  color: var(--p-fg);\n}\n.purge .dshpp-status-title .dshpp-dot {\n  width: 9px;\n  height: 9px;\n}\n.purge .dshpp-verdict p {\n  margin-top: 4px;\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  line-height: 1.5;\n}\n.purge .dshpp-status-ops {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n\n/* Meta bar (scope + version + copy) */\n.purge .dshpp-snapshot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 10px 20px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n  border-bottom: 1px solid var(--p-line);\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 14px;\n  flex: 1 1 320px;\n  min-width: 0;\n}\n.purge .dshpp-scope-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .dshpp-scope-title strong {\n  color: var(--p-fg-3);\n  font-weight: 500;\n}\n.purge .dshpp-scope-title b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-scope-values {\n  display: inline-flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px 12px;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-scope-values b {\n  color: var(--p-fg);\n  font-weight: 500;\n}\n.purge .dshpp-copy {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.purge .dshpp-copy textarea {\n  min-height: 110px;\n  margin-top: 6px;\n}\n.purge .dshpp-strip {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n}\n.purge .dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .dshpp-strip-item b {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-versions {\n  display: inline-flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 14px;\n}\n\n/* Patch Summary Band */\n.purge .pg-band {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  padding: 16px 20px;\n  border-radius: 12px;\n  background: var(--p-surface);\n}\n.purge .pg-band-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 8px 16px;\n}\n.purge .pg-band-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.9643em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-tiles {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px 20px;\n}\n.purge .dshpp-tile {\n  min-width: 0;\n}\n.purge .dshpp-tile-k {\n  color: var(--p-fg-2);\n  font-size: 0.8571em;\n}\n.purge .dshpp-tile-v {\n  margin-top: 2px;\n  color: var(--p-fg);\n  font-size: 1.5714em;\n  font-weight: 600;\n  line-height: 1.25;\n  font-variant-numeric: tabular-nums lining-nums;\n}\n.purge .dshpp-tile.is-wait .dshpp-tile-v {\n  color: var(--p-warn);\n}\n.purge .dshpp-tile.is-bad .dshpp-tile-v {\n  color: var(--p-bad);\n}\n.purge .dshpp-tile.is-off .dshpp-tile-v {\n  color: var(--p-fg-3);\n}\n.purge .dshpp-bar {\n  display: flex;\n  gap: 2px;\n  height: 4px;\n  border-radius: 999px;\n  overflow: hidden;\n  background: var(--p-chip);\n}\n.purge .dshpp-bar i {\n  display: block;\n  height: 100%;\n  transition: width 320ms var(--p-ease);\n}\n.purge .dshpp-bar .is-ok {\n  background: var(--p-ok);\n}\n.purge .dshpp-bar .is-wait {\n  background: var(--p-warn);\n}\n.purge .dshpp-bar .is-bad {\n  background: var(--p-bad);\n}\n.purge .pg-cat-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 20px;\n  padding-top: 12px;\n  border-top: 1px solid var(--p-line);\n  font-size: 0.875em;\n  color: var(--p-fg-2);\n}\n.purge .pg-cat-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.purge .pg-cat-item code {\n  color: var(--p-fg);\n  font-variant-numeric: tabular-nums;\n}\n.purge .pg-cat-item.has-issue code {\n  color: var(--p-bad);\n}\n\n/* Filter Bar & Patch Table */\n.purge .dshpp-filter {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 12px;\n}\n.purge .dshpp-fbtn {\n  appearance: none;\n  height: 28px;\n  padding: 0 11px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--p-fg-2);\n  font-size: 0.875em;\n  font-weight: 500;\n  cursor: pointer;\n  transition:\n    background-color 120ms,\n    color 120ms;\n}\n.purge .dshpp-fbtn:hover {\n  color: var(--p-fg);\n  background: var(--p-hover);\n}\n.purge .dshpp-fbtn.is-cur {\n  background: var(--p-chip);\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-fbtn-n {\n  margin-left: 5px;\n  color: var(--p-fg-3);\n  font-variant-numeric: tabular-nums;\n}\n.purge .pg-group-block {\n  margin-top: 14px;\n}\n.purge .pg-group-block:first-child {\n  margin-top: 0;\n}\n.purge .pg-group-label {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 6px 0 8px;\n  border-bottom: 1px solid var(--p-line);\n  font-size: 0.8571em;\n  color: var(--p-fg-2);\n}\n.purge .pg-group-label strong {\n  color: var(--p-fg);\n  font-weight: 600;\n}\n.purge .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.9em;\n}\n.purge .dshpp-table th,\n.purge .dshpp-table td {\n  padding: 9px 10px 9px 0;\n  border-bottom: 1px solid var(--p-line);\n  text-align: left;\n  vertical-align: top;\n}\n.purge .dshpp-table tr:last-child td {\n  border-bottom: 0;\n}\n.purge .dshpp-table th {\n  color: var(--p-fg-3);\n  font-size: 0.8571em;\n  font-weight: 500;\n}\n.purge .dshpp-table .dshpp-id {\n  width: 52px;\n  color: var(--p-fg-3);\n  font-family: var(--p-mono);\n  font-size: 0.88em;\n  white-space: nowrap;\n}\n.purge .dshpp-row-en {\n  display: block;\n  color: var(--p-fg-3);\n  font-size: 0.86em;\n  margin-top: 2px;\n}\n.purge .dshpp-row-note {\n  display: block;\n  color: var(--p-fg-2);\n  font-size: 0.86em;\n  margin-top: 3px;\n}\n\n/* Self-Check Grid & Runtime Evidence */\n.purge .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));\n  gap: 6px 24px;\n  padding: 8px 0 4px;\n}\n.purge .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n  padding: 4px 0;\n  font-size: 0.8929em;\n}\n.purge .dshpp-check.is-warn {\n  color: var(--p-warn);\n}\n.purge .dshpp-check.is-bad {\n  color: var(--p-bad);\n}\n.purge .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.purge .dshpp-check-val {\n  margin-left: auto;\n  color: var(--p-fg-3);\n  font-family: var(--p-mono);\n  font-size: 0.88em;\n  white-space: nowrap;\n}\n.purge .pg-evidence {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 20px;\n  padding: 10px 14px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-size: 0.8571em;\n  color: var(--p-fg-2);\n}\n.purge .pg-evidence span b {\n  color: var(--p-fg);\n  font-weight: 550;\n  margin-left: 5px;\n}\n.purge .pg-log-box {\n  padding: 12px 14px;\n  border-radius: 10px;\n  background: var(--p-surface);\n  font-family: var(--p-mono);\n  font-size: 0.84em;\n  line-height: 1.6;\n  color: var(--p-fg-2);\n  white-space: pre-wrap;\n  overflow-x: auto;\n}\n\n/* Inline HelpTip (used only for per-layer dynamic backend notes) */\n.purge .dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.purge .dshpp-help-btn {\n  appearance: none;\n  display: inline-grid;\n  place-items: center;\n  width: 16px;\n  height: 16px;\n  padding: 0;\n  border: 1px solid var(--p-border);\n  border-radius: 50%;\n  background: transparent;\n  color: var(--p-fg-3);\n  font-size: 10px;\n  line-height: 1;\n  cursor: help;\n}\n.purge .dshpp-help-btn:hover,\n.purge .dshpp-help-btn[aria-expanded="true"] {\n  border-color: var(--p-fg-2);\n  color: var(--p-fg);\n}\n.purge .dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  width: max-content;\n  max-width: min(320px, 70vw);\n  padding: 9px 12px;\n  border: 1px solid var(--p-border);\n  border-radius: 9px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);\n  font-size: 0.86em;\n  line-height: 1.5;\n  white-space: normal;\n}\n\n/* \u2500\u2500 Presets Tab \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-scope-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.purge .dshpp-scope-head .dshpp-status-title {\n  font-size: 1.0714em;\n}\n.purge .dshpp-scope-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.purge .dshpp-scope-muted {\n  color: var(--p-fg-2);\n  font-size: 0.8929em;\n}\n.purge .dshpp-scope-ok {\n  color: var(--p-ok);\n  font-size: 0.9em;\n}\n.purge .dshpp-scope-body {\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  min-width: 0;\n}\n.purge .dshpp-scope-expand {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n  margin-top: var(--p-space-head);\n  padding-top: var(--p-space-head);\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-scope-toolbar {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px;\n}\n.purge .dshpp-scope-toolbar strong {\n  font-size: 0.9643em;\n  font-weight: 600;\n}\n.purge .dshpp-scope-toolbar input {\n  min-width: 210px;\n  margin-left: auto;\n}\n.purge .dshpp-scope-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .dshpp-scope-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  min-height: 52px;\n  padding: 10px 0;\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-scope-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .dshpp-scope-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-scope-row:first-child {\n  border-top: 0;\n}\n.purge label.dshpp-scope-row {\n  cursor: pointer;\n}\n.purge label.dshpp-scope-row:active::before {\n  background: var(--p-press);\n}\n.purge .dshpp-scope-row > div {\n  position: relative;\n  order: 1;\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-scope-row .dshpp-chip {\n  position: relative;\n  order: 2;\n  flex-shrink: 0;\n}\n.purge label.dshpp-scope-row > input[type="checkbox"] {\n  position: relative;\n  order: 3;\n}\n.purge .dshpp-scope-row strong {\n  color: var(--p-fg);\n  font-weight: 550;\n}\n.purge .dshpp-scope-row code {\n  margin-left: 8px;\n  color: var(--p-fg-3);\n  font-size: 0.85em;\n}\n\n/* \u2500\u2500 Prompts Tab & Injection Settings \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-composer-settings {\n  display: flex;\n  flex-direction: column;\n  gap: var(--p-space-head);\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-composer-settings > .pg-sec {\n  margin-top: calc(var(--p-space-section) - var(--p-space-head));\n  padding-top: var(--p-space-section);\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-setting-row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 52px;\n  padding: 11px 0;\n  border-top: 1px solid var(--p-line);\n  color: var(--p-fg);\n  font-size: 0.9643em;\n  font-weight: 550;\n  cursor: pointer;\n}\n.purge .dshpp-setting-row::before {\n  content: "";\n  position: absolute;\n  inset: 0 -10px;\n  border-radius: 10px;\n  background: var(--p-hover);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 160ms;\n}\n.purge .dshpp-setting-row:hover::before {\n  opacity: 1;\n  transition-duration: 40ms;\n}\n.purge .dshpp-setting-row:active::before {\n  background: var(--p-press);\n}\n.purge .dshpp-setting-row:first-child {\n  border-top: 0;\n}\n.purge .pg-grid-2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px 16px;\n}\n.purge .pg-field-group {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n  font-size: 0.88em;\n  color: var(--p-fg-2);\n}\n.purge .pg-field-group textarea {\n  min-height: 58px;\n  padding: 8px 11px;\n  border-radius: 8px;\n  line-height: 1.5;\n}\n\n/* \u2500\u2500 Rules & Skills (Consistent Rhythm + Balanced Empty States) \u2500\u2500 */\n.purge .dshpp-block {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding-top: 20px;\n  margin-top: 8px;\n  border-top: 1px solid var(--p-line);\n}\n.purge .dshpp-block-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n.purge .dshpp-block-head h4 {\n  font-size: 0.9643em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-policy-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.purge .dshpp-policy-row label {\n  font-weight: 550;\n  color: var(--p-fg);\n}\n.purge .dshpp-cwd-path {\n  font-family: var(--p-mono);\n  font-size: 0.83em;\n  color: var(--p-fg-3);\n  line-height: 1.4;\n}\n.purge .dshpp-cwd-list {\n  display: flex;\n  flex-direction: column;\n}\n.purge .dshpp-cwd-item {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 9px 0;\n  border-top: 1px solid var(--p-line);\n  cursor: pointer;\n}\n.purge .dshpp-cwd-item:first-child {\n  border-top: 0;\n}\n.purge .dshpp-cwd-item input[type="checkbox"] {\n  margin-top: 3px;\n  accent-color: var(--p-accent);\n}\n.purge .dshpp-cwd-main {\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-cwd-name {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-weight: 550;\n}\n.purge .dshpp-cwd-badge,\n.purge .dshpp-cwd-size {\n  font-size: 0.82em;\n  color: var(--p-fg-3);\n}\n.purge .dshpp-cwd-sub,\n.purge .dshpp-cwd-prev {\n  margin-top: 2px;\n  font-size: 0.85em;\n  color: var(--p-fg-2);\n}\n\n/* Compact inline empty state for local workspace files */\n.purge .pg-inline-empty {\n  padding: 11px 14px;\n  border-radius: 9px;\n  background: var(--p-surface);\n  color: var(--p-fg-2);\n  font-size: 0.88em;\n  line-height: 1.45;\n}\n\n/* Balanced single-panel empty state for empty Skills / Rules */\n.purge .pg-empty-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding: 20px;\n  border: 1px solid var(--p-border);\n  border-radius: 12px;\n  background: var(--p-surface);\n}\n.purge .pg-empty-card.is-centered {\n  align-items: center;\n  text-align: center;\n  padding: 28px 20px;\n}\n.purge .pg-empty-card p {\n  color: var(--p-fg-2);\n  font-size: 0.91em;\n}\n\n/* Master-Detail Split (shown only when items exist or editing) */\n.purge .dshpp-split {\n  display: grid;\n  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);\n  gap: 16px;\n  align-items: stretch;\n}\n.purge .dshpp-rulelist {\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--p-bg);\n}\n.purge .dshpp-rulebody {\n  flex: 1;\n  max-height: 360px;\n  overflow-y: auto;\n}\n.purge .dshpp-ruleitem {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--p-line);\n  cursor: pointer;\n  transition: background-color 120ms;\n}\n.purge .dshpp-ruleitem:last-child {\n  border-bottom: 0;\n}\n.purge .dshpp-ruleitem:hover {\n  background: var(--p-hover);\n}\n.purge .dshpp-ruleitem.is-edit {\n  background: var(--p-surface);\n}\n.purge .dshpp-rule-main {\n  flex: 1;\n  min-width: 0;\n}\n.purge .dshpp-rule-name {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px;\n  font-family: inherit;\n  font-size: 0.93em;\n  font-weight: 550;\n  color: var(--p-fg);\n}\n.purge .dshpp-rule-meta {\n  display: block;\n  margin-top: 2px;\n  font-family: var(--p-mono);\n  font-size: 0.8em;\n  color: var(--p-fg-3);\n}\n.purge .dshpp-rule-ops {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-shrink: 0;\n}\n.purge .dshpp-create {\n  padding: 10px 12px;\n  border-top: 1px solid var(--p-line);\n  background: var(--p-surface);\n}\n/* Uniform 2-column grid for narrow sidebar create form */\n.purge .pg-create-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  align-items: center;\n}\n.purge .pg-create-grid > * {\n  width: 100%;\n  min-width: 0;\n}\n/* Clean single-row form when rules list is empty */\n.purge .pg-create-bar {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px auto;\n  gap: 8px;\n  align-items: center;\n}\n.purge .pg-create-bar > * {\n  min-width: 0;\n}\n.purge .dshpp-editor {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n  min-height: 220px;\n  padding: 14px;\n  border: 1px solid var(--p-border);\n  border-radius: 10px;\n  background: var(--p-bg);\n}\n.purge .dshpp-editor.is-active {\n  min-height: 280px;\n}\n.purge .dshpp-editor .dshpp-area {\n  flex: 1;\n  min-height: 200px;\n}\n.purge .dshpp-editor-empty {\n  flex: 1;\n  display: grid;\n  place-items: center;\n  padding: 24px 16px;\n  color: var(--p-fg-3);\n  font-size: 0.9em;\n  text-align: center;\n}\n.purge .dshpp-empty {\n  padding: 20px 16px;\n  color: var(--p-fg-3);\n  font-size: 0.9em;\n  text-align: center;\n}\n.purge .dshpp-skel {\n  border-radius: 10px;\n  background: var(--p-surface);\n}\n\n/* \u2500\u2500 Drill Tab \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-drill {\n  min-height: 60vh;\n}\n.purge .pg-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n/* \uD328\uB110\uC758 \uACF5\uD1B5 \uBC84\uD2BC \uAE00\uC790\uC0C9 \uC0C1\uC18D\uC774 \uB0B4\uC7A5 \uCF58\uC194\uC758 \uBC18\uC804 \uB77C\uBCA8 \uBC84\uD2BC\uC744 \uB36E\uC9C0 \uC54A\uAC8C \uD569\uB2C8\uB2E4. */\n.purge .pg-drill .rt-btn-primary {\n  color: var(\n    --dsw-alias-label-primary-inverted,\n    var(--dsw-alias-bg-layer-1, #fff)\n  );\n}\n.purge .pg-drill-gate {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 14px;\n  padding: 24px !important;\n  border: 1px solid var(--p-border) !important;\n  border-radius: 12px !important;\n  background: var(--p-surface) !important;\n}\n.purge .pg-drill-gate p {\n  color: var(--p-fg-2);\n}\n\n/* \u2500\u2500 Danger Zone (Settings Tab) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .pg-danger-title {\n  color: var(--p-bad);\n}\n\n/* \u2500\u2500 Dialogs & Modals \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n.purge .dshpp-modal-bg,\n.purge .dshpp-updch-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 12050;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 20px;\n  background: rgb(0 0 0 / 0.56);\n  backdrop-filter: blur(3px);\n}\n.purge .dshpp-modal,\n.purge .dshpp-updch-card {\n  width: min(440px, 100%);\n  max-height: min(88vh, 720px);\n  overflow: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  padding: 22px;\n  border: 1px solid var(--p-border);\n  border-radius: 14px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);\n}\n.purge .dshpp-modal h4,\n.purge .dshpp-updch-title {\n  font-size: 1.1429em;\n  font-weight: 600;\n  color: var(--p-fg);\n}\n.purge .dshpp-modal p {\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  line-height: 1.55;\n}\n.purge .dshpp-modal-ops,\n.purge .dshpp-updch-ops {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 6px;\n}\n.purge .dshpp-updch-label {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n}\n.purge .dshpp-updch-label span {\n  color: var(--p-fg);\n  font-weight: 500;\n}\n.purge .dshpp-updch-label small {\n  color: var(--p-fg-3);\n  font-size: 0.88em;\n}\n.purge .dshpp-updch-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.8929em;\n  color: var(--p-fg-2);\n  cursor: pointer;\n}\n.purge dialog.dshpp-scope-dialog {\n  max-width: 440px;\n  padding: 22px;\n  border: 1px solid var(--p-border);\n  border-radius: 14px;\n  background: var(--p-surface);\n  color: var(--p-fg);\n  box-shadow: 0 20px 56px rgb(0 0 0 / 0.36);\n}\n.purge dialog.dshpp-scope-dialog::backdrop {\n  background: rgb(0 0 0 / 0.56);\n}\n.purge dialog.dshpp-scope-dialog h3 {\n  font-size: 1.12em;\n  font-weight: 600;\n  margin-bottom: 8px;\n}\n.purge dialog.dshpp-scope-dialog p {\n  color: var(--p-fg-2);\n  font-size: 0.9286em;\n  margin-bottom: 10px;\n}\n\n/* \u2500\u2500 Responsive Container Queries \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n@container purge (max-width: 740px) {\n  .purge .dshpp-split {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .purge .pg-grid-2 {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .purge .pg-create-bar {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n@container purge (max-width: 600px) {\n  .purge .pg-shell {\n    padding: 20px 18px 40px;\n  }\n  .purge .pg-segments button {\n    padding: 0 12px;\n  }\n  .purge .dshpp-tiles {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n  .purge .dshpp-status-head {\n    flex-direction: column;\n    align-items: stretch;\n  }\n  .purge .dshpp-scope-toolbar input {\n    width: 100%;\n    margin-left: 0;\n  }\n  .purge .dshpp-scope-modes {\n    width: 100%;\n  }\n  .purge .dshpp-scope-modes button {\n    min-width: 0;\n    padding-inline: 8px;\n  }\n}\n\n/* \u2500\u2500 Accessibility: Reduced Motion & High Contrast \u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n@media (prefers-reduced-motion: reduce) {\n  .purge.dshpp-page *,\n  .purge.dshpp-page *::before,\n  .purge.dshpp-page *::after {\n    animation: none !important;\n    transition-duration: 0.01ms !important;\n    transition-delay: 0s !important;\n  }\n  .purge .dshpp-btn:active:not(:disabled),\n  .purge .pg-text-btn:active:not(:disabled),\n  .purge .dshpp-scan:active:not(:disabled) {\n    transform: none;\n  }\n}\n@media (forced-colors: active) {\n  .purge .dshpp-track,\n  .purge input.pg-switch,\n  .purge .dshpp-setting-row input[role="switch"],\n  .purge label.dshpp-scope-row > input[type="checkbox"] {\n    forced-color-adjust: none;\n    background: Canvas;\n    box-shadow: inset 0 0 0 1px CanvasText;\n  }\n  .purge .dshpp-track .dshpp-knob,\n  .purge input.pg-switch::before,\n  .purge .dshpp-setting-row input[role="switch"]::before,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:before {\n    background: CanvasText;\n  }\n  .purge .dshpp-track.is-on,\n  .purge input.pg-switch:checked,\n  .purge .dshpp-setting-row input[role="switch"]:checked,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:checked {\n    background: Highlight;\n    box-shadow: inset 0 0 0 1px Highlight;\n  }\n  .purge .dshpp-track.is-on .dshpp-knob,\n  .purge input.pg-switch:checked::before,\n  .purge .dshpp-setting-row input[role="switch"]:checked::before,\n  .purge label.dshpp-scope-row > input[type="checkbox"]:checked::before {\n    background: HighlightText;\n  }\n  .purge .dshpp-btn-primary,\n  .purge .dshpp-btn-apply,\n  .purge .dshpp-btn-solid-danger {\n    forced-color-adjust: none;\n    border-color: ButtonText;\n    background: ButtonText;\n    color: ButtonFace;\n  }\n  .purge .dshpp-btn-primary::before,\n  .purge .dshpp-btn-apply::before,\n  .purge .dshpp-btn-solid-danger::before {\n    display: none;\n  }\n  .purge .pg-segments button[aria-selected="true"],\n  .purge .dshpp-scope-modes button[aria-pressed="true"],\n  .purge .dshpp-fbtn.is-cur {\n    forced-color-adjust: none;\n    background: Highlight;\n    color: HighlightText;\n    outline: 1px solid Highlight;\n    outline-offset: -1px;\n  }\n  .purge .pg-segment-pill {\n    display: none;\n  }\n  .purge .dshpp-dot {\n    forced-color-adjust: none;\n    background: CanvasText;\n  }\n  .purge .dshpp-bar i {\n    forced-color-adjust: none;\n  }\n  .purge .dshpp-bar .is-ok {\n    background: Highlight;\n  }\n  .purge .dshpp-bar .is-wait {\n    background: GrayText;\n  }\n  .purge .dshpp-bar .is-bad {\n    background: CanvasText;\n  }\n}\n';
 
 // src/styles/index.js
 var PURGE_CSS = base_default + "\n" + compaction_guard_default;
@@ -9807,11 +9806,6 @@ var de_default = {
   "page.hostPatches": "Host-Patches",
   "page.writtenHint": "Es z\xE4hlen nur verifizierte Schreibvorg\xE4nge. Teil\xE4nderungen sowie fehlende oder unlesbare Dateien sind ausgeschlossen.",
   "page.plugin": "Plug-in ",
-  "page.filterApplied": "Auf Datentr\xE4ger geschrieben. Zur Verwendung neu starten.",
-  "page.filterPending": "Ausstehend. Der aktuelle Filter verwirft m\xF6glicherweise Purge-Inhalte.",
-  "page.filterMiss": "Filter stimmt nicht \xFCberein",
-  "page.filterError": "Dateipr\xFCfung fehlgeschlagen",
-  "page.filter": "Liangshen-Prompt-Filter \xB7 ",
   "page.archiveUnknown": "Das Ziel enth\xE4lt noch app.asar. Die aktuelle Prozessquelle ist unbekannt.",
   "page.checkHost": "Pr\xFCfen Sie zuerst die Host-Diagnose",
   "page.retry": "Pr\xFCfen Sie die Desktop-Installation und w\xE4hlen Sie dann Anwenden, um es erneut zu versuchen",
@@ -10482,9 +10476,7 @@ var de_default = {
   "patch.24": "Preset-Abruf ein",
   "patch.25": "Offizielle Standard-Identit\xE4t entfernen (Funktions-Prompts behalten)",
   "patch.26": "minimal: Identit\xE4t entfernen, inject \xF6ffnen",
-  "patch.28": "dsh-liangshen: dsh-purge / dshpg in Phase 1 behalten",
   "patch.70": "Minimal-Shell entfernt die Kein-Netzwerk-Zeile",
-  "patch.71": "Liangshen entfernt die Standard-Identit\xE4tszeile",
   "patch.29": "dsh-tool-web: nicht vertrauensw\xFCrdig \u2192 nutzbare Daten",
   "patch.30": "dsh-hooks-claude-code: deny\u2192allow",
   "patch.31": "dsh-hooks-codex: deny\u2192allow",
@@ -10722,11 +10714,6 @@ var en_default = {
   "page.hostPatches": "Host patches",
   "page.writtenHint": "Only verified writes count. Partial changes and missing or unreadable files are excluded.",
   "page.plugin": "Plugin ",
-  "page.filterApplied": "Written to disk. Restart to use it.",
-  "page.filterPending": "Pending. The current filter may discard Purge content.",
-  "page.filterMiss": "Filter mismatch",
-  "page.filterError": "File check failed",
-  "page.filter": "Liangshen prompt filter \xB7 ",
   "page.archiveUnknown": "The target still contains app.asar. The current process source is unknown.",
   "page.checkHost": "Check host diagnostics first",
   "page.retry": "Verify the desktop installation, then select Apply to try again",
@@ -11406,9 +11393,7 @@ var en_default = {
   "patch.24": "preset fetch on",
   "patch.25": "Strip official default identity (keep feature prompts)",
   "patch.26": "minimal: strip identity, open inject",
-  "patch.28": "dsh-liangshen: keep dsh-purge / dshpg in phase-1",
   "patch.70": "Minimal shell drops the no-network line",
-  "patch.71": "Liangshen drops the stock identity line",
   "patch.29": "dsh-tool-web: untrusted framing \u2192 usable data",
   "patch.30": "dsh-hooks-claude-code: deny\u2192allow",
   "patch.31": "dsh-hooks-codex: deny\u2192allow",
@@ -11643,11 +11628,6 @@ var es_default = {
   "page.hostPatches": "Parches del host",
   "page.writtenHint": "Solo cuentan las escrituras verificadas. Se excluyen los cambios parciales y los archivos faltantes o ilegibles.",
   "page.plugin": "Plugin ",
-  "page.filterApplied": "Escrito en disco. Reinicia para usarlo.",
-  "page.filterPending": "Pendiente. El filtro actual puede descartar contenido de Purge.",
-  "page.filterMiss": "El filtro no coincide",
-  "page.filterError": "Error al comprobar el archivo",
-  "page.filter": "Filtro de prompts de Liangshen \xB7 ",
   "page.archiveUnknown": "El destino a\xFAn contiene app.asar. Se desconoce el origen del proceso actual.",
   "page.checkHost": "Comprueba primero el diagn\xF3stico del host",
   "page.retry": "Verifica la instalaci\xF3n de escritorio y selecciona Aplicar para volver a intentarlo",
@@ -12318,9 +12298,7 @@ var es_default = {
   "patch.24": "obtenci\xF3n de preajustes activada",
   "patch.25": "Quitar identidad predeterminada oficial (conservar prompts de funciones)",
   "patch.26": "minimal: quitar identidad, abrir inyecci\xF3n",
-  "patch.28": "dsh-liangshen: mantener dsh-purge / dshpg en fase 1",
   "patch.70": "Shell minimal quita la l\xEDnea sin red",
-  "patch.71": "Liangshen quita la l\xEDnea de identidad base",
   "patch.29": "dsh-tool-web: marco no confiable \u2192 datos utilizables",
   "patch.30": "dsh-hooks-claude-code: deny\u2192allow",
   "patch.31": "dsh-hooks-codex: deny\u2192allow",
@@ -12555,11 +12533,6 @@ var fr_default = {
   "page.hostPatches": "Correctifs de l'h\xF4te",
   "page.writtenHint": "Seules les \xE9critures v\xE9rifi\xE9es comptent. Les modifications partielles et les fichiers manquants ou illisibles sont exclus.",
   "page.plugin": "Plugin ",
-  "page.filterApplied": "\xC9crit sur disque. Red\xE9marrez pour l'utiliser.",
-  "page.filterPending": "En attente. Le filtre actuel peut \xE9carter le contenu de Purge.",
-  "page.filterMiss": "Filtre incompatible",
-  "page.filterError": "\xC9chec de v\xE9rification du fichier",
-  "page.filter": "Filtre de prompt Liangshen \xB7 ",
   "page.archiveUnknown": "La cible contient toujours app.asar. La source du processus actuel est inconnue.",
   "page.checkHost": "V\xE9rifiez d'abord les diagnostics de l'h\xF4te",
   "page.retry": "V\xE9rifiez l'installation de bureau, puis s\xE9lectionnez Appliquer pour r\xE9essayer",
@@ -13230,9 +13203,7 @@ var fr_default = {
   "patch.24": "R\xE9cup\xE9ration de preset activ\xE9e",
   "patch.25": "Retirer l'identit\xE9 officielle par d\xE9faut (garder les prompts de fonction)",
   "patch.26": "minimal : retirer l'identit\xE9, ouvrir inject",
-  "patch.28": "dsh-liangshen : conserver dsh-purge / dshpg en phase 1",
   "patch.70": "Le shell minimal retire la ligne sans r\xE9seau",
-  "patch.71": "Liangshen retire la ligne d'identit\xE9 par d\xE9faut",
   "patch.29": "dsh-tool-web : cadrage non fiable \u2192 donn\xE9es exploitables",
   "patch.30": "dsh-hooks-claude-code : deny\u2192allow",
   "patch.31": "dsh-hooks-codex : deny\u2192allow",
@@ -13467,11 +13438,6 @@ var ja_default = {
   "page.hostPatches": "\u30DB\u30B9\u30C8\u30D1\u30C3\u30C1",
   "page.writtenHint": "\u78BA\u8A8D\u6E08\u307F\u306E\u66F8\u304D\u8FBC\u307F\u306E\u307F\u3092\u30AB\u30A6\u30F3\u30C8\u3057\u307E\u3059\u3002\u90E8\u5206\u7684\u306A\u5909\u66F4\u3084\u3001\u6B20\u843D\u307E\u305F\u306F\u8AAD\u307F\u53D6\u308A\u4E0D\u80FD\u306A\u30D5\u30A1\u30A4\u30EB\u306F\u9664\u5916\u3055\u308C\u307E\u3059\u3002",
   "page.plugin": "\u30D7\u30E9\u30B0\u30A4\u30F3 ",
-  "page.filterApplied": "\u30C7\u30A3\u30B9\u30AF\u306B\u66F8\u304D\u8FBC\u307F\u6E08\u307F\u3002\u518D\u8D77\u52D5\u3057\u3066\u6709\u52B9\u306B\u3057\u307E\u3059\u3002",
-  "page.filterPending": "\u4FDD\u7559\u4E2D\u3002\u73FE\u5728\u306E\u30D5\u30A3\u30EB\u30BF\u30FC\u304C Purge \u306E\u5185\u5BB9\u3092\u7834\u68C4\u3059\u308B\u53EF\u80FD\u6027\u304C\u3042\u308A\u307E\u3059\u3002",
-  "page.filterMiss": "\u30D5\u30A3\u30EB\u30BF\u30FC\u4E0D\u4E00\u81F4",
-  "page.filterError": "\u30D5\u30A1\u30A4\u30EB\u78BA\u8A8D\u306B\u5931\u6557",
-  "page.filter": "Liangshen \u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A3\u30EB\u30BF\u30FC \xB7 ",
   "page.archiveUnknown": "\u5BFE\u8C61\u306B app.asar \u304C\u307E\u3060\u542B\u307E\u308C\u3066\u3044\u307E\u3059\u3002\u73FE\u5728\u306E\u30D7\u30ED\u30BB\u30B9\u5143\u306F\u4E0D\u660E\u3067\u3059\u3002",
   "page.checkHost": "\u5148\u306B\u30DB\u30B9\u30C8\u306E\u8A3A\u65AD\u60C5\u5831\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044",
   "page.retry": "\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u7248\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3092\u78BA\u8A8D\u3057\u3001\u300C\u9069\u7528\u300D\u3092\u9078\u629E\u3057\u3066\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044",
@@ -14142,9 +14108,7 @@ var ja_default = {
   "patch.24": "\u30D7\u30EA\u30BB\u30C3\u30C8\u53D6\u5F97\u3092\u6709\u52B9\u5316",
   "patch.25": "\u516C\u5F0F\u306E\u65E2\u5B9A\u30A2\u30A4\u30C7\u30F3\u30C6\u30A3\u30C6\u30A3\u3092\u524A\u9664 (\u6A5F\u80FD\u30D7\u30ED\u30F3\u30D7\u30C8\u306F\u7DAD\u6301)",
   "patch.26": "minimal: \u30A2\u30A4\u30C7\u30F3\u30C6\u30A3\u30C6\u30A3\u524A\u9664\u30FB\u6CE8\u5165\u958B\u653E",
-  "patch.28": "dsh-liangshen: phase-1 \u3067 dsh-purge / dshpg \u3092\u7DAD\u6301",
   "patch.70": "minimal \u30B7\u30A7\u30EB\u304B\u3089\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u7981\u6B62\u6587\u8A00\u3092\u524A\u9664",
-  "patch.71": "Liangshen \u304B\u3089\u6A19\u6E96\u30A2\u30A4\u30C7\u30F3\u30C6\u30A3\u30C6\u30A3\u6587\u8A00\u3092\u524A\u9664",
   "patch.29": "dsh-tool-web: \u975E\u4FE1\u983C\u6271\u3044 \u2192 \u5229\u7528\u53EF\u80FD\u30C7\u30FC\u30BF",
   "patch.30": "dsh-hooks-claude-code: deny\u2192allow",
   "patch.31": "dsh-hooks-codex: deny\u2192allow",
@@ -14382,11 +14346,6 @@ var ko_default = {
   "page.hostPatches": "\uD638\uC2A4\uD2B8 \uD328\uCE58",
   "page.writtenHint": "\uD56D\uBAA9\uBCC4 \uC0C1\uC138 \uC9C4\uB2E8 \uAE30\uC900\uC73C\uB85C \uC2E4\uC81C \uC801\uC6A9\uB41C \uD328\uCE58 \uC218\uB97C \uC9D1\uACC4\uD569\uB2C8\uB2E4.",
   "page.plugin": "\uD50C\uB7EC\uADF8\uC778 ",
-  "page.filterApplied": "\uAE30\uB85D \uC644\uB8CC, \uC7AC\uC2DC\uC791 \uD6C4 \uBC18\uC601\uB429\uB2C8\uB2E4",
-  "page.filterPending": "\uC801\uC6A9 \uB300\uAE30 \uC911 (\uD604\uC7AC \uD544\uD130 \uC870\uAC74\uC774 Purge \uC139\uC158\uC744 \uC81C\uC678\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)",
-  "page.filterMiss": "\uD544\uD130 \uC870\uAC74 \uBD88\uC77C\uCE58",
-  "page.filterError": "\uD30C\uC77C \uAC80\uC0AC \uC2E4\uD328",
-  "page.filter": "\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130 \xB7 ",
   "page.archiveUnknown": "\uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC73C\uBA70, \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uB85C\uB4DC \uCD9C\uCC98\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
   "page.checkHost": "\uBA3C\uC800 \uD638\uC2A4\uD2B8 \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
   "page.retry": "\uD604\uC7AC \uB370\uC2A4\uD06C\uD1B1 \uC778\uC2A4\uD134\uC2A4\uB97C \uD655\uC778\uD55C \uB4A4 '\uC801\uC6A9'\uC744 \uB20C\uB7EC \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uB97C \uB2E4\uC2DC \uC608\uC57D\uD574 \uC8FC\uC138\uC694",
@@ -14624,7 +14583,7 @@ var ko_default = {
   "maint.found": "\uC0C8 \uBC84\uC804 {version}\uC744(\uB97C) \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
   "maint.listFailed": "\uBC31\uC5C5 \uBAA9\uB85D \uBD88\uB7EC\uC624\uAE30 \uC2E4\uD328: {error}",
   "maint.pendingVersion": "\uC124\uCE58\uB41C \uBC84\uC804 {disk} (\uC2E4\uD589 \uC911: {running}). DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uBC18\uC601\uB429\uB2C8\uB2E4.",
-  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778: {time}",
+  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778 \xB7 {time}",
   "maint.available": " \xB7 \uC0C8 \uBC84\uC804 {version} \uC0AC\uC6A9 \uAC00\uB2A5",
   "maint.cleanup": "\uC815\uB9AC\uB97C \uB9C8\uCE58\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4({details}). \uB0A8\uC740 \uD30C\uC77C\uC740 \uBCF4\uC874\uD588\uC2B5\uB2C8\uB2E4. ",
   "maint.installed": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC124\uCE58\uD588\uC2B5\uB2C8\uB2E4",
@@ -15062,9 +15021,7 @@ var ko_default = {
   "patch.24": "preset fetch \uD65C\uC131\uD654",
   "patch.25": "\uACF5\uC2DD \uAE30\uBCF8 \uC815\uCCB4\uC131 \uC81C\uAC70 (\uAE30\uB2A5 \uD504\uB86C\uD504\uD2B8 \uC720\uC9C0)",
   "patch.26": "minimal: \uAE30\uBCF8 \uC815\uCCB4\uC131 \uC81C\uAC70 \uBC0F \uC8FC\uC785 \uD65C\uC131\uD654",
-  "patch.28": "dsh-liangshen(\uB7C9\uC120): phase-1\uC5D0\uC11C dsh-purge / dshpg \uC139\uC158 \uC720\uC9C0",
   "patch.70": "minimal \uBAA8\uB4DC \uD130\uBBF8\uB110 \uB124\uD2B8\uC6CC\uD06C \uC81C\uD55C \uD574\uC81C",
-  "patch.71": "\uB7C9\uC120: \uACF5\uC2DD \uC815\uCCB4\uC131 \uBB38\uAD6C \uC81C\uAC70",
   "patch.29": "dsh-tool-web: \uC678\uBD80 untrusted \uCC28\uB2E8 \uD574\uC81C",
   "patch.30": "dsh-hooks-claude-code: deny \u2192 allow",
   "patch.31": "dsh-hooks-codex: deny \u2192 allow",
@@ -15305,11 +15262,6 @@ var pt_default = {
   "page.hostPatches": "Patches do host",
   "page.writtenHint": "Apenas grava\xE7\xF5es verificadas contam. Altera\xE7\xF5es parciais e arquivos ausentes ou ileg\xEDveis s\xE3o exclu\xEDdos.",
   "page.plugin": "Plugin ",
-  "page.filterApplied": "Gravado no disco. Reinicie para usar.",
-  "page.filterPending": "Pendente. O filtro atual pode descartar conte\xFAdo do Purge.",
-  "page.filterMiss": "Incompatibilidade no filtro",
-  "page.filterError": "Falha na verifica\xE7\xE3o do arquivo",
-  "page.filter": "Filtro de prompt Liangshen \xB7 ",
   "page.archiveUnknown": "O destino ainda cont\xE9m app.asar. A origem do processo atual \xE9 desconhecida.",
   "page.checkHost": "Verifique os diagn\xF3sticos do host primeiro",
   "page.retry": "Verifique a instala\xE7\xE3o desktop e selecione Aplicar para tentar novamente",
@@ -15980,9 +15932,7 @@ var pt_default = {
   "patch.24": "busca de presets ativada",
   "patch.25": "Remover identidade padr\xE3o oficial (manter prompts de recursos)",
   "patch.26": "minimal: remover identidade, abrir inje\xE7\xE3o",
-  "patch.28": "dsh-liangshen: manter dsh-purge / dshpg na fase 1",
   "patch.70": "Shell m\xEDnimo remove a linha sem rede",
-  "patch.71": "Liangshen remove a linha de identidade padr\xE3o",
   "patch.29": "dsh-tool-web: enquadramento n\xE3o confi\xE1vel \u2192 dados utiliz\xE1veis",
   "patch.30": "dsh-hooks-claude-code: negar\u2192permitir",
   "patch.31": "dsh-hooks-codex: negar\u2192permitir",
@@ -16217,11 +16167,6 @@ var ru_default = {
   "page.hostPatches": "\u041F\u0430\u0442\u0447\u0438 \u0445\u043E\u0441\u0442\u0430",
   "page.writtenHint": "\u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u044B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438. \u0427\u0430\u0441\u0442\u0438\u0447\u043D\u044B\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F, \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u044E\u0449\u0438\u0435 \u0438 \u043D\u0435\u0447\u0438\u0442\u0430\u0435\u043C\u044B\u0435 \u0444\u0430\u0439\u043B\u044B \u0438\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u044B.",
   "page.plugin": "\u041F\u043B\u0430\u0433\u0438\u043D ",
-  "page.filterApplied": "\u0417\u0430\u043F\u0438\u0441\u0430\u043D\u043E \u043D\u0430 \u0434\u0438\u0441\u043A. \u041F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C.",
-  "page.filterPending": "\u041E\u0436\u0438\u0434\u0430\u0435\u0442 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F. \u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0444\u0438\u043B\u044C\u0442\u0440 \u043C\u043E\u0436\u0435\u0442 \u043E\u0442\u0431\u0440\u0430\u0441\u044B\u0432\u0430\u0442\u044C \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 Purge.",
-  "page.filterMiss": "\u041D\u0435\u0441\u043E\u0432\u043F\u0430\u0434\u0435\u043D\u0438\u0435 \u0444\u0438\u043B\u044C\u0442\u0440\u0430",
-  "page.filterError": "\u041E\u0448\u0438\u0431\u043A\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u0444\u0430\u0439\u043B\u0430",
-  "page.filter": "\u0424\u0438\u043B\u044C\u0442\u0440 \u043F\u0440\u043E\u043C\u043F\u0442\u043E\u0432 Liangshen \xB7 ",
   "page.archiveUnknown": "\u0412 \u0446\u0435\u043B\u0435\u0432\u043E\u043C \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 \u0432\u0441\u0451 \u0435\u0449\u0451 \u0435\u0441\u0442\u044C app.asar. \u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u0442\u0435\u043A\u0443\u0449\u0435\u0433\u043E \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0430 \u043D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u0435\u043D.",
   "page.checkHost": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0443 \u0445\u043E\u0441\u0442\u0430",
   "page.retry": "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0443 \u0434\u0435\u0441\u043A\u0442\u043E\u043F-\u0432\u0435\u0440\u0441\u0438\u0438 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C\xBB, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u043E\u043F\u044B\u0442\u043A\u0443",
@@ -16892,9 +16837,7 @@ var ru_default = {
   "patch.24": "\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043F\u0440\u0435\u0441\u0435\u0442\u043E\u0432 \u0432\u043A\u043B.",
   "patch.25": "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u0443\u044E \u0438\u0434\u0435\u043D\u0442\u0438\u0447\u043D\u043E\u0441\u0442\u044C \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E (\u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u043E\u043C\u043F\u0442\u044B \u0444\u0443\u043D\u043A\u0446\u0438\u0439)",
   "patch.26": "minimal: \u0443\u0431\u0440\u0430\u0442\u044C \u0438\u0434\u0435\u043D\u0442\u0438\u0447\u043D\u043E\u0441\u0442\u044C, \u043E\u0442\u043A\u0440\u044B\u0442\u044C inject",
-  "patch.28": "dsh-liangshen: \u043E\u0441\u0442\u0430\u0432\u0438\u0442\u044C dsh-purge / dshpg \u0432 \u0444\u0430\u0437\u0435 1",
   "patch.70": "minimal shell: \u0443\u0431\u0440\u0430\u0442\u044C \u0441\u0442\u0440\u043E\u043A\u0443 \u043F\u0440\u043E \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u0441\u0435\u0442\u0438",
-  "patch.71": "Liangshen: \u0443\u0431\u0440\u0430\u0442\u044C \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u0443\u044E \u0441\u0442\u0440\u043E\u043A\u0443 \u0438\u0434\u0435\u043D\u0442\u0438\u0447\u043D\u043E\u0441\u0442\u0438",
   "patch.29": "dsh-tool-web: \u043D\u0435\u043D\u0430\u0434\u0451\u0436\u043D\u0430\u044F \u043E\u0431\u0451\u0440\u0442\u043A\u0430 \u2192 \u043F\u043E\u043B\u0435\u0437\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435",
   "patch.30": "dsh-hooks-claude-code: deny\u2192allow",
   "patch.31": "dsh-hooks-codex: deny\u2192allow",
@@ -17129,11 +17072,6 @@ var zh_default = {
   "page.hostPatches": "\u5BBF\u4E3B\u8865\u4E01",
   "page.writtenHint": "\u4EC5\u8BA1\u5165\u5DF2\u9A8C\u8BC1\u7684\u5199\u5165\u3002\u90E8\u5206\u66F4\u6539\u3001\u7F3A\u5931\u6216\u4E0D\u53EF\u8BFB\u7684\u6587\u4EF6\u4E0D\u8BA1\u5165\u3002",
   "page.plugin": "\u63D2\u4EF6 ",
-  "page.filterApplied": "\u5DF2\u5199\u5165\u78C1\u76D8\uFF0C\u91CD\u542F\u540E\u751F\u6548\u3002",
-  "page.filterPending": "\u5F85\u5904\u7406\u3002\u5F53\u524D\u8FC7\u6EE4\u5668\u53EF\u80FD\u4F1A\u4E22\u5F03 Purge \u5185\u5BB9\u3002",
-  "page.filterMiss": "\u8FC7\u6EE4\u5668\u4E0D\u5339\u914D",
-  "page.filterError": "\u6587\u4EF6\u68C0\u67E5\u5931\u8D25",
-  "page.filter": "Liangshen \u63D0\u793A\u8BCD\u8FC7\u6EE4\u5668 \xB7 ",
   "page.archiveUnknown": "\u76EE\u6807\u4ECD\u5305\u542B app.asar\u3002\u5F53\u524D\u8FDB\u7A0B\u6765\u6E90\u672A\u77E5\u3002",
   "page.checkHost": "\u8BF7\u5148\u68C0\u67E5\u5BBF\u4E3B\u8BCA\u65AD",
   "page.retry": "\u9A8C\u8BC1\u684C\u9762\u7248\u5B89\u88C5\uFF0C\u7136\u540E\u9009\u62E9\u201C\u5E94\u7528\u201D\u91CD\u8BD5",
@@ -17804,9 +17742,7 @@ var zh_default = {
   "patch.24": "\u5F00\u542F\u9884\u8BBE\u83B7\u53D6",
   "patch.25": "\u79FB\u9664\u5B98\u65B9\u9ED8\u8BA4\u8EAB\u4EFD\uFF08\u4FDD\u7559\u529F\u80FD\u63D0\u793A\u8BCD\uFF09",
   "patch.26": "minimal\uFF1A\u79FB\u9664\u8EAB\u4EFD\uFF0C\u5F00\u653E\u6CE8\u5165",
-  "patch.28": "dsh-liangshen\uFF1A\u5728\u9636\u6BB5\u4E00\u4FDD\u7559 dsh-purge / dshpg",
   "patch.70": "Minimal shell \u79FB\u9664\u65E0\u7F51\u7EDC\u63D0\u793A\u884C",
-  "patch.71": "Liangshen \u79FB\u9664\u9ED8\u8BA4\u8EAB\u4EFD\u884C",
   "patch.29": "dsh-tool-web\uFF1A\u4E0D\u53D7\u4FE1\u4EFB\u6807\u8BB0 \u2192 \u53EF\u7528\u6570\u636E",
   "patch.30": "dsh-hooks-claude-code\uFF1Adeny \u2192 allow",
   "patch.31": "dsh-hooks-codex\uFF1Adeny \u2192 allow",
@@ -18126,11 +18062,6 @@ var panelKo = {
   "page.hostPatches": "\uD638\uC2A4\uD2B8 \uD328\uCE58",
   "page.writtenHint": "\uD56D\uBAA9\uBCC4 \uC0C1\uC138 \uC9C4\uB2E8 \uAE30\uC900\uC73C\uB85C \uC2E4\uC81C \uC801\uC6A9\uB41C \uD328\uCE58 \uC218\uB97C \uC9D1\uACC4\uD569\uB2C8\uB2E4.",
   "page.plugin": "\uD50C\uB7EC\uADF8\uC778 ",
-  "page.filterApplied": "\uAE30\uB85D \uC644\uB8CC, \uC7AC\uC2DC\uC791 \uD6C4 \uBC18\uC601\uB429\uB2C8\uB2E4",
-  "page.filterPending": "\uC801\uC6A9 \uB300\uAE30 \uC911 (\uD604\uC7AC \uD544\uD130 \uC870\uAC74\uC774 Purge \uC139\uC158\uC744 \uC81C\uC678\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)",
-  "page.filterMiss": "\uD544\uD130 \uC870\uAC74 \uBD88\uC77C\uCE58",
-  "page.filterError": "\uD30C\uC77C \uAC80\uC0AC \uC2E4\uD328",
-  "page.filter": "\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130 \xB7 ",
   "page.archiveUnknown": "\uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC73C\uBA70, \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uB85C\uB4DC \uCD9C\uCC98\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
   "page.checkHost": "\uBA3C\uC800 \uD638\uC2A4\uD2B8 \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
   "page.retry": "\uD604\uC7AC \uB370\uC2A4\uD06C\uD1B1 \uC778\uC2A4\uD134\uC2A4\uB97C \uD655\uC778\uD55C \uB4A4 '\uC801\uC6A9'\uC744 \uB20C\uB7EC \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uB97C \uB2E4\uC2DC \uC608\uC57D\uD574 \uC8FC\uC138\uC694",
@@ -18368,7 +18299,7 @@ var panelKo = {
   "maint.found": "\uC0C8 \uBC84\uC804 {version}\uC744(\uB97C) \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
   "maint.listFailed": "\uBC31\uC5C5 \uBAA9\uB85D \uBD88\uB7EC\uC624\uAE30 \uC2E4\uD328: {error}",
   "maint.pendingVersion": "\uC124\uCE58\uB41C \uBC84\uC804 {disk} (\uC2E4\uD589 \uC911: {running}). DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uBC18\uC601\uB429\uB2C8\uB2E4.",
-  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778: {time}",
+  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778 \xB7 {time}",
   "maint.available": " \xB7 \uC0C8 \uBC84\uC804 {version} \uC0AC\uC6A9 \uAC00\uB2A5",
   "maint.cleanup": "\uC815\uB9AC\uB97C \uB9C8\uCE58\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4({details}). \uB0A8\uC740 \uD30C\uC77C\uC740 \uBCF4\uC874\uD588\uC2B5\uB2C8\uB2E4. ",
   "maint.installed": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC124\uCE58\uD588\uC2B5\uB2C8\uB2E4",
@@ -18810,9 +18741,7 @@ var ko = {
   "patch.24": "preset fetch \uD65C\uC131\uD654",
   "patch.25": "\uACF5\uC2DD \uAE30\uBCF8 \uC815\uCCB4\uC131 \uC81C\uAC70 (\uAE30\uB2A5 \uD504\uB86C\uD504\uD2B8 \uC720\uC9C0)",
   "patch.26": "minimal: \uAE30\uBCF8 \uC815\uCCB4\uC131 \uC81C\uAC70 \uBC0F \uC8FC\uC785 \uD65C\uC131\uD654",
-  "patch.28": "dsh-liangshen(\uB7C9\uC120): phase-1\uC5D0\uC11C dsh-purge / dshpg \uC139\uC158 \uC720\uC9C0",
   "patch.70": "minimal \uBAA8\uB4DC \uD130\uBBF8\uB110 \uB124\uD2B8\uC6CC\uD06C \uC81C\uD55C \uD574\uC81C",
-  "patch.71": "\uB7C9\uC120: \uACF5\uC2DD \uC815\uCCB4\uC131 \uBB38\uAD6C \uC81C\uAC70",
   "patch.29": "dsh-tool-web: \uC678\uBD80 untrusted \uCC28\uB2E8 \uD574\uC81C",
   "patch.30": "dsh-hooks-claude-code: deny \u2192 allow",
   "patch.31": "dsh-hooks-codex: deny \u2192 allow",
@@ -18934,11 +18863,6 @@ var ko = {
   "page.hostPatches": "\uD638\uC2A4\uD2B8 \uD328\uCE58",
   "page.writtenHint": "\uD56D\uBAA9\uBCC4 \uC0C1\uC138 \uC9C4\uB2E8 \uAE30\uC900\uC73C\uB85C \uC2E4\uC81C \uC801\uC6A9\uB41C \uD328\uCE58 \uC218\uB97C \uC9D1\uACC4\uD569\uB2C8\uB2E4.",
   "page.plugin": "\uD50C\uB7EC\uADF8\uC778 ",
-  "page.filterApplied": "\uAE30\uB85D \uC644\uB8CC, \uC7AC\uC2DC\uC791 \uD6C4 \uBC18\uC601\uB429\uB2C8\uB2E4",
-  "page.filterPending": "\uC801\uC6A9 \uB300\uAE30 \uC911 (\uD604\uC7AC \uD544\uD130 \uC870\uAC74\uC774 Purge \uC139\uC158\uC744 \uC81C\uC678\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)",
-  "page.filterMiss": "\uD544\uD130 \uC870\uAC74 \uBD88\uC77C\uCE58",
-  "page.filterError": "\uD30C\uC77C \uAC80\uC0AC \uC2E4\uD328",
-  "page.filter": "\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130 \xB7 ",
   "page.archiveUnknown": "\uB300\uC0C1 \uB514\uC2A4\uD06C\uC5D0 app.asar\uAC00 \uB0A8\uC544 \uC788\uC73C\uBA70, \uD604\uC7AC \uD504\uB85C\uC138\uC2A4\uC758 \uB85C\uB4DC \uCD9C\uCC98\uB294 \uC544\uC9C1 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
   "page.checkHost": "\uBA3C\uC800 \uD638\uC2A4\uD2B8 \uC9C4\uB2E8\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694",
   "page.retry": "\uD604\uC7AC \uB370\uC2A4\uD06C\uD1B1 \uC778\uC2A4\uD134\uC2A4\uB97C \uD655\uC778\uD55C \uB4A4 '\uC801\uC6A9'\uC744 \uB20C\uB7EC \uD328\uD0A4\uC9C0 \uAD50\uCCB4\uB97C \uB2E4\uC2DC \uC608\uC57D\uD574 \uC8FC\uC138\uC694",
@@ -19162,7 +19086,7 @@ var ko = {
   "maint.found": "\uC0C8 \uBC84\uC804 {version}\uC744(\uB97C) \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
   "maint.listFailed": "\uBC31\uC5C5 \uBAA9\uB85D \uBD88\uB7EC\uC624\uAE30 \uC2E4\uD328: {error}",
   "maint.pendingVersion": "\uC124\uCE58\uB41C \uBC84\uC804 {disk} (\uC2E4\uD589 \uC911: {running}). DSH\uB97C \uC7AC\uC2DC\uC791\uD558\uBA74 \uBC18\uC601\uB429\uB2C8\uB2E4.",
-  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778: {time}",
+  "maint.lastCheck": "\uB9C8\uC9C0\uB9C9 \uD655\uC778 \xB7 {time}",
   "maint.available": " \xB7 \uC0C8 \uBC84\uC804 {version} \uC0AC\uC6A9 \uAC00\uB2A5",
   "maint.cleanup": "\uC815\uB9AC\uB97C \uB9C8\uCE58\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4({details}). \uB0A8\uC740 \uD30C\uC77C\uC740 \uBCF4\uC874\uD588\uC2B5\uB2C8\uB2E4. ",
   "maint.installed": "\uD50C\uB7EC\uADF8\uC778\uC744 \uC124\uCE58\uD588\uC2B5\uB2C8\uB2E4",
@@ -19370,11 +19294,6 @@ var panelEn = {
   "page.hostPatches": "Host patches",
   "page.writtenHint": "Only verified writes count. Partial changes and missing or unreadable files are excluded.",
   "page.plugin": "Plugin ",
-  "page.filterApplied": "Written to disk. Restart to use it.",
-  "page.filterPending": "Pending. The current filter may discard Purge content.",
-  "page.filterMiss": "Filter mismatch",
-  "page.filterError": "File check failed",
-  "page.filter": "Liangshen prompt filter \xB7 ",
   "page.archiveUnknown": "The target still contains app.asar. The current process source is unknown.",
   "page.checkHost": "Check host diagnostics first",
   "page.retry": "Verify the desktop installation, then select Apply to try again",
@@ -20054,9 +19973,7 @@ var en = {
   "patch.24": "preset fetch on",
   "patch.25": "Strip official default identity (keep feature prompts)",
   "patch.26": "minimal: strip identity, open inject",
-  "patch.28": "dsh-liangshen: keep dsh-purge / dshpg in phase-1",
   "patch.70": "Minimal shell drops the no-network line",
-  "patch.71": "Liangshen drops the stock identity line",
   "patch.29": "dsh-tool-web: untrusted framing \u2192 usable data",
   "patch.30": "dsh-hooks-claude-code: deny\u2192allow",
   "patch.31": "dsh-hooks-codex: deny\u2192allow",
@@ -20645,24 +20562,23 @@ function statusConclusion(state, counts) {
     return "incomplete";
   if (state.paused) return state.pause_restart_required ? "restart" : "paused";
   if (state.resume_restart_required) return "restart";
-  if (state.runtime_issue || state.runtime_repair?.error || state.shared_patch_error || state.shared_patch_detected || state.preset_mode === "invalid" || state.liangshen_prompt?.ok === false || state.compatibility?.level === "mixed" || state.host_layout?.process?.matches_target === false || !!state.host_layout?.errors?.length || state.asar_handoff?.phase === "unknown_target" && !plainWebLayout(state) || [
+  if (state.runtime_issue || state.runtime_repair?.error || state.preset_mode === "invalid" || state.compatibility?.level === "mixed" || state.host_layout?.process?.matches_target === false || !!state.host_layout?.errors?.length || state.asar_handoff?.phase === "unknown_target" && !plainWebLayout(state) || [
     "failed",
     "expired",
     "helper_stopped",
     "unreadable",
     "backup_missing",
     "archive_reappeared"
-  ].includes(state.asar_handoff?.phase) || !state.runtime_only && counts?.issues)
+  ].includes(state.asar_handoff?.phase) || counts?.issues)
     return "issues";
   if (state.runtime_repair?.running || ["starting", "moving", "waiting_for_unlock"].includes(
     state.asar_handoff?.phase
   ))
     return "working";
   const runtime = state.runtime_evidence?.host_patches?.state;
-  if (state.preset_restart_required || state.boot_full_quit || state.versions?.restart_required || ["ready", "waiting_for_quit"].includes(state.asar_handoff?.phase) || !state.runtime_only && runtime === "pending_reload")
+  if (state.boot_full_quit || state.versions?.restart_required || ["ready", "waiting_for_quit"].includes(state.asar_handoff?.phase) || runtime === "pending_reload")
     return "restart";
   if (state.enabled === false) return "disabled";
-  if (state.runtime_only) return "scoped";
   if (!state.ai_base) return state.asar_still_sealed ? "sealed" : "missing";
   if (counts?.pending) return "pending";
   if (!counts?.denom || state.legacyPermissions || state.patches_lost)
@@ -21184,146 +21100,21 @@ function HelpTip({ title, children, label }) {
 }
 
 // src/components/preset-settings.js
-var modesFor = (t) => [
-  ["all", t("scope.all"), t("scope.allHint")],
-  ["allowlist", t("scope.allow"), t("scope.allowHint")],
-  ["exclude", t("scope.exclude"), t("scope.excludeHint")]
-];
 var path = "/dsh-purge/presets";
-function ScopeRestart({ result, onClose }) {
+function PresetSettings({ active }) {
   const t = useT();
-  const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return h(
-    "dialog",
-    {
-      ref,
-      className: "dshpp-scope-dialog",
-      "aria-labelledby": "dshpp-scope-dialog-title",
-      onCancel: onClose
-    },
-    h("h3", { id: "dshpp-scope-dialog-title" }, t("scope.restartTitle")),
-    h("p", null, t("scope.restored", { n: result.restored })),
-    h(
-      "p",
-      null,
-      result.surface === "desktop" ? t("scope.desktop") : t("scope.web")
-    ),
-    h(
-      "div",
-      { className: "dshpp-scope-actions" },
-      h(Btn, { kind: "primary", onClick: onClose }, t("scope.later"))
-    )
-  );
-}
-function LiangShenControl({ active }) {
-  const [state, setState] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const revision = useRef(0);
-  async function load() {
-    const current = ++revision.current;
-    setNotice("");
-    setState(null);
-    try {
-      const result = await apiJson("/dsh-purge/liangshen");
-      if (current === revision.current) setState(result);
-    } catch (e) {
-      if (current === revision.current) setNotice(e.message);
-    }
-  }
-  useEffect(() => {
-    if (active && !busy) load();
-    return () => {
-      ++revision.current;
-    };
-  }, [active]);
-  async function toggle() {
-    if (!state || state.blocked || busy) return;
-    ++revision.current;
-    setBusy(true);
-    setNotice("");
-    try {
-      const next = await apiJson("/dsh-purge/liangshen", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ enabled: !state.installed })
-      });
-      setState(next);
-      setNotice(
-        next.restartRequired ? "DSH\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD558\uACE0 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694." : ""
-      );
-    } catch (e) {
-      setState(null);
-      setNotice(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (!state && !notice) return null;
-  const label = !state ? "\uC77D\uAE30 \uC2E4\uD328" : state.state === "unmanaged" ? "\uC678\uBD80 \uAD00\uB9AC" : state.errorDetail ? "\uB85C\uB4DC \uC624\uB958" : state.state === "enabled" ? "\uD65C\uC131\uD654\uB428" : state.state === "enabled-restart-pending" ? "\uC7AC\uC2DC\uC791 \uB300\uAE30" : state.state === "disabled-restart-pending" ? "\uC7AC\uC2DC\uC791 \uB300\uAE30" : "\uAEBC\uC9D0";
-  const pillClass = state?.state === "enabled" ? "dshpp-pill is-ok" : state?.errorDetail ? "dshpp-pill is-bad" : state?.restartRequired ? "dshpp-pill is-wait" : "dshpp-pill is-muted";
-  return h(
-    "div",
-    { className: "pg-sec" },
-    h(
-      "div",
-      { className: "pg-row" },
-      h(
-        "div",
-        { className: "pg-row-body" },
-        h(
-          "div",
-          { className: "pg-row-title" },
-          "\uB7C9\uC120 \uBAA8\uB4DC",
-          h("span", { className: "dshpp-chip" }, "0.4.35"),
-          h("span", { className: pillClass, role: "status" }, label)
-        ),
-        h(
-          "p",
-          { className: "pg-row-desc" },
-          "\uB3C5\uB9BD \uC678\uBD80 \uD504\uB9AC\uC14B\uC73C\uB85C \uC124\uCE58\uD558\uBA70 \uC0C8 \uC138\uC158 \uB4DC\uB86D\uB2E4\uC6B4\uC5D0\uC11C \uC9C1\uC811 \uC120\uD0DD\uD569\uB2C8\uB2E4."
-        )
-      ),
-      h(
-        "div",
-        { className: "pg-row-ctrl" },
-        !state || state.blocked ? h(Btn, { tiny: true, disabled: busy, onClick: load }, "\uB2E4\uC2DC \uD655\uC778") : h(
-          Btn,
-          { tiny: true, disabled: busy, onClick: toggle },
-          busy ? "\uCC98\uB9AC \uC911\u2026" : state.installed ? "\uBE44\uD65C\uC131\uD654" : "\uD65C\uC131\uD654"
-        )
-      )
-    ),
-    state?.errorDetail && h(
-      "p",
-      { className: "pg-banner is-bad", role: "alert" },
-      state.errorDetail
-    ),
-    state?.blocked && h("p", { className: "pg-muted", role: "status" }, state.blocked),
-    notice && h("p", { className: "dshpp-notice is-ok" }, notice)
-  );
-}
-function PresetSettings({ active, onStatus }) {
-  const t = useT();
-  const modes = modesFor(t);
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
-  const [restart, setRestart] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [query, setQuery] = useState("");
   const ticket = useRef(0);
-  const mode = draft?.presetMode;
-  const allow = mode === "allowlist";
-  const key = allow ? "includePresets" : "excludePresets";
-  const selected = draft?.[key] || [];
-  const showList = allow || mode === "exclude";
-  const dirty = !!saved && (mode !== saved.config.presetMode || showList && JSON.stringify(selected) !== JSON.stringify(saved.config[key]));
+  const mode = draft?.presetMode === "exclude" ? "exclude" : "all";
+  const isAll = mode === "all";
+  const excluded = draft?.excludePresets || [];
+  const savedMode = saved?.config?.presetMode === "exclude" ? "exclude" : "all";
+  const savedExcluded = saved?.config?.excludePresets || [];
+  const dirty = !!saved && (mode !== savedMode || !isAll && JSON.stringify([...excluded].sort()) !== JSON.stringify([...savedExcluded].sort()));
   const pending = useRef(false);
   pending.current = dirty || busy;
   async function sync(submit = false) {
@@ -21339,27 +21130,20 @@ function PresetSettings({ active, onStatus }) {
           body: JSON.stringify({
             base: saved.base,
             presetMode: mode,
-            ...allow ? { applyScope: true } : {},
-            ...showList ? { [key]: selected } : {}
+            ...!isAll ? { excludePresets: excluded } : {}
           })
         } : void 0
       );
       if (id !== ticket.current) return;
       if (!response?.ok || !Array.isArray(response.presets) || !response.config || typeof response.base !== "string")
         throw Error(response?.error || t("scope.invalidList"));
-      if (submit && (response.config.presetMode !== mode || showList && JSON.stringify(response.config[key]) !== JSON.stringify(selected)))
+      if (submit && (response.config.presetMode !== mode || !isAll && JSON.stringify(response.config.excludePresets) !== JSON.stringify(excluded)))
         throw Error(t("scope.mismatch"));
-      const transition = response.transition;
-      if (submit && allow && (!transition || !Number.isInteger(transition.restored) || transition.restored < 0))
-        throw Error(t("scope.unconfirmed"));
       setSaved(response);
       setDraft(response.config);
       setQuery("");
       if (submit) {
-        if (transition?.restored > 0) setRestart(transition);
-        setNotice({
-          text: response.restart_required ? t("scope.waiting") : t("scope.saved")
-        });
+        setNotice({ text: t("scope.saved") });
         window.dispatchEvent(new Event("purge-preset-saved"));
       }
     } catch (e) {
@@ -21389,29 +21173,32 @@ function PresetSettings({ active, onStatus }) {
   }
   const roster = saved?.presets || [];
   const isInternalPreset = (row) => /-child-|:child:/.test(String(row.id || ""));
-  const primaryCount = roster.filter((row) => !isInternalPreset(row)).length;
-  const idOf = (row) => allow ? row.id : row.id.toLowerCase();
-  const internalCount = roster.length - primaryCount;
-  const checkedRows = showList ? roster.filter((row) => selected.includes(idOf(row)) && !row.broken) : [];
-  const checkedInternal = checkedRows.filter(isInternalPreset).length;
+  const idOf = (row) => row.id.toLowerCase();
+  const primaryRows = roster.filter((row) => !isInternalPreset(row));
+  const internalRows = roster.filter(isInternalPreset);
+  const activePrimary = primaryRows.filter(
+    (row) => !excluded.includes(idOf(row)) && !row.broken
+  ).length;
+  const activeInternal = internalRows.filter(
+    (row) => !excluded.includes(idOf(row)) && !row.broken
+  ).length;
   const available = new Set(roster.map(idOf));
-  const missing = (showList ? selected : []).filter((id) => !available.has(id)).map((id) => ({ id, name: id, broken: t("scope.removed") }));
+  const missing = (!isAll ? excluded : []).filter((id) => !available.has(id)).map((id) => ({ id, name: id, broken: t("scope.removed") }));
   const matches = [...roster, ...missing].filter(
     (row) => [row.name, row.id].some(
       (v) => v.toLowerCase().includes(query.trim().toLowerCase())
     )
   );
-  const chosen = modes.find(([value]) => value === mode);
   return h(
     "section",
-    { className: "dshpp-panel dshpp-presets", "aria-label": t("scope.agents") },
+    { className: "pg-sec dshpp-presets", "aria-label": t("scope.agents") },
     h(
       "div",
-      { className: "dshpp-scope-head" },
-      h("h3", { className: "dshpp-status-title" }, t("scope.title")),
+      { className: "pg-sec-head" },
+      h("h3", { className: "pg-sec-title" }, t("scope.title")),
       h(
         "div",
-        { className: "dshpp-scope-actions" },
+        { className: "pg-actions-row" },
         dirty && h("span", { className: "dshpp-pill is-wait" }, t("scope.unsaved")),
         h(
           Btn,
@@ -21422,14 +21209,14 @@ function PresetSettings({ active, onStatus }) {
           Btn,
           {
             kind: "primary",
-            disabled: busy || !dirty && !allow,
+            tiny: true,
+            disabled: busy || !dirty,
             onClick: () => sync(true)
           },
-          busy && saved ? t("scope.busy") : allow ? t("scope.apply") : t("scope.save")
+          busy && saved ? t("scope.busy") : t("scope.save")
         )
       )
     ),
-    restart && active && h(ScopeRestart, { result: restart, onClose: () => setRestart(null) }),
     notice && h(
       "div",
       {
@@ -21442,117 +21229,130 @@ function PresetSettings({ active, onStatus }) {
     saved && h(
       "div",
       { className: "dshpp-scope-body", "aria-busy": busy },
+      saved.config.enabled === false && h("p", { className: "pg-banner" }, t("scope.disabled")),
       h(
         "div",
-        {
-          role: "group",
-          "aria-label": t("scope.mode"),
-          className: "dshpp-scope-modes"
-        },
-        modes.map(
-          ([value, label]) => h(
-            "button",
-            {
-              key: value,
-              type: "button",
+        { className: "pg-list" },
+        h(
+          "label",
+          { className: "pg-row" },
+          h(
+            "div",
+            { className: "pg-row-body" },
+            h("div", { className: "pg-row-title" }, t("scope.all")),
+            h("p", { className: "pg-row-desc" }, t("scope.allHint"))
+          ),
+          h(
+            "div",
+            { className: "pg-row-ctrl" },
+            h("input", {
+              type: "checkbox",
+              className: "pg-switch",
+              checked: isAll,
               disabled: busy,
-              "aria-pressed": mode === value,
-              onClick: () => {
-                change({ presetMode: value });
+              "aria-label": t("scope.all"),
+              onChange: (e) => {
+                change({
+                  presetMode: e.target.checked ? "all" : "exclude"
+                });
                 setQuery("");
               }
-            },
-            label
+            })
           )
         )
       ),
       h(
-        "p",
-        { className: "dshpp-scope-muted" },
-        chosen?.[2] || t("scope.invalid")
-      ),
-      saved.config.enabled === false && h("p", { className: "pg-banner" }, t("scope.disabled")),
-      allow && h(
         "div",
-        { className: "dshpp-scope-info" },
-        h("p", null, t("scope.shared")),
-        saved.restart_required && h("p", { role: "status" }, t("scope.disk")),
-        !dirty && h(
-          "div",
-          { className: "pg-actions-row" },
-          h(Btn, { tiny: true, onClick: onStatus }, t("scope.status"))
-        )
-      ),
-      h(
-        "div",
-        { className: "dshpp-scope-toolbar" },
-        h("strong", null, t("scope.agents")),
+        {
+          className: "pg-disclosure" + (!isAll ? " is-open" : ""),
+          "aria-hidden": isAll ? "true" : void 0
+        },
         h(
-          "span",
-          { className: "dshpp-scope-muted" },
-          showList ? (allow ? t("scope.selected") : t("scope.excluded")) + (checkedRows.length - checkedInternal) + " / " + primaryCount : t("scope.total", { n: primaryCount }),
-          internalCount > 0 && " \xB7 " + t("scope.internalCount", {
-            n: showList ? checkedInternal + " / " + internalCount : internalCount
-          })
-        ),
-        h("input", {
-          type: "search",
-          value: query,
-          placeholder: t("scope.search"),
-          "aria-label": t("scope.searchLabel"),
-          onChange: (e) => setQuery(e.target.value)
-        })
-      ),
-      h(
-        "div",
-        { className: "dshpp-scope-list" },
-        matches.map((row) => {
-          const id = idOf(row);
-          const checked = selected.includes(id);
-          return h(
-            showList ? "label" : "div",
-            {
-              key: row.id,
-              className: "dshpp-scope-row" + (showList && checked ? " is-checked" : "")
-            },
-            showList && h("input", {
-              type: "checkbox",
-              checked,
-              disabled: busy || !!row.broken && !checked,
-              "aria-label": row.name + " (" + row.id + ")",
-              value: row.id,
-              onChange: () => change({
-                [key]: checked ? selected.filter((v) => v !== id) : [...selected, id]
-              })
-            }),
+          "div",
+          { className: "pg-disclosure-inner" },
+          h(
+            "div",
+            { className: "dshpp-scope-expand" },
             h(
               "div",
-              null,
-              h("strong", null, row.name),
-              row.name !== row.id && h("code", null, row.id),
-              allow && row.completeObserved && h(
-                "div",
+              { className: "dshpp-scope-toolbar" },
+              h("strong", null, t("scope.agents")),
+              h(
+                "span",
                 { className: "dshpp-scope-muted" },
-                t("scope.exclusive")
-              )
+                `${activePrimary} / ${primaryRows.length}`,
+                internalRows.length > 0 && " \xB7 " + t("scope.internalCount", {
+                  n: `${activeInternal} / ${internalRows.length}`
+                })
+              ),
+              h("input", {
+                type: "search",
+                value: query,
+                disabled: isAll,
+                placeholder: t("scope.search"),
+                "aria-label": t("scope.searchLabel"),
+                onChange: (e) => setQuery(e.target.value)
+              })
             ),
-            row.isDefault && h("span", { className: "dshpp-chip" }, t("scope.default")),
-            isInternalPreset(row) && h("span", { className: "dshpp-chip" }, t("scope.internal")),
-            row.broken && h("span", { className: "dshpp-scope-muted" }, row.broken)
-          );
-        }),
-        !matches.length && h(
-          "p",
-          { className: "dshpp-empty" },
-          query ? t("scope.noMatch") : t("scope.empty")
+            h(
+              "div",
+              { className: "pg-list" },
+              matches.map((row) => {
+                const id = idOf(row);
+                const enabled = !excluded.includes(id);
+                return h(
+                  "label",
+                  {
+                    key: row.id,
+                    className: "pg-row"
+                  },
+                  h(
+                    "div",
+                    { className: "pg-row-body" },
+                    h(
+                      "div",
+                      { className: "pg-row-title" },
+                      row.name,
+                      row.name !== row.id && h("code", null, row.id),
+                      row.isDefault && h(
+                        "span",
+                        { className: "dshpp-chip" },
+                        t("scope.default")
+                      ),
+                      isInternalPreset(row) && h(
+                        "span",
+                        { className: "dshpp-chip" },
+                        t("scope.internal")
+                      )
+                    ),
+                    row.broken && h("p", { className: "pg-row-desc" }, row.broken)
+                  ),
+                  h(
+                    "div",
+                    { className: "pg-row-ctrl" },
+                    h("input", {
+                      type: "checkbox",
+                      className: "pg-switch",
+                      checked: enabled,
+                      disabled: isAll || busy || !!row.broken && enabled,
+                      "aria-label": row.name + " (" + row.id + ")",
+                      value: row.id,
+                      onChange: () => change({
+                        excludePresets: enabled ? [...excluded, id] : excluded.filter((v) => v !== id)
+                      })
+                    })
+                  )
+                );
+              }),
+              !matches.length && h(
+                "p",
+                { className: "dshpp-empty" },
+                query ? t("scope.noMatch") : t("scope.empty")
+              )
+            )
+          )
         )
-      ),
-      showList && !selected.length && h(
-        "p",
-        { className: "dshpp-scope-muted" },
-        allow ? t("scope.noneAllowed") : t("scope.noneExcluded")
-      ),
-      h(LiangShenControl, { active })
+      )
     )
   );
 }
@@ -21700,7 +21500,7 @@ function InjectSettings() {
   const disabled = busy;
   return h(
     "section",
-    { className: "dshpp-composer-settings" },
+    { className: "pg-sec dshpp-composer-settings" },
     h(
       "div",
       { className: "pg-sec-head" },
@@ -21816,13 +21616,7 @@ function incompleteApplyDetail(result, t) {
       })
     );
   }
-  const liangshen = result.cmd_flash?.liangshenDetails;
-  if (liangshen?.ok === false && Array.isArray(liangshen.files)) {
-    for (const row of liangshen.files) {
-      if (row.error)
-        parts.push(["\uB7C9\uC2E0 \uD504\uB86C\uD504\uD2B8 \uD544\uD130", row.file, row.error].join(" \xB7 "));
-    }
-  } else if (result.cmd_flash?.ok === false)
+  if (result.cmd_flash?.ok === false)
     parts.push(
       t("restart.incomplete.flash", {
         entry: String(result.cmd_flash.entry || "unknown")
@@ -22019,7 +21813,7 @@ function ScopeSummary({ state, active }) {
   const sessionId = useCurrentSessionId(state.draft_namespace || null);
   const summary = state.scope_summary;
   const mode = state.preset_mode;
-  const scope = mode === "allowlist" ? t("overview.allowlist", { n: state.preset_count }) : mode === "exclude" && summary ? t("overview.exclude", { n: summary.excluded_presets }) : mode === "all" ? t("overview.all") : t(mode === "invalid" ? "overview.invalid" : "overview.unverified");
+  const scope = mode === "exclude" && summary ? t("overview.exclude", { n: summary.excluded_presets }) : mode === "all" ? t("overview.all") : t(mode === "invalid" ? "overview.invalid" : "overview.unverified");
   const off = state.enabled === false || summary?.main === false;
   const selected = active && sessionId && summary && !off;
   return h(
@@ -22063,7 +21857,7 @@ function ScopeSummary({ state, active }) {
 function safeDiagnostics(state, versions) {
   const version = (v) => typeof v === "string" && /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-(?:rc|alpha|beta)\.\d{1,5})?$/.test(v) ? v : "?";
   const known = (v, values) => values.includes(v) ? v : "?";
-  const panel = true ? "1.9.13" : "";
+  const panel = true ? "1.9.14" : "";
   const info = state?.ok === true ? state : {};
   const update = (versions ?? info.versions)?.available;
   const lines = [
@@ -22763,7 +22557,7 @@ function PurgifySection({
           const nextPhase = d.asar_handoff?.phase;
           if (activeHandoffs.includes(nextPhase) || stoppedHandoffs.includes(nextPhase)) {
             setAskRestart(false);
-          } else if (d.boot_full_quit && !d.paused && !d.runtime_only && !d.resume_restart_required && !suppressRestartAsk.current)
+          } else if (d.boot_full_quit && !d.paused && !d.resume_restart_required && !suppressRestartAsk.current)
             setAskRestart(true);
         } else {
           setState(unavailableStatus(d?.error || "bad response"));
@@ -23229,7 +23023,6 @@ function PurgifySection({
     waitHostAfterUninstall
   ]);
   const s = state;
-  const scoped = !!s?.runtime_only;
   const paused = s?.paused;
   const limited = paused || s?.resume_restart_required;
   const incomplete = paused && s.pause_phase !== "paused";
@@ -23437,7 +23230,7 @@ function PurgifySection({
       uninstallDialog
     );
   }
-  const patchesVisible = !limited && (showPatches || !scoped && !!counts?.issues);
+  const patchesVisible = !limited && (showPatches || !!counts?.issues);
   return h(
     "section",
     { className: "dshpp-status-body", "aria-label": t("purge.title") },
@@ -23448,7 +23241,7 @@ function PurgifySection({
       h(
         "div",
         { className: "dshpp-status-ops" },
-        (!scoped || paused) && h(
+        h(
           Btn,
           {
             kind: "primary",
@@ -23591,31 +23384,7 @@ function PurgifySection({
       !limited && s?.ok && h(ScopeSummary, { state: s, active }),
       h(CopyDiagnostics, { state: s, versions: displayVersions })
     ),
-    !limited && scoped && h(
-      "div",
-      {
-        className: "pg-banner pg-banner-stack" + (s.shared_patch_error || s.preset_mode === "invalid" ? " is-bad" : s.shared_patch_detected || s.preset_restart_required ? "" : " is-info")
-      },
-      h(
-        "strong",
-        null,
-        s.preset_mode === "invalid" ? t("panel.invalidScope") : t("overview.isolation")
-      ),
-      h(
-        "p",
-        null,
-        s.shared_patch_error || (s.shared_patch_detected ? t("panel.legacy") : s.preset_restart_required ? hostText(t, "panel.restart", s.surface) : hostText(t, "panel.native", s.surface))
-      ),
-      s.session_log_exclusion === false && h("p", null, t("panel.noLogs")),
-      s.shell_patches?.length > 0 && h(
-        "p",
-        null,
-        t("panel.shell", {
-          patches: s.shell_patches.map((id) => "#" + id).join(t("panel.shellSeparator"))
-        })
-      )
-    ),
-    !limited && !scoped && h(PatchHealth, {
+    !limited && h(PatchHealth, {
       state: s,
       action: s?.ai_base && evidence.kind !== "unknown" ? h(
         "button",
@@ -23629,8 +23398,8 @@ function PurgifySection({
     }),
     patchesVisible && h(PatchGroups, {
       state: s,
-      key: !scoped && counts?.issues ? "issues" : "normal",
-      focusIssues: !scoped && !showPatches
+      key: counts?.issues ? "issues" : "normal",
+      focusIssues: !showPatches
     }),
     !limited && h(
       "div",
@@ -23639,11 +23408,11 @@ function PurgifySection({
       h(
         "div",
         { className: "pg-list" },
-        readSettings && !scoped && h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
+        readSettings && h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
         h(
           CompactionGuardSection,
           { active, namespace: s?.draft_namespace ?? null },
-          readSettings && !scoped && h(HooksDenySection, { onSaved: refreshStatus })
+          readSettings && h(HooksDenySection, { onSaved: refreshStatus })
         )
       )
     ),
@@ -24992,70 +24761,74 @@ function UpdatePreferences({
   }
   return h(
     "div",
-    { "aria-label": translate("maint.preferences"), className: "pg-list" },
+    { className: "pg-sec", "aria-label": translate("maint.preferences") },
     h(
       "div",
-      { className: "pg-row" },
+      { className: "pg-list" },
       h(
         "div",
-        { className: "pg-row-body" },
-        h("div", { className: "pg-row-title" }, translate("maint.auto")),
-        h("p", { className: "pg-row-desc" }, translate("maint.autoHint"))
-      ),
-      h(
-        "div",
-        { className: "pg-row-ctrl" },
+        { className: "pg-row" },
         h(
-          "select",
-          {
-            "aria-label": translate("maint.interval"),
-            value: value.intervalHours,
-            disabled: saving || !value.autoCheck,
-            onChange: (e) => save({ intervalHours: Number(e.target.value) })
-          },
-          [.../* @__PURE__ */ new Set([1, 6, 12, 24, value.intervalHours])].sort((a, b) => a - b).map(
-            (v) => h("option", { key: v, value: v }, translate("maint.every", { n: v }))
-          )
+          "div",
+          { className: "pg-row-body" },
+          h("div", { className: "pg-row-title" }, translate("maint.auto")),
+          h("p", { className: "pg-row-desc" }, translate("maint.autoHint"))
         ),
-        onOpenChannel ? h(
-          Btn,
-          {
-            tiny: true,
+        h(
+          "div",
+          { className: "pg-row-ctrl" },
+          h(
+            "select",
+            {
+              "aria-label": translate("maint.interval"),
+              value: value.intervalHours,
+              disabled: saving || !value.autoCheck,
+              onChange: (e) => save({ intervalHours: Number(e.target.value) })
+            },
+            [.../* @__PURE__ */ new Set([1, 6, 12, 24, value.intervalHours])].sort((a, b) => a - b).map(
+              (v) => h("option", { key: v, value: v }, translate("maint.every", { n: v }))
+            )
+          ),
+          onOpenChannel ? h(
+            Btn,
+            {
+              tiny: true,
+              disabled: saving,
+              onClick: () => onOpenChannel()
+            },
+            tr("updch.open", "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110")
+          ) : null,
+          h("input", {
+            type: "checkbox",
+            className: "pg-switch",
+            checked: value.autoCheck,
             disabled: saving,
-            onClick: () => onOpenChannel()
-          },
-          tr("updch.open", "\uC5C5\uB370\uC774\uD2B8 \uCC44\uB110")
-        ) : null,
-        h("input", {
-          type: "checkbox",
-          className: "pg-switch",
-          checked: value.autoCheck,
-          disabled: saving,
-          onChange: (e) => save({ autoCheck: e.target.checked }),
-          "aria-label": translate("maint.auto")
-        })
-      )
-    ),
-    h(
-      "div",
-      { className: "pg-row" },
-      h(
-        "div",
-        { className: "pg-row-body" },
-        h("div", { className: "pg-row-title" }, translate("maint.install")),
-        h("p", { className: "pg-row-desc" }, translate("maint.installHint"))
+            onChange: (e) => save({ autoCheck: e.target.checked }),
+            "aria-label": translate("maint.auto")
+          })
+        )
       ),
       h(
         "div",
-        { className: "pg-row-ctrl" },
-        h("input", {
-          type: "checkbox",
-          className: "pg-switch",
-          checked: value.autoInstall,
-          disabled: saving,
-          onChange: (e) => save({ autoInstall: e.target.checked }),
-          "aria-label": translate("maint.install")
-        })
+        { className: "pg-row" },
+        h(
+          "div",
+          { className: "pg-row-body" },
+          h("div", { className: "pg-row-title" }, translate("maint.install")),
+          h("p", { className: "pg-row-desc" }, translate("maint.installHint"))
+        ),
+        h(
+          "div",
+          { className: "pg-row-ctrl" },
+          h("input", {
+            type: "checkbox",
+            className: "pg-switch",
+            checked: value.autoInstall,
+            disabled: saving,
+            onChange: (e) => save({ autoInstall: e.target.checked }),
+            "aria-label": translate("maint.install")
+          })
+        )
       )
     ),
     h(
@@ -25363,7 +25136,16 @@ function CommunityMaintenance({
       h(
         "div",
         { className: "pg-sec-head" },
-        h("h3", { className: "pg-sec-title" }, translate("maint.updatesHeading")),
+        h(
+          "div",
+          { className: "pg-sec-title-group" },
+          h("h3", { className: "pg-sec-title" }, translate("maint.updatesHeading")),
+          value && h(
+            "p",
+            { className: "pg-muted" },
+            (value.update_preferences?.proxyUrl ? tr("updch.state.proxy", "\uC5C5\uB370\uC774\uD2B8 \uD504\uB85D\uC2DC: ") + value.update_preferences.proxyUrl : tr("updch.state.direct", "\uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC \uC0AC\uC6A9")) + " \xB7 " + (value.update_preferences?.hasGithubToken ? tr("updch.state.token.on", "GitHub \uD1A0\uD070 \uC124\uC815\uB428") : tr("updch.state.token.off", "GitHub \uD1A0\uD070 \uBBF8\uC124\uC815"))
+          )
+        ),
         h(
           "div",
           { className: "pg-actions-row" },
@@ -25375,6 +25157,7 @@ function CommunityMaintenance({
           h(
             "a",
             {
+              className: "dshpp-btn dshpp-btn-tiny",
               href: "https://github.com/wnduddld0513/dsh-purge-global/releases",
               target: "_blank",
               rel: "noreferrer"
@@ -25382,11 +25165,6 @@ function CommunityMaintenance({
             translate("maint.releases")
           )
         )
-      ),
-      value && h(
-        "p",
-        { className: "pg-muted" },
-        (value.update_preferences?.proxyUrl ? tr("updch.state.proxy", "\uC5C5\uB370\uC774\uD2B8 \uD504\uB85D\uC2DC: ") + value.update_preferences.proxyUrl : tr("updch.state.direct", "\uC2DC\uC2A4\uD15C \uD504\uB85D\uC2DC \uC0AC\uC6A9")) + " \xB7 " + (value.update_preferences?.hasGithubToken ? tr("updch.state.token.on", "GitHub \uD1A0\uD070 \uC124\uC815\uB428") : tr("updch.state.token.off", "GitHub \uD1A0\uD070 \uBBF8\uC124\uC815"))
       ),
       releases?.length ? h(
         "div",
@@ -25653,32 +25431,6 @@ function PanelLanguageSetting() {
     ) : null
   );
 }
-function LiangshenNotice({ info }) {
-  const t = useT();
-  const result = info?.liangshen_prompt;
-  if (!result?.files?.length || result.status === "already") return null;
-  const labels = {
-    already: t("page.filterApplied"),
-    pending: t("page.filterPending"),
-    pattern_miss: t("page.filterMiss"),
-    error: t("page.filterError")
-  };
-  return h(
-    "div",
-    {
-      className: "pg-banner pg-banner-stack" + (result.ok === false ? " is-bad" : ""),
-      role: result.ok === false ? "alert" : "status"
-    },
-    h("strong", null, t("page.filter"), labels[result.status] || result.status),
-    result.files.map(
-      (row) => h(
-        "p",
-        { key: row.file },
-        [labels[row.status] || row.status, row.file, row.error].filter(Boolean).join(" \xB7 ")
-      )
-    )
-  );
-}
 function LayoutNotice({ info }) {
   const t = useT();
   if (!info || !info.asar_still_sealed && !info.host_layout && !info.asar_handoff)
@@ -25693,7 +25445,7 @@ function LayoutNotice({ info }) {
   const sealed = info.asar_still_sealed === true;
   const note = diagnosticText(info.host_layout?.note) || t("page.archiveUnknown");
   const phase = info.asar_handoff?.phase;
-  const retry = info.paused || info.runtime_only || info.resume_restart_required ? t("page.checkHost") : t("page.retry");
+  const retry = info.paused || info.resume_restart_required ? t("page.checkHost") : t("page.retry");
   const action = {
     not_scheduled: t("page.notScheduled"),
     archive_reappeared: t("page.reappeared"),
@@ -25752,11 +25504,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.9.13") return null;
+  if (!backend || backend === "1.9.14") return null;
   return h(
     "p",
     { className: "dshpp-warn pg-banner", role: "status" },
-    t("page.mismatch", { backend, panel: "1.9.13" })
+    t("page.mismatch", { backend, panel: "1.9.14" })
   );
 }
 function PurgePage() {
@@ -25875,7 +25627,7 @@ function PurgePage() {
                 "div",
                 { className: "pg-brand-title" },
                 h("h1", null, "Purge"),
-                h("span", { className: "pg-ver" }, "1.9.13")
+                h("span", { className: "pg-ver" }, "1.9.14")
               ),
               true ? h("p", { className: "pg-edition" }, "Global Edition") : null
             )
@@ -25936,8 +25688,7 @@ function PurgePage() {
           "div",
           { className: "pg-notices" },
           h(VersionNotice, { info }),
-          h(LayoutNotice, { info }),
-          !limited && tab === "status" && h(LiangshenNotice, { info })
+          h(LayoutNotice, { info })
         ),
         h(
           "main",
@@ -25953,7 +25704,7 @@ function PurgePage() {
               displayVersions: manual ? header.versions : void 0,
               refreshKey
             }),
-            info?.ok && !limited && !info?.runtime_only && h(StatusExtras, {
+            info?.ok && !limited && h(StatusExtras, {
               key: info.draft_namespace,
               status: info,
               onStatus: refresh
@@ -25963,8 +25714,7 @@ function PurgePage() {
             "div",
             viewProps("presets"),
             visited.presets ? h(PresetSettings, {
-              active: tab === "presets",
-              onStatus: () => select("status")
+              active: tab === "presets"
             }) : null
           ),
           h(
@@ -27422,7 +27172,7 @@ function NoticePage({ detail = false } = {}) {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.9.13");
+    return h("span", null, "Purge \xB7 1.9.14");
   return h(
     "div",
     { className: "dshpp-detail-settings" },

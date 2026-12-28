@@ -50,7 +50,7 @@
   --p-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
 
   /* Unified spacing & control rhythm tokens */
-  --p-space-section: 26px;
+  --p-space-section: 24px;
   --p-space-head: 12px;
   --p-space-title: 4px;
   --p-ctrl-h: 32px;
@@ -83,6 +83,7 @@
   color: var(--p-fg);
   font-family: var(--p-font);
   font-size: var(--dsh-content-font-size, 14px);
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -150,16 +151,19 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   font-family: var(--p-mono);
   font-size: 0.9em;
 }
-.purge.dshpp-page a {
+.purge.dshpp-page a:not(.dshpp-btn) {
   color: var(--p-fg-2);
   text-decoration: none;
   font-size: 0.9286em;
   transition: color 120ms;
 }
-.purge.dshpp-page a:hover {
+.purge.dshpp-page a:not(.dshpp-btn):hover {
   color: var(--p-fg);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.purge.dshpp-page a.dshpp-btn {
+  text-decoration: none;
 }
 
 /* Detail settings host owns scroll */
@@ -416,6 +420,13 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .pg-sec + .pg-sec {
   padding-top: var(--p-space-section);
   border-top: 1px solid var(--p-line);
+}
+.purge .pg-sec > .pg-sec + .pg-sec {
+  margin-top: calc(var(--p-space-section) - var(--p-space-head));
+}
+.purge .pg-sec > .pg-row:only-child {
+  min-height: 0;
+  padding: 0;
 }
 .purge .pg-sec-head,
 .purge .dshpp-head,
@@ -936,6 +947,11 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   font-weight: 550;
   color: var(--p-fg);
   line-height: 1.4;
+}
+.purge .pg-row-title code {
+  color: var(--p-fg-3);
+  font-size: 0.85em;
+  font-weight: 400;
 }
 .purge .pg-row-desc {
   margin-top: 2px;
@@ -1493,66 +1509,22 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-scope-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 0;
   min-width: 0;
 }
-.purge .dshpp-scope-modes {
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  width: fit-content;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--p-segment);
-  border: 1px solid var(--p-border);
-}
-.purge .dshpp-scope-modes button {
-  appearance: none;
-  min-width: 106px;
-  height: 30px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--p-fg-2);
-  font-size: 0.91em;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--p-ease),
-    border-color 140ms var(--p-ease),
-    color 140ms var(--p-ease);
-}
-.purge .dshpp-scope-modes button:hover {
-  color: var(--p-fg);
-}
-.purge .dshpp-scope-modes button[aria-pressed="true"] {
-  background: var(--p-segment-on);
-  border-color: var(--p-segment-edge);
-  color: var(--p-fg);
-  font-weight: 600;
-  box-shadow: var(--p-segment-shadow);
-}
-.purge .dshpp-scope-info {
+.purge .dshpp-scope-expand {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 13px 16px;
-  border-radius: 10px;
-  background: var(--p-surface);
-  font-size: 0.8929em;
-  color: var(--p-fg-2);
-}
-.purge .dshpp-scope-info strong {
-  color: var(--p-fg);
-  font-weight: 600;
+  gap: var(--p-space-head);
+  margin-top: var(--p-space-head);
+  padding-top: var(--p-space-head);
+  border-top: 1px solid var(--p-line);
 }
 .purge .dshpp-scope-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 4px;
 }
 .purge .dshpp-scope-toolbar strong {
   font-size: 0.9643em;
@@ -1627,7 +1599,12 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
 .purge .dshpp-composer-settings {
   display: flex;
   flex-direction: column;
-  gap: var(--p-space-section);
+  gap: var(--p-space-head);
+  padding-top: var(--p-space-section);
+  border-top: 1px solid var(--p-line);
+}
+.purge .dshpp-composer-settings > .pg-sec {
+  margin-top: calc(var(--p-space-section) - var(--p-space-head));
   padding-top: var(--p-space-section);
   border-top: 1px solid var(--p-line);
 }
@@ -1637,12 +1614,12 @@ html:not([data-ds-dark-theme]) body:not([data-ds-dark-theme]) .purge.dshpp-page,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 46px;
-  padding: 8px 0;
+  min-height: 52px;
+  padding: 11px 0;
   border-top: 1px solid var(--p-line);
   color: var(--p-fg);
-  font-size: 0.95em;
-  font-weight: 500;
+  font-size: 0.9643em;
+  font-weight: 550;
   cursor: pointer;
 }
 .purge .dshpp-setting-row::before {

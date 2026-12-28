@@ -15,11 +15,11 @@ DeepSeek Harness를 위한 셀프 호스팅 애드온: 프롬프트 및 설정 �
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-현재 버전 **1.9.13** · 지원 버전 **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [호환성](docs/compatibility.md)
+현재 버전 **1.9.14** · 지원 버전 **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [호환성](docs/compatibility.md)
 
 기존 한국어 버전 포크(`dsh-purge-kr`)에서 새 영문 단일 기본 프롬프트로 전환한 뒤, **dsh-purge Global**은 폭넓은 다국어 지원을 제공할 수 있게 되었습니다. 독립 포크로 분리하여 언어 지원을 지속적으로 확장·유지하며, 원작자([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge))와 기존 업스트림 포크([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge))의 저작자 표시, 저작권 및 MIT 라이선스를 그대로 유지합니다.
 
-[에이전트로 또는 직접 설치하기](#installation) · [릴리스 노트](docs/releases/1.9.13.md) · [다운로드](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+[에이전트로 또는 직접 설치하기](#installation) · [릴리스 노트](docs/releases/1.9.14.md) · [다운로드](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 
@@ -125,7 +125,7 @@ dsh plugin --profile <profile> add https://github.com/wnduddld0513/dsh-purge-glo
 
 개발 브랜치에서는 Purge 입력창 실행 취소 버튼, 설정 및 슬래시 명령어가 지원 종료되었습니다. 레거시 HTTP 호출, 임시 저장 복원 및 기존 대화 기록은 계속 지원됩니다. 호스트나 별도 플러그인이 제공하는 실행 취소 기능을 사용하세요.
 
-플러그인 버전은 변경되었지만 호스트 파일이 이미 최신 상태라면, 적용을 한 번 눌러 버전 기록을 갱신하세요. 대기 중인 재시작 표시는 호스트를 다시 시작할 때까지 유지됩니다. [릴리스 노트](docs/releases/1.9.13.md).
+플러그인 버전은 변경되었지만 호스트 파일이 이미 최신 상태라면, 적용을 한 번 눌러 버전 기록을 갱신하세요. 대기 중인 재시작 표시는 호스트를 다시 시작할 때까지 유지됩니다. [릴리스 노트](docs/releases/1.9.14.md).
 
 두 개의 개별 환경설정(확인 / 설치)이 있으며, 기본값은 6시간마다 확인만 수행하는 것입니다. 설치는 앱을 자동으로 재시작하지 않으며, 다시 열 시점은 여러분이 결정합니다.
 

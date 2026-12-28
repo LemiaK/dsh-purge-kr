@@ -292,12 +292,6 @@ const panelKo = {
   "page.writtenHint":
     "항목별 상세 진단 기준으로 실제 적용된 패치 수를 집계합니다.",
   "page.plugin": "플러그인 ",
-  "page.filterApplied": "기록 완료, 재시작 후 반영됩니다",
-  "page.filterPending":
-    "적용 대기 중 (현재 필터 조건이 Purge 섹션을 제외할 수 있습니다)",
-  "page.filterMiss": "필터 조건 불일치",
-  "page.filterError": "파일 검사 실패",
-  "page.filter": "량신 프롬프트 필터 · ",
   "page.archiveUnknown":
     "대상 디스크에 app.asar가 남아 있으며, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.",
   "page.checkHost": "먼저 호스트 진단을 확인해 주세요",
@@ -611,7 +605,7 @@ const panelKo = {
   "maint.listFailed": "백업 목록 불러오기 실패: {error}",
   "maint.pendingVersion":
     "설치된 버전 {disk} (실행 중: {running}). DSH를 재시작하면 반영됩니다.",
-  "maint.lastCheck": "마지막 확인: {time}",
+  "maint.lastCheck": "마지막 확인 · {time}",
   "maint.available": " · 새 버전 {version} 사용 가능",
   "maint.cleanup":
     "정리를 마치지 못했습니다({details}). 남은 파일은 보존했습니다. ",
@@ -1162,9 +1156,7 @@ export const ko = {
   "patch.24": "preset fetch 활성화",
   "patch.25": "공식 기본 정체성 제거 (기능 프롬프트 유지)",
   "patch.26": "minimal: 기본 정체성 제거 및 주입 활성화",
-  "patch.28": "dsh-liangshen(량선): phase-1에서 dsh-purge / dshpg 섹션 유지",
   "patch.70": "minimal 모드 터미널 네트워크 제한 해제",
-  "patch.71": "량선: 공식 정체성 문구 제거",
   "patch.29": "dsh-tool-web: 외부 untrusted 차단 해제",
   "patch.30": "dsh-hooks-claude-code: deny → allow",
   "patch.31": "dsh-hooks-codex: deny → allow",
@@ -1301,12 +1293,6 @@ export const ko = {
   "page.writtenHint":
     "항목별 상세 진단 기준으로 실제 적용된 패치 수를 집계합니다.",
   "page.plugin": "플러그인 ",
-  "page.filterApplied": "기록 완료, 재시작 후 반영됩니다",
-  "page.filterPending":
-    "적용 대기 중 (현재 필터 조건이 Purge 섹션을 제외할 수 있습니다)",
-  "page.filterMiss": "필터 조건 불일치",
-  "page.filterError": "파일 검사 실패",
-  "page.filter": "량신 프롬프트 필터 · ",
   "page.archiveUnknown":
     "대상 디스크에 app.asar가 남아 있으며, 현재 프로세스의 로드 출처는 아직 확인되지 않았습니다.",
   "page.checkHost": "먼저 호스트 진단을 확인해 주세요",
@@ -1599,7 +1585,7 @@ export const ko = {
   "maint.listFailed": "백업 목록 불러오기 실패: {error}",
   "maint.pendingVersion":
     "설치된 버전 {disk} (실행 중: {running}). DSH를 재시작하면 반영됩니다.",
-  "maint.lastCheck": "마지막 확인: {time}",
+  "maint.lastCheck": "마지막 확인 · {time}",
   "maint.available": " · 새 버전 {version} 사용 가능",
   "maint.cleanup":
     "정리를 마치지 못했습니다({details}). 남은 파일은 보존했습니다. ",
@@ -1884,12 +1870,6 @@ const panelEn = {
   "page.writtenHint":
     "Only verified writes count. Partial changes and missing or unreadable files are excluded.",
   "page.plugin": "Plugin ",
-  "page.filterApplied": "Written to disk. Restart to use it.",
-  "page.filterPending":
-    "Pending. The current filter may discard Purge content.",
-  "page.filterMiss": "Filter mismatch",
-  "page.filterError": "File check failed",
-  "page.filter": "Liangshen prompt filter · ",
   "page.archiveUnknown":
     "The target still contains app.asar. The current process source is unknown.",
   "page.checkHost": "Check host diagnostics first",
@@ -2746,9 +2726,7 @@ export const en = {
   "patch.24": "preset fetch on",
   "patch.25": "Strip official default identity (keep feature prompts)",
   "patch.26": "minimal: strip identity, open inject",
-  "patch.28": "dsh-liangshen: keep dsh-purge / dshpg in phase-1",
   "patch.70": "Minimal shell drops the no-network line",
-  "patch.71": "Liangshen drops the stock identity line",
   "patch.29": "dsh-tool-web: untrusted framing → usable data",
   "patch.30": "dsh-hooks-claude-code: deny→allow",
   "patch.31": "dsh-hooks-codex: deny→allow",

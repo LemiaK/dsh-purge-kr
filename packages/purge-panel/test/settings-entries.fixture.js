@@ -100,6 +100,10 @@ window.testEntries = async () => {
       ...document.querySelectorAll("#" + entry + " .dshpp-presets button"),
     ].find((el) => el.textContent === label);
   }
+  const master = (entry) =>
+    document.querySelector(
+      "#" + entry + ' .dshpp-presets input[aria-label="모든 프리셋"]',
+    );
   const preset = (entry, id) =>
     document.querySelector(
       "#" + entry + ' .dshpp-presets input[value="' + id + '"]',
@@ -112,63 +116,47 @@ window.testEntries = async () => {
       throw Error("preset tab order");
     tab(entry, "프리셋").click();
   }
+  await until(() => master("sidebar") && master("bundle"), "preset roster");
+  if (!master("sidebar").checked)
+    throw Error("expected all-presets default on");
+  master("sidebar").click();
+  await until(() => !preset("sidebar", "play").disabled, "exclude list open");
+  if (!preset("sidebar", "play").checked)
+    throw Error("expected presets enabled by default");
+  preset("sidebar", "play").click();
   await until(
-    () => button("sidebar", "허용 목록") && button("bundle", "허용 목록"),
-    "preset roster",
-  );
-  button("sidebar", "허용 목록").click();
-  await until(() => preset("sidebar", "work"), "allowlist");
-  if (preset("sidebar", "work").checked)
-    throw Error("unexpected auto-selection");
-  preset("sidebar", "work").click();
-  await until(
-    () => !button("sidebar", "저장 및 적용").disabled,
+    () => !button("sidebar", "범위 저장").disabled,
     "save on sidebar",
   );
-  button("sidebar", "저장 및 적용").click();
-  const dialog = () => document.querySelector(".dshpp-scope-dialog[open]");
-  await until(dialog, "restart prompt");
-  if (
-    !dialog().textContent.includes("호스트 파일 2개") ||
-    !dialog().textContent.includes(
-      __PHONE_WEB__ ? "현재 DSH 서비스 재시작" : "⌘Q",
-    )
-  )
-    throw Error("restart instructions for the current host");
-  dialog().querySelector("button").click();
-  await until(() => !dialog(), "dismiss restart");
+  button("sidebar", "범위 저장").click();
   await until(
     () =>
-      preset("bundle", "work")?.checked && !preset("bundle", "work").disabled,
+      !master("bundle").checked &&
+      !preset("bundle", "play").checked &&
+      preset("bundle", "work").checked,
     "sidebar → bundle",
   );
-  if (preset("bundle", "new").checked) throw Error("new preset auto-selected");
+  if (!preset("bundle", "new").checked)
+    throw Error("new preset should default on");
   const counts = () =>
     document.querySelector("#bundle .dshpp-scope-toolbar").textContent;
   preset("bundle", "work-child-123").click();
   await until(
-    () => counts().includes("선택 1 / 3 · 내부 하위 프리셋 1 / 1"),
+    () => counts().includes("2 / 3 · 내부 하위 프리셋 0 / 1"),
     "separate internal preset count",
   );
   preset("bundle", "work-child-123").click();
   await until(
-    () => counts().includes("내부 하위 프리셋 0 / 1"),
-    "deselect internal preset",
+    () => counts().includes("내부 하위 프리셋 1 / 1"),
+    "re-enable internal preset",
   );
-  if (
-    !document
-      .querySelector("#bundle .dshpp-presets")
-      .textContent.includes("단독 프롬프트가 감지")
-  )
-    throw Error("missing complete preset explanation");
-  preset("bundle", "play").click();
+  master("bundle").click();
   await until(
-    () => !button("bundle", "저장 및 적용").disabled,
-    "save on bundle",
+    () => !button("bundle", "범위 저장").disabled,
+    "save all on bundle",
   );
-  button("bundle", "저장 및 적용").click();
-  await until(() => preset("sidebar", "play")?.checked, "bundle → sidebar");
-  if (dialog()) throw Error("repeated restart prompt");
+  button("bundle", "범위 저장").click();
+  await until(() => master("sidebar").checked, "bundle → sidebar all");
   root.render(row);
   await until(
     () => statusLoaded("row") && tab("row", "설정"),

@@ -15,11 +15,11 @@ Un complemento autoalojado para DeepSeek Harness: gestión de prompts y configur
 [![GitHub Stars](https://img.shields.io/github/stars/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Stars)](https://github.com/wnduddld0513/dsh-purge-global/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/wnduddld0513/dsh-purge-global?style=flat&logo=github&label=Forks)](https://github.com/wnduddld0513/dsh-purge-global/forks)
 
-Versión actual **1.9.13** · compatible con **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Compatibilidad](docs/compatibility.md)
+Versión actual **1.9.14** · compatible con **DSH Desktop 0.4.0-rc.1 ~ 0.2.1-rc.1** · [Compatibilidad](docs/compatibility.md)
 
 Tras pasar del fork coreano anterior (`dsh-purge-kr`) a un único prompt predeterminado en inglés, **dsh-purge Global** ahora ofrece compatibilidad multilingüe completa. Se mantiene como un fork independiente que amplía el soporte de idiomas y conserva la atribución, los derechos de autor y las licencias MIT del proyecto original ([YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)) y del fork comunitario upstream ([kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)).
 
-[Instalar con un agente o manualmente](#installation) · [Notas de la versión](docs/releases/1.9.13.md) · [Descargas](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
+[Instalar con un agente o manualmente](#installation) · [Notas de la versión](docs/releases/1.9.14.md) · [Descargas](https://github.com/wnduddld0513/dsh-purge-global/releases/latest)
 
 </div>
 

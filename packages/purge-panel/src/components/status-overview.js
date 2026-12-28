@@ -134,13 +134,11 @@ export function ScopeSummary({ state, active }) {
   const summary = state.scope_summary;
   const mode = state.preset_mode;
   const scope =
-    mode === "allowlist"
-      ? t("overview.allowlist", { n: state.preset_count })
-      : mode === "exclude" && summary
-        ? t("overview.exclude", { n: summary.excluded_presets })
-        : mode === "all"
-          ? t("overview.all")
-          : t(mode === "invalid" ? "overview.invalid" : "overview.unverified");
+    mode === "exclude" && summary
+      ? t("overview.exclude", { n: summary.excluded_presets })
+      : mode === "all"
+        ? t("overview.all")
+        : t(mode === "invalid" ? "overview.invalid" : "overview.unverified");
   const off = state.enabled === false || summary?.main === false;
   const selected = active && sessionId && summary && !off;
   return h(
