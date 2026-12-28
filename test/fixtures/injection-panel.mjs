@@ -153,7 +153,7 @@ try {
   assert.equal(await master.isChecked(),false);
   assert.equal(await panel.locator(`.dshpp-scope-expand input[value="${id}"]`).isChecked(),false);
   await tab('상태').click();
-  await page.getByText(/제외 2개/).first().waitFor();
+  await page.getByText(/프리셋 2개 제외/).first().waitFor();
   await tab('규칙').click();
   await page.getByText(/등록된 규칙이 없습니다/).first().waitFor();
   await tab('스킬').click();
